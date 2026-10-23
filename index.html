@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日文練習小工具</title>
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <script>
+      try {
+        if (localStorage.getItem('kana-practice-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <h1>日文練習小工具</h1>
+        <div class="header-actions">
+          <nav class="nav-tabs">
+            <button class="tab-button active" data-tab="chart">五十音表</button>
+            <button class="tab-button" data-tab="practice">練習</button>
+            <button class="tab-button" data-tab="topics">主題</button>
+            <button class="tab-button" data-tab="stats">
+              統計<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+            </button>
+            <button class="tab-button" data-tab="other" aria-label="其他（今天尚未查看）">
+              其他<span class="tab-reminder-dot" aria-hidden="true"></span>
+            </button>
+          </nav>
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="切換至深色模式" aria-pressed="false" title="切換至深色模式">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+          </button>
+          <button id="dailyWordToggle" class="theme-toggle" type="button" aria-label="查看今日詞卡" title="查看今日詞卡">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M9 18h6m-5 3h4m-6.2-6.2a7 7 0 1 1 8.4 0c-.9.7-1.2 1.3-1.2 2.2h-6c0-.9-.3-1.5-1.2-2.2Z" />
+              <path d="M12 3v1m7.1 2.9-.7.7M5.6 6.9l-.7-.7" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="announcement-bar" aria-live="polite" aria-atomic="true">
+        <button id="announcementCompose" class="announcement-icon" type="button" aria-label="插播一則公告" title="插播一則公告">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 10v4h4l11 5V5l-11 5H3Z" />
+            <path d="m7 14 1.5 5h3L10 15" />
+            <path d="M21 9v6" />
+          </svg>
+        </button>
+        <div class="announcement-marquee" aria-label="公告跑馬燈">
+          <div id="announcementText" class="announcement-marquee__content"></div>
+        </div>
+      </div>
+
+      <main>
+        <section id="chart" class="tab-panel active">
+          <div class="toolbar">
+            <div class="chart-type-selector" role="radiogroup" aria-label="假名表類型">
+              <span>顯示：</span>
+              <div class="chart-type-options">
+                <label class="choice-card">
+                  <input type="radio" name="chartType" value="hiragana" checked />
+                  <span>平假名</span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="chartType" value="katakana" />
+                  <span>片假名</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="chartGrid" class="chart-sections"></div>
+        </section>
+
+        <section id="practice" class="tab-panel">
+          <div class="settings-panel">
+            <h2>練習設定</h2>
+
+            <div class="settings-grid">
+              <fieldset class="family-selector">
+                <legend>假名類型</legend>
+                <div class="family-options">
+                  <label class="choice-card">
+                    <input type="radio" name="kanaFamily" value="hiragana" checked />
+                    <span>平假名</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="kanaFamily" value="katakana" />
+                    <span>片假名</span>
+                  </label>
+                </div>
+              </fieldset>
+              <label class="check-item">
+                <input type="checkbox" id="includeVoiced" checked />
+                濁音
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="includeHalfVoiced" checked />
+                半濁音
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="includeLongVowel" />
+                長音
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="includeSokuon" />
+                促音
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="includeYoon" />
+                拗音
+              </label>
+            </div>
+
+            <div class="mode-grid">
+              <label>
+                題目模式
+                <select id="questionMode">
+                  <option value="listen">純聽力</option>
+                  <option value="read">看字辨音</option>
+                  <option value="hear">看音辨字</option>
+                  <option value="mixed">混合</option>
+                </select>
+              </label>
+
+              <label>
+                題目類型
+                <select id="questionType">
+                  <option value="char">單字符</option>
+                  <option value="word">詞語</option>
+                  <option value="mixed">混合</option>
+                </select>
+              </label>
+              <label>
+                詞語範圍
+                <select id="questionWordSource">
+                  <option value="all">全部詞語</option>
+                  <option value="sample">常規詞語</option>
+                  <option value="topics">主題詞彙</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="startPractice">開始練習</button>
+            </div>
+          </div>
+
+          <div id="practiceCard" class="practice-card hidden">
+            <div class="practice-card-header">
+              <span class="practice-session-label">本次練習</span>
+              <span id="questionProgress" class="question-progress" aria-live="polite">第 0 / 0 題</span>
+            </div>
+
+            <div id="practiceContent">
+              <div class="prompt-row">
+                <button id="playPrompt" class="speaker-button" aria-label="播放發音" title="播放發音">
+                  <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                    <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+                  </svg>
+                </button>
+                <div>
+                  <div id="promptLabel" class="label">題目 <span id="promptPreviousMiss" class="previous-miss-badge hidden">上次答錯</span></div>
+                  <div id="promptText" class="prompt-text">-</div>
+                </div>
+              </div>
+
+              <div id="answerOptions" class="answer-options"></div>
+
+              <div class="feedback-row">
+                <div id="feedback" class="feedback">-</div>
+                <button id="nextQuestion" class="secondary-button hidden">下一題</button>
+              </div>
+            </div>
+
+            <div id="sessionSummary" class="session-summary hidden" aria-live="polite">
+              <div class="summary-heading">
+                <div>
+                  <div class="label">練習完成</div>
+                  <h3>本次摘要</h3>
+                </div>
+                <div id="sessionScore" class="session-score"></div>
+              </div>
+              <div class="summary-table-wrap">
+                <table class="summary-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">題目</th>
+                      <th scope="col">羅馬拼音</th>
+                      <th scope="col">中文意思</th>
+                      <th scope="col">你的作答</th>
+                      <th scope="col">結果</th>
+                    </tr>
+                  </thead>
+                  <tbody id="summaryRows"></tbody>
+                </table>
+              </div>
+              <button id="restartPractice">再練一組</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="topics" class="tab-panel">
+          <div id="topicsLanding" class="topics-landing">
+            <header class="topics-overview-header">
+              <p class="topic-eyebrow">學習分類</p>
+              <h2 id="topicsTitle" tabindex="-1">主題</h2>
+              <p>依主題或課程整理詞彙、用法與練習。</p>
+            </header>
+            <div id="topicDirectory" class="topic-directory"></div>
+          </div>
+
+          <div id="numberTopicPage" class="number-topic-page hidden">
+            <button id="topicsBackButton" class="topics-back-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m15 18-6-6 6-6M9 12h11" />
+              </svg>
+              <span>所有主題</span>
+            </button>
+            <header class="number-topic-header">
+              <div>
+                <p class="topic-eyebrow">主題專區</p>
+                <h2 id="numberTopicTitle"></h2>
+                <p id="numberTopicDescription"></p>
+              </div>
+              <div class="topic-header-controls">
+                <label class="topic-lesson-picker">
+                  學習單元
+                  <select id="numberLessonSelect"></select>
+                </label>
+                <label class="check-item topic-example-toggle">
+                  <input type="checkbox" id="showFurigana" checked />
+                  顯示標音
+                </label>
+                <label class="check-item topic-example-toggle">
+                  <input type="checkbox" id="showTopicExamples" />
+                  顯示例句
+                </label>
+              </div>
+            </header>
+
+            <section id="topicSentencePanel" class="topic-sentence-panel hidden" aria-labelledby="topicSentenceTitle">
+              <div class="topic-sentence-heading">
+                <div>
+                  <h3 id="topicSentenceTitle">隨機例句</h3>
+                  <p>用本課文法與目前學過的單字組成句子。</p>
+                </div>
+                <button id="nextTopicSentence" class="secondary-button" type="button">換一句</button>
+              </div>
+              <div class="topic-sentence-card" aria-live="polite">
+                <div id="topicSentenceFirst"></div>
+                <div id="topicSentenceSecondWrap" class="topic-sentence-second">
+                  <div id="topicSentenceSecond"></div>
+                  <button id="topicSentenceReveal" class="topic-sentence-reveal" type="button">點一下顯示翻譯</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="number-lesson-overview" aria-labelledby="numberLessonTitle">
+              <div>
+                <h3 id="numberLessonTitle" tabindex="-1"></h3>
+                <p id="numberLessonDescription"></p>
+              </div>
+              <p id="numberLessonNote" class="number-lesson-note"></p>
+            </section>
+
+            <div id="numberLessonItems" class="number-lesson-items hide-examples"></div>
+            <section id="numberLessonPatterns" class="number-lesson-patterns hidden" aria-labelledby="numberPatternsTitle">
+              <h3 id="numberPatternsTitle">常用說法</h3>
+              <div id="numberPatternList" class="number-pattern-list"></div>
+            </section>
+
+            <section class="number-topic-practice" aria-labelledby="numberPracticeTitle">
+              <div class="topic-section-heading">
+                <div>
+                  <h3 id="numberPracticeTitle">單元練習</h3>
+                  <p id="topicPracticeDescription">每回合 10 題，答題後可查看讀音與例句。</p>
+                </div>
+              </div>
+              <fieldset id="topicDirectionGroup" class="family-selector topic-direction-selector" aria-label="練習方向">
+                <div class="family-options">
+                  <label class="choice-card">
+                    <input type="radio" name="topicDirection" value="ja-to-zh" checked />
+                    <span>日翻中</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="topicDirection" value="zh-to-ja" />
+                    <span>中翻日</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="topicDirection" value="mixed" />
+                    <span>混合</span>
+                  </label>
+                </div>
+              </fieldset>
+              <div class="topic-practice-actions">
+                <button id="startTopicPractice" class="topic-start-button" type="button">開始練習</button>
+                <button id="startTopicWholePractice" class="secondary-button" type="button">全課總練習</button>
+              </div>
+
+              <div id="topicPracticeCard" class="topic-practice-card hidden">
+                <div class="practice-card-header">
+                  <span id="topicPracticeLabel" class="practice-session-label"></span>
+                  <span id="topicQuestionProgress" class="question-progress" aria-live="polite"></span>
+                </div>
+                <div id="topicPracticeContent">
+                  <div class="topic-prompt-row">
+                    <div>
+                      <div id="topicPromptLabel" class="label">題目 <span id="topicPreviousMiss" class="previous-miss-badge hidden">上次答錯</span></div>
+                      <div id="topicPrompt" class="topic-prompt" lang="ja"></div>
+                      <div id="topicPromptReading" class="topic-prompt-reading" lang="ja"></div>
+                    </div>
+                    <button id="playTopicPrompt" class="daily-word-play" type="button" aria-label="播放題目發音" title="播放題目發音">
+                      <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                        <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div id="topicAnswerOptions" class="answer-options"></div>
+                  <div id="topicAnswerDetails" class="topic-answer-details hidden">
+                    <p><strong>讀音：</strong><span id="topicAnswerReading" lang="ja"></span></p>
+                    <p><strong>羅馬拼音：</strong><span id="topicAnswerRomaji"></span></p>
+                    <p id="topicAnswerExample" class="topic-answer-example hidden">
+                      <span id="topicAnswerExampleJapanese" lang="ja"></span>
+                      <span id="topicAnswerExampleRomaji"></span>
+                      <span id="topicAnswerExampleMeaning"></span>
+                    </p>
+                  </div>
+                  <div class="feedback-row">
+                    <div id="topicFeedback" class="feedback" aria-live="polite">選擇最合適的答案。</div>
+                    <button id="nextTopicQuestion" class="secondary-button hidden" type="button">下一題</button>
+                  </div>
+                </div>
+                <div id="topicSessionSummary" class="session-summary topic-session-summary hidden" aria-live="polite">
+                  <div class="summary-heading">
+                    <div>
+                      <div class="label">練習完成</div>
+                      <h4 id="topicSessionScore"></h4>
+                      <p id="topicSessionNote"></p>
+                    </div>
+                    <button id="restartTopicPractice" class="topic-start-button" type="button">再練一組</button>
+                  </div>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">詞語</th>
+                          <th scope="col">讀音</th>
+                          <th scope="col">羅馬拼音</th>
+                          <th scope="col">中文意思</th>
+                          <th scope="col">題型</th>
+                          <th scope="col">你的作答</th>
+                          <th scope="col">結果</th>
+                        </tr>
+                      </thead>
+                      <tbody id="topicSummaryRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="stats" class="tab-panel">
+          <div class="stats-panel">
+            <div class="stats-header">
+              <div>
+                <h2>練習統計</h2>
+                <p class="stats-description">統計各主題練習的答對率與熟悉程度。</p>
+              </div>
+              <button id="clearStatistics" class="clear-statistics-button" type="button" disabled>清除紀錄</button>
+            </div>
+
+            <section class="topic-statistics-section" aria-labelledby="topicStatisticsTitle">
+              <h3 id="topicStatisticsTitle">主題熟悉度</h3>
+              <p class="stats-note">可以查看每個主題的練習狀況，每個子單元至少作答 5 題後才統計。</p>
+              <div id="topicStatistics" class="topic-statistics-list"></div>
+            </section>
+
+            <div class="stats-controls">
+              <label>
+                紀錄期間
+                <select id="statsPeriod">
+                  <option value="all">全部紀錄</option>
+                  <option value="7d">最近 7 天</option>
+                </select>
+              </label>
+              <label>
+                題目類型
+                <select id="statsQuestionType">
+                  <option value="all">全部題型</option>
+                  <option value="char">單字符</option>
+                  <option value="word">詞語</option>
+                </select>
+              </label>
+              <label>
+                假名類型
+                <select id="statsKanaFamily">
+                  <option value="all">全部假名</option>
+                  <option value="hiragana">平假名</option>
+                  <option value="katakana">片假名</option>
+                </select>
+              </label>
+            </div>
+            <p id="statsDateRange" class="stats-date-range" aria-live="polite"></p>
+
+            <div id="statsEmpty" class="stats-empty">
+              尚無答題紀錄。完成練習後，統計會顯示在這裡。
+            </div>
+
+            <div id="statsContent" class="hidden">
+              <div class="stats-overview">
+                <div class="stats-overview-item">
+                  <span>整體答對率</span>
+                  <strong id="overallAccuracy">0%</strong>
+                </div>
+                <div class="stats-overview-item">
+                  <span>答對題數</span>
+                  <strong id="overallCount">0 / 0</strong>
+                </div>
+              </div>
+
+              <div class="statistics-stack">
+                <section class="statistics-section">
+                  <h3>依音類</h3>
+                  <p class="stats-note">詞語題依詞中包含的音類計算。</p>
+                  <div id="featureStatistics" class="stat-list feature-stat-list"></div>
+                </section>
+                <section class="statistics-section">
+                  <div class="kana-stats-heading">
+                    <div>
+                      <h3>依假名</h3>
+                      <p class="stats-note">可以查看練習時對於該詞語中含假名的熟悉程度。</p>
+                    </div>
+                    <ul class="kana-stats-legend" aria-label="顏色說明">
+                      <li><span class="kana-stats-swatch level-good" aria-hidden="true"></span>80% 以上</li>
+                      <li><span class="kana-stats-swatch level-mid" aria-hidden="true"></span>60–79%</li>
+                      <li><span class="kana-stats-swatch level-low" aria-hidden="true"></span>未滿 60%</li>
+                      <li><span class="kana-stats-swatch level-none" aria-hidden="true"></span>尚無紀錄</li>
+                    </ul>
+                  </div>
+                  <div id="kanaStatistics" class="kana-stats-families"></div>
+                </section>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <section id="other" class="tab-panel">
+          <div class="other-subtabs" role="tablist" aria-label="其他功能">
+            <button id="otherTabFortune" class="other-subtab active" type="button" role="tab" aria-selected="true" aria-controls="otherFortunePanel" data-subtab="fortune">今日運勢</button>
+            <button id="otherTabAchievements" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherAchievementsPanel" data-subtab="achievements">
+              成就<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div id="otherFortunePanel" role="tabpanel" aria-labelledby="otherTabFortune">
+          <section class="fortune-panel" aria-labelledby="fortuneHeading">
+            <header class="fortune-header">
+              <button id="openFortuneCollection" class="theme-toggle fortune-collection-button" type="button" aria-label="開啟運勢圖鑑" title="運勢圖鑑">
+                <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M12 6.5C10.4 5.3 8.2 4.6 5.5 4.6H3.5v13.2h2c2.7 0 4.9.7 6.5 1.9 1.6-1.2 3.8-1.9 6.5-1.9h2V4.6h-2c-2.7 0-4.9.7-6.5 1.9Z" />
+                  <path d="M12 6.5v13.2" />
+                </svg>
+                <span class="tab-reminder-dot fortune-collection-button-dot hidden" aria-hidden="true"></span>
+              </button>
+              <p class="fortune-eyebrow">每日抽籤</p>
+              <h2 id="fortuneHeading">今日運勢</h2>
+              <p>今日運勢已經準備好了。</p>
+            </header>
+            <div class="fortune-draw-area">
+              <div id="fortuneDrawAnimation" class="fortune-draw-animation" aria-hidden="true">
+                <span class="fortune-draw-seal">籤</span>
+              </div>
+              <p id="fortuneDrawStatus" class="fortune-draw-status" role="status" aria-live="polite">只是你還不知道自己有多倒楣。</p>
+              <button id="drawFortune" class="fortune-draw-button" type="button">開始抽籤</button>
+            </div>
+            <p id="fortuneError" class="fortune-error hidden" role="alert"></p>
+            <div id="fortuneResult" class="fortune-result hidden" aria-live="polite">
+              <section class="fortune-main-result" aria-label="今日運勢結果">
+                <p class="fortune-result-label">今日運勢</p>
+                <h3 id="fortuneLevel"></h3>
+                <p id="fortuneScore" class="fortune-score"></p>
+              </section>
+              <div id="fortuneCategoryResults" class="fortune-category-grid" aria-label="各類運勢"></div>
+              <div id="fortuneInvincibleResult" class="fortune-invincible-result hidden"></div>
+              <section class="fortune-advice-card" aria-label="今日忠告">
+                <h3>🎲今日忠告<span id="fortuneAdviceNew" class="fortune-new-badge hidden" title="第一次抽到，已收進圖鑑">NEW</span></h3>
+                <p id="fortuneAdvice"></p>
+              </section>
+            </div>
+          </section>
+          </div>
+
+          <div id="otherAchievementsPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabAchievements">
+            <section class="achievement-panel" aria-labelledby="achievementHeading">
+              <header class="achievement-header">
+                <div>
+                  <p class="fortune-eyebrow">成就圖鑑</p>
+                  <h2 id="achievementHeading">成就</h2>
+                  <p id="achievementProgress" class="achievement-progress-summary"></p>
+                </div>
+                <button id="resetAchievements" class="fortune-collection-reset" type="button">重置成就</button>
+              </header>
+              <div id="achievementList" class="achievement-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="dailyWordDialog" class="daily-word-dialog" aria-labelledby="dailyWordTitle">
+      <div class="daily-word-card">
+        <header class="daily-word-header">
+          <div>
+            <p class="daily-word-eyebrow">今日詞卡</p>
+            <h2 id="dailyWordTitle">今日のことば</h2>
+            <p id="dailyWordDate" class="daily-word-date"></p>
+          </div>
+          <button id="closeDailyWord" class="daily-word-close" type="button" aria-label="關閉今日詞卡" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <section class="daily-word-main" aria-label="單字">
+          <div class="daily-word-text-row">
+            <div>
+              <p id="dailyWordJapanese" class="daily-word-japanese"></p>
+              <p id="dailyWordReading" class="daily-word-reading"></p>
+            </div>
+            <button id="playDailyWord" class="daily-word-play" type="button" aria-label="播放單字發音" title="播放單字發音">
+              <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+              </svg>
+            </button>
+          </div>
+          <p id="dailyWordRomaji" class="daily-word-romaji"></p>
+          <p id="dailyWordMeaning" class="daily-word-meaning"></p>
+        </section>
+        <section id="dailyWordExample" class="daily-word-example" aria-labelledby="dailyWordExampleTitle">
+          <div class="daily-word-example-heading">
+            <h3 id="dailyWordExampleTitle">例句</h3>
+            <button id="playDailyExample" class="daily-word-play" type="button" aria-label="播放例句發音" title="播放例句發音">
+              <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+              </svg>
+            </button>
+          </div>
+          <p id="dailyWordExampleJapanese" class="daily-word-example-japanese"></p>
+          <p id="dailyWordExampleRomaji" class="daily-word-romaji"></p>
+          <p id="dailyWordExampleMeaning" class="daily-word-example-meaning"></p>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="kanaStrokeDialog" class="daily-word-dialog kana-stroke-dialog" aria-labelledby="kanaStrokeTitle">
+      <div class="daily-word-card">
+        <header class="daily-word-header">
+          <div>
+            <p class="daily-word-eyebrow">筆順</p>
+            <h2 id="kanaStrokeTitle"></h2>
+            <p id="kanaStrokeCount" class="daily-word-date"></p>
+          </div>
+          <button id="closeKanaStroke" class="daily-word-close" type="button" aria-label="關閉筆順" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div class="kana-stroke-canvas">
+          <svg id="kanaStrokeSvg" viewBox="0 0 109 109" role="img" aria-labelledby="kanaStrokeTitle"></svg>
+        </div>
+        <div class="kana-stroke-actions">
+          <button id="replayKanaStroke" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+              <path d="M4 4v4.5h4.5" />
+            </svg>
+            重播筆順
+          </button>
+          <button id="playKanaStroke" type="button">
+            <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+              <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+            </svg>
+            再聽一次
+          </button>
+        </div>
+        <p class="kana-stroke-credit">筆順資料：<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0）</p>
+      </div>
+    </dialog>
+
+    <dialog id="announcementDialog"class="announcement-dialog" aria-labelledby="announcementDialogTitle">
+      <form id="announcementForm" class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">大喇叭系統</p>
+            <h2 id="announcementDialogTitle">插播一則公告</h2>
+          </div>
+          <button id="closeAnnouncementDialog" class="daily-word-close" type="button" aria-label="關閉插播視窗" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <label class="announcement-input-label" for="announcementInput">想插播的內容</label>
+        <textarea id="announcementInput" rows="4" required placeholder="輸入一句話……"></textarea>
+        <label class="announcement-save-option">
+          <input id="saveAnnouncement" type="checkbox" />
+          <span>儲存至公告序列</span>
+        </label>
+        <p id="announcementError" class="announcement-error hidden" role="alert"></p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelAnnouncement" class="secondary-button" type="button">取消</button>
+          <button class="announcement-submit" type="submit">送出插播</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="fortuneCollectionDialog" class="daily-word-dialog fortune-collection-dialog" aria-labelledby="fortuneCollectionTitle">
+      <div class="fortune-collection-card">
+        <header class="daily-word-header fortune-collection-header">
+          <div>
+            <p class="daily-word-eyebrow">每日抽籤</p>
+            <h2 id="fortuneCollectionTitle">運勢圖鑑</h2>
+            <p id="fortuneCollectionProgress" class="daily-word-date"></p>
+            <p id="fortuneCollectionStarted" class="daily-word-date fortune-collection-started"></p>
+          </div>
+          <div class="fortune-collection-actions">
+            <button id="resetFortuneCollection" class="fortune-collection-reset" type="button">重置紀錄</button>
+            <button id="closeFortuneCollection" class="daily-word-close" type="button" aria-label="關閉運勢圖鑑" title="關閉">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="fortuneCollectionSections" class="fortune-collection-sections"></div>
+      </div>
+    </dialog>
+
+    <div id="achievementToasts" class="achievement-toasts" popover="manual" aria-live="polite"></div>
+
+    <dialog id="achievementResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="achievementResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">成就</p>
+            <h2 id="achievementResetTitle">確定要重置成就嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有已解鎖的成就，以及成就專用的紀錄（抽籤次數、插播次數、特殊事件等）都會清除，這個動作無法復原。依練習紀錄就能達成的成就會立即重新解鎖；若要完全重來，請先到統計頁清除練習紀錄。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelAchievementReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmAchievementReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="fortuneResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="fortuneResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">運勢圖鑑</p>
+            <h2 id="fortuneResetTitle">確定要重置紀錄嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有已解鎖的詞條都會變回未解鎖，這個動作無法復原。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelFortuneReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmFortuneReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="data/daily-words.js"></script>
+    <script src="data/topics/number-topic.js"></script>
+    <script src="data/topics/minna-lesson-1.js"></script>
+    <script src="data/topics/minna-lesson-2.js"></script>
+    <script src="data/topics/minna-lesson-3.js"></script>
+    <script src="data/topics/minna-lesson-4.js"></script>
+    <script src="data/topics/minna-lesson-5.js"></script>
+    <script src="data/announcement-messages.js"></script>
+    <script src="data/fortune-data.js"></script>
+    <script src="data/achievements.js"></script>
+    <script src="data/kana-strokes.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

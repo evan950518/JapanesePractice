@@ -1,0 +1,130 @@
+/*
+  成就資料
+  ------------------------------------------------------------
+  新增成就：在下方 achievements 陣列加一筆。
+  {
+    id: 'unique-id',          // 不可重複，改了 id 等於新成就（已解鎖的紀錄會對不上）
+    name: '成就名稱',
+    description: '達成條件的說明',
+    category: 'kana',          // 對應下方 categories 的 id
+    icon: 'book',              // 選填，不填就用分類的圖示；可用的圖示名稱見 app.js 的 achievementIcons
+    hidden: true,              // 選填，隱藏成就：解鎖前只顯示「？？？」與提示，並使用特別背卡
+    hint: '提示文字',          // 選填，隱藏成就未解鎖時顯示的提示
+    condition: { value: 'kanaCorrect', target: 50 }   // 數值達到 target 就解鎖（會顯示進度條）
+    // 或 condition: { flag: 'nightOwl' }              // 特定事件發生過就解鎖
+  }
+
+  可用的 value（數值）：
+    練習分頁：kanaSessions 完成回合數、kanaAnswered 作答題數、kanaCorrect 答對題數、
+              voicedAnswered 含濁音／半濁音的題數、yoonAnswered 含拗音的題數
+    全部練習：totalAnswered 作答題數、totalCorrect 答對題數、totalWrong 答錯題數、
+              longestStreak 最長連續答對、perfectSessions 全對回合數（至少 5 題）、
+              activeDays 有練習的天數、longestDayStreak 最長連續練習天數
+    網站：    visitDays 開過網站的天數、longestVisitStreak 最長連續開網站天數、statsViews 查看統計頁次數、
+              achievementsUnlocked 已解鎖的成就數
+    例句：    sentenceReveals 點開隨機例句翻譯的次數、sentenceRefreshes 按「換一句」的次數
+    主題：    topicSessions 完成主題練習回合數、topicsStarted 練過的主題數、
+              allTopicsStarted 每個主題都練過（1）、masteredTopics 熟悉度達 80% 且至少 20 題的主題數
+    抽籤：    fortuneDraws 抽籤次數、maxFortuneDrawsInDay 單日最多抽籤次數、
+              collectionUnlocked 圖鑑解鎖則數、collectionPercent 圖鑑解鎖百分比、
+              completedCollectionSections 圖鑑全解鎖的分類數、maxDrawsWithoutEgg 最長連續沒觸發彩蛋的抽籤次數、
+              louisaDraws 抽中路易莎運的次數、brianEntriesComplete 圖鑑中提到 Brian 的詞條全部解鎖（1）
+    其他：    announcementsInserted 插播次數、audioPlays 播放發音次數
+
+  可用的 flag（事件）：
+    nightOwl 在 23:00～04:00 完成一回練習、earlyBird 在 05:00～07:00 完成一回練習、
+    rapidWrong 一回練習中連續答錯 5 題且每題都在 1 秒內作答、allWrong 一回練習全部答錯（至少 5 題）、
+    sameFortuneCombo 連續兩次抽到相同的三個類別、mysteryDrawn 抽中？？運、toiletDrawn 抽中廁所運、
+    invincibleDrawn 抽中無敵運、chosenOne 三項運勢都是 5 星、hellStart 三項運勢都是 1 星、
+    lightSwitch 10 秒內切換深色模式 10 次、brianFan 插播含有「Brian」的訊息、
+    echo 同一段發音連續播放 10 次、longSession 單次練習超過 30 分鐘、justLooking 進入練習分頁沒作答就離開、
+    krabbyPatty 在凌晨 3 點完成一回練習、indecisive 30 秒內按「換一句」20 次、
+    threeMeals 同一天的早上、下午、晚上都完成過練習
+  新的 value 或 flag 需要在 app.js 補上計算方式（搜尋 computeAchievementValues、setAchievementFlag）。
+*/
+window.achievementData = {
+  categories: [
+    { id: 'kana', name: '假名練習', icon: 'pen' },
+    { id: 'study', name: '學習累積', icon: 'book' },
+    { id: 'accuracy', name: '正確率', icon: 'target' },
+    { id: 'persistence', name: '毅力', icon: 'calendar' },
+    { id: 'topic', name: '主題', icon: 'compass' },
+    { id: 'fortune', name: '運勢', icon: 'dice' },
+    { id: 'collection', name: '抽籤圖鑑', icon: 'collection' },
+    { id: 'sentence', name: '隨機例句', icon: 'message' },
+    { id: 'fun', name: '特別', icon: 'trophy' },
+    { id: 'secret', name: '隱藏成就', icon: 'lock' }
+  ],
+  achievements: [
+    { id: 'kana-first', name: '五十音初學者', description: '完成第一次五十音練習', category: 'kana', condition: { value: 'kanaSessions', target: 1 } },
+    { id: 'kana-correct-50', name: '假名入門', description: '在練習分頁累積答對 50 題', category: 'kana', condition: { value: 'kanaCorrect', target: 50 } },
+    { id: 'kana-correct-300', name: '假名熟手', description: '在練習分頁累積答對 300 題', category: 'kana', condition: { value: 'kanaCorrect', target: 300 } },
+    { id: 'kana-voiced-100', name: '濁音專家', description: '練習 100 題含濁音或半濁音的題目', category: 'kana', condition: { value: 'voicedAnswered', target: 100 } },
+    { id: 'kana-yoon-100', name: '拗音達人', description: '練習 100 題含拗音的題目', category: 'kana', condition: { value: 'yoonAnswered', target: 100 } },
+
+    { id: 'total-100', name: '小試身手', description: '累積作答 100 題', category: 'study', condition: { value: 'totalAnswered', target: 100 } },
+    { id: 'total-1000', name: '千題修行', description: '累積作答 1,000 題', category: 'study', icon: 'mountain', condition: { value: 'totalAnswered', target: 1000 } },
+    { id: 'total-5000', name: '練習狂人', description: '累積作答 5,000 題', category: 'study', icon: 'flame', condition: { value: 'totalAnswered', target: 5000 } },
+    { id: 'correct-1000', name: '千錘百鍊', description: '累積答對 1,000 題', category: 'study', icon: 'mountain', condition: { value: 'totalCorrect', target: 1000 } },
+
+    { id: 'perfect-1', name: '完美主義者', description: '單次練習達成 100% 正確率（至少 5 題）', category: 'accuracy', condition: { value: 'perfectSessions', target: 1 } },
+    { id: 'perfect-10', name: '十全十美', description: '累積 10 次單次練習全對', category: 'accuracy', condition: { value: 'perfectSessions', target: 10 } },
+    { id: 'streak-30', name: '漸入無誤之境', description: '連續答對 30 題', category: 'accuracy', condition: { value: 'longestStreak', target: 30 } },
+    { id: 'streak-100', name: '心無旁騖', description: '連續答對 100 題', category: 'accuracy', condition: { value: 'longestStreak', target: 100 } },
+
+    { id: 'days-7', name: '持之以恆', description: '累積 7 天有練習', category: 'persistence', condition: { value: 'activeDays', target: 7 } },
+    { id: 'day-streak-3', name: '三日不輟', description: '連續 3 天都有練習', category: 'persistence', condition: { value: 'longestDayStreak', target: 3 } },
+    { id: 'day-streak-7', name: '一週不間斷', description: '連續 7 天都有練習', category: 'persistence', icon: 'flame', condition: { value: 'longestDayStreak', target: 7 } },
+
+    { id: 'topic-first', name: '主題探索者', description: '完成第一次主題練習', category: 'topic', condition: { value: 'topicSessions', target: 1 } },
+    { id: 'topic-all', name: '全課巡禮', description: '每個主題都至少練習過一次', category: 'topic', condition: { value: 'allTopicsStarted', target: 1 } },
+    { id: 'topic-master', name: '熟能生巧', description: '任一主題總熟悉度達 80%（至少作答 20 題）', category: 'topic', icon: 'target', condition: { value: 'masteredTopics', target: 1 } },
+
+    { id: 'fortune-first', name: '初次問命', description: '第一次抽取今日運勢', category: 'fortune', condition: { value: 'fortuneDraws', target: 1 } },
+    { id: 'fortune-50', name: '籤筒常客', description: '累積抽籤 50 次', category: 'fortune', condition: { value: 'fortuneDraws', target: 50 } },
+    { id: 'fortune-day-5', name: '再抽一次就好', description: '同一天抽籤 5 次', category: 'fortune', icon: 'repeat', condition: { value: 'maxFortuneDrawsInDay', target: 5 } },
+    { id: 'fortune-mystery', name: '？？？', description: '抽中？？運', category: 'fortune', icon: 'question', condition: { flag: 'mysteryDrawn' } },
+    { id: 'fortune-toilet', name: '廁所的呼喚', description: '抽中廁所運', category: 'fortune', icon: 'droplet', condition: { flag: 'toiletDrawn' } },
+    { id: 'fortune-combo', name: '命運的輪迴', description: '連續兩次抽到完全相同的類別組合', category: 'fortune', icon: 'cycle', condition: { flag: 'sameFortuneCombo' } },
+
+    { id: 'collection-category', name: '不留遺憾', description: '解鎖抽籤圖鑑某一個分類的全部項目', category: 'collection', condition: { value: 'completedCollectionSections', target: 1 } },
+    { id: 'collection-50', name: '收藏家', description: '抽籤圖鑑累積解鎖 50 則', category: 'collection', condition: { value: 'collectionUnlocked', target: 50 } },
+    { id: 'collection-half', name: '圖鑑過半', description: '抽籤圖鑑解鎖一半以上', category: 'collection', condition: { value: 'collectionPercent', target: 50 } },
+
+    { id: 'wrong-100', name: '錯題收藏家', description: '累積答錯 100 題', category: 'fun', icon: 'archive', condition: { value: 'totalWrong', target: 100 } },
+    { id: 'announcer-10', name: '大喇叭台長', description: '在大喇叭系統插播 10 則訊息', category: 'fun', icon: 'megaphone', condition: { value: 'announcementsInserted', target: 10 } },
+    { id: 'night-owl', name: '深夜學者', description: '在晚上 11 點到凌晨 4 點之間完成一次練習', category: 'fun', icon: 'moon', condition: { flag: 'nightOwl' } },
+    { id: 'early-bird', name: '早起的鳥兒', description: '在早上 5 點到 7 點之間完成一次練習', category: 'fun', icon: 'sun', condition: { flag: 'earlyBird' } },
+    { id: 'rapid-wrong', name: '手速比腦速快', description: '在一次練習中連續答錯 5 題，且每題作答時間都少於 1 秒', category: 'fun', icon: 'bolt', condition: { flag: 'rapidWrong' } },
+    { id: 'audio-100', name: '耳朵借我', description: '累積播放發音 100 次', category: 'fun', icon: 'headphones', condition: { value: 'audioPlays', target: 100 } },
+
+    { id: 'secret-light-switch', name: '電燈開關測試員', description: '10 秒內切換深色模式 10 次', category: 'secret', icon: 'bulb', hidden: true, hint: '開開關關，關關開開。', condition: { flag: 'lightSwitch' } },
+    { id: 'secret-brian-blessing', name: 'Brian 的眷顧', description: '抽中無敵運', category: 'secret', icon: 'crown', hidden: true, hint: '傳說中，有人的運勢分數超過了滿分。', condition: { flag: 'invincibleDrawn' } },
+    { id: 'secret-chosen-one', name: '天選之人', description: '三項運勢都抽到 5 星', category: 'secret', icon: 'star', hidden: true, hint: '星星多到數不完的那一天。', condition: { flag: 'chosenOne' } },
+    { id: 'secret-hell-start', name: '地獄開局', description: '三項運勢都抽到 1 星', category: 'secret', icon: 'rain', hidden: true, hint: '星星少到數得完的那一天。', condition: { flag: 'hellStart' } },
+    { id: 'secret-all-wrong', name: '反向滿分', description: '單次練習全部答錯（至少 5 題）', category: 'secret', icon: 'cross', hidden: true, hint: '答錯也是一種天賦。', condition: { flag: 'allWrong' } },
+    { id: 'secret-brian-fan', name: 'Brian 頭號粉絲', description: '插播一則提到 Brian 的訊息', category: 'secret', icon: 'heart', hidden: true, hint: '大喇叭能傳達你的心意。', condition: { flag: 'brianFan' } },
+    { id: 'secret-echo', name: '跟讀狂', description: '同一段發音連續播放 10 次', category: 'secret', icon: 'ear', hidden: true, hint: '很重要的事情，要聽十遍。', condition: { flag: 'echo' } },
+    { id: 'total-10000', name: '萬題之路', description: '累積作答 10,000 題', category: 'study', icon: 'mountain', condition: { value: 'totalAnswered', target: 10000 } },
+    { id: 'days-100', name: '百日修行', description: '累積 100 天有練習', category: 'persistence', icon: 'flame', condition: { value: 'activeDays', target: 100 } },
+    { id: 'visit-streak-30', name: '全勤獎', description: '連續 30 天打開網站', category: 'persistence', icon: 'badge', condition: { value: 'longestVisitStreak', target: 30 } },
+    { id: 'visit-days-100', name: '常駐居民', description: '累積 100 天打開網站', category: 'persistence', icon: 'home', condition: { value: 'visitDays', target: 100 } },
+    { id: 'collection-complete', name: '圖鑑大全', description: '抽籤圖鑑全部解鎖', category: 'collection', icon: 'crown', condition: { value: 'collectionPercent', target: 100 } },
+    { id: 'fortune-unlucky-20', name: '非酋認證', description: '連續 20 次抽籤都沒有觸發任何彩蛋', category: 'fortune', icon: 'rain', condition: { value: 'maxDrawsWithoutEgg', target: 20 } },
+    { id: 'sentence-first', name: '例句初探', description: '第一次點開隨機例句的翻譯', category: 'sentence', condition: { value: 'sentenceReveals', target: 1 } },
+    { id: 'sentence-100', name: '例句愛好者', description: '點開隨機例句的翻譯 100 次', category: 'sentence', condition: { value: 'sentenceReveals', target: 100 } },
+    { id: 'sentence-500', name: '句海遨遊', description: '點開隨機例句的翻譯 500 次', category: 'sentence', icon: 'wave', condition: { value: 'sentenceReveals', target: 500 } },
+    { id: 'sentence-refresh-200', name: '換句話說', description: '按「換一句」200 次', category: 'sentence', icon: 'repeat', condition: { value: 'sentenceRefreshes', target: 200 } },
+    { id: 'achievements-30', name: '成就獵人', description: '解鎖 30 個成就', category: 'fun', icon: 'trophy', condition: { value: 'achievementsUnlocked', target: 30 } },
+    { id: 'stats-views-10', name: '人類觀察實驗', description: '查看統計頁 10 次', category: 'fun', icon: 'chart', condition: { value: 'statsViews', target: 10 } },
+    { id: 'just-looking', name: '我就看看', description: '進入練習頁面後，沒有作答便離開', category: 'fun', icon: 'eye', condition: { flag: 'justLooking' } },
+    { id: 'long-session', name: '再一下就好', description: '單次練習花費超過 30 分鐘', category: 'fun', icon: 'hourglass', condition: { flag: 'longSession' } },
+    { id: 'wrong-404', name: '禁忌的數字', description: '累積答錯 404 次', category: 'fun', icon: 'alert', condition: { value: 'totalWrong', target: 404 } },
+    { id: 'krabby-patty', name: '誰會在凌晨 3 點吃美味蟹堡', description: '在凌晨 3 點完成一次練習', category: 'fun', icon: 'burger', condition: { flag: 'krabbyPatty' } },
+
+    { id: 'secret-louisa', name: '路易莎最高學府', description: '累積抽中路易莎運 10 次', category: 'secret', icon: 'coffee', hidden: true, hint: '咖啡因是你的第二外語。', condition: { value: 'louisaDraws', target: 10 } },
+    { id: 'secret-brian-scholar', name: 'Brian 研究專家', description: '解鎖抽籤圖鑑中所有提到 Brian 的詞條', category: 'secret', icon: 'search', hidden: true, hint: '你好像比他本人還了解他。', condition: { value: 'brianEntriesComplete', target: 1 } },
+    { id: 'secret-indecisive', name: '選擇困難症', description: '30 秒內按「換一句」20 次', category: 'secret', icon: 'shuffle', hidden: true, hint: '下一句，一定會更好。', condition: { flag: 'indecisive' } },
+    { id: 'secret-three-meals', name: '一日三餐', description: '同一天的早上、下午、晚上都完成過練習', category: 'secret', icon: 'bowl', hidden: true, hint: '早餐、午餐、晚餐，學日文也一餐都不能少。', condition: { flag: 'threeMeals' } }
+  ]
+};

@@ -1,0 +1,11 @@
+# 上課講義（版權資料，只留在本機）
+materials/
+
+# 編輯器個人設定
+.vscode/
+
+# 系統暫存檔
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
