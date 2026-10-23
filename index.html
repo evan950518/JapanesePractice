@@ -467,7 +467,7 @@
             <div class="stats-header">
               <div>
                 <h2>使用時間</h2>
-                <p class="stats-description">記錄每天開網站的時間與各分頁的使用比例。只計算網頁在前景的時間，60 秒沒有操作就算閒置。</p>
+                <p class="stats-description">記錄每天開網站的時間與各分頁的使用比例。</p>
               </div>
               <button id="resetUsage" class="clear-statistics-button" type="button">重置使用紀錄</button>
             </div>
@@ -502,6 +502,7 @@
                 <select id="usagePeriod">
                   <option value="7">最近 7 天</option>
                   <option value="30">最近 30 天</option>
+                  <option value="90">最近 90 天</option>
                 </select>
               </label>
             </div>
@@ -509,23 +510,24 @@
             <div class="statistics-stack">
               <section class="statistics-section">
                 <h3>功能比例</h3>
-                <p class="stats-note">各分頁的使用時間；閒置另外計算。</p>
+                <p class="stats-note">各分頁的使用時間；閒置另外計算。只計實際記錄，不含推估。</p>
                 <div id="usageTabStatistics" class="stat-list"></div>
               </section>
               <section class="statistics-section">
                 <h3>時段分布</h3>
-                <p class="stats-note">一天之中，網站開在前景的時間落在哪些時段。</p>
+                <p class="stats-note">一天之中，網站開在前景的時間落在哪些時段。只計實際記錄，不含推估。</p>
                 <div id="usageHourStatistics" class="stat-list"></div>
               </section>
               <section class="statistics-section">
                 <div class="kana-stats-heading">
                   <div>
                     <h3>每日紀錄</h3>
-                    <p class="stats-note">點獎盃或皇冠可以查看當天的成就與無敵運。</p>
+                    <p class="stats-note">上方是每天的使用時間，下方的點是當天首次開啟的時刻；點任一天查看明細。使用時間系統啟用前的日子，依練習紀錄推估（斜線、空心點）。</p>
                   </div>
                   <ul id="usageLegend" class="kana-stats-legend usage-legend" aria-label="顏色說明"></ul>
                 </div>
-                <div id="usageDailyList" class="usage-daily-list"></div>
+                <div id="usageDailyChart" class="usage-chart"></div>
+                <div id="usageDayDetail" class="usage-day-detail" aria-live="polite"></div>
               </section>
             </div>
           </div>

@@ -3817,86 +3817,221 @@ function createUsageBadge(iconName, label) {
   return icon;
 }
 
-function renderUsageDailyList(record, dateKeys) {
-  const container = document.getElementById('usageDailyList');
-  const firstKey = Object.keys(record.days).sort()[0];
-  const keys = firstKey ? dateKeys.filter((key) => key >= firstKey) : [];
-  if (!keys.length) {
+function estimatePracticeDays() {
+  // 使用時間系統啟用前的日子：依每題作答時間推估當天最早活動時刻與練習時長
+  const byDate = {};
+  const attempts = loadPracticeHistory()
+    .filter((attempt) => Number.isFinite(attempt.timestamp))
+    .sort((first, second) => first.timestamp - second.timestamp);
+  let previous = null;
+  attempts.forEach((attempt) => {
+    const date = new Date(attempt.timestamp);
+    const key = getLocalDateKey(date);
+    const day = byDate[key] || (byDate[key] = { firstOpen: date.getHours() * 60 + date.getMinutes(), tabs: {} });
+    const tab = attempt.topic ? 'topics' : 'practice';
+    const gap = previous && getLocalDateKey(new Date(previous)) === key ? (attempt.timestamp - previous) / 1000 : Infinity;
+    // 相鄰兩題間隔 5 分鐘內算連續作答；新的一段先算 10 秒
+    day.tabs[tab] = (day.tabs[tab] || 0) + (gap <= 300 ? gap : 10);
+    previous = attempt.timestamp;
+  });
+  return byDate;
+}
+
+function getUsageHistory(record, dateKeys) {
+  const estimated = estimatePracticeDays();
+  const visits = new Set(loadAchievementCounters().visitDates || []);
+  const unlockTimes = {};
+  Object.values(loadAchievementState().unlocked).forEach((time) => {
+    const date = new Date(time);
+    const key = getLocalDateKey(date);
+    unlockTimes[key] = Math.min(unlockTimes[key] ?? Infinity, date.getHours() * 60 + date.getMinutes());
+  });
+  const firstMeasured = Object.keys(record.days).sort()[0];
+  return dateKeys.map((key) => {
+    const day = record.days[key];
+    if (day) return { key, kind: 'measured', tabs: day.tabs || {}, idle: day.idle || 0, firstOpen: day.firstOpen, crown: Boolean(day.crown) };
+    // 開始記錄之後沒有資料的日子，就是沒開網站，不再推估
+    if (firstMeasured && key >= firstMeasured) return { key, kind: 'none' };
+    if (estimated[key]) {
+      const firstOpen = Math.min(estimated[key].firstOpen, unlockTimes[key] ?? Infinity);
+      return { key, kind: 'estimated', tabs: estimated[key].tabs, idle: 0, firstOpen };
+    }
+    if (visits.has(key)) return { key, kind: 'visit', firstOpen: unlockTimes[key] };
+    return { key, kind: 'none' };
+  });
+}
+
+function getUsageChartScale(maxSeconds) {
+  const steps = [10, 20, 30, 60, 90, 120, 180, 240, 360, 480, 720, 1440];
+  const minutes = steps.find((step) => step * 60 >= maxSeconds) || 1440;
+  return minutes * 60;
+}
+
+function formatUsageAxis(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (!minutes) return '0';
+  if (minutes < 60) return `${minutes}分`;
+  return minutes % 60 ? `${(minutes / 60).toFixed(1)}時` : `${minutes / 60}時`;
+}
+
+function renderUsageDailyChart(record, dateKeys) {
+  const container = document.getElementById('usageDailyChart');
+  const history = getUsageHistory(record, [...dateKeys].reverse());
+  const firstIndex = history.findIndex((day) => day.kind !== 'none');
+  const days = firstIndex === -1 ? [] : history.slice(firstIndex);
+  if (!days.length) {
     const empty = document.createElement('p');
     empty.className = 'stat-empty-message';
     empty.textContent = '尚無使用紀錄。開著網站一陣子後，這裡就會出現紀錄。';
     container.replaceChildren(empty);
+    renderUsageDayDetail(null, {});
     return;
   }
 
   const achievementsByDate = getAchievementsByDate();
+  const totalOf = (day) => Object.values(day.tabs || {}).reduce((sum, seconds) => sum + seconds, 0) + (day.idle || 0);
+  const scale = getUsageChartScale(Math.max(60, ...days.map(totalOf)));
+  if (!days.some((day) => day.key === state.usageOpenDay)) {
+    state.usageOpenDay = [...days].reverse().find((day) => day.kind !== 'none')?.key || null;
+  }
+
+  const axis = document.createElement('div');
+  axis.className = 'usage-chart-axis';
+  axis.setAttribute('aria-hidden', 'true');
+  const barAxis = document.createElement('div');
+  barAxis.className = 'usage-chart-bar-axis';
+  [scale, scale / 2, 0].forEach((seconds) => {
+    const label = document.createElement('span');
+    label.textContent = formatUsageAxis(seconds);
+    barAxis.appendChild(label);
+  });
+  const timeAxis = document.createElement('div');
+  timeAxis.className = 'usage-chart-time-axis';
+  ['0:00', '6:00', '12:00', '18:00', '24:00'].forEach((text) => {
+    const label = document.createElement('span');
+    label.textContent = text;
+    timeAxis.appendChild(label);
+  });
+  axis.append(barAxis, timeAxis);
+
+  const columns = document.createElement('div');
+  columns.className = 'usage-chart-columns';
+  columns.style.setProperty('--usage-days', days.length);
+  const labelEvery = Math.ceil(days.length / 8);
+  const shortDate = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric' });
+  const weekday = new Intl.DateTimeFormat('zh-TW', { weekday: 'short' });
+  const kindLabels = { measured: '', estimated: '（推估）', visit: '（有開網站，無時間資料）', none: '（沒有開網站）' };
+
+  days.forEach((day, index) => {
+    const selected = state.usageOpenDay === day.key;
+    const column = document.createElement('button');
+    column.type = 'button';
+    column.className = `usage-column usage-column-${day.kind}${selected ? ' is-selected' : ''}`;
+    column.dataset.day = day.key;
+    column.setAttribute('aria-pressed', String(selected));
+    const date = new Date(`${day.key}T00:00:00`);
+    const total = totalOf(day);
+    column.setAttribute('aria-label', `${shortDate.format(date)}${kindLabels[day.kind]}${total ? ` ${formatUsageDuration(total)}` : ''}`);
+
+    const badges = document.createElement('span');
+    badges.className = 'usage-column-badges';
+    if (achievementsByDate[day.key]) badges.appendChild(createUsageBadge('trophy', '當天解鎖成就'));
+    if (day.crown) badges.appendChild(createUsageBadge('crown', '當天抽中無敵運'));
+
+    const bar = document.createElement('span');
+    bar.className = 'usage-column-bar';
+    [...usageTabs.map((tab) => ({ id: tab.id, seconds: day.tabs?.[tab.id] || 0 })), { id: 'idle', seconds: day.idle || 0 }]
+      .filter((part) => part.seconds > 0)
+      .forEach((part) => {
+        const segment = document.createElement('span');
+        segment.className = `usage-column-segment usage-color-${part.id}`;
+        segment.style.height = `${(part.seconds / scale) * 100}%`;
+        bar.appendChild(segment);
+      });
+
+    const time = document.createElement('span');
+    time.className = 'usage-column-time';
+    if (Number.isFinite(day.firstOpen)) {
+      const dot = document.createElement('span');
+      dot.className = 'usage-time-dot';
+      dot.style.top = `${(day.firstOpen / 1440) * 100}%`;
+      time.appendChild(dot);
+    }
+
+    const label = document.createElement('span');
+    label.className = 'usage-column-label';
+    if ((days.length - 1 - index) % labelEvery === 0) {
+      label.textContent = days.length <= 7 ? `${shortDate.format(date)}\n${weekday.format(date)}` : shortDate.format(date);
+    }
+    column.append(badges, bar, time, label);
+    columns.appendChild(column);
+  });
+
+  const scroller = document.createElement('div');
+  scroller.className = 'usage-chart-scroller';
+  scroller.appendChild(columns);
+  container.replaceChildren(axis, scroller);
+  scroller.scrollLeft = scroller.scrollWidth;
+  renderUsageDayDetail(days.find((day) => day.key === state.usageOpenDay), achievementsByDate);
+}
+
+function renderUsageDayDetail(day, achievementsByDate) {
+  const detail = document.getElementById('usageDayDetail');
+  detail.classList.toggle('hidden', !day);
+  if (!day) {
+    detail.replaceChildren();
+    return;
+  }
   const dateFormatter = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' });
-  container.replaceChildren(...keys.map((key) => {
-    const day = record.days[key];
-    const total = getUsageTotalSeconds(day);
-    const achievementNames = achievementsByDate[key] || [];
-    const item = document.createElement('article');
-    item.className = 'usage-day';
+  const heading = document.createElement('p');
+  heading.className = 'usage-detail-heading';
+  const date = document.createElement('strong');
+  date.textContent = dateFormatter.format(new Date(`${day.key}T00:00:00`));
+  heading.appendChild(date);
+  if (day.kind === 'estimated' || day.kind === 'visit') {
+    const tag = document.createElement('span');
+    tag.className = 'usage-detail-tag';
+    tag.textContent = day.kind === 'estimated' ? '推估（依練習紀錄）' : '只有開網站紀錄';
+    heading.appendChild(tag);
+  }
 
-    const heading = document.createElement('div');
-    heading.className = 'usage-day-heading';
-    const date = document.createElement('span');
-    date.className = 'usage-day-date';
-    date.textContent = dateFormatter.format(new Date(`${key}T00:00:00`));
-    heading.appendChild(date);
+  const lines = [heading];
+  const addLine = (text, icon) => {
+    const line = document.createElement('p');
+    if (icon) line.appendChild(createUsageBadge(icon, ''));
+    line.append(text);
+    lines.push(line);
+  };
+  const total = Object.values(day.tabs || {}).reduce((sum, seconds) => sum + seconds, 0) + (day.idle || 0);
+  if (day.kind === 'measured') {
+    addLine(`使用 ${formatUsageDuration(total)} · ${formatUsageClock(day.firstOpen)} 首次開啟`);
+  } else if (day.kind === 'estimated') {
+    addLine(`練習約 ${formatUsageDuration(total)} · 最早 ${formatUsageClock(day.firstOpen)} 有紀錄`);
+  } else if (day.kind === 'visit') {
+    addLine(Number.isFinite(day.firstOpen) ? `有開網站 · 最早 ${formatUsageClock(day.firstOpen)} 有紀錄` : '有開網站，但沒有時間資料');
+  } else {
+    addLine('沒有開網站');
+  }
 
-    if (achievementNames.length || day?.crown) {
-      const badges = document.createElement('button');
-      badges.type = 'button';
-      badges.className = 'usage-day-badges';
-      badges.dataset.day = key;
-      const expanded = state.usageOpenDay === key;
-      badges.setAttribute('aria-expanded', String(expanded));
-      badges.setAttribute('aria-label', `查看 ${key} 的${achievementNames.length ? '成就' : ''}${achievementNames.length && day?.crown ? '與' : ''}${day?.crown ? '無敵運' : ''}`);
-      if (achievementNames.length) badges.appendChild(createUsageBadge('trophy', `解鎖 ${achievementNames.length} 個成就`));
-      if (day?.crown) badges.appendChild(createUsageBadge('crown', '抽中無敵運'));
-      heading.appendChild(badges);
-    }
-
-    const value = document.createElement('span');
-    value.className = 'usage-day-value';
-    value.textContent = day ? `${formatUsageDuration(total)} · ${formatUsageClock(day.firstOpen)} 首次開啟` : '沒有開網站';
-    heading.appendChild(value);
-
-    const stack = document.createElement('div');
-    stack.className = 'usage-stack';
-    stack.setAttribute('role', 'img');
-    const parts = [...usageTabs.map((tab) => ({ id: tab.id, label: tab.label, seconds: day?.tabs?.[tab.id] || 0 })),
-      { id: 'idle', label: '閒置', seconds: day?.idle || 0 }].filter((part) => part.seconds > 0);
-    stack.setAttribute('aria-label', parts.length
-      ? parts.map((part) => `${part.label} ${formatUsageDuration(part.seconds)}`).join('、')
-      : '沒有使用紀錄');
+  const parts = [...usageTabs, { id: 'idle', label: '閒置' }]
+    .map((tab) => ({ ...tab, seconds: tab.id === 'idle' ? day.idle || 0 : day.tabs?.[tab.id] || 0 }))
+    .filter((part) => part.seconds > 0);
+  if (parts.length) {
+    const list = document.createElement('ul');
+    list.className = 'usage-detail-parts';
     parts.forEach((part) => {
-      const segment = document.createElement('span');
-      segment.className = `usage-segment usage-color-${part.id}`;
-      segment.style.width = `${(part.seconds / total) * 100}%`;
-      segment.title = `${part.label}：${formatUsageDuration(part.seconds)}`;
-      stack.appendChild(segment);
+      const item = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = `kana-stats-swatch usage-color-${part.id}`;
+      swatch.setAttribute('aria-hidden', 'true');
+      item.append(swatch, `${part.label} ${formatUsageDuration(part.seconds)}`);
+      list.appendChild(item);
     });
-    item.append(heading, stack);
-
-    if (achievementNames.length || day?.crown) {
-      const detail = document.createElement('div');
-      detail.className = `usage-day-detail${state.usageOpenDay === key ? '' : ' hidden'}`;
-      if (achievementNames.length) {
-        const line = document.createElement('p');
-        line.append(createUsageBadge('trophy', '成就'), `解鎖成就：${achievementNames.join('、')}`);
-        detail.appendChild(line);
-      }
-      if (day?.crown) {
-        const line = document.createElement('p');
-        line.append(createUsageBadge('crown', '無敵運'), '抽中無敵運');
-        detail.appendChild(line);
-      }
-      item.appendChild(detail);
-    }
-    return item;
-  }));
+    lines.push(list);
+  }
+  if (achievementsByDate[day.key]) addLine(`解鎖成就：${achievementsByDate[day.key].join('、')}`, 'trophy');
+  if (day.crown) addLine('抽中無敵運', 'crown');
+  detail.replaceChildren(...lines);
 }
 
 function renderUsageStatistics() {
@@ -3912,7 +4047,7 @@ function renderUsageStatistics() {
   document.getElementById('resetUsage').disabled = !Object.keys(record.days).length;
 
   const legend = document.getElementById('usageLegend');
-  legend.replaceChildren(...[...usageTabs, { id: 'idle', label: '閒置' }].map((tab) => {
+  legend.replaceChildren(...[...usageTabs, { id: 'idle', label: '閒置' }, { id: 'estimated', label: '推估' }].map((tab) => {
     const item = document.createElement('li');
     const swatch = document.createElement('span');
     swatch.className = `kana-stats-swatch usage-color-${tab.id}`;
@@ -3941,7 +4076,7 @@ function renderUsageStatistics() {
   }));
   renderUsageBars(document.getElementById('usageHourStatistics'), periodTotal ? hourRows : [], emptyMessage);
 
-  renderUsageDailyList(record, dateKeys);
+  renderUsageDailyChart(record, dateKeys);
 }
 
 function showStatsSubtab(name) {
@@ -3988,10 +4123,10 @@ function setupUsageTracking() {
     button.addEventListener('click', () => showStatsSubtab(button.dataset.subtab));
   });
   document.getElementById('usagePeriod').addEventListener('change', renderUsageStatistics);
-  document.getElementById('usageDailyList').addEventListener('click', (event) => {
-    const button = event.target.closest('.usage-day-badges');
-    if (!button) return;
-    state.usageOpenDay = state.usageOpenDay === button.dataset.day ? null : button.dataset.day;
+  document.getElementById('usageDailyChart').addEventListener('click', (event) => {
+    const column = event.target.closest('.usage-column');
+    if (!column) return;
+    state.usageOpenDay = column.dataset.day;
     renderUsageStatistics();
   });
 
