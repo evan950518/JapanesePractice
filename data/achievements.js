@@ -30,6 +30,8 @@
               completedCollectionSections 圖鑑全解鎖的分類數、maxDrawsWithoutEgg 最長連續沒觸發彩蛋的抽籤次數、
               louisaDraws 抽中路易莎運的次數、brianEntriesComplete 圖鑑中提到 Brian 的詞條全部解鎖（1）
     其他：    announcementsInserted 插播次數、audioPlays 播放發音次數
+    使用時間：usageHours 累積使用小時數、maxDailyUsageMinutes 單日最長使用分鐘數、
+              maxDailyIdleMinutes 單日最長閒置分鐘數、idleDominantDays 閒置至少 10 分鐘且多於使用時間的天數
 
   可用的 flag（事件）：
     nightOwl 在 23:00～04:00 完成一回練習、earlyBird 在 05:00～07:00 完成一回練習、
@@ -48,6 +50,7 @@ window.achievementData = {
     { id: 'study', name: '學習累積', icon: 'book' },
     { id: 'accuracy', name: '正確率', icon: 'target' },
     { id: 'persistence', name: '毅力', icon: 'calendar' },
+    { id: 'usage', name: '使用時間', icon: 'clock' },
     { id: 'topic', name: '主題', icon: 'compass' },
     { id: 'fortune', name: '運勢', icon: 'dice' },
     { id: 'collection', name: '抽籤圖鑑', icon: 'collection' },
@@ -125,6 +128,12 @@ window.achievementData = {
     { id: 'secret-louisa', name: '路易莎最高學府', description: '累積抽中路易莎運 10 次', category: 'secret', icon: 'coffee', hidden: true, hint: '咖啡因是你的第二外語。', condition: { value: 'louisaDraws', target: 10 } },
     { id: 'secret-brian-scholar', name: 'Brian 研究專家', description: '解鎖抽籤圖鑑中所有提到 Brian 的詞條', category: 'secret', icon: 'search', hidden: true, hint: '你好像比他本人還了解他。', condition: { value: 'brianEntriesComplete', target: 1 } },
     { id: 'secret-indecisive', name: '選擇困難症', description: '30 秒內按「換一句」20 次', category: 'secret', icon: 'shuffle', hidden: true, hint: '下一句，一定會更好。', condition: { flag: 'indecisive' } },
-    { id: 'secret-three-meals', name: '一日三餐', description: '同一天的早上、下午、晚上都完成過練習', category: 'secret', icon: 'bowl', hidden: true, hint: '早餐、午餐、晚餐，學日文也一餐都不能少。', condition: { flag: 'threeMeals' } }
+    { id: 'secret-three-meals', name: '一日三餐', description: '同一天的早上、下午、晚上都完成過練習', category: 'secret', icon: 'bowl', hidden: true, hint: '早餐、午餐、晚餐，學日文也一餐都不能少。', condition: { flag: 'threeMeals' } },
+
+    { id: 'usage-hours-10', name: '十小時的緣分', description: '累積使用網站 10 小時', category: 'usage', condition: { value: 'usageHours', target: 10 } },
+    { id: 'usage-hours-100', name: '百小時的羈絆', description: '累積使用網站 100 小時', category: 'usage', icon: 'hourglass', condition: { value: 'usageHours', target: 100 } },
+    { id: 'usage-day-120', name: '今天就住這了', description: '單日使用網站 2 小時', category: 'usage', icon: 'home', condition: { value: 'maxDailyUsageMinutes', target: 120 } },
+    { id: 'usage-idle-30', name: '眼神跟著跑馬燈滑過', description: '單日閒置累積 30 分鐘', category: 'usage', icon: 'eye', condition: { value: 'maxDailyIdleMinutes', target: 30 } },
+    { id: 'secret-idle-dominant', name: '人在心不在', description: '某一天的閒置時間比實際使用還長（閒置至少 10 分鐘）', category: 'secret', icon: 'cloud', hidden: true, hint: '畫面一直亮著，你卻不在那裡。', condition: { value: 'idleDominantDays', target: 1 } }
   ]
 };

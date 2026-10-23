@@ -21,6 +21,14 @@
   --hover-shadow: 0 8px 18px rgba(47, 111, 237, 0.12);
   --selected-shadow: 0 5px 14px rgba(47, 111, 237, 0.2);
   --focus-ring: rgba(47, 111, 237, 0.3);
+  --usage-chart: #2f6fed;
+  --usage-practice: #2ca26b;
+  --usage-topics: #e09a2b;
+  --usage-stats: #8a63d2;
+  --usage-other: #d97883;
+  --usage-idle: #b4bfcc;
+  --usage-trophy: #d79a1e;
+  --usage-crown: #a3324a;
 }
 
 :root[data-theme="dark"] {
@@ -47,6 +55,14 @@
   --hover-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
   --selected-shadow: 0 5px 14px rgba(55, 126, 105, 0.25);
   --focus-ring: rgba(113, 195, 164, 0.36);
+  --usage-chart: #6b9bf0;
+  --usage-practice: #6acb98;
+  --usage-topics: #e9bd67;
+  --usage-stats: #ac90e3;
+  --usage-other: #e597a0;
+  --usage-idle: #64736e;
+  --usage-trophy: #e9bd67;
+  --usage-crown: #e0899b;
 }
 
 * {
@@ -3274,5 +3290,171 @@ body,
 
   .prompt-row {
     align-items: flex-start;
+  }
+}
+
+/* 使用時間 */
+.usage-color-chart { background: var(--usage-chart); }
+.usage-color-practice { background: var(--usage-practice); }
+.usage-color-topics { background: var(--usage-topics); }
+.usage-color-stats { background: var(--usage-stats); }
+.usage-color-other { background: var(--usage-other); }
+.usage-color-idle { background: var(--usage-idle); }
+
+.usage-comment {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  background: var(--card-bg);
+}
+
+.usage-comment-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.usage-comment-label span {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.usage-comment-text {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+#resetUsage {
+  flex: none;
+  white-space: nowrap;
+}
+
+.usage-overview {
+  flex-wrap: wrap;
+  gap: 18px 48px;
+}
+
+.usage-controls {
+  margin-bottom: 0;
+}
+
+.usage-legend .kana-stats-swatch {
+  border: 0;
+}
+
+.usage-daily-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.usage-day-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.usage-day-date {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-day-value {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-day-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card-bg);
+  cursor: pointer;
+}
+
+.usage-day-badges[aria-expanded="true"] {
+  border-color: var(--primary);
+}
+
+.usage-day-badges:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.usage-badge-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.usage-badge-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.usage-badge-trophy { color: var(--usage-trophy); }
+.usage-badge-crown { color: var(--usage-crown); }
+
+.usage-stack {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--card-bg);
+}
+
+.usage-segment {
+  height: 100%;
+  min-width: 2px;
+}
+
+.usage-day-detail {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.usage-day-detail p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.usage-day-detail .usage-badge-icon {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .usage-overview {
+    gap: 14px 28px;
+  }
+
+  .usage-day-value {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }

@@ -375,7 +375,11 @@
         </section>
 
         <section id="stats" class="tab-panel">
-          <div class="stats-panel">
+          <div class="other-subtabs" role="tablist" aria-label="統計類別">
+            <button id="statsTabPractice" class="other-subtab stats-subtab active" type="button" role="tab" aria-selected="true" aria-controls="statsPracticePanel" data-subtab="practice">練習統計</button>
+            <button id="statsTabUsage" class="other-subtab stats-subtab" type="button" role="tab" aria-selected="false" aria-controls="statsUsagePanel" data-subtab="usage">使用時間</button>
+          </div>
+          <div id="statsPracticePanel" class="stats-panel" role="tabpanel" aria-labelledby="statsTabPractice">
             <div class="stats-header">
               <div>
                 <h2>練習統計</h2>
@@ -457,6 +461,73 @@
               </div>
             </div>
 
+          </div>
+
+          <div id="statsUsagePanel" class="stats-panel usage-panel hidden" role="tabpanel" aria-labelledby="statsTabUsage">
+            <div class="stats-header">
+              <div>
+                <h2>使用時間</h2>
+                <p class="stats-description">記錄每天開網站的時間與各分頁的使用比例。只計算網頁在前景的時間，60 秒沒有操作就算閒置。</p>
+              </div>
+              <button id="resetUsage" class="clear-statistics-button" type="button">重置使用紀錄</button>
+            </div>
+
+            <section class="usage-comment" aria-label="觀察筆記">
+              <p class="usage-comment-label">觀察筆記<span>每天 10:00、22:00 更新</span></p>
+              <p id="usageComment" class="usage-comment-text"></p>
+            </section>
+
+            <div class="stats-overview usage-overview">
+              <div class="stats-overview-item">
+                <span>今日使用</span>
+                <strong id="usageToday">0 分鐘</strong>
+              </div>
+              <div class="stats-overview-item">
+                <span>今日首次開啟</span>
+                <strong id="usageFirstOpen">—</strong>
+              </div>
+              <div class="stats-overview-item">
+                <span>今日閒置比例</span>
+                <strong id="usageIdleRatio">—</strong>
+              </div>
+              <div class="stats-overview-item">
+                <span>累積使用</span>
+                <strong id="usageTotal">0 分鐘</strong>
+              </div>
+            </div>
+
+            <div class="stats-controls usage-controls">
+              <label>
+                紀錄期間
+                <select id="usagePeriod">
+                  <option value="7">最近 7 天</option>
+                  <option value="30">最近 30 天</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="statistics-stack">
+              <section class="statistics-section">
+                <h3>功能比例</h3>
+                <p class="stats-note">各分頁的使用時間；閒置另外計算。</p>
+                <div id="usageTabStatistics" class="stat-list"></div>
+              </section>
+              <section class="statistics-section">
+                <h3>時段分布</h3>
+                <p class="stats-note">一天之中，網站開在前景的時間落在哪些時段。</p>
+                <div id="usageHourStatistics" class="stat-list"></div>
+              </section>
+              <section class="statistics-section">
+                <div class="kana-stats-heading">
+                  <div>
+                    <h3>每日紀錄</h3>
+                    <p class="stats-note">點獎盃或皇冠可以查看當天的成就與無敵運。</p>
+                  </div>
+                  <ul id="usageLegend" class="kana-stats-legend usage-legend" aria-label="顏色說明"></ul>
+                </div>
+                <div id="usageDailyList" class="usage-daily-list"></div>
+              </section>
+            </div>
           </div>
         </section>
 
@@ -657,6 +728,22 @@
 
     <div id="achievementToasts" class="achievement-toasts" popover="manual" aria-live="polite"></div>
 
+    <dialog id="usageResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="usageResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">使用時間</p>
+            <h2 id="usageResetTitle">確定要重置使用紀錄嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">每天的使用時間、各分頁比例、時段分布與皇冠（無敵運）紀錄都會清除，這個動作無法復原。練習紀錄與成就不受影響。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelUsageReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmUsageReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog id="achievementResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="achievementResetTitle">
       <div class="announcement-form">
         <header class="announcement-dialog-header">
@@ -699,6 +786,7 @@
     <script src="data/announcement-messages.js"></script>
     <script src="data/fortune-data.js"></script>
     <script src="data/achievements.js"></script>
+    <script src="data/usage-comments.js"></script>
     <script src="data/kana-strokes.js"></script>
     <script src="app.js"></script>
   </body>

@@ -386,6 +386,8 @@ const kanaSymbolsByLength = [...new Set(allKana.map((item) => item.kana))]
 const state = {
   currentTab: 'chart',
   otherSubtab: 'fortune',
+  statsSubtab: 'practice',
+  usageOpenDay: null,
   questionIndex: 0,
   currentQuestion: null,
   questionPool: [],
@@ -2486,7 +2488,10 @@ function setupTabs() {
       document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.toggle('active', panel.id === target);
       });
-      if (target === 'stats') renderStatistics();
+      if (target === 'stats') {
+        if (state.statsSubtab === 'usage') renderUsageStatistics();
+        else renderStatistics();
+      }
     });
   });
 }
@@ -2793,7 +2798,9 @@ const achievementIcons = {
   search: '<circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" />',
   shuffle: '<path d="M3 7h4l10 10h4M3 17h4l3-3m4-4 3-3h4" /><path d="m18 4 3 3-3 3M18 14l3 3-3 3" />',
   bowl: '<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z" /><path d="M9 4.5c-.6.9-.6 2 0 3m3-3c-.6.9-.6 2 0 3m3-3c-.6.9-.6 2 0 3" />',
-  message: '<path d="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5Z" /><path d="M7.5 9.5h9m-9 3h6" />'
+  message: '<path d="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5Z" /><path d="M7.5 9.5h9m-9 3h6" />',
+  clock: '<circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />',
+  cloud: '<path d="M7 18a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 11 3.5 3.5 0 0 1 17.5 18H7Z" />'
 };
 
 const achievementStateKey = 'kana-achievements-v1';
@@ -2940,6 +2947,7 @@ function computeAchievementValues() {
     sentenceReveals: counters.sentenceReveals || 0,
     sentenceRefreshes: counters.sentenceRefreshes || 0,
     achievementsUnlocked: Object.keys(loadAchievementState().unlocked).length,
+    ...getUsageAchievementValues(),
     flags: counters.flags
   };
 }
@@ -3152,6 +3160,7 @@ function recordFortuneDrawForAchievements({ categoryIds, hasBonus, starsList }) 
     if (starsList.every((stars) => stars === 1)) counters.flags.hellStart = true;
     counters.maxFortuneDrawsInDayRecord = Math.max(counters.maxFortuneDrawsInDayRecord || 0, counters.fortuneDrawsByDate[today]);
   });
+  if (hasBonus) markUsageCrown();
   checkAchievements();
 }
 
@@ -3290,7 +3299,7 @@ function updateAchievementReminders() {
 function showOtherSubtab(name) {
   if (state.otherSubtab === 'achievements' && name !== 'achievements') clearUnseenAchievements();
   state.otherSubtab = name;
-  document.querySelectorAll('.other-subtab').forEach((button) => {
+  document.querySelectorAll('#other .other-subtab').forEach((button) => {
     const active = button.dataset.subtab === name;
     button.classList.toggle('active', active);
     button.setAttribute('aria-selected', String(active));
@@ -3301,7 +3310,7 @@ function showOtherSubtab(name) {
 }
 
 function setupAchievements() {
-  document.querySelectorAll('.other-subtab').forEach((button) => {
+  document.querySelectorAll('#other .other-subtab').forEach((button) => {
     button.addEventListener('click', () => showOtherSubtab(button.dataset.subtab));
   });
 
@@ -3542,6 +3551,467 @@ function setupStatisticsControls() {
   document.getElementById('clearStatistics').addEventListener('click', clearPracticeHistory);
 }
 
+const usageRecordKey = 'kana-usage-v1';
+const usageCommentKey = 'kana-usage-comment-v1';
+const usageLockKey = 'kana-usage-lock-v1';
+const usageTickMs = 5000;
+const usageIdleMs = 60000;
+const usageTabs = [
+  { id: 'chart', label: '五十音表' },
+  { id: 'practice', label: '練習' },
+  { id: 'topics', label: '主題' },
+  { id: 'stats', label: '統計' },
+  { id: 'other', label: '其他' }
+];
+const usageHourBands = [
+  { label: '深夜 0–4 點', start: 0 },
+  { label: '清晨 4–8 點', start: 4 },
+  { label: '上午 8–12 點', start: 8 },
+  { label: '下午 12–16 點', start: 12 },
+  { label: '傍晚 16–20 點', start: 16 },
+  { label: '晚上 20–24 點', start: 20 }
+];
+const usageTracker = {
+  id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  lastTick: Date.now(),
+  lastActivity: Date.now(),
+  lastRefresh: 0
+};
+
+function loadUsageRecord() {
+  const record = loadJsonObject(usageRecordKey) || {};
+  record.days = record.days && typeof record.days === 'object' ? record.days : {};
+  return record;
+}
+
+function getUsageDay(record, dateKey) {
+  const day = record.days[dateKey] || {};
+  day.tabs = day.tabs && typeof day.tabs === 'object' ? day.tabs : {};
+  day.idle = day.idle || 0;
+  day.hours = Array.isArray(day.hours) && day.hours.length === 24 ? day.hours : Array(24).fill(0);
+  record.days[dateKey] = day;
+  return day;
+}
+
+function getUsageActiveSeconds(day) {
+  return Object.values(day?.tabs || {}).reduce((total, seconds) => total + seconds, 0);
+}
+
+function getUsageTotalSeconds(day) {
+  return getUsageActiveSeconds(day) + (day?.idle || 0);
+}
+
+function addUsageSeconds(value, seconds) {
+  return Math.round(((value || 0) + seconds) * 10) / 10;
+}
+
+function claimUsageLock(now) {
+  try {
+    const lock = JSON.parse(localStorage.getItem(usageLockKey) || 'null');
+    if (lock && lock.id !== usageTracker.id && now - lock.at < usageTickMs * 2.5) return false;
+    localStorage.setItem(usageLockKey, JSON.stringify({ id: usageTracker.id, at: now }));
+  } catch {}
+  return true;
+}
+
+function releaseUsageLock() {
+  try {
+    const lock = JSON.parse(localStorage.getItem(usageLockKey) || 'null');
+    if (lock?.id === usageTracker.id) localStorage.removeItem(usageLockKey);
+  } catch {}
+}
+
+function recordUsageTick() {
+  const now = Date.now();
+  const elapsed = now - usageTracker.lastTick;
+  usageTracker.lastTick = now;
+  // 網頁在背景、電腦睡眠醒來（間隔過長）時都不計時
+  if (document.hidden || elapsed <= 0 || elapsed > usageTickMs * 3) return;
+  if (!claimUsageLock(now)) return;
+
+  const date = new Date(now);
+  const seconds = elapsed / 1000;
+  const record = loadUsageRecord();
+  const day = getUsageDay(record, getLocalDateKey(date));
+  if (day.firstOpen == null) day.firstOpen = date.getHours() * 60 + date.getMinutes();
+  if (now - usageTracker.lastActivity >= usageIdleMs) {
+    day.idle = addUsageSeconds(day.idle, seconds);
+  } else {
+    day.tabs[state.currentTab] = addUsageSeconds(day.tabs[state.currentTab], seconds);
+  }
+  day.hours[date.getHours()] = addUsageSeconds(day.hours[date.getHours()], seconds);
+  saveJsonObject(usageRecordKey, record);
+
+  if (now - usageTracker.lastRefresh >= 60000) {
+    usageTracker.lastRefresh = now;
+    checkAchievements();
+    if (state.currentTab === 'stats' && state.statsSubtab === 'usage') renderUsageStatistics();
+  }
+}
+
+function markUsageCrown() {
+  const record = loadUsageRecord();
+  getUsageDay(record, getLocalDateKey(new Date())).crown = true;
+  saveJsonObject(usageRecordKey, record);
+}
+
+function getUsageAchievementValues() {
+  const days = Object.values(loadUsageRecord().days);
+  const totalSeconds = days.reduce((total, day) => total + getUsageTotalSeconds(day), 0);
+  return {
+    usageHours: Math.floor(totalSeconds / 3600),
+    maxDailyUsageMinutes: Math.floor(Math.max(0, ...days.map(getUsageTotalSeconds)) / 60),
+    maxDailyIdleMinutes: Math.floor(Math.max(0, ...days.map((day) => day.idle || 0)) / 60),
+    idleDominantDays: days.filter((day) => (day.idle || 0) >= 600 && day.idle > getUsageActiveSeconds(day)).length
+  };
+}
+
+function getRecentDateKeys(count) {
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - index);
+    return getLocalDateKey(date);
+  });
+}
+
+function formatUsageDuration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return seconds >= 1 ? '不到 1 分鐘' : '0 分鐘';
+  if (minutes < 60) return `${minutes} 分鐘`;
+  const hours = Math.floor(minutes / 60);
+  return minutes % 60 ? `${hours} 小時 ${minutes % 60} 分` : `${hours} 小時`;
+}
+
+function formatUsageClock(minutesOfDay) {
+  if (minutesOfDay == null) return '—';
+  return `${String(Math.floor(minutesOfDay / 60)).padStart(2, '0')}:${String(minutesOfDay % 60).padStart(2, '0')}`;
+}
+
+function getCurrentVisitStreak(record) {
+  const visits = new Set([...(loadAchievementCounters().visitDates || []), ...Object.keys(record.days)]);
+  let streak = 0;
+  const date = new Date();
+  while (visits.has(getLocalDateKey(date))) {
+    streak += 1;
+    date.setDate(date.getDate() - 1);
+  }
+  return streak;
+}
+
+function pickUsageComment(record) {
+  const data = window.usageComments || {};
+  const groups = data.groups || {};
+  const limits = data.thresholds || {};
+  const pickRandom = (items) => items[Math.floor(Math.random() * items.length)];
+  const firstKey = Object.keys(record.days).sort()[0];
+  const recentKeys = getRecentDateKeys(7).filter((key) => firstKey && key >= firstKey);
+  const dayCount = Math.max(1, recentKeys.length);
+
+  let active = 0;
+  let idle = 0;
+  let lateNight = 0;
+  const tabSeconds = {};
+  recentKeys.forEach((key) => {
+    const day = record.days[key];
+    if (!day) return;
+    active += getUsageActiveSeconds(day);
+    idle += day.idle || 0;
+    lateNight += (day.hours || []).slice(0, 4).reduce((total, seconds) => total + seconds, 0);
+    Object.entries(day.tabs || {}).forEach(([tab, seconds]) => {
+      tabSeconds[tab] = (tabSeconds[tab] || 0) + seconds;
+    });
+  });
+  const total = active + idle;
+  const averageMinutes = total / 60 / dayCount;
+
+  const matched = [];
+  if (averageMinutes < (limits.lowDailyMinutes ?? 5)) matched.push(groups.low);
+  if (averageMinutes >= (limits.highDailyMinutes ?? 60)) matched.push(groups.high);
+  if (total / 60 >= (limits.minMinutesForRatio ?? 3)) {
+    if (idle / total >= (limits.idleRatio ?? 0.4)) matched.push(groups.idle);
+    if (lateNight / total >= (limits.lateNightRatio ?? 0.3)) matched.push(groups.lateNight);
+    const favorite = usageTabs.find((tab) => active && (tabSeconds[tab.id] || 0) / active >= (limits.favoriteTabRatio ?? 0.5));
+    if (favorite) matched.push(groups.favorite?.[favorite.id]);
+  }
+  if (getCurrentVisitStreak(record) >= (limits.visitStreakDays ?? 5)) matched.push(groups.streak);
+
+  const candidates = matched.filter((list) => Array.isArray(list) && list.length);
+  const list = candidates.length ? pickRandom(candidates) : groups.normal;
+  return Array.isArray(list) && list.length ? pickRandom(list) : '';
+}
+
+function getUsageComment(record) {
+  // 每天 10:00 與 22:00 換一則；0–10 點仍沿用前一天 22:00 那則
+  const now = new Date();
+  let slot;
+  if (now.getHours() >= 22) {
+    slot = `${getLocalDateKey(now)}-night`;
+  } else if (now.getHours() >= 10) {
+    slot = `${getLocalDateKey(now)}-day`;
+  } else {
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    slot = `${getLocalDateKey(yesterday)}-night`;
+  }
+  const stored = loadJsonObject(usageCommentKey);
+  if (stored?.slot === slot && typeof stored.text === 'string' && stored.text) return stored.text;
+  const text = pickUsageComment(record);
+  saveJsonObject(usageCommentKey, { slot, text });
+  return text;
+}
+
+function renderUsageBars(container, rows, emptyMessage) {
+  container.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'stat-empty-message';
+    empty.textContent = emptyMessage;
+    container.appendChild(empty);
+    return;
+  }
+  rows.forEach(({ label, seconds, total, color }) => {
+    const percent = total ? Math.round((seconds / total) * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    const heading = document.createElement('div');
+    heading.className = 'stat-row-heading';
+    const name = document.createElement('span');
+    name.className = 'stat-row-label';
+    name.textContent = label;
+    const value = document.createElement('span');
+    value.className = 'stat-row-value';
+    value.textContent = `${formatUsageDuration(seconds)} · ${percent}%`;
+    heading.append(name, value);
+    const track = document.createElement('div');
+    track.className = 'stat-track';
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', `${label}所佔比例`);
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', String(percent));
+    const fill = document.createElement('span');
+    fill.className = `stat-fill${color ? ` usage-color-${color}` : ''}`;
+    fill.style.width = `${total ? (seconds / total) * 100 : 0}%`;
+    track.appendChild(fill);
+    row.append(heading, track);
+    container.appendChild(row);
+  });
+}
+
+function getAchievementsByDate() {
+  const unlocked = loadAchievementState().unlocked;
+  const achievements = window.achievementData?.achievements || [];
+  const byDate = {};
+  achievements.forEach((achievement) => {
+    if (!unlocked[achievement.id]) return;
+    const key = getLocalDateKey(new Date(unlocked[achievement.id]));
+    (byDate[key] = byDate[key] || []).push(achievement.name);
+  });
+  return byDate;
+}
+
+function createUsageBadge(iconName, label) {
+  const icon = createAchievementIconElement(iconName);
+  icon.classList.add('usage-badge-icon', `usage-badge-${iconName}`);
+  icon.title = label;
+  return icon;
+}
+
+function renderUsageDailyList(record, dateKeys) {
+  const container = document.getElementById('usageDailyList');
+  const firstKey = Object.keys(record.days).sort()[0];
+  const keys = firstKey ? dateKeys.filter((key) => key >= firstKey) : [];
+  if (!keys.length) {
+    const empty = document.createElement('p');
+    empty.className = 'stat-empty-message';
+    empty.textContent = '尚無使用紀錄。開著網站一陣子後，這裡就會出現紀錄。';
+    container.replaceChildren(empty);
+    return;
+  }
+
+  const achievementsByDate = getAchievementsByDate();
+  const dateFormatter = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' });
+  container.replaceChildren(...keys.map((key) => {
+    const day = record.days[key];
+    const total = getUsageTotalSeconds(day);
+    const achievementNames = achievementsByDate[key] || [];
+    const item = document.createElement('article');
+    item.className = 'usage-day';
+
+    const heading = document.createElement('div');
+    heading.className = 'usage-day-heading';
+    const date = document.createElement('span');
+    date.className = 'usage-day-date';
+    date.textContent = dateFormatter.format(new Date(`${key}T00:00:00`));
+    heading.appendChild(date);
+
+    if (achievementNames.length || day?.crown) {
+      const badges = document.createElement('button');
+      badges.type = 'button';
+      badges.className = 'usage-day-badges';
+      badges.dataset.day = key;
+      const expanded = state.usageOpenDay === key;
+      badges.setAttribute('aria-expanded', String(expanded));
+      badges.setAttribute('aria-label', `查看 ${key} 的${achievementNames.length ? '成就' : ''}${achievementNames.length && day?.crown ? '與' : ''}${day?.crown ? '無敵運' : ''}`);
+      if (achievementNames.length) badges.appendChild(createUsageBadge('trophy', `解鎖 ${achievementNames.length} 個成就`));
+      if (day?.crown) badges.appendChild(createUsageBadge('crown', '抽中無敵運'));
+      heading.appendChild(badges);
+    }
+
+    const value = document.createElement('span');
+    value.className = 'usage-day-value';
+    value.textContent = day ? `${formatUsageDuration(total)} · ${formatUsageClock(day.firstOpen)} 首次開啟` : '沒有開網站';
+    heading.appendChild(value);
+
+    const stack = document.createElement('div');
+    stack.className = 'usage-stack';
+    stack.setAttribute('role', 'img');
+    const parts = [...usageTabs.map((tab) => ({ id: tab.id, label: tab.label, seconds: day?.tabs?.[tab.id] || 0 })),
+      { id: 'idle', label: '閒置', seconds: day?.idle || 0 }].filter((part) => part.seconds > 0);
+    stack.setAttribute('aria-label', parts.length
+      ? parts.map((part) => `${part.label} ${formatUsageDuration(part.seconds)}`).join('、')
+      : '沒有使用紀錄');
+    parts.forEach((part) => {
+      const segment = document.createElement('span');
+      segment.className = `usage-segment usage-color-${part.id}`;
+      segment.style.width = `${(part.seconds / total) * 100}%`;
+      segment.title = `${part.label}：${formatUsageDuration(part.seconds)}`;
+      stack.appendChild(segment);
+    });
+    item.append(heading, stack);
+
+    if (achievementNames.length || day?.crown) {
+      const detail = document.createElement('div');
+      detail.className = `usage-day-detail${state.usageOpenDay === key ? '' : ' hidden'}`;
+      if (achievementNames.length) {
+        const line = document.createElement('p');
+        line.append(createUsageBadge('trophy', '成就'), `解鎖成就：${achievementNames.join('、')}`);
+        detail.appendChild(line);
+      }
+      if (day?.crown) {
+        const line = document.createElement('p');
+        line.append(createUsageBadge('crown', '無敵運'), '抽中無敵運');
+        detail.appendChild(line);
+      }
+      item.appendChild(detail);
+    }
+    return item;
+  }));
+}
+
+function renderUsageStatistics() {
+  const record = loadUsageRecord();
+  const today = record.days[getLocalDateKey(new Date())];
+  const todayTotal = getUsageTotalSeconds(today);
+  const allTotal = Object.values(record.days).reduce((total, day) => total + getUsageTotalSeconds(day), 0);
+  document.getElementById('usageComment').textContent = getUsageComment(record);
+  document.getElementById('usageToday').textContent = formatUsageDuration(todayTotal);
+  document.getElementById('usageFirstOpen').textContent = formatUsageClock(today?.firstOpen);
+  document.getElementById('usageIdleRatio').textContent = todayTotal ? `${Math.round(((today.idle || 0) / todayTotal) * 100)}%` : '—';
+  document.getElementById('usageTotal').textContent = formatUsageDuration(allTotal);
+  document.getElementById('resetUsage').disabled = !Object.keys(record.days).length;
+
+  const legend = document.getElementById('usageLegend');
+  legend.replaceChildren(...[...usageTabs, { id: 'idle', label: '閒置' }].map((tab) => {
+    const item = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = `kana-stats-swatch usage-color-${tab.id}`;
+    swatch.setAttribute('aria-hidden', 'true');
+    item.append(swatch, tab.label);
+    return item;
+  }));
+
+  const dateKeys = getRecentDateKeys(Number(document.getElementById('usagePeriod').value) || 7);
+  const periodDays = dateKeys.map((key) => record.days[key]).filter(Boolean);
+  const periodTotal = periodDays.reduce((total, day) => total + getUsageTotalSeconds(day), 0);
+  const emptyMessage = '這段期間還沒有使用紀錄。';
+
+  const tabRows = [...usageTabs, { id: 'idle', label: '閒置' }].map((tab) => ({
+    label: tab.label,
+    color: tab.id,
+    total: periodTotal,
+    seconds: periodDays.reduce((total, day) => total + (tab.id === 'idle' ? day.idle || 0 : day.tabs?.[tab.id] || 0), 0)
+  }));
+  renderUsageBars(document.getElementById('usageTabStatistics'), periodTotal ? tabRows : [], emptyMessage);
+
+  const hourRows = usageHourBands.map((band) => ({
+    label: band.label,
+    total: periodTotal,
+    seconds: periodDays.reduce((total, day) => total + (day.hours || []).slice(band.start, band.start + 4).reduce((sum, seconds) => sum + seconds, 0), 0)
+  }));
+  renderUsageBars(document.getElementById('usageHourStatistics'), periodTotal ? hourRows : [], emptyMessage);
+
+  renderUsageDailyList(record, dateKeys);
+}
+
+function showStatsSubtab(name) {
+  state.statsSubtab = name;
+  document.querySelectorAll('.stats-subtab').forEach((button) => {
+    const active = button.dataset.subtab === name;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+  document.getElementById('statsPracticePanel').classList.toggle('hidden', name !== 'practice');
+  document.getElementById('statsUsagePanel').classList.toggle('hidden', name !== 'usage');
+  if (name === 'usage') renderUsageStatistics();
+  else renderStatistics();
+}
+
+function setupUsageTracking() {
+  const markActivity = () => {
+    usageTracker.lastActivity = Date.now();
+  };
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((type) => {
+    window.addEventListener(type, markActivity, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      releaseUsageLock();
+    } else {
+      usageTracker.lastTick = Date.now();
+      markActivity();
+    }
+  });
+  window.addEventListener('pagehide', releaseUsageLock);
+  window.setInterval(recordUsageTick, usageTickMs);
+  if (!document.hidden) {
+    const now = new Date();
+    const record = loadUsageRecord();
+    const day = getUsageDay(record, getLocalDateKey(now));
+    if (day.firstOpen == null) {
+      day.firstOpen = now.getHours() * 60 + now.getMinutes();
+      saveJsonObject(usageRecordKey, record);
+    }
+  }
+
+  document.querySelectorAll('.stats-subtab').forEach((button) => {
+    button.addEventListener('click', () => showStatsSubtab(button.dataset.subtab));
+  });
+  document.getElementById('usagePeriod').addEventListener('change', renderUsageStatistics);
+  document.getElementById('usageDailyList').addEventListener('click', (event) => {
+    const button = event.target.closest('.usage-day-badges');
+    if (!button) return;
+    state.usageOpenDay = state.usageOpenDay === button.dataset.day ? null : button.dataset.day;
+    renderUsageStatistics();
+  });
+
+  const resetDialog = document.getElementById('usageResetDialog');
+  document.getElementById('resetUsage').addEventListener('click', () => resetDialog.showModal());
+  document.getElementById('cancelUsageReset').addEventListener('click', () => resetDialog.close());
+  resetDialog.addEventListener('click', (event) => {
+    if (event.target === resetDialog) resetDialog.close();
+  });
+  document.getElementById('confirmUsageReset').addEventListener('click', () => {
+    try {
+      localStorage.removeItem(usageRecordKey);
+      localStorage.removeItem(usageCommentKey);
+    } catch {}
+    state.usageOpenDay = null;
+    resetDialog.close();
+    renderUsageStatistics();
+  });
+}
+
 function init() {
   buildChart('hiragana');
   setupTabs();
@@ -3556,6 +4026,7 @@ function init() {
   setupTopics();
   setupPracticeControls();
   setupStatisticsControls();
+  setupUsageTracking();
   setupAchievements();
 }
 
