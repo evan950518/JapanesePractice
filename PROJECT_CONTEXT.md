@@ -61,6 +61,7 @@
 | `data/topics/number-topic.js` | 數字主題。 |
 | `data/topics/minna-lesson-1.js`～`minna-lesson-5.js` | 第 1～5 課主題。新增主題時在 `index.html` 載入，並登記在 `app.js` 的 `topicModules`。 |
 | `assets/icon.png` | 網站圖示。 |
+| `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
 | `materials/大家的日本語1-5課.pdf` | 第 1～5 課補充生字與文法講義，主題資料的來源（不進 git）。 |
 | `materials/大家的日本語第01課-單字.pdf`、`第02課-單字.pdf` | 第 1、2 課單字講義（不進 git）。 |
 
