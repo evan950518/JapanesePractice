@@ -670,7 +670,6 @@ function drawKanaStrokes(strokes) {
   create('path', { class: 'kana-stroke-guide', d: 'M54.5 4V105M4 54.5H105' });
   strokes.forEach((stroke) => create('path', { class: 'kana-stroke-ghost', d: stroke.d }));
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const paths = strokes.map((stroke) => create('path', { class: 'kana-stroke-path', d: stroke.d }));
   const arrows = paths.map((path) => {
     // 箭頭放在筆畫結尾，方向沿著最後一小段的走向
@@ -689,8 +688,6 @@ function drawKanaStrokes(strokes) {
     text.textContent = index + 1;
     return text;
   });
-
-  if (reduceMotion) return;
 
   let delay = 300;
   paths.forEach((path, index) => {
