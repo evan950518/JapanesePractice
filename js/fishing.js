@@ -124,7 +124,8 @@ function getFishingAchievementValues() {
   const sumWhere = (test) => fish.filter(test).reduce((sum, item) => sum + countOf(item), 0);
   const species = fish.filter((item) => countOf(item) > 0).length;
   return {
-    fishCaught: sumWhere(() => true),
+    fishCaught: sumWhere((item) => item.rarity !== 'junk'),
+    junkCaught: sumWhere((item) => item.rarity === 'junk'),
     fishSpecies: species,
     fishDexPercent: fish.length ? Math.floor((species / fish.length) * 100) : 0,
     rareFishCaught: sumWhere((item) => fishingRareRarities.includes(item.rarity)),
@@ -575,7 +576,7 @@ function handleFishingAction() {
     setFishingPhase('caught', now);
     setFishingStatus(`釣到了${fish.name}！`);
     fishingState.catchCard = { fish, count: records.fish[fish.id].count, firstTime };
-    if (reaction <= fishingQuickReelMs) setAchievementFlag('quickReel');
+    if (reaction <= fishingQuickReelMs && fish.rarity !== 'junk') setAchievementFlag('quickReel');
     checkAchievements();
     return;
   }
@@ -669,7 +670,7 @@ function openFishCard(fish, catchInfo) {
 
   const eyebrow = document.getElementById('fishDetailRarity');
   eyebrow.replaceChildren(createFishRarityBadge(fish.rarity));
-  if (catchInfo) eyebrow.prepend(document.createTextNode('釣到了！ '));
+  if (catchInfo) eyebrow.prepend(document.createTextNode(fish.rarity === 'junk' ? '釣到了…… ' : '釣到了！ '));
   const title = document.getElementById('fishDetailTitle');
   title.textContent = fish.name;
   if (catchInfo?.firstTime) {
@@ -764,7 +765,7 @@ function renderFishDex() {
 
   const percent = fish.length ? Math.round((caughtSpecies / fish.length) * 100) : 0;
   const totalCaught = Object.values(records.fish).reduce((sum, record) => sum + (record.count || 0), 0);
-  progress.textContent = `已收集 ${caughtSpecies} / ${fish.length} 種（${percent}%）・總共釣到 ${totalCaught} 條`;
+  progress.textContent = `已收集 ${caughtSpecies} / ${fish.length} 種（${percent}%）・總共釣起 ${totalCaught} 次`;
   document.getElementById('resetFishDex').disabled = totalCaught === 0 && records.casts === 0;
 }
 

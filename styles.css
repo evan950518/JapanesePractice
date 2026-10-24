@@ -3157,6 +3157,79 @@ body,
   opacity: 0.35;
 }
 
+/* 垃圾：破破爛爛的背卡（邊緣撕破、污漬、膠帶） */
+.fish-rarity--junk {
+  --rarity: #8a7a5c;
+}
+
+:root[data-theme="dark"] .fish-rarity--junk {
+  --rarity: #b9a888;
+}
+
+.fish-dex-item:not(.is-locked).fish-card--junk,
+.fish-detail-art.fish-card--junk {
+  --junk-paper: #e9e2cf;
+  --junk-stain: rgba(120, 96, 52, 0.2);
+  --junk-tape: rgba(240, 226, 160, 0.75);
+  border: 0;
+  background:
+    radial-gradient(circle at 16% 80%, var(--junk-stain) 0 5%, transparent 8%),
+    radial-gradient(circle at 84% 20%, var(--junk-stain) 0 3%, transparent 5.5%),
+    radial-gradient(ellipse at 72% 86%, rgba(90, 110, 70, 0.14) 0 7%, transparent 11%),
+    repeating-linear-gradient(-35deg, transparent 0 11px, rgba(110, 90, 50, 0.05) 11px 12px),
+    var(--junk-paper);
+  clip-path: polygon(0 3%, 6% 0, 14% 2%, 22% 0, 35% 1%, 44% 0, 58% 2%, 66% 0, 78% 1%, 88% 0, 94% 3%, 100% 1%, 99% 14%, 100% 27%, 98% 40%, 100% 55%, 99% 70%, 100% 84%, 97% 100%, 88% 97%, 80% 100%, 68% 98%, 57% 100%, 47% 97%, 36% 100%, 25% 98%, 15% 100%, 7% 97%, 0 100%, 2% 86%, 0 72%, 1% 58%, 0 43%, 2% 30%, 0 16%);
+}
+
+.fish-dex-item:not(.is-locked).fish-card--junk::before,
+.fish-detail-art.fish-card--junk::before {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 34px;
+  height: 10px;
+  background: var(--junk-tape);
+  content: "";
+  transform: translateX(-50%) rotate(-6deg);
+  pointer-events: none;
+}
+
+.fish-dex-item:not(.is-locked).fish-card--junk:hover {
+  box-shadow: none;
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+.fish-detail-art.fish-card--junk {
+  --junk-paper: #c9cbb3;
+  background:
+    radial-gradient(circle at 15% 80%, rgba(90, 80, 50, 0.2) 0 5%, transparent 8%),
+    radial-gradient(circle at 85% 25%, rgba(90, 80, 50, 0.16) 0 3%, transparent 5.5%),
+    linear-gradient(180deg, #c9cbb3, #8c9474);
+}
+
+:root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--junk {
+  --junk-paper: #3b372c;
+  --junk-stain: rgba(0, 0, 0, 0.28);
+  --junk-tape: rgba(200, 186, 120, 0.4);
+}
+
+:root[data-theme="dark"] .fish-detail-art.fish-card--junk {
+  --junk-tape: rgba(200, 186, 120, 0.4);
+  background:
+    radial-gradient(circle at 15% 80%, rgba(0, 0, 0, 0.25) 0 5%, transparent 8%),
+    radial-gradient(circle at 85% 25%, rgba(0, 0, 0, 0.2) 0 3%, transparent 5.5%),
+    linear-gradient(180deg, #45463a, #2c3024);
+}
+
+.fish-detail-dialog[data-rarity="junk"] {
+  border-color: #b8ab8a;
+  border-style: dashed;
+}
+
+:root[data-theme="dark"] .fish-detail-dialog[data-rarity="junk"] {
+  border-color: #6a604a;
+}
+
 @keyframes fish-card-sheen {
   0%,
   35% {

@@ -11,7 +11,7 @@
     name: '中文名稱',
     japanese: '日文名稱',
     reading: 'にほんごのよみかた',  // 標音與發音用；漢字的讀音會自動標在漢字上方
-    rarity: 'common',           // 對應 rarities 的 id
+    rarity: 'common',           // 對應 rarities 的 id（垃圾也寫在 fish 裡，rarity 填 'junk'）
     description: '圖鑑說明文字',
     sprite: {
       palette: { k: '#000000' }, // 字元對應的顏色
@@ -24,7 +24,9 @@ window.fishData = {
     { id: 'common', name: '普通', weight: 60, reactionMs: 3000 },
     { id: 'rare', name: '稀有', weight: 28, reactionMs: 1800 },
     { id: 'superRare', name: '超稀有', weight: 10, reactionMs: 1000 },
-    { id: 'legendary', name: '傳說', weight: 2, reactionMs: 600 }
+    { id: 'legendary', name: '傳說', weight: 2, reactionMs: 600 },
+    // 垃圾不算魚：不計入「釣到的魚數」等成就，但會收進圖鑑。
+    { id: 'junk', name: '垃圾', weight: 20, reactionMs: 3500 }
   ],
   fish: [
     {
@@ -336,6 +338,136 @@ window.fishData = {
           'kddkk...kdddddddddddddddk....',
           'kdk......kkdddddddddddkk.....',
           '.k.........kkkkkkkkkkk.......'
+        ]
+      }
+    },
+    {
+      id: 'shoe',
+      name: '破皮鞋',
+      japanese: 'ボロ靴',
+      reading: 'ボロぐつ',
+      rarity: 'junk',
+      description: '只有一隻。另一隻大概正在某個地方被另一位釣客釣起來，你們素未謀面，卻被同一雙鞋連結在一起。',
+      sprite: {
+        palette: { k: '#2e2118', o: '#7a5236', d: '#5a3b26', l: '#9b6c48', s: '#3f3a36', w: '#e8dfc8' },
+        pixels: [
+          '.kkkkkkkk...............',
+          'kddddddddk..............',
+          'kdddddddwk..w...........',
+          'kddoooooow.w............',
+          'kddooooookw.............',
+          'kddoooooowkwkkkkkkkkkk..',
+          'kddooooooowoooolllllook.',
+          'kddoooooooooooolllllook.',
+          'kddookkooooooooooooooook',
+          'kddoookooooooooooooooook',
+          'kddooooooooooooookkkkok.',
+          'ksssssssssssssssssssssk.',
+          'ksssssssssssskkkkkkkkk..',
+          '.kkkkkkkkkkkkkssskkkk...',
+          '..............kkkssssk..'
+        ]
+      }
+    },
+    {
+      id: 'banana',
+      name: '香蕉皮',
+      japanese: 'バナナの皮',
+      reading: 'バナナのかわ',
+      rarity: 'junk',
+      description: '收竿的瞬間你差點滑倒。到底是誰在湖裡吃香蕉？又是怎麼吃到只剩皮還沉下去的？',
+      sprite: {
+        palette: { k: '#4a3a12', y: '#f2cf3a', b: '#8a6420', p: '#b88a2a', c: '#fbf0b8' },
+        pixels: [
+          '........kbbk.........',
+          '........kbbkk........',
+          '.......kyyypyk.......',
+          '.......kyyyyyk.......',
+          '......kyyyyypyk......',
+          '......kpycccyyk......',
+          '......kyycccypk......',
+          '.....kyypcccyyyk.....',
+          '.....kyyycccyypyk....',
+          '....kyyykpykkyyyk....',
+          '...kpyyk.kyykkypyk...',
+          '..kyyyk.kypk..kyyyk..',
+          '..kyypk.kyyk...kpyyk.',
+          '.kyyyk...kypk..kyyyk.',
+          'kbbbk...kbbk....kbbbk',
+          'kbbbk...kbbk.....kbbb',
+          '.kkk.....kbbk.....kkk',
+          '..........kk.........'
+        ]
+      }
+    },
+    {
+      id: 'can',
+      name: '空罐頭',
+      japanese: '空き缶',
+      reading: 'あきかん',
+      rarity: 'junk',
+      description: '裡面什麼都沒有，就跟期中考前一天的腦袋一樣。請帶回家做資源回收，不要再丟回去了。',
+      sprite: {
+        palette: { k: '#2f3338', s: '#b9c0c7', d: '#8a929a', l: '#e2e7eb', r: '#d6463a', R: '#a8342b', w: '#f4efe2' },
+        pixels: [
+          '.....kklllk...',
+          '...kkllkkk....',
+          '..kllkk.......',
+          '.klkkkkkkkkkk.',
+          'kllllllllldddk',
+          'kllsssssssdddk',
+          'kllsssssssdddk',
+          'krrrrrrrrrRRRk',
+          'krrrrrrrrrRRRk',
+          'krrrrrrrrrRRRk',
+          'krrwwwwwrwwRRk',
+          'krrwwrrwwwwRRk',
+          'krrrrrrrrrRRk.',
+          'krrrrrrrrrRk..',
+          'krrrrrrrrrRRk.',
+          'krrrrrrrrrRRRk',
+          'kllsssssssdddk',
+          'kllsssssssdddk',
+          'kllsssssssdddk',
+          'kllsssssssdddk',
+          '.kkkkkkkkkkkk.'
+        ]
+      }
+    },
+    {
+      id: 'exam',
+      name: '期中考卷',
+      japanese: '中間テストの答案',
+      reading: 'ちゅうかんテストのとうあん',
+      rarity: 'junk',
+      description: '名字被水暈開了，看不出是誰的，分數倒是清清楚楚：38 分。至少比期中考魚少了 20 分，所以它是垃圾，牠是魚。',
+      sprite: {
+        palette: { k: '#55585f', w: '#f6f2e6', g: '#d8d0b8', b: '#a3bde0', r: '#e23b3b' },
+        pixels: [
+          '.kkkkkkkkkkkkkkk....',
+          'kwwwwwwwwwwwwwwgk...',
+          'kwwrrrwrrrwwwwwggk..',
+          'kwwwwrwrwrwwwwwwggk.',
+          'kwwrrrwrrrwwwwwwwggk',
+          'kwwwwrwrwrwwwwwwwwwk',
+          'kwwrrrwrrrwwwwwwwwwk',
+          'kwwwwwwwwwwwwwwwwwwk',
+          'kwwwwwwwwwwwwwwwwwwk',
+          'kwwbbbbbbbbbbbbbbwwk',
+          'kwwwwwwwwwwwrwrwwwwk',
+          'kwwwwwwwwwwwwrwwwwwk',
+          'kwwbbbbbbbbbrbrbbwwk',
+          'kwwwwwwwwwwwwwwgwwwk',
+          'kwwwwwwwwwwwwgggggwk',
+          'kwwbbbbbbbbbbbbbbgwk',
+          'kwgggggwwwwwrgrgggwk',
+          'kgggggggwwwwwrwgwwwk',
+          'kggbbbbbbbbbrbrbbwwk',
+          'kgggggggwwwwwwwwwwwk',
+          'kwgggggwwwwwwwwwwwwk',
+          'kwwbbbbkbbbbbbbbbwk.',
+          '.kkwwwkwwwwwkwwwwk..',
+          '...kkk.kkkkk.kkkk...'
         ]
       }
     }
