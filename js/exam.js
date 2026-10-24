@@ -6,6 +6,8 @@ const topicExamReviewsKey = 'kana-exam-reviews-v1';
 const examReviewLimit = 10;
 const examWordCount = 12;
 const examWordPoints = 5;
+// 單字題每錯、漏、多一個字扣 2 分。
+const examWordCharacterPenalty = 2;
 const examTranslateCount = 3;
 const examTranslatePoints = 8;
 const examListeningCount = 2;
@@ -215,6 +217,31 @@ function getExamWordQuestions(topic) {
     points: examWordPoints,
     score: 0
   }));
+}
+
+// 字元層級的編輯距離（錯字、漏字、多字各算 1）。
+function getExamEditDistance(first, second) {
+  const a = Array.from(first);
+  const b = Array.from(second);
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  a.forEach((char, i) => {
+    const current = [i + 1];
+    b.forEach((other, j) => {
+      current.push(Math.min(previous[j + 1] + 1, current[j] + 1, previous[j] + (char === other ? 0 : 1)));
+    });
+    previous = current;
+  });
+  return previous[b.length];
+}
+
+// 和最接近的正確寫法比；錯的字數達到該寫法的字數（例如片假名寫成平假名、整個寫錯）就 0 分。
+function gradeExamWord(question, answer) {
+  if (!answer) return 0;
+  const errors = Math.min(...[...question.accepted].map((form) => {
+    const distance = getExamEditDistance(answer, form);
+    return distance >= Array.from(form).length ? Infinity : distance;
+  }));
+  return Math.max(0, examWordPoints - errors * examWordCharacterPenalty);
 }
 
 function pickExamSentences(topic, count, filter, avoidPatterns = new Set()) {
@@ -526,7 +553,7 @@ function renderTopicExam() {
   };
 
   if (words.length) {
-    const { section } = createExamSection('一、單字中翻日', `${words.length} 題 · 每題 ${examWordPoints} 分`);
+    const { section } = createExamSection('一、單字中翻日', `${words.length} 題 · 每題 ${examWordPoints} 分，錯一個字扣 ${examWordCharacterPenalty} 分`);
     words.forEach((question) => {
       const { element, content, result } = createQuestion(question);
       const prompt = document.createElement('p');
@@ -759,7 +786,7 @@ function submitTopicExam() {
   topicExamState.questions.forEach((question) => {
     if (question.type === 'word') {
       const answer = normalizeExamAnswer(question.input.value);
-      question.score = answer && question.accepted.has(answer) ? examWordPoints : 0;
+      question.score = gradeExamWord(question, answer);
       question.input.disabled = true;
       return;
     }
