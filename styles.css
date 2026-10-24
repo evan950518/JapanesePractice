@@ -2843,6 +2843,12 @@ body,
 }
 
 /* ---- 釣魚 ---- */
+.fishing-panel {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(74, 163, 223, 0.18), transparent 45%),
+    var(--panel);
+}
+
 .fishing-scene {
   max-width: 720px;
   margin: 24px auto 0;

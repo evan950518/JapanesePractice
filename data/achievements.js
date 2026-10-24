@@ -171,6 +171,6 @@ window.achievementData = {
     { id: 'fishing-dex-complete', name: '魚類圖鑑大全', description: '魚類圖鑑全部收集', category: 'fishing', icon: 'collection', condition: { value: 'fishDexPercent', target: 100 } },
     { id: 'fishing-quick', name: '眼明手快', description: '驚嘆號出現 0.3 秒內收竿並釣到魚', category: 'fishing', icon: 'bolt', condition: { flag: 'quickReel' } },
     { id: 'fishing-miss-20', name: '空軍', description: '累積空竿 20 次（魚還沒上鉤就收竿）', category: 'fishing', icon: 'rain', condition: { value: 'fishMisses', target: 20 } },
-    { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'secret', icon: 'fish', hidden: true, hint: '水裡也有跟你一樣在偷懶的傢伙。', condition: { value: 'moyuCaught', target: 1 } }
+    { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } }
   ]
 };

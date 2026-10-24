@@ -389,7 +389,7 @@ function drawFishingScene(context, now) {
   }
 
   // 驚嘆號與失落
-  if (phase === 'bite') drawFishingExclamation(context, anglerX + 2, anglerY - 13 - (Math.floor(now / 150) % 2));
+  if (phase === 'bite') drawFishingExclamation(context, anglerX + 5, anglerY - 13, now - fishingState.phaseStart);
   if (phase === 'missed') drawFishingGloom(context, anglerX, anglerY, now);
 }
 
@@ -412,18 +412,39 @@ function drawFishingRipples(context, now, rings) {
   }
 }
 
-function drawFishingExclamation(context, x, y) {
-  context.fillStyle = '#2b2b3a';
-  context.fillRect(x, y, 9, 11);
-  context.fillStyle = '#ffffff';
-  context.fillRect(x + 1, y + 1, 7, 9);
-  context.fillStyle = '#2b2b3a';
-  context.fillRect(x + 3, y + 11, 3, 1);
-  context.fillRect(x + 4, y + 12, 1, 1);
-  context.fillStyle = '#e23b3b';
-  context.fillRect(x + 4, y + 2, 1, 5);
-  context.fillRect(x + 3, y + 2, 3, 3);
-  context.fillRect(x + 4, y + 8, 1, 1);
+// 上鉤：驚嘆號從頭上彈出來，之後左右抖動、上下跳，旁邊閃著短線。
+const fishingExclamationGlyph = ['rrr', 'rrr', 'rrr', 'rrr', '.r.', '.r.', '...', 'rrr', 'rrr'];
+
+function drawFishingExclamation(context, x, y, elapsed) {
+  let offsetY;
+  if (elapsed < 120) offsetY = Math.round(6 - (elapsed / 120) * 10);
+  else if (elapsed < 220) offsetY = Math.round(-4 + ((elapsed - 120) / 100) * 4);
+  else offsetY = -(Math.floor(elapsed / 160) % 2);
+  const offsetX = elapsed >= 220 && Math.floor(elapsed / 70) % 4 === 1 ? 1 : elapsed >= 220 && Math.floor(elapsed / 70) % 4 === 3 ? -1 : 0;
+  const left = x + offsetX;
+  const top = y + offsetY;
+  const plot = (color, dx, dy) => {
+    context.fillStyle = color;
+    fishingExclamationGlyph.forEach((row, rowIndex) => {
+      [...row].forEach((character, column) => {
+        if (character === 'r') context.fillRect(left + column + dx, top + rowIndex + dy, 1, 1);
+      });
+    });
+  };
+  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => plot('#2b2b3a', dx, dy));
+  plot('#e23b3b', 0, 0);
+  context.fillStyle = '#ff9a8a';
+  context.fillRect(left, top, 1, 2);
+
+  if (elapsed >= 120 && Math.floor(elapsed / 180) % 2 === 0) {
+    context.fillStyle = '#ffd34d';
+    context.fillRect(left - 3, top + 1, 1, 1);
+    context.fillRect(left - 4, top, 1, 1);
+    context.fillRect(left + 5, top + 1, 1, 1);
+    context.fillRect(left + 6, top, 1, 1);
+    context.fillRect(left - 3, top + 4, 2, 1);
+    context.fillRect(left + 4, top + 4, 2, 1);
+  }
 }
 
 // 沒釣到：頭上冒出漫畫的陰影線，旁邊一滴汗。
