@@ -4166,8 +4166,8 @@ const examListeningCount = 2;
 const examListeningJapanesePoints = 5;
 const examListeningChinesePoints = 3;
 const examIgnoredCharacters = /[\s。、，,.．・？?！!「」『』〜～~…]/gu;
-// 中文「那」分不出遠近，それ／あれ等互相算對。
-const examDemonstrativeGroups = [['それ', 'あれ'], ['その', 'あの'], ['そこ', 'あそこ'], ['そちら', 'あちら']];
+// 中文「那」分不出遠近，それ／あれ等互相算對；否定的ではありません／じゃありません也互相算對。
+const examDemonstrativeGroups = [['それ', 'あれ'], ['その', 'あの'], ['そこ', 'あそこ'], ['そちら', 'あちら'], ['ではありません', 'じゃありません']];
 // 樣板固定文字依這些詞切開（最長優先），其餘相連的字合成一個詞。
 const examFixedWords = [
   'ありがとうございます', 'ではありません', 'じゃありません', 'ませんでした', 'ございます', 'ました', 'ません', 'ます', 'です',
