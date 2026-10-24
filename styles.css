@@ -29,6 +29,8 @@
   --usage-idle: #b4bfcc;
   --usage-trophy: #d79a1e;
   --usage-crown: #a3324a;
+  --usage-secret: #8a4fd6;
+  --usage-secret-glow: rgba(227, 182, 92, 0.75);
 }
 
 :root[data-theme="dark"] {
@@ -63,6 +65,8 @@
   --usage-idle: #64736e;
   --usage-trophy: #e9bd67;
   --usage-crown: #e0899b;
+  --usage-secret: #c9a2ff;
+  --usage-secret-glow: rgba(255, 214, 120, 0.7);
 }
 
 * {
@@ -3538,6 +3542,34 @@ body,
 
 .usage-badge-trophy { color: var(--usage-trophy); }
 .usage-badge-crown { color: var(--usage-crown); }
+
+/* 隱藏成就：紫色獎盃加金色微光，呼應隱藏成就卡的紫金配色 */
+.usage-badge-secretTrophy {
+  color: var(--usage-secret);
+  filter: drop-shadow(0 0 2px var(--usage-secret-glow));
+  animation: usage-secret-glow 2.4s ease-in-out infinite alternate;
+}
+
+.usage-column-badges .usage-badge-secretTrophy {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--usage-secret) 30%, transparent), transparent 70%);
+}
+
+@keyframes usage-secret-glow {
+  from { filter: drop-shadow(0 0 1px var(--usage-secret-glow)); }
+  to { filter: drop-shadow(0 0 4px var(--usage-secret-glow)) brightness(1.15); }
+}
+
+.usage-day-detail .usage-detail-secret {
+  color: var(--usage-secret);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usage-badge-secretTrophy { animation: none; }
+}
 
 .usage-day-detail {
   display: grid;

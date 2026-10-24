@@ -2779,6 +2779,7 @@ const achievementIcons = {
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4.5" height="6.5" rx="1.5" /><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5" />',
   bulb: '<path d="M9 18h6m-5 3h4m-6.2-6.2a7 7 0 1 1 8.4 0c-.9.7-1.2 1.3-1.2 2.2h-6c0-.9-.3-1.5-1.2-2.2Z" />',
   crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z" />',
+  secretTrophy: '<path d="M8 6h8v4a4 4 0 0 1-8 0V6Z" /><path d="M8 7.5H5.8a2.3 2.3 0 0 0 2.4 3.2M16 7.5h2.2a2.3 2.3 0 0 1-2.4 3.2M12 14v3.5m-4 3.5h8M10 17.5h4" /><path d="M20 1.5v4M18 3.5h4M4 2v2.6M2.7 3.3h2.6" />',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" />',
   rain: '<path d="M7 15a4 4 0 1 1 .9-7.9A5 5 0 0 1 17.5 9 3 3 0 0 1 17 15H7Z" /><path d="m8.5 18-1 2.5m4.5-2.5-1 2.5m4.5-2.5-1 2.5" />',
   cross: '<circle cx="12" cy="12" r="8.5" /><path d="m9 9 6 6m0-6-6 6" />',
@@ -3807,7 +3808,7 @@ function getAchievementsByDate() {
   achievements.forEach((achievement) => {
     if (!unlocked[achievement.id]) return;
     const key = getLocalDateKey(new Date(unlocked[achievement.id]));
-    (byDate[key] = byDate[key] || []).push(achievement.name);
+    (byDate[key] = byDate[key] || []).push(achievement);
   });
   return byDate;
 }
@@ -3937,7 +3938,10 @@ function renderUsageDailyChart(record, dateKeys) {
 
     const badges = document.createElement('span');
     badges.className = 'usage-column-badges';
-    if (achievementsByDate[day.key]) badges.appendChild(createUsageBadge('trophy', '當天解鎖成就'));
+    // 當天有隱藏成就時改用特殊獎盃（紫金微光），取代一般獎盃。
+    const dayAchievements = achievementsByDate[day.key] || [];
+    if (dayAchievements.some((achievement) => achievement.hidden)) badges.appendChild(createUsageBadge('secretTrophy', '當天解鎖隱藏成就'));
+    else if (dayAchievements.length) badges.appendChild(createUsageBadge('trophy', '當天解鎖成就'));
     if (day.crown) badges.appendChild(createUsageBadge('crown', '當天抽中無敵運'));
 
     const bar = document.createElement('span');
@@ -4003,6 +4007,7 @@ function renderUsageDayDetail(day, achievementsByDate) {
     if (icon) line.appendChild(createUsageBadge(icon, ''));
     line.append(text);
     lines.push(line);
+    return line;
   };
   const total = Object.values(day.tabs || {}).reduce((sum, seconds) => sum + seconds, 0) + (day.idle || 0);
   if (day.kind === 'measured') {
@@ -4031,7 +4036,10 @@ function renderUsageDayDetail(day, achievementsByDate) {
     });
     lines.push(list);
   }
-  if (achievementsByDate[day.key]) addLine(`解鎖成就：${achievementsByDate[day.key].join('、')}`, 'trophy');
+  const dayAchievements = achievementsByDate[day.key] || [];
+  const names = (hidden) => dayAchievements.filter((achievement) => Boolean(achievement.hidden) === hidden).map((achievement) => achievement.name).join('、');
+  if (names(false)) addLine(`解鎖成就：${names(false)}`, 'trophy');
+  if (names(true)) addLine(`解鎖隱藏成就：${names(true)}`, 'secretTrophy').classList.add('usage-detail-secret');
   if (day.crown) addLine('抽中無敵運', 'crown');
   detail.replaceChildren(...lines);
 }
