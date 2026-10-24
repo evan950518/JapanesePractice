@@ -30,6 +30,11 @@
               completedCollectionSections 圖鑑全解鎖的分類數、maxDrawsWithoutEgg 最長連續沒觸發彩蛋的抽籤次數、
               louisaDraws 抽中路易莎運的次數、brianEntriesComplete 圖鑑中提到 Brian 的詞條全部解鎖（1）
     其他：    announcementsInserted 插播次數、audioPlays 播放發音次數
+    考卷：    examsTaken 考試次數、examBestScore 最高分、examTopicsTaken 考過的主題數、examAllTopics 每個主題都考過（1）、
+              examSpeedrun 2 分鐘內交卷且 90 分以上（1）、examMarathon 作答 30 分鐘以上才交卷（1）、
+              examBareRun 有作答但不到 20 分（1）、examJustPass 剛好 60 分（1）、examComeback 同一主題比上次進步 30 分以上（1）、
+              examTranslatePerfect 句子部分滿分（1）、examListeningPerfect 聽力部分滿分（1）、
+              examOverrides 按「我覺得這題對」的次數、examBlank 交白卷（1）、maxExamsInDay 單日最多考試次數
     使用時間：usageHours 累積使用小時數、maxDailyUsageMinutes 單日最長使用分鐘數、
               maxDailyIdleMinutes 單日最長閒置分鐘數、idleDominantDays 閒置至少 10 分鐘且多於使用時間的天數
 
@@ -52,6 +57,7 @@ window.achievementData = {
     { id: 'persistence', name: '毅力', icon: 'calendar' },
     { id: 'usage', name: '使用時間', icon: 'clock' },
     { id: 'topic', name: '主題', icon: 'compass' },
+    { id: 'exam', name: '考卷', icon: 'exam' },
     { id: 'fortune', name: '運勢', icon: 'dice' },
     { id: 'collection', name: '抽籤圖鑑', icon: 'collection' },
     { id: 'sentence', name: '隨機例句', icon: 'message' },
@@ -134,6 +140,23 @@ window.achievementData = {
     { id: 'usage-hours-100', name: '百小時的羈絆', description: '累積使用網站 100 小時', category: 'usage', icon: 'hourglass', condition: { value: 'usageHours', target: 100 } },
     { id: 'usage-day-120', name: '今天就住這了', description: '單日使用網站 2 小時', category: 'usage', icon: 'home', condition: { value: 'maxDailyUsageMinutes', target: 120 } },
     { id: 'usage-idle-30', name: '眼神跟著跑馬燈滑過', description: '單日閒置累積 30 分鐘', category: 'usage', icon: 'eye', condition: { value: 'maxDailyIdleMinutes', target: 30 } },
-    { id: 'secret-idle-dominant', name: '人在心不在', description: '某一天的閒置時間比實際使用還長（閒置至少 10 分鐘）', category: 'secret', icon: 'cloud', hidden: true, hint: '畫面一直亮著，你卻不在那裡。', condition: { value: 'idleDominantDays', target: 1 } }
+    { id: 'secret-idle-dominant', name: '人在心不在', description: '某一天的閒置時間比實際使用還長（閒置至少 10 分鐘）', category: 'secret', icon: 'cloud', hidden: true, hint: '畫面一直亮著，你卻不在那裡。', condition: { value: 'idleDominantDays', target: 1 } },
+
+    { id: 'exam-first', name: '初次應考', description: '完成第一張考卷', category: 'exam', condition: { value: 'examsTaken', target: 1 } },
+    { id: 'exam-pass', name: '及格萬歲', description: '考卷拿到 60 分以上', category: 'exam', condition: { value: 'examBestScore', target: 60 } },
+    { id: 'exam-90', name: '前段班', description: '考卷拿到 90 分以上', category: 'exam', icon: 'star', condition: { value: 'examBestScore', target: 90 } },
+    { id: 'exam-100', name: '滿分答卷', description: '考卷拿到 100 分', category: 'exam', icon: 'crown', condition: { value: 'examBestScore', target: 100 } },
+    { id: 'exam-all-topics', name: '全科應試', description: '每個主題都考過一次', category: 'exam', icon: 'compass', condition: { value: 'examAllTopics', target: 1 } },
+    { id: 'exam-20', name: '考試機器', description: '累積考 20 張考卷', category: 'exam', icon: 'repeat', condition: { value: 'examsTaken', target: 20 } },
+    { id: 'exam-speedrun', name: '閃電交卷', description: '2 分鐘內交卷，而且拿到 90 分以上', category: 'exam', icon: 'bolt', condition: { value: 'examSpeedrun', target: 1 } },
+    { id: 'exam-marathon', name: '慢工出細活', description: '作答超過 30 分鐘才交卷', category: 'exam', icon: 'hourglass', condition: { value: 'examMarathon', target: 1 } },
+    { id: 'exam-bare-run', name: '裸考戰神', description: '有作答，但考卷不到 20 分', category: 'exam', icon: 'sword', condition: { value: 'examBareRun', target: 1 } },
+    { id: 'exam-just-pass', name: '低空飛過', description: '考卷剛好拿到 60 分', category: 'exam', icon: 'plane', condition: { value: 'examJustPass', target: 1 } },
+    { id: 'exam-comeback', name: '逆轉勝', description: '同一個主題比上一次進步 30 分以上', category: 'exam', icon: 'mountain', condition: { value: 'examComeback', target: 1 } },
+    { id: 'exam-translate-perfect', name: '一字不差', description: '句子中翻日部分拿到滿分', category: 'exam', icon: 'message', condition: { value: 'examTranslatePerfect', target: 1 } },
+    { id: 'exam-listening-perfect', name: '順風耳', description: '聽力部分拿到滿分', category: 'exam', icon: 'headphones', condition: { value: 'examListeningPerfect', target: 1 } },
+    { id: 'exam-overrides', name: '自己的考卷自己改', description: '累積按「我覺得這題對」10 次', category: 'exam', icon: 'pen', condition: { value: 'examOverrides', target: 10 } },
+    { id: 'secret-exam-blank', name: '白卷先生', description: '一題都沒寫就交卷', category: 'secret', icon: 'exam', hidden: true, hint: '留白，也是一種作答方式。', condition: { value: 'examBlank', target: 1 } },
+    { id: 'secret-exam-day', name: '考試吃到飽', description: '同一天考了 5 張考卷', category: 'secret', icon: 'repeat', hidden: true, hint: '今天的考運，你打算一次用完？', condition: { value: 'maxExamsInDay', target: 5 } }
   ]
 };

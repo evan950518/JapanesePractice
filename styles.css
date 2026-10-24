@@ -3919,3 +3919,54 @@ body,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 統計頁：考卷 */
+.stat-fill.exam-level-good {
+  background: var(--success);
+}
+
+.stat-fill.exam-level-ok {
+  background: var(--warning);
+}
+
+.stat-fill.exam-level-low {
+  background: var(--danger);
+}
+
+.exam-history-table {
+  min-width: 640px;
+}
+
+.exam-history-table th,
+.exam-history-table td {
+  white-space: nowrap;
+}
+
+.exam-history-table tbody th {
+  font-weight: 500;
+}
+
+.exam-history-score {
+  font-weight: 700;
+}
+
+.exam-text-good {
+  color: var(--success);
+}
+
+.exam-text-ok {
+  color: var(--text);
+}
+
+.exam-text-low {
+  color: var(--danger);
+}
+
+#cancelExamReset {
+  color: var(--text);
+  background: var(--card-bg);
+}
+
+#statsExamPanel .statistics-section {
+  min-width: 0;
+}

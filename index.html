@@ -390,7 +390,75 @@
         <section id="stats" class="tab-panel">
           <div class="other-subtabs" role="tablist" aria-label="統計類別">
             <button id="statsTabPractice" class="other-subtab stats-subtab active" type="button" role="tab" aria-selected="true" aria-controls="statsPracticePanel" data-subtab="practice">練習統計</button>
+            <button id="statsTabExam" class="other-subtab stats-subtab" type="button" role="tab" aria-selected="false" aria-controls="statsExamPanel" data-subtab="exam">考卷</button>
             <button id="statsTabUsage" class="other-subtab stats-subtab" type="button" role="tab" aria-selected="false" aria-controls="statsUsagePanel" data-subtab="usage">使用時間</button>
+          </div>
+          <div id="statsExamPanel" class="stats-panel hidden" role="tabpanel" aria-labelledby="statsTabExam">
+            <div class="stats-header">
+              <div>
+                <h2>考卷</h2>
+                <p class="stats-description">各主題考卷的成績、各部分得分率與作答時間。</p>
+              </div>
+              <button id="resetExamResults" class="clear-statistics-button" type="button" disabled>清除考卷紀錄</button>
+            </div>
+
+            <div id="examStatsEmpty" class="stats-empty">
+              還沒有考卷紀錄。到任一主題頁最下方按「開始考試」，成績會顯示在這裡。
+            </div>
+
+            <div id="examStatsContent" class="hidden">
+              <div class="stats-overview usage-overview exam-overview">
+                <div class="stats-overview-item">
+                  <span>考試次數</span>
+                  <strong id="examStatsCount">0</strong>
+                </div>
+                <div class="stats-overview-item">
+                  <span>平均分數</span>
+                  <strong id="examStatsAverage">—</strong>
+                </div>
+                <div class="stats-overview-item">
+                  <span>最高分</span>
+                  <strong id="examStatsBest">—</strong>
+                </div>
+                <div class="stats-overview-item">
+                  <span>平均作答時間</span>
+                  <strong id="examStatsTime">—</strong>
+                </div>
+              </div>
+
+              <div class="statistics-stack">
+                <section class="statistics-section">
+                  <h3>各主題</h3>
+                  <p class="stats-note">長條是該主題的最高分；顏色門檻同熟悉度（綠 ≥80、黃 60–79、紅 &lt;60）。</p>
+                  <div id="examTopicStatistics" class="stat-list"></div>
+                </section>
+                <section class="statistics-section">
+                  <h3>各部分得分率</h3>
+                  <p class="stats-note">所有考卷的平均得分率，看看哪一部分最需要加強。</p>
+                  <div id="examPartStatistics" class="stat-list"></div>
+                </section>
+                <section class="statistics-section">
+                  <h3>最近紀錄</h3>
+                  <p class="stats-note">最近 10 次考試。</p>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table exam-history-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">日期</th>
+                          <th scope="col">主題</th>
+                          <th scope="col">總分</th>
+                          <th scope="col">單字</th>
+                          <th scope="col">句子</th>
+                          <th scope="col">聽力</th>
+                          <th scope="col">作答時間</th>
+                        </tr>
+                      </thead>
+                      <tbody id="examHistoryRows"></tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            </div>
           </div>
           <div id="statsPracticePanel" class="stats-panel" role="tabpanel" aria-labelledby="statsTabPractice">
             <div class="stats-header">
@@ -760,6 +828,22 @@
           <button id="submitTopicExam" class="topic-start-button" type="button">交卷</button>
           <button id="retakeTopicExam" class="topic-start-button hidden" type="button">再考一次</button>
         </footer>
+      </div>
+    </dialog>
+
+    <dialog id="examResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="examResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">考卷</p>
+            <h2 id="examResetTitle">確定要清除考卷紀錄嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有主題的考卷成績與作答時間都會清除，這個動作無法復原。練習紀錄與已解鎖的成就不受影響。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelExamReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmExamReset" class="fortune-reset-confirm" type="button">確定清除</button>
+        </div>
       </div>
     </dialog>
 

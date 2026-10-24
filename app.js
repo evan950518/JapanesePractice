@@ -2489,10 +2489,7 @@ function setupTabs() {
       document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.toggle('active', panel.id === target);
       });
-      if (target === 'stats') {
-        if (state.statsSubtab === 'usage') renderUsageStatistics();
-        else renderStatistics();
-      }
+      if (target === 'stats') renderStatsSubtab();
     });
   });
 }
@@ -2801,7 +2798,10 @@ const achievementIcons = {
   bowl: '<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z" /><path d="M9 4.5c-.6.9-.6 2 0 3m3-3c-.6.9-.6 2 0 3m3-3c-.6.9-.6 2 0 3" />',
   message: '<path d="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5Z" /><path d="M7.5 9.5h9m-9 3h6" />',
   clock: '<circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />',
-  cloud: '<path d="M7 18a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 11 3.5 3.5 0 0 1 17.5 18H7Z" />'
+  cloud: '<path d="M7 18a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 11 3.5 3.5 0 0 1 17.5 18H7Z" />',
+  exam: '<path d="M6 3h9l4 4v14H6V3Z" /><path d="M15 3v4h4" /><path d="m9.5 14 2 2 4-4" />',
+  sword: '<path d="M14.5 3.5H20v5.5L9.5 19.5l-5-5L14.5 3.5Z" /><path d="m4 15.5 4.5 4.5M3 21l2.5-2.5" />',
+  plane: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z" /><path d="m10 13.5 4.5-4.5" />'
 };
 
 const achievementStateKey = 'kana-achievements-v1';
@@ -2949,6 +2949,7 @@ function computeAchievementValues() {
     sentenceRefreshes: counters.sentenceRefreshes || 0,
     achievementsUnlocked: Object.keys(loadAchievementState().unlocked).length,
     ...getUsageAchievementValues(),
+    ...getExamAchievementValues(),
     flags: counters.flags
   };
 }
@@ -4089,7 +4090,13 @@ function showStatsSubtab(name) {
   });
   document.getElementById('statsPracticePanel').classList.toggle('hidden', name !== 'practice');
   document.getElementById('statsUsagePanel').classList.toggle('hidden', name !== 'usage');
-  if (name === 'usage') renderUsageStatistics();
+  document.getElementById('statsExamPanel').classList.toggle('hidden', name !== 'exam');
+  renderStatsSubtab();
+}
+
+function renderStatsSubtab() {
+  if (state.statsSubtab === 'usage') renderUsageStatistics();
+  else if (state.statsSubtab === 'exam') renderExamStatistics();
   else renderStatistics();
 }
 
@@ -4635,6 +4642,7 @@ function startTopicExam() {
   topicExamState.questions = buildTopicExam(activeTopic);
   topicExamState.submitted = false;
   topicExamState.resultIndex = -1;
+  topicExamState.startedAt = Date.now();
   document.getElementById('topicExamDialogTitle').textContent = `${activeTopic.title}考卷`;
   document.getElementById('topicExamScore').textContent = '滿分 100 分。數字請用漢字或假名作答；姓氏不計分。';
   document.getElementById('submitTopicExam').classList.remove('hidden');
@@ -4732,13 +4740,36 @@ function renderExamQuestionResult(question) {
   }
 }
 
+// 存進紀錄的分數欄位：總分與各部分 [得分, 滿分]。
+function getTopicExamScoreFields() {
+  const totals = getTopicExamTotals();
+  return {
+    score: totals.total,
+    parts: {
+      word: [totals.word, totals.wordMax],
+      translate: [totals.translate, totals.translateMax],
+      listening: [totals.listening, totals.listeningMax]
+    }
+  };
+}
+
 function updateStoredTopicExamScore() {
   const results = loadTopicExamResults();
   const list = results[topicExamState.topic.id];
-  if (!list || !list[topicExamState.resultIndex]) return;
-  list[topicExamState.resultIndex].score = getTopicExamTotals().total;
+  const entry = list && list[topicExamState.resultIndex];
+  if (!entry) return;
+  Object.assign(entry, getTopicExamScoreFields());
+  entry.overrides = (entry.overrides || 0) + 1;
   saveTopicExamResults(results);
   renderTopicExamRecord();
+  checkAchievements();
+}
+
+function countTopicExamAnswers() {
+  return topicExamState.questions.reduce((count, question) => count
+    + (question.input && question.input.value.trim() ? 1 : 0)
+    + (question.lines || []).filter((line) => line.input && line.input.value.trim()).length
+    + ((question.choiceInputs || []).some((radio) => radio.checked) ? 1 : 0), 0);
 }
 
 function submitTopicExam() {
@@ -4752,13 +4783,17 @@ function submitTopicExam() {
       return;
     }
     let deduction = 0;
+    let scorable = 0;
     question.lines.forEach((line) => {
       line.grade = normalizeExamAnswer(line.input.value)
         ? gradeExamLine(line.tokens, line.input.value)
         : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
       deduction += line.grade.deduction;
+      scorable += line.tokens.filter((token) => !token.free).length;
       line.input.disabled = true;
     });
+    // 短句詞數少，全部寫錯時扣分可能扣不完；每個詞都錯就直接 0 分。
+    if (deduction >= scorable) deduction = Infinity;
     if (question.type === 'translate') {
       question.score = Math.max(0, examTranslatePoints - deduction);
       return;
@@ -4779,26 +4814,168 @@ function submitTopicExam() {
   renderTopicExamScore();
   const results = loadTopicExamResults();
   const list = results[topicExamState.topic.id] = (results[topicExamState.topic.id] || []).slice(-49);
-  list.push({ date: new Date().toISOString(), score: getTopicExamTotals().total });
+  list.push({
+    date: new Date().toISOString(),
+    ...getTopicExamScoreFields(),
+    seconds: Math.round((Date.now() - topicExamState.startedAt) / 1000),
+    answered: countTopicExamAnswers(),
+    overrides: 0
+  });
   topicExamState.resultIndex = list.length - 1;
   saveTopicExamResults(results);
   renderTopicExamRecord();
+  checkAchievements();
   document.getElementById('submitTopicExam').classList.add('hidden');
   document.getElementById('retakeTopicExam').classList.remove('hidden');
   document.getElementById('topicExamBody').scrollTop = 0;
 }
 
 function hasTopicExamProgress() {
-  return topicExamState.questions.some((question) => (
-    (question.input && question.input.value.trim())
-    || (question.lines || []).some((line) => line.input && line.input.value.trim())
-    || (question.choiceInputs || []).some((radio) => radio.checked)
-  ));
+  return countTopicExamAnswers() > 0;
+}
+
+// 考卷成就的數值，每次從考卷紀錄即時計算（舊紀錄沒有作答時間、各部分分數時略過該項）。
+function getExamAchievementValues() {
+  const results = loadTopicExamResults();
+  const byTopic = topicModules.map((topic) => (Array.isArray(results[topic.id]) ? results[topic.id] : []));
+  const all = byTopic.flat();
+  const isFull = (entry, part) => Boolean(entry.parts?.[part] && entry.parts[part][1] > 0 && entry.parts[part][0] === entry.parts[part][1]);
+  const examsByDay = {};
+  all.forEach((entry) => {
+    const day = getLocalDateKey(new Date(entry.date));
+    examsByDay[day] = (examsByDay[day] || 0) + 1;
+  });
+  const topicsTaken = byTopic.filter((list) => list.length).length;
+  return {
+    examsTaken: all.length,
+    examBestScore: Math.max(0, ...all.map((entry) => entry.score)),
+    examTopicsTaken: topicsTaken,
+    examAllTopics: topicsTaken === topicModules.length ? 1 : 0,
+    examSpeedrun: all.some((entry) => entry.seconds != null && entry.seconds <= 120 && entry.score >= 90) ? 1 : 0,
+    examMarathon: all.some((entry) => entry.seconds >= 1800) ? 1 : 0,
+    examBareRun: all.some((entry) => entry.answered > 0 && entry.score < 20) ? 1 : 0,
+    examJustPass: all.some((entry) => entry.score === 60) ? 1 : 0,
+    examComeback: byTopic.some((list) => list.some((entry, index) => index > 0 && entry.score - list[index - 1].score >= 30)) ? 1 : 0,
+    examTranslatePerfect: all.some((entry) => isFull(entry, 'translate')) ? 1 : 0,
+    examListeningPerfect: all.some((entry) => isFull(entry, 'listening')) ? 1 : 0,
+    examOverrides: all.reduce((total, entry) => total + (entry.overrides || 0), 0),
+    examBlank: all.some((entry) => entry.answered === 0) ? 1 : 0,
+    maxExamsInDay: Math.max(0, ...Object.values(examsByDay))
+  };
+}
+
+function formatExamDuration(seconds) {
+  if (seconds == null) return '—';
+  const minutes = Math.floor(seconds / 60);
+  return minutes ? `${minutes} 分 ${seconds % 60} 秒` : `${seconds} 秒`;
+}
+
+function createExamStatRow(label, valueText, percent) {
+  const row = document.createElement('div');
+  row.className = 'stat-row';
+  const heading = document.createElement('div');
+  heading.className = 'stat-row-heading';
+  const name = document.createElement('span');
+  name.className = 'stat-row-label';
+  name.textContent = label;
+  const value = document.createElement('span');
+  value.className = 'stat-row-value';
+  value.textContent = valueText;
+  heading.append(name, value);
+  const track = document.createElement('div');
+  track.className = 'stat-track';
+  track.setAttribute('role', 'progressbar');
+  track.setAttribute('aria-label', label);
+  track.setAttribute('aria-valuemin', '0');
+  track.setAttribute('aria-valuemax', '100');
+  track.setAttribute('aria-valuenow', String(percent ?? 0));
+  const fill = document.createElement('span');
+  const level = percent == null ? '' : percent >= 80 ? ' exam-level-good' : percent >= 60 ? ' exam-level-ok' : ' exam-level-low';
+  fill.className = `stat-fill${level}`;
+  fill.style.width = `${percent ?? 0}%`;
+  track.appendChild(fill);
+  row.append(heading, track);
+  return row;
+}
+
+function renderExamStatistics() {
+  const results = loadTopicExamResults();
+  const entries = topicModules.flatMap((topic) => (Array.isArray(results[topic.id]) ? results[topic.id] : []).map((entry) => ({ ...entry, topic })));
+  document.getElementById('examStatsEmpty').classList.toggle('hidden', entries.length > 0);
+  document.getElementById('examStatsContent').classList.toggle('hidden', !entries.length);
+  document.getElementById('resetExamResults').disabled = !entries.length;
+  if (!entries.length) return;
+
+  const average = (values) => (values.length ? values.reduce((total, value) => total + value, 0) / values.length : null);
+  const timed = entries.filter((entry) => entry.seconds != null).map((entry) => entry.seconds);
+  document.getElementById('examStatsCount').textContent = `${entries.length} 次`;
+  document.getElementById('examStatsAverage').textContent = `${Math.round(average(entries.map((entry) => entry.score)))} 分`;
+  document.getElementById('examStatsBest').textContent = `${Math.max(...entries.map((entry) => entry.score))} 分`;
+  document.getElementById('examStatsTime').textContent = timed.length ? formatExamDuration(Math.round(average(timed))) : '—';
+
+  document.getElementById('examTopicStatistics').replaceChildren(...topicModules.map((topic) => {
+    const scores = entries.filter((entry) => entry.topic === topic).map((entry) => entry.score);
+    if (!scores.length) return createExamStatRow(topic.title, '尚未考過', null);
+    const best = Math.max(...scores);
+    return createExamStatRow(topic.title, `最高 ${best} · 平均 ${Math.round(average(scores))} · ${scores.length} 次`, best);
+  }));
+
+  document.getElementById('examPartStatistics').replaceChildren(...[
+    ['word', '單字中翻日'],
+    ['translate', '句子中翻日'],
+    ['listening', '聽力']
+  ].map(([part, label]) => {
+    const withPart = entries.filter((entry) => entry.parts?.[part]?.[1] > 0);
+    if (!withPart.length) return createExamStatRow(label, '尚無資料', null);
+    const earned = withPart.reduce((total, entry) => total + entry.parts[part][0], 0);
+    const possible = withPart.reduce((total, entry) => total + entry.parts[part][1], 0);
+    const percent = Math.round((earned / possible) * 100);
+    return createExamStatRow(label, `${percent}%`, percent);
+  }));
+
+  const dateFormat = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  document.getElementById('examHistoryRows').replaceChildren(...entries
+    .sort((first, second) => new Date(second.date) - new Date(first.date))
+    .slice(0, 10)
+    .map((entry) => {
+      const row = document.createElement('tr');
+      const part = (name) => (entry.parts?.[name] ? `${entry.parts[name][0]} / ${entry.parts[name][1]}` : '—');
+      [
+        dateFormat.format(new Date(entry.date)),
+        entry.topic.title,
+        `${entry.score}${entry.overrides ? '（含改判）' : ''}`,
+        part('word'),
+        part('translate'),
+        part('listening'),
+        formatExamDuration(entry.seconds)
+      ].forEach((text, index) => {
+        const cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) cell.scope = 'row';
+        if (index === 2) cell.className = `exam-history-score exam-text-${entry.score >= 80 ? 'good' : entry.score >= 60 ? 'ok' : 'low'}`;
+        cell.textContent = text;
+        row.appendChild(cell);
+      });
+      return row;
+    }));
 }
 
 function setupTopicExam() {
   const dialog = document.getElementById('topicExamDialog');
   const quitDialog = document.getElementById('topicExamQuitDialog');
+  const resetDialog = document.getElementById('examResetDialog');
+  document.getElementById('resetExamResults').addEventListener('click', () => resetDialog.showModal());
+  document.getElementById('cancelExamReset').addEventListener('click', () => resetDialog.close());
+  resetDialog.addEventListener('click', (event) => {
+    if (event.target === resetDialog) resetDialog.close();
+  });
+  document.getElementById('confirmExamReset').addEventListener('click', () => {
+    try {
+      localStorage.removeItem(topicExamResultsKey);
+    } catch {}
+    resetDialog.close();
+    renderExamStatistics();
+    renderTopicExamRecord();
+  });
   const requestClose = () => {
     if (!topicExamState.submitted && hasTopicExamProgress()) quitDialog.showModal();
     else dialog.close();
