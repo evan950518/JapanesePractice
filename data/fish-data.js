@@ -86,6 +86,170 @@ window.fishData = {
       }
     },
     {
+      id: 'crucian',
+      name: '鯽魚',
+      japanese: '鮒',
+      reading: 'ふな',
+      rarity: 'common',
+      description: '日本釣魚人常說「釣りは鮒に始まり鮒に終わる」：釣魚從鯽魚開始，也以鯽魚結束。看起來樸素，卻是釣魚人的起點與終點。',
+      sprite: {
+        palette: { k: '#3e3418', o: '#c4a24e', d: '#8f7632', l: '#e6d08a', s: '#d8b865', w: '#fffbe8' },
+        pixels: [
+          '............kkk..........',
+          '...........kdddkkk.......',
+          '.k........kdddddddkkk....',
+          'kdk......kdddddddddddk...',
+          'kddkk...kdddddddddddddk..',
+          'kddddk.kooosooosooosoook.',
+          'kdddddkooosooosooosokwook',
+          '.kkddddoosooosooosooooook',
+          '..kdddddsooosooosoooooook',
+          '.kkddddsooosooosooosoookk',
+          'kdddddkooosooosooosoooook',
+          'kddddk.klllllllllllllllk.',
+          'kddkk...klllllllllllllk..',
+          'kdk......klllllllllllk...',
+          '.k........kkkdddllkkk....',
+          '.............kdkkk.......',
+          '..............k..........'
+        ]
+      }
+    },
+    {
+      id: 'catfish',
+      name: '鯰魚',
+      japanese: '鯰',
+      reading: 'なまず',
+      rarity: 'common',
+      description: '日本民間傳說，地震是地底下的大鯰魚在亂動造成的。釣到牠時請溫柔一點，不要吵醒牠的親戚。',
+      sprite: {
+        palette: { k: '#24221d', o: '#6b6656', d: '#4e4a3e', l: '#b9b39c', w: '#e9e4cf' },
+        pixels: [
+          '..................k.................',
+          '.................kdk................',
+          '................kdddk.kkkkkkkk......',
+          '...kkk.........kkkkkkkddddddddk.....',
+          '..kdddkkkkkkkkkddddddddddddddddk..kk',
+          '.kooookoooooooooooooooooooookwookk..',
+          '.kooooooooooooooooooooooooooooook...',
+          'koooooooooooooooooooooooooooooook...',
+          '.kooooooooooooooooooooooooooooookk..',
+          '.kllllklllllllllllllllllllllllkkk.k.',
+          '..klllkkkkkkkkkllllllllllllllllkk..k',
+          '...kkk.........kkkkkkkllllllllk.k..k',
+          '......................kkkkkkkk...k.k',
+          '.................................k..'
+        ]
+      }
+    },
+    {
+      id: 'loach',
+      name: '泥鰍',
+      japanese: '泥鰌',
+      reading: 'どじょう',
+      rarity: 'common',
+      description: '日本有一種逗趣的民謠舞蹈叫「どじょうすくい」，跳的就是撈泥鰍的樣子。滑溜到你收竿時都懷疑牠會不會從手裡溜走。',
+      sprite: {
+        palette: { k: '#33261a', o: '#a78552', t: '#c4a676', l: '#d9c49a', s: '#5e4428' },
+        pixels: [
+          '..kk.....kkkkkkkkkkkkkkkkkkk.......',
+          '.kttkkkkkoosoooosoooosoooosokkkk...',
+          'kttttoosoooosoooosoooosoooosokookk.',
+          'kttttooosoooosoooosoooosoooosoooosk',
+          'kttttlllllllllllllllllllllllllllkk.',
+          '.kttkkkkklllllllllllllllllllkkkkk.k',
+          '..kk.....kkkkkkkkkkkkkkkkkkk....k..'
+        ]
+      }
+    },
+    {
+      id: 'chub',
+      name: '鰷魚',
+      japanese: '鮠',
+      reading: 'はや',
+      rarity: 'common',
+      description: '溪流裡成群游動的小魚，據說名字和「速い（はやい）」有關，游得也真的很快。身上的粉紅色條紋是牠的戀愛季節限定穿搭。',
+      sprite: {
+        palette: { k: '#2c3a44', w: '#dfe8ee', g: '#5c9c98', p: '#ec8a96', s: '#b9c7d2' },
+        pixels: [
+          '.k.............kk............',
+          'kwkk..........kggk...........',
+          'kwwwk......kkkggggkkkkkk.....',
+          'kwwwwkk..kkgggggggggggggkk...',
+          'kwwwwwwkkgggggggggggggggggk..',
+          '.kkwwwwwwwwwpwwpwwpwwpwkwwwk.',
+          '..kwwwwwwwwwpwwpwwpwwpwwwwwwk',
+          '.kkwwwwwwwwwpwwpwwpwwpwwwwkk.',
+          'kwwwwwwkkwwwwwwwwwwwwwwwwwk..',
+          'ksssskk..kkssssssssssssskk...',
+          'ksssk......kkkkkkkpppkkk.....',
+          'kskk..............kpk........',
+          '.k.................k.........'
+        ]
+      }
+    },
+    {
+      id: 'mackerel',
+      name: '鯖魚',
+      japanese: '鯖',
+      reading: 'さば',
+      rarity: 'common',
+      description: '日文「サバを読む」（數鯖魚）是「灌水、謊報數字」的意思，據說因為以前魚市場數鯖魚總是數得很隨便。考卷分數請不要サバを読む。',
+      sprite: {
+        palette: { k: '#1d2f3c', b: '#3e8aa6', d: '#1f4d63', w: '#e3ecf2', s: '#c2d0da' },
+        pixels: [
+          '.k.............kk................',
+          'kbk...........kbbk...............',
+          'kbbk........kkbkdbkkkkkkkkk......',
+          'kbbbk....kkkbbdbbbdbbbdbbbdkkk...',
+          'kbbbbk.kkbbbdbbbdbbbdbbbdbbbbbk..',
+          '.kkkbbkbbbdbbbdbbbdbbbdbbbkbbbbk.',
+          '...kbbbbbwwwwwwwwwwwwwwwwwwwwwwwk',
+          '.kkkbbkbwwwwwwwwwwwwwwwwwwwwwwkk.',
+          'kbbbbk.kkwwwwwwwwwwwwwwwwwwwwwk..',
+          'kbbbk....kkkssssssssssssssskkk...',
+          'kbbk......b.bkkkkkkkkkkkkkk......',
+          'kbk..............................',
+          '.k...............................'
+        ]
+      }
+    },
+    {
+      id: 'puffer',
+      name: '河豚',
+      japanese: '河豚',
+      reading: 'ふぐ',
+      rarity: 'common',
+      description: '一緊張就把自己吹成一顆球，現在正氣鼓鼓地瞪著你。牠有劇毒，在日本料理河豚需要專門的執照，所以我們只拍照不吃。',
+      sprite: {
+        palette: { k: '#3a2f1c', o: '#e3b94c', d: '#9a7428', w: '#fbf3dc', f: '#c99a35', e: '#ffffff' },
+        pixels: [
+          '..............k...........',
+          '..............k...........',
+          '........k..kkkkkkk..k.....',
+          '.........kkooooodokk......',
+          '........kooodoooooodk.....',
+          '.......kdoooooodoooook....',
+          '....kkkoooodoooooodoookkk.',
+          '.k....kdoooooodoooekodk...',
+          'kokk.koooodoooooodkkoook..',
+          'koookkooooooodoooooodook..',
+          'kooookooodoooooodooooook..',
+          'kooooooooooodoooooodoookkk',
+          'kooookwwwwwwwwwwwwwfwfwk..',
+          'koookkwwwwwwwwwwwwwwfwwk..',
+          'kokk.kwwwwwwwwwwwwwwwwwk..',
+          '.k....kwwwwwwwwwwwwwwwk...',
+          '....kkkwwwwwwwwwwwwwwwkkk.',
+          '.......kwwwwwwwwwwwwwk....',
+          '........kwwwwfwfwwwwk.....',
+          '.........kkwwwfwwwkk......',
+          '........k..kkkkkkk..k.....',
+          '..............k...........'
+        ]
+      }
+    },
+    {
       id: 'moyu',
       name: '摸魚',
       japanese: 'サボり魚',
@@ -123,7 +287,7 @@ window.fishData = {
       japanese: '中間テスト魚',
       reading: 'ちゅうかんテストうお',
       rarity: 'rare',
-      description: '每到學期中就會浮出水面，全身寫滿考題。右上角的紅字是 58 分，差兩分及格，就像人生。',
+      description: '每到學期中就會浮出水面，全身寫滿考題。右上角的紅字是 58 分，差兩分及格，跟你的人生一樣。',
       sprite: {
         palette: { k: '#4b4f5c', w: '#f7f4ea', g: '#dcd6c4', b: '#9dbbe3', r: '#e23b3b' },
         pixels: [
