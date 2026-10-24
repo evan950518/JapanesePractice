@@ -371,6 +371,19 @@
                 </div>
               </div>
             </section>
+
+            <section class="topic-exam-section" aria-labelledby="topicExamTitle">
+              <div class="topic-section-heading">
+                <div>
+                  <h3 id="topicExamTitle">考卷</h3>
+                  <p>單字中翻日 12 題、句子中翻日 3 題、聽力 2 題，滿分 100 分。用日語輸入法作答。</p>
+                </div>
+              </div>
+              <div class="topic-practice-actions">
+                <button id="startTopicExam" class="topic-start-button" type="button">開始考試</button>
+                <span id="topicExamRecord" class="topic-exam-record"></span>
+              </div>
+            </section>
           </div>
         </section>
 
@@ -725,6 +738,44 @@
           </div>
         </header>
         <div id="fortuneCollectionSections" class="fortune-collection-sections"></div>
+      </div>
+    </dialog>
+
+    <dialog id="topicExamDialog" class="daily-word-dialog topic-exam-dialog" aria-labelledby="topicExamDialogTitle">
+      <div class="topic-exam-card">
+        <header class="daily-word-header topic-exam-header">
+          <div>
+            <p class="daily-word-eyebrow">考卷</p>
+            <h2 id="topicExamDialogTitle"></h2>
+            <p id="topicExamScore" class="daily-word-date">滿分 100 分。數字請用漢字或假名作答。</p>
+          </div>
+          <button id="closeTopicExam" class="daily-word-close" type="button" aria-label="關閉考卷" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div id="topicExamBody" class="topic-exam-body"></div>
+        <footer class="topic-exam-footer">
+          <button id="submitTopicExam" class="topic-start-button" type="button">交卷</button>
+          <button id="retakeTopicExam" class="topic-start-button hidden" type="button">再考一次</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="topicExamQuitDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="topicExamQuitTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">考卷</p>
+            <h2 id="topicExamQuitTitle">確定放棄這次考試？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">還沒交卷，關閉後這次的作答不會保留，也不會記錄分數。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelTopicExamQuit" class="secondary-button" type="button">繼續作答</button>
+          <button id="confirmTopicExamQuit" class="fortune-reset-confirm" type="button">放棄考試</button>
+        </div>
       </div>
     </dialog>
 
