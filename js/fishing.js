@@ -9,6 +9,8 @@ const fishingWaterTop = 52;
 const fishingWaitRange = [2500, 8000];
 const fishingCastMs = 500;
 const fishingReactionMs = 1400;
+// 釣到後先讓魚掛在竿尖一下，再跳出魚的視窗。
+const fishingCatchPopupDelayMs = 600;
 const fishingQuickReelMs = 300;
 const fishingShadowCount = 5;
 const fishingRareRarities = ['rare', 'superRare', 'legendary'];
@@ -65,6 +67,7 @@ const fishingState = {
   nibbles: [],
   biteFish: null,
   caughtFish: null,
+  catchCard: null,
   shadows: [],
   hookedShadow: null,
   running: false,
@@ -444,8 +447,7 @@ function getFishingElements() {
     panel: document.getElementById('otherFishingPanel'),
     canvas: document.getElementById('fishingCanvas'),
     status: document.getElementById('fishingStatus'),
-    action: document.getElementById('fishingAction'),
-    result: document.getElementById('fishingCatch')
+    action: document.getElementById('fishingAction')
   };
 }
 
@@ -454,7 +456,7 @@ function setFishingPhase(phase, now = performance.now()) {
   fishingState.phaseStart = now;
   const { action } = getFishingElements();
   action.textContent = phase === 'idle' || phase === 'caught' || phase === 'missed' ? '拋竿' : '收竿';
-  action.disabled = phase === 'caught' || phase === 'missed';
+  action.disabled = phase === 'caught';
 }
 
 function setFishingStatus(text) {
@@ -503,12 +505,13 @@ function updateFishingPhase(now) {
     setFishingPhase('waiting', now);
     scheduleFishingBite(now);
     setFishingStatus('魚溜走了……再等等看。');
-  } else if ((phase === 'caught' || phase === 'missed') && elapsed >= fishingReactionMs) {
+  } else if (phase === 'caught' && fishingState.catchCard && elapsed >= fishingCatchPopupDelayMs) {
+    const { fish, count, firstTime } = fishingState.catchCard;
+    fishingState.catchCard = null;
     getFishingElements().action.disabled = false;
-    if (phase === 'missed') {
-      setFishingPhase('idle', now);
-      setFishingStatus('按下「拋竿」再試一次。');
-    }
+    openFishCard(fish, { count, firstTime });
+  } else if (phase === 'missed' && elapsed >= fishingReactionMs) {
+    setFishingPhase('idle', now);
   }
 }
 
@@ -516,7 +519,6 @@ function handleFishingAction() {
   const now = performance.now();
   const { phase } = fishingState;
   if (phase === 'idle' || phase === 'caught' || phase === 'missed') {
-    getFishingElements().result.classList.add('hidden');
     fishingState.caughtFish = null;
     updateFishingRecords((records) => {
       records.casts += 1;
@@ -551,7 +553,7 @@ function handleFishingAction() {
     fishingState.caughtFish = fish;
     setFishingPhase('caught', now);
     setFishingStatus(`釣到了${fish.name}！`);
-    renderFishingCatch(fish, records.fish[fish.id].count, firstTime);
+    fishingState.catchCard = { fish, count: records.fish[fish.id].count, firstTime };
     if (reaction <= fishingQuickReelMs) setAchievementFlag('quickReel');
     checkAchievements();
     return;
@@ -590,34 +592,6 @@ function createFishJapaneseRow(fish) {
   play.addEventListener('click', () => playText(fish.reading));
   row.append(name, play);
   return row;
-}
-
-function renderFishingCatch(fish, count, firstTime) {
-  const { result } = getFishingElements();
-  result.replaceChildren();
-  const art = document.createElement('div');
-  art.className = 'fish-catch-art';
-  art.appendChild(createFishSpriteElement(fish, 4));
-  const info = document.createElement('div');
-  info.className = 'fish-catch-info';
-  const title = document.createElement('h3');
-  title.append(createFishRarityBadge(fish.rarity), document.createTextNode(fish.name));
-  if (firstTime) {
-    const badge = document.createElement('span');
-    badge.className = 'fortune-new-badge';
-    badge.title = '第一次釣到，已收進圖鑑';
-    badge.textContent = 'NEW';
-    title.appendChild(badge);
-  }
-  const description = document.createElement('p');
-  description.className = 'fish-description';
-  description.textContent = fish.description;
-  const meta = document.createElement('p');
-  meta.className = 'fish-meta';
-  meta.textContent = `第 ${count} 次釣到`;
-  info.append(title, createFishJapaneseRow(fish), description, meta);
-  result.append(art, info);
-  result.classList.remove('hidden');
 }
 
 function isFishingVisible() {
@@ -664,23 +638,41 @@ function formatFishingDate(dateKey) {
   return Number.isNaN(date.getTime()) ? dateKey : new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
 }
 
-function openFishDetail(fish) {
+// 魚的介紹視窗：圖鑑點開時顯示次數與日期；剛釣到時（catchInfo）顯示「釣到了！」，點任何地方都能關閉。
+function openFishCard(fish, catchInfo) {
   const dialog = document.getElementById('fishDetailDialog');
   const record = loadFishingRecords().fish[fish.id];
   if (!record) return;
-  document.getElementById('fishDetailRarity').replaceChildren(createFishRarityBadge(fish.rarity));
-  document.getElementById('fishDetailTitle').textContent = fish.name;
-  const body = document.getElementById('fishDetailBody');
+  dialog.classList.toggle('is-catch', Boolean(catchInfo));
+  dialog.dataset.rarity = fish.rarity;
+
+  const eyebrow = document.getElementById('fishDetailRarity');
+  eyebrow.replaceChildren(createFishRarityBadge(fish.rarity));
+  if (catchInfo) eyebrow.prepend(document.createTextNode('釣到了！ '));
+  const title = document.getElementById('fishDetailTitle');
+  title.textContent = fish.name;
+  if (catchInfo?.firstTime) {
+    const badge = document.createElement('span');
+    badge.className = 'fortune-new-badge';
+    badge.title = '第一次釣到，已收進圖鑑';
+    badge.textContent = 'NEW';
+    title.appendChild(badge);
+  }
+
   const art = document.createElement('div');
-  art.className = 'fish-detail-art';
+  art.className = `fish-detail-art fish-card--${fish.rarity}`;
   art.appendChild(createFishSpriteElement(fish, 6));
+  const divider = document.createElement('hr');
+  divider.className = 'fish-detail-divider';
   const description = document.createElement('p');
   description.className = 'fish-description';
   description.textContent = fish.description;
   const meta = document.createElement('p');
   meta.className = 'fish-meta';
-  meta.textContent = `釣到 ${record.count} 次・第一次釣到：${formatFishingDate(record.firstCaught)}`;
-  body.replaceChildren(art, createFishJapaneseRow(fish), description, meta);
+  meta.textContent = catchInfo
+    ? `第 ${catchInfo.count} 次釣到`
+    : `釣到 ${record.count} 次・第一次釣到：${formatFishingDate(record.firstCaught)}`;
+  document.getElementById('fishDetailBody').replaceChildren(art, divider, createFishJapaneseRow(fish), description, meta);
   dialog.showModal();
 }
 
@@ -715,7 +707,7 @@ function renderFishDex() {
       const record = records.fish[item.id];
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'fish-dex-item';
+      card.className = `fish-dex-item fish-card--${item.rarity}`;
       if (!record) {
         card.classList.add('is-locked');
         card.disabled = true;
@@ -740,7 +732,7 @@ function renderFishDex() {
         times.className = 'fish-dex-count';
         times.textContent = `× ${record.count}`;
         card.append(name, times);
-        card.addEventListener('click', () => openFishDetail(item));
+        card.addEventListener('click', () => openFishCard(item));
       }
       grid.appendChild(card);
     });
@@ -776,6 +768,9 @@ function setupFishing() {
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
+  });
+  detailDialog.addEventListener('click', (event) => {
+    if (detailDialog.classList.contains('is-catch') && !event.target.closest('.daily-word-play')) detailDialog.close();
   });
   detailDialog.addEventListener('close', () => window.speechSynthesis && window.speechSynthesis.cancel());
   dexDialog.addEventListener('close', () => {
