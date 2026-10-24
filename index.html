@@ -439,7 +439,7 @@
                 </section>
                 <section class="statistics-section">
                   <h3>最近紀錄</h3>
-                  <p class="stats-note">最近 10 次考試。</p>
+                  <p class="stats-note">最近 10 次考試。按「查看」可以看當時的題目、作答與改完的考卷。</p>
                   <div class="summary-table-wrap">
                     <table class="summary-table exam-history-table">
                       <thead>
@@ -451,6 +451,7 @@
                           <th scope="col">句子</th>
                           <th scope="col">聽力</th>
                           <th scope="col">作答時間</th>
+                          <th scope="col">考卷</th>
                         </tr>
                       </thead>
                       <tbody id="examHistoryRows"></tbody>
@@ -813,7 +814,7 @@
       <div class="topic-exam-card">
         <header class="daily-word-header topic-exam-header">
           <div>
-            <p class="daily-word-eyebrow">考卷</p>
+            <p id="topicExamEyebrow" class="daily-word-eyebrow">考卷</p>
             <h2 id="topicExamDialogTitle"></h2>
             <p id="topicExamScore" class="daily-word-date">滿分 100 分。數字請用漢字或假名作答。</p>
           </div>
@@ -839,7 +840,7 @@
             <h2 id="examResetTitle">確定要清除考卷紀錄嗎？</h2>
           </div>
         </header>
-        <p class="fortune-reset-message">所有主題的考卷成績與作答時間都會清除，這個動作無法復原。練習紀錄與已解鎖的成就不受影響。</p>
+        <p class="fortune-reset-message">所有主題的考卷成績、作答時間與作答紀錄都會清除，這個動作無法復原。練習紀錄與已解鎖的成就不受影響。</p>
         <div class="announcement-dialog-actions">
           <button id="cancelExamReset" class="secondary-button" type="button">取消</button>
           <button id="confirmExamReset" class="fortune-reset-confirm" type="button">確定清除</button>
@@ -925,6 +926,7 @@
     <script src="data/achievements.js"></script>
     <script src="data/usage-comments.js"></script>
     <script src="data/kana-strokes.js"></script>
+    <script src="js/exam.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

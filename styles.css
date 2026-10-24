@@ -3950,6 +3950,19 @@ body,
   font-weight: 700;
 }
 
+.exam-review-button {
+  padding: 3px 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.84rem;
+}
+
+.exam-review-button:hover {
+  border-color: var(--primary);
+}
+
 .exam-text-good {
   color: var(--success);
 }
