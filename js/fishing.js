@@ -1,0 +1,802 @@
+// ---- 釣魚 ----
+// 場景畫在 192×108 的 canvas 上，再用 CSS 放大成像素風；只在釣魚小分頁看得到時才跑動畫。
+// 流程：拋竿 → 等待（隨機秒數）→ 驚嘆號（可收竿的時間依稀有度）→ 收竿判定。拋竿後隨時能收竿，只有驚嘆號期間收竿才釣得到。
+const fishingRecordsKey = 'kana-fishing-records-v1';
+const fishingUnseenKey = 'kana-fishing-unseen-v1';
+const fishingWidth = 192;
+const fishingHeight = 108;
+const fishingWaterTop = 52;
+const fishingWaitRange = [2500, 8000];
+const fishingCastMs = 500;
+const fishingReactionMs = 1400;
+const fishingQuickReelMs = 300;
+const fishingShadowCount = 5;
+const fishingRareRarities = ['rare', 'superRare', 'legendary'];
+const fishingSuperRareRarities = ['superRare', 'legendary'];
+const fishingMissMessages = ['太早收竿了，什麼都沒有釣到。', '空空如也……', '魚還沒上鉤呢。'];
+
+// 釣客（坐在碼頭邊，面朝右）；h 帽子、H 帽簷、k 頭髮與眼睛、s 皮膚、b 衣服、n 褲子
+const fishingAngler = {
+  palette: { h: '#d9473d', H: '#a8322b', k: '#2b2b3a', s: '#f6c79e', b: '#3f7bd0', n: '#3c4257' },
+  pixels: [
+    '....hhhh....',
+    '...hhhhhh...',
+    '...hhhhhhHHH',
+    '...ksssss...',
+    '...ksssks...',
+    '...kssssss..',
+    '....sss.....',
+    '...bbbbb....',
+    '..bbbbbbbss.',
+    '..bbbbbb....',
+    '..bbbbbb....',
+    '..nnnnnnnn..',
+    '..nnnnnnnn..',
+    '........nn..',
+    '........nn..',
+    '........kk..'
+  ]
+};
+const fishingAnglerX = 40;
+const fishingAnglerY = 35;
+const fishingPierEnd = 47;
+const fishingBobber = { x: 128, y: 61 };
+
+const fishingScenePalettes = {
+  day: {
+    sky: ['#8fd3ff', '#a6dcff', '#bfe6ff'],
+    farHill: '#8cc59a', hill: '#5fae6b',
+    water: ['#4aa3df', '#3b8fd0', '#2f7bbf'], shimmer: '#b5e2ff',
+    shadow: 'rgba(8, 28, 52, 0.34)', line: 'rgba(255, 255, 255, 0.85)', overlay: null
+  },
+  night: {
+    sky: ['#141b33', '#1b2440', '#232f4f'],
+    farHill: '#22383f', hill: '#1b3030',
+    water: ['#1e3d5f', '#183354', '#132a47'], shimmer: '#4f7aa6',
+    shadow: 'rgba(0, 0, 0, 0.42)', line: 'rgba(200, 215, 235, 0.7)', overlay: 'rgba(8, 14, 40, 0.18)'
+  }
+};
+
+const fishingState = {
+  phase: 'idle',
+  phaseStart: 0,
+  biteAt: 0,
+  biteEnd: 0,
+  nibbles: [],
+  biteFish: null,
+  caughtFish: null,
+  shadows: [],
+  hookedShadow: null,
+  running: false,
+  lastFrame: 0,
+  night: false,
+  nightCheckedAt: 0
+};
+const fishingSpriteCache = new Map();
+
+function loadFishingRecords() {
+  const records = loadJsonObject(fishingRecordsKey) || {};
+  return {
+    fish: records.fish && typeof records.fish === 'object' ? records.fish : {},
+    casts: records.casts || 0,
+    misses: records.misses || 0
+  };
+}
+
+function loadFishingUnseen() {
+  try {
+    const value = JSON.parse(localStorage.getItem(fishingUnseenKey) || '[]');
+    return new Set(Array.isArray(value) ? value : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function updateFishingRecords(update) {
+  const records = loadFishingRecords();
+  update(records);
+  saveJsonObject(fishingRecordsKey, records);
+  return records;
+}
+
+function getFishRarity(rarityId) {
+  return window.fishData.rarities.find((rarity) => rarity.id === rarityId) || { id: rarityId, name: rarityId, weight: 0, reactionMs: 1000 };
+}
+
+// 先依權重抽稀有度（只在有魚的稀有度之間），再從該稀有度的魚平均抽一隻。
+function pickFishingFish() {
+  const { rarities, fish } = window.fishData;
+  const candidates = rarities.filter((rarity) => fish.some((item) => item.rarity === rarity.id));
+  const total = candidates.reduce((sum, rarity) => sum + rarity.weight, 0);
+  let roll = Math.random() * total;
+  const rarity = candidates.find((item) => (roll -= item.weight) < 0) || candidates[candidates.length - 1];
+  const pool = fish.filter((item) => item.rarity === rarity.id);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function getFishingAchievementValues() {
+  const records = loadFishingRecords();
+  const fish = window.fishData?.fish || [];
+  const countOf = (item) => records.fish[item.id]?.count || 0;
+  const sumWhere = (test) => fish.filter(test).reduce((sum, item) => sum + countOf(item), 0);
+  const species = fish.filter((item) => countOf(item) > 0).length;
+  return {
+    fishCaught: sumWhere(() => true),
+    fishSpecies: species,
+    fishDexPercent: fish.length ? Math.floor((species / fish.length) * 100) : 0,
+    rareFishCaught: sumWhere((item) => fishingRareRarities.includes(item.rarity)),
+    superRareFishCaught: sumWhere((item) => fishingSuperRareRarities.includes(item.rarity)),
+    fishMisses: records.misses,
+    moyuCaught: records.fish.moyu?.count || 0
+  };
+}
+
+// ---- 繪圖 ----
+
+function getFishingSpriteCanvas(sprite, silhouette) {
+  const cacheKey = silhouette ? `${silhouette}::${sprite.pixels.join('/')}` : sprite.pixels.join('/');
+  if (fishingSpriteCache.has(cacheKey)) return fishingSpriteCache.get(cacheKey);
+  const canvas = document.createElement('canvas');
+  canvas.width = sprite.pixels[0].length;
+  canvas.height = sprite.pixels.length;
+  const context = canvas.getContext('2d');
+  sprite.pixels.forEach((row, y) => {
+    [...row].forEach((character, x) => {
+      if (character === '.') return;
+      context.fillStyle = silhouette || sprite.palette[character] || '#000';
+      context.fillRect(x, y, 1, 1);
+    });
+  });
+  fishingSpriteCache.set(cacheKey, canvas);
+  return canvas;
+}
+
+// 圖鑑與結果卡用的放大魚圖。
+function createFishSpriteElement(fish, scale, silhouette) {
+  const source = getFishingSpriteCanvas(fish.sprite, silhouette);
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  canvas.getContext('2d').drawImage(source, 0, 0);
+  canvas.className = 'fish-sprite';
+  canvas.style.width = `${source.width * scale}px`;
+  canvas.setAttribute('aria-hidden', 'true');
+  return canvas;
+}
+
+function drawFishingLine(context, fromX, fromY, toX, toY, controlX, controlY) {
+  for (let step = 0; step <= 48; step += 1) {
+    const t = step / 48;
+    const x = (1 - t) ** 2 * fromX + 2 * (1 - t) * t * controlX + t ** 2 * toX;
+    const y = (1 - t) ** 2 * fromY + 2 * (1 - t) * t * controlY + t ** 2 * toY;
+    context.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+}
+
+function drawPixelLine(context, fromX, fromY, toX, toY) {
+  const steps = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY));
+  for (let step = 0; step <= steps; step += 1) {
+    context.fillRect(Math.round(fromX + ((toX - fromX) * step) / steps), Math.round(fromY + ((toY - fromY) * step) / steps), 1, 1);
+  }
+}
+
+function drawPixelDisc(context, centerX, centerY, radius, keep = () => true) {
+  for (let y = centerY - radius; y <= centerY + radius; y += 1) {
+    for (let x = centerX - radius; x <= centerX + radius; x += 1) {
+      if ((x - centerX) ** 2 + (y - centerY) ** 2 <= radius * radius + radius && keep(x, y)) context.fillRect(x, y, 1, 1);
+    }
+  }
+}
+
+function drawShadowFish(context, shadow) {
+  const length = shadow.length;
+  const bodyLength = Math.round(length * 0.72);
+  const maxHalf = Math.max(1, Math.round(length / 6));
+  const headX = shadow.x + (shadow.dir * length) / 2;
+  const y = Math.round(shadow.y);
+  for (let index = 0; index < length; index += 1) {
+    const x = Math.round(headX - shadow.dir * index);
+    let half;
+    if (index < bodyLength) {
+      const u = (index / bodyLength) * 2 - 1;
+      half = Math.round(maxHalf * Math.sqrt(Math.max(0, 1 - u * u)) + 0.3);
+    } else {
+      half = Math.round(((index - bodyLength) / (length - bodyLength)) * maxHalf * 0.9 + 0.5);
+    }
+    context.fillRect(x, y - half, 1, half * 2 + 1);
+  }
+}
+
+function createFishingShadow(fromEdge) {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  return {
+    x: fromEdge ? (dir === 1 ? -20 : fishingWidth + 20) : 60 + Math.random() * (fishingWidth - 70),
+    y: fishingWaterTop + 12 + Math.random() * (fishingHeight - fishingWaterTop - 20),
+    dir,
+    speed: 4 + Math.random() * 8,
+    length: 10 + Math.round(Math.random() * 8),
+    wobble: Math.random() * Math.PI * 2,
+    turnAt: performance.now() + 3000 + Math.random() * 6000,
+    fleeing: false
+  };
+}
+
+function updateFishingShadows(now, seconds) {
+  const { shadows } = fishingState;
+  const target = { x: fishingBobber.x, y: fishingBobber.y + 6 };
+  shadows.forEach((shadow) => {
+    if (shadow === fishingState.hookedShadow && !shadow.fleeing) {
+      // 被魚餌吸引：游到浮標下方，頭對著浮標。
+      const goalX = target.x - (shadow.dir * shadow.length) / 2;
+      const dx = goalX - shadow.x;
+      if (Math.abs(dx) > 1.5) shadow.dir = Math.sign(target.x - shadow.x) || shadow.dir;
+      shadow.x += Math.sign(dx) * Math.min(Math.abs(dx), 16 * seconds);
+      shadow.y += Math.sign(target.y - shadow.y) * Math.min(Math.abs(target.y - shadow.y), 8 * seconds);
+      if (fishingState.phase === 'bite') shadow.x += Math.sin(now / 45) * 0.4;
+      return;
+    }
+    const speed = shadow.fleeing ? 45 : shadow.speed;
+    shadow.x += shadow.dir * speed * seconds;
+    shadow.y += Math.sin(now / 900 + shadow.wobble) * 2 * seconds;
+    shadow.y = Math.min(fishingHeight - 6, Math.max(fishingWaterTop + 10, shadow.y));
+    if (!shadow.fleeing && now > shadow.turnAt) {
+      shadow.dir *= -1;
+      shadow.turnAt = now + 3000 + Math.random() * 6000;
+    }
+  });
+  // 平常游到畫面邊緣就回頭；逃走的影子游出畫面後，從邊緣換一隻新的進來。
+  fishingState.shadows = shadows.map((shadow) => {
+    if (shadow.fleeing) return shadow.x > -24 && shadow.x < fishingWidth + 24 ? shadow : createFishingShadow(true);
+    if ((shadow.x < -10 && shadow.dir < 0) || (shadow.x > fishingWidth + 10 && shadow.dir > 0)) shadow.dir *= -1;
+    return shadow;
+  });
+}
+
+function drawFishingScene(context, now) {
+  const palette = fishingState.night ? fishingScenePalettes.night : fishingScenePalettes.day;
+  const { phase } = fishingState;
+  const seconds = now / 1000;
+
+  // 天空
+  const skyBands = [0, 18, 34];
+  palette.sky.forEach((color, index) => {
+    context.fillStyle = color;
+    context.fillRect(0, skyBands[index], fishingWidth, fishingWaterTop - skyBands[index]);
+  });
+  if (fishingState.night) {
+    for (let index = 0; index < 22; index += 1) {
+      const x = (index * 53 + 17) % fishingWidth;
+      const y = (index * 29 + 5) % 34;
+      if ((Math.floor(seconds * 1.5) + index) % 7 === 0) continue;
+      context.fillStyle = index % 3 ? '#cfd8ff' : '#fff6c8';
+      context.fillRect(x, y, 1, 1);
+    }
+    // 彎月：亮圓減掉偏右上的一個圓
+    context.fillStyle = '#f5e9b8';
+    drawPixelDisc(context, 164, 13, 6, (x, y) => (x - 167) ** 2 + (y - 11) ** 2 > 25);
+  } else {
+    context.fillStyle = '#ffe680';
+    drawPixelDisc(context, 165, 13, 6);
+    context.fillStyle = '#ffffff';
+    [[0, 12, 0.8], [70, 22, 0.5]].forEach(([offset, y, speed]) => {
+      const x = ((offset + seconds * speed) % (fishingWidth + 40)) - 20;
+      context.fillRect(Math.round(x), y, 16, 3);
+      context.fillRect(Math.round(x) + 3, y - 2, 8, 2);
+      context.fillRect(Math.round(x) + 9, y - 3, 4, 1);
+    });
+  }
+
+  // 遠山
+  for (let x = 0; x < fishingWidth; x += 1) {
+    const far = Math.round(10 + 3 * Math.sin(x * 0.04) + 2 * Math.sin(x * 0.11 + 1));
+    const near = Math.round(5 + 2 * Math.sin(x * 0.07 + 2) + 1.5 * Math.sin(x * 0.19));
+    context.fillStyle = palette.farHill;
+    context.fillRect(x, fishingWaterTop - far, 1, far);
+    context.fillStyle = palette.hill;
+    context.fillRect(x, fishingWaterTop - near, 1, near);
+  }
+
+  // 水面
+  const waterBands = [fishingWaterTop, 64, 84];
+  palette.water.forEach((color, index) => {
+    context.fillStyle = color;
+    context.fillRect(0, waterBands[index], fishingWidth, fishingHeight - waterBands[index]);
+  });
+  context.fillStyle = palette.shimmer;
+  for (let index = 0; index < 14; index += 1) {
+    if ((Math.floor(seconds * 2) + index) % 5 === 0) continue;
+    const y = fishingWaterTop + 3 + ((index * 17) % (fishingHeight - fishingWaterTop - 6));
+    const x = ((index * 71 + seconds * (3 + (index % 3))) % (fishingWidth + 20)) - 10;
+    context.fillRect(Math.round(x), y, 3 + (index % 4), 1);
+  }
+
+  // 水中的魚影
+  context.fillStyle = palette.shadow;
+  fishingState.shadows.forEach((shadow) => drawShadowFish(context, shadow));
+
+  // 碼頭
+  context.fillStyle = '#5c3b22';
+  [6, 26, 44].forEach((x) => context.fillRect(x, 50, 3, 16));
+  context.fillStyle = '#9a6a3e';
+  context.fillRect(0, 47, fishingPierEnd + 1, 3);
+  context.fillStyle = '#7a5030';
+  context.fillRect(0, 50, fishingPierEnd + 1, 1);
+  for (let x = 7; x < fishingPierEnd; x += 8) context.fillRect(x, 47, 1, 3);
+
+  // 水桶與燈籠
+  context.fillStyle = '#6f7f8c';
+  context.fillRect(28, 42, 6, 5);
+  context.fillStyle = '#93a3b0';
+  context.fillRect(28, 42, 6, 1);
+  context.fillStyle = '#4a3020';
+  context.fillRect(10, 36, 1, 11);
+  context.fillRect(8, 35, 5, 1);
+  context.fillStyle = fishingState.night ? '#ffd76a' : '#c99a4a';
+  context.fillRect(8, 37, 5, 4);
+
+  // 釣客
+  const anglerX = fishingAnglerX;
+  const anglerY = fishingAnglerY;
+  context.drawImage(getFishingSpriteCanvas(fishingAngler), anglerX, anglerY);
+
+  // 釣竿與釣線
+  const handX = anglerX + 9;
+  const handY = anglerY + 8;
+  let tipX = anglerX + 48;
+  let tipY = anglerY - 21;
+  if (phase === 'bite') tipY += 4;
+  if (phase === 'caught') {
+    tipX = anglerX + 40;
+    tipY = anglerY - 27;
+  }
+  context.fillStyle = '#7a4a2a';
+  drawPixelLine(context, handX, handY, tipX, tipY);
+
+  context.fillStyle = palette.line;
+  const elapsed = now - fishingState.phaseStart;
+  if (phase === 'idle' || phase === 'missed') {
+    drawPixelLine(context, tipX, tipY, tipX, tipY + 8);
+  } else if (phase === 'casting') {
+    const t = Math.min(1, elapsed / fishingCastMs);
+    const x = tipX + (fishingBobber.x - tipX) * t;
+    const y = tipY + (fishingBobber.y - tipY) * t - Math.sin(t * Math.PI) * 18;
+    drawPixelLine(context, tipX, tipY, x, y);
+    drawFishingBobber(context, Math.round(x), Math.round(y), false);
+  } else if (phase === 'waiting' || phase === 'bite') {
+    const biting = phase === 'bite';
+    const nibbling = !biting && fishingState.nibbles.some((time) => now >= time && now < time + 220);
+    const bob = biting ? 2 + Math.round(Math.abs(Math.sin(now / 70))) : nibbling ? 1 : Math.round(Math.sin(now / 500));
+    drawFishingLine(context, tipX, tipY, fishingBobber.x, fishingBobber.y + bob, biting ? (tipX + fishingBobber.x) / 2 : 116, biting ? (tipY + fishingBobber.y) / 2 : 44);
+    drawFishingBobber(context, fishingBobber.x, fishingBobber.y + bob, biting);
+    if (biting || nibbling) drawFishingRipples(context, now, biting ? 3 : 1);
+  } else if (phase === 'caught' && fishingState.caughtFish) {
+    const sprite = getFishingSpriteCanvas(fishingState.caughtFish.sprite);
+    const swing = Math.round(Math.sin(now / 160));
+    drawPixelLine(context, tipX, tipY, tipX, tipY + 5);
+    context.drawImage(sprite, tipX - sprite.width + 2, tipY + 5 - Math.round(sprite.height / 2) + swing);
+  }
+
+  if (palette.overlay) {
+    context.fillStyle = palette.overlay;
+    context.fillRect(0, 0, fishingWidth, fishingHeight);
+    // 燈籠的光
+    context.fillStyle = 'rgba(255, 210, 110, 0.16)';
+    context.fillRect(4, 33, 13, 10);
+    context.fillRect(6, 31, 9, 14);
+  }
+
+  // 驚嘆號與失落
+  if (phase === 'bite') drawFishingExclamation(context, anglerX + 2, anglerY - 13 - (Math.floor(now / 150) % 2));
+  if (phase === 'missed') drawFishingGloom(context, anglerX, anglerY, now);
+}
+
+function drawFishingBobber(context, x, y, sinking) {
+  context.fillStyle = '#e23b3b';
+  context.fillRect(x - 1, y - 2, 3, 2);
+  if (!sinking) {
+    context.fillStyle = '#ffffff';
+    context.fillRect(x - 1, y, 3, 1);
+  }
+}
+
+function drawFishingRipples(context, now, rings) {
+  context.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  for (let ring = 0; ring < rings; ring += 1) {
+    const radius = 3 + ((now / 90 + ring * 4) % 12);
+    const y = fishingBobber.y + 1;
+    context.fillRect(Math.round(fishingBobber.x - radius), y, 2, 1);
+    context.fillRect(Math.round(fishingBobber.x + radius - 1), y, 2, 1);
+  }
+}
+
+function drawFishingExclamation(context, x, y) {
+  context.fillStyle = '#2b2b3a';
+  context.fillRect(x, y, 9, 11);
+  context.fillStyle = '#ffffff';
+  context.fillRect(x + 1, y + 1, 7, 9);
+  context.fillStyle = '#2b2b3a';
+  context.fillRect(x + 3, y + 11, 3, 1);
+  context.fillRect(x + 4, y + 12, 1, 1);
+  context.fillStyle = '#e23b3b';
+  context.fillRect(x + 4, y + 2, 1, 5);
+  context.fillRect(x + 3, y + 2, 3, 3);
+  context.fillRect(x + 4, y + 8, 1, 1);
+}
+
+// 沒釣到：頭上冒出漫畫的陰影線，旁邊一滴汗。
+function drawFishingGloom(context, anglerX, anglerY, now) {
+  const drift = Math.floor(now / 250) % 2;
+  context.fillStyle = 'rgba(70, 82, 150, 0.85)';
+  [1, 4, 7, 10].forEach((offset, index) => {
+    const top = anglerY - 9 + ((index + drift) % 2);
+    context.fillRect(anglerX + offset, top, 1, 3);
+    context.fillRect(anglerX + offset, top + 4, 1, 2);
+  });
+  context.fillStyle = '#8fd0ff';
+  context.fillRect(anglerX + 11, anglerY + 3 + drift, 1, 1);
+  context.fillRect(anglerX + 10, anglerY + 4 + drift, 3, 2);
+}
+
+// ---- 流程 ----
+
+function getFishingElements() {
+  return {
+    panel: document.getElementById('otherFishingPanel'),
+    canvas: document.getElementById('fishingCanvas'),
+    status: document.getElementById('fishingStatus'),
+    action: document.getElementById('fishingAction'),
+    result: document.getElementById('fishingCatch')
+  };
+}
+
+function setFishingPhase(phase, now = performance.now()) {
+  fishingState.phase = phase;
+  fishingState.phaseStart = now;
+  const { action } = getFishingElements();
+  action.textContent = phase === 'idle' || phase === 'caught' || phase === 'missed' ? '拋竿' : '收竿';
+  action.disabled = phase === 'caught' || phase === 'missed';
+}
+
+function setFishingStatus(text) {
+  getFishingElements().status.textContent = text;
+}
+
+function scheduleFishingBite(now) {
+  const wait = fishingWaitRange[0] + Math.random() * (fishingWaitRange[1] - fishingWaitRange[0]);
+  fishingState.biteAt = now + wait;
+  // 上鉤前偶爾輕碰浮標，混淆時機。
+  const nibbleCount = Math.floor(Math.random() * 3);
+  fishingState.nibbles = Array.from({ length: nibbleCount }, () => now + 800 + Math.random() * Math.max(0, wait - 1800));
+}
+
+function releaseHookedShadow() {
+  if (fishingState.hookedShadow) {
+    fishingState.hookedShadow.fleeing = true;
+    fishingState.hookedShadow.dir = fishingState.hookedShadow.x < fishingBobber.x ? -1 : 1;
+  }
+  fishingState.hookedShadow = null;
+}
+
+function updateFishingPhase(now) {
+  const { phase } = fishingState;
+  const elapsed = now - fishingState.phaseStart;
+  if (phase === 'casting' && elapsed >= fishingCastMs) {
+    setFishingPhase('waiting', now);
+    scheduleFishingBite(now);
+    setFishingStatus('等待魚上鉤……');
+  } else if (phase === 'waiting') {
+    if (!fishingState.hookedShadow && fishingState.biteAt - now < 2200) {
+      const free = fishingState.shadows.filter((shadow) => !shadow.fleeing);
+      free.sort((first, second) => Math.abs(first.x - fishingBobber.x) - Math.abs(second.x - fishingBobber.x));
+      fishingState.hookedShadow = free[0] || null;
+    }
+    if (now >= fishingState.biteAt) {
+      fishingState.biteFish = pickFishingFish();
+      fishingState.biteAt = now;
+      fishingState.biteEnd = now + getFishRarity(fishingState.biteFish.rarity).reactionMs;
+      setFishingPhase('bite', now);
+      setFishingStatus('有東西上鉤了！');
+    }
+  } else if (phase === 'bite' && now > fishingState.biteEnd) {
+    releaseHookedShadow();
+    fishingState.biteFish = null;
+    setFishingPhase('waiting', now);
+    scheduleFishingBite(now);
+    setFishingStatus('魚溜走了……再等等看。');
+  } else if ((phase === 'caught' || phase === 'missed') && elapsed >= fishingReactionMs) {
+    getFishingElements().action.disabled = false;
+    if (phase === 'missed') {
+      setFishingPhase('idle', now);
+      setFishingStatus('按下「拋竿」再試一次。');
+    }
+  }
+}
+
+function handleFishingAction() {
+  const now = performance.now();
+  const { phase } = fishingState;
+  if (phase === 'idle' || phase === 'caught' || phase === 'missed') {
+    getFishingElements().result.classList.add('hidden');
+    fishingState.caughtFish = null;
+    updateFishingRecords((records) => {
+      records.casts += 1;
+    });
+    setFishingPhase('casting', now);
+    setFishingStatus('拋竿！');
+    return;
+  }
+
+  if (phase === 'bite') {
+    const fish = fishingState.biteFish;
+    const reaction = now - fishingState.biteAt;
+    const firstTime = !loadFishingRecords().fish[fish.id];
+    const records = updateFishingRecords((saved) => {
+      const today = getLocalDateKey(new Date());
+      const entry = saved.fish[fish.id] || { count: 0, firstCaught: today };
+      entry.count += 1;
+      entry.lastCaught = today;
+      saved.fish[fish.id] = entry;
+    });
+    if (firstTime) {
+      const unseen = loadFishingUnseen();
+      unseen.add(fish.id);
+      try {
+        localStorage.setItem(fishingUnseenKey, JSON.stringify([...unseen]));
+      } catch {}
+      updateFishDexReminder();
+    }
+    fishingState.shadows = fishingState.shadows.filter((shadow) => shadow !== fishingState.hookedShadow);
+    fishingState.shadows.push(createFishingShadow(true));
+    fishingState.hookedShadow = null;
+    fishingState.caughtFish = fish;
+    setFishingPhase('caught', now);
+    setFishingStatus(`釣到了${fish.name}！`);
+    renderFishingCatch(fish, records.fish[fish.id].count, firstTime);
+    if (reaction <= fishingQuickReelMs) setAchievementFlag('quickReel');
+    checkAchievements();
+    return;
+  }
+
+  // 拋竿中或等待中收竿：沒釣到。
+  releaseHookedShadow();
+  updateFishingRecords((records) => {
+    records.misses += 1;
+  });
+  setFishingPhase('missed', now);
+  setFishingStatus(fishingMissMessages[Math.floor(Math.random() * fishingMissMessages.length)]);
+  checkAchievements();
+}
+
+function createFishRarityBadge(rarityId) {
+  const badge = document.createElement('span');
+  badge.className = `fish-rarity fish-rarity--${rarityId}`;
+  badge.textContent = getFishRarity(rarityId).name;
+  return badge;
+}
+
+function createFishJapaneseRow(fish) {
+  const row = document.createElement('div');
+  row.className = 'fish-japanese-row';
+  const name = document.createElement('p');
+  name.className = 'fish-japanese furigana-always';
+  name.lang = 'ja';
+  renderFurigana(name, fish.japanese, fish.reading);
+  const play = document.createElement('button');
+  play.className = 'daily-word-play';
+  play.type = 'button';
+  play.setAttribute('aria-label', `播放「${fish.japanese}」的發音`);
+  play.title = '播放發音';
+  play.innerHTML = '<svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" /><path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" /></svg>';
+  play.addEventListener('click', () => playText(fish.reading));
+  row.append(name, play);
+  return row;
+}
+
+function renderFishingCatch(fish, count, firstTime) {
+  const { result } = getFishingElements();
+  result.replaceChildren();
+  const art = document.createElement('div');
+  art.className = 'fish-catch-art';
+  art.appendChild(createFishSpriteElement(fish, 4));
+  const info = document.createElement('div');
+  info.className = 'fish-catch-info';
+  const title = document.createElement('h3');
+  title.append(createFishRarityBadge(fish.rarity), document.createTextNode(fish.name));
+  if (firstTime) {
+    const badge = document.createElement('span');
+    badge.className = 'fortune-new-badge';
+    badge.title = '第一次釣到，已收進圖鑑';
+    badge.textContent = 'NEW';
+    title.appendChild(badge);
+  }
+  const description = document.createElement('p');
+  description.className = 'fish-description';
+  description.textContent = fish.description;
+  const meta = document.createElement('p');
+  meta.className = 'fish-meta';
+  meta.textContent = `第 ${count} 次釣到`;
+  info.append(title, createFishJapaneseRow(fish), description, meta);
+  result.append(art, info);
+  result.classList.remove('hidden');
+}
+
+function isFishingVisible() {
+  const { panel } = getFishingElements();
+  return Boolean(panel && panel.offsetParent !== null && !document.hidden);
+}
+
+function runFishingFrame(now) {
+  if (!isFishingVisible()) {
+    fishingState.running = false;
+    return;
+  }
+  window.requestAnimationFrame(runFishingFrame);
+  // 像素動畫 30 fps 就夠了，省電。
+  if (now - fishingState.lastFrame < 33) return;
+  const seconds = Math.min(0.1, (now - fishingState.lastFrame) / 1000);
+  fishingState.lastFrame = now;
+  if (now - fishingState.nightCheckedAt > 60000) {
+    const hour = new Date().getHours();
+    fishingState.night = hour < 6 || hour >= 18;
+    fishingState.nightCheckedAt = now;
+  }
+  updateFishingPhase(now);
+  updateFishingShadows(now, seconds);
+  drawFishingScene(getFishingElements().canvas.getContext('2d'), now);
+}
+
+function startFishingScene() {
+  if (fishingState.running || !isFishingVisible()) return;
+  fishingState.running = true;
+  fishingState.lastFrame = 0;
+  fishingState.nightCheckedAt = -Infinity;
+  window.requestAnimationFrame(runFishingFrame);
+}
+
+// ---- 圖鑑 ----
+
+function updateFishDexReminder() {
+  document.querySelector('#openFishDex .tab-reminder-dot')?.classList.toggle('hidden', loadFishingUnseen().size === 0);
+}
+
+function formatFishingDate(dateKey) {
+  const date = new Date(`${dateKey}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? dateKey : new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
+}
+
+function openFishDetail(fish) {
+  const dialog = document.getElementById('fishDetailDialog');
+  const record = loadFishingRecords().fish[fish.id];
+  if (!record) return;
+  document.getElementById('fishDetailRarity').replaceChildren(createFishRarityBadge(fish.rarity));
+  document.getElementById('fishDetailTitle').textContent = fish.name;
+  const body = document.getElementById('fishDetailBody');
+  const art = document.createElement('div');
+  art.className = 'fish-detail-art';
+  art.appendChild(createFishSpriteElement(fish, 6));
+  const description = document.createElement('p');
+  description.className = 'fish-description';
+  description.textContent = fish.description;
+  const meta = document.createElement('p');
+  meta.className = 'fish-meta';
+  meta.textContent = `釣到 ${record.count} 次・第一次釣到：${formatFishingDate(record.firstCaught)}`;
+  body.replaceChildren(art, createFishJapaneseRow(fish), description, meta);
+  dialog.showModal();
+}
+
+function renderFishDex() {
+  const container = document.getElementById('fishDexSections');
+  const progress = document.getElementById('fishDexProgress');
+  const { rarities, fish } = window.fishData;
+  const records = loadFishingRecords();
+  const unseen = loadFishingUnseen();
+  container.replaceChildren();
+  let caughtSpecies = 0;
+
+  rarities.forEach((rarity) => {
+    const members = fish.filter((item) => item.rarity === rarity.id);
+    if (!members.length) return;
+    const caughtCount = members.filter((item) => records.fish[item.id]).length;
+    caughtSpecies += caughtCount;
+
+    const section = document.createElement('section');
+    section.className = 'fortune-collection-section';
+    const heading = document.createElement('div');
+    heading.className = 'fortune-collection-section-heading';
+    const title = document.createElement('h3');
+    title.appendChild(createFishRarityBadge(rarity.id));
+    const count = document.createElement('span');
+    count.textContent = `${caughtCount} / ${members.length}`;
+    heading.append(title, count);
+
+    const grid = document.createElement('div');
+    grid.className = 'fish-dex-grid';
+    members.forEach((item) => {
+      const record = records.fish[item.id];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'fish-dex-item';
+      if (!record) {
+        card.classList.add('is-locked');
+        card.disabled = true;
+        card.setAttribute('aria-label', '尚未釣到');
+        card.appendChild(createFishSpriteElement(item, 2, '#000000'));
+        const name = document.createElement('span');
+        name.className = 'fish-dex-name';
+        name.textContent = '？？？';
+        card.appendChild(name);
+      } else {
+        if (unseen.has(item.id)) {
+          const dot = document.createElement('span');
+          dot.className = 'tab-reminder-dot fortune-collection-new-dot';
+          dot.setAttribute('aria-label', '新釣到');
+          card.appendChild(dot);
+        }
+        card.appendChild(createFishSpriteElement(item, 2));
+        const name = document.createElement('span');
+        name.className = 'fish-dex-name';
+        name.textContent = item.name;
+        const times = document.createElement('span');
+        times.className = 'fish-dex-count';
+        times.textContent = `× ${record.count}`;
+        card.append(name, times);
+        card.addEventListener('click', () => openFishDetail(item));
+      }
+      grid.appendChild(card);
+    });
+
+    section.append(heading, grid);
+    container.appendChild(section);
+  });
+
+  const percent = fish.length ? Math.round((caughtSpecies / fish.length) * 100) : 0;
+  const totalCaught = Object.values(records.fish).reduce((sum, record) => sum + (record.count || 0), 0);
+  progress.textContent = `已收集 ${caughtSpecies} / ${fish.length} 種（${percent}%）・總共釣到 ${totalCaught} 條`;
+  document.getElementById('resetFishDex').disabled = totalCaught === 0 && records.casts === 0;
+}
+
+function setupFishing() {
+  const { canvas, action } = getFishingElements();
+  if (!canvas || !action || !window.fishData) return;
+  fishingState.shadows = Array.from({ length: fishingShadowCount }, () => createFishingShadow(false));
+  action.addEventListener('click', handleFishingAction);
+  document.addEventListener('visibilitychange', startFishingScene);
+
+  const dexDialog = document.getElementById('fishDexDialog');
+  const detailDialog = document.getElementById('fishDetailDialog');
+  const resetDialog = document.getElementById('fishResetDialog');
+  document.getElementById('openFishDex').addEventListener('click', () => {
+    renderFishDex();
+    dexDialog.showModal();
+    document.getElementById('fishDexSections').scrollTop = 0;
+  });
+  document.getElementById('closeFishDex').addEventListener('click', () => dexDialog.close());
+  document.getElementById('closeFishDetail').addEventListener('click', () => detailDialog.close());
+  [dexDialog, detailDialog, resetDialog].forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+  detailDialog.addEventListener('close', () => window.speechSynthesis && window.speechSynthesis.cancel());
+  dexDialog.addEventListener('close', () => {
+    try {
+      localStorage.removeItem(fishingUnseenKey);
+    } catch {}
+    updateFishDexReminder();
+  });
+
+  document.getElementById('resetFishDex').addEventListener('click', () => resetDialog.showModal());
+  document.getElementById('cancelFishReset').addEventListener('click', () => resetDialog.close());
+  document.getElementById('confirmFishReset').addEventListener('click', () => {
+    try {
+      localStorage.removeItem(fishingRecordsKey);
+      localStorage.removeItem(fishingUnseenKey);
+    } catch (error) {
+      console.error('無法重置釣魚紀錄。', error);
+    }
+    resetDialog.close();
+    renderFishDex();
+    updateFishDexReminder();
+  });
+  updateFishDexReminder();
+}

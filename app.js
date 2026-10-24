@@ -2490,6 +2490,7 @@ function setupTabs() {
         panel.classList.toggle('active', panel.id === target);
       });
       if (target === 'stats') renderStatsSubtab();
+      if (target === 'other') startFishingScene();
     });
   });
 }
@@ -2802,7 +2803,8 @@ const achievementIcons = {
   cloud: '<path d="M7 18a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.5 11 3.5 3.5 0 0 1 17.5 18H7Z" />',
   exam: '<path d="M6 3h9l4 4v14H6V3Z" /><path d="M15 3v4h4" /><path d="m9.5 14 2 2 4-4" />',
   sword: '<path d="M14.5 3.5H20v5.5L9.5 19.5l-5-5L14.5 3.5Z" /><path d="m4 15.5 4.5 4.5M3 21l2.5-2.5" />',
-  plane: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z" /><path d="m10 13.5 4.5-4.5" />'
+  plane: '<path d="M21 4 3 11l7 2.5L12.5 21 21 4Z" /><path d="m10 13.5 4.5-4.5" />',
+  fish: '<path d="M2.5 12c2.8-4 8.5-5.8 13-2.3L20.5 6v12l-5-3.7C11 17.8 5.3 16 2.5 12Z" /><path d="M7.5 11.2v.1" />'
 };
 
 const achievementStateKey = 'kana-achievements-v1';
@@ -2951,6 +2953,7 @@ function computeAchievementValues() {
     achievementsUnlocked: Object.keys(loadAchievementState().unlocked).length,
     ...getUsageAchievementValues(),
     ...getExamAchievementValues(),
+    ...getFishingAchievementValues(),
     flags: counters.flags
   };
 }
@@ -3308,8 +3311,10 @@ function showOtherSubtab(name) {
     button.setAttribute('aria-selected', String(active));
   });
   document.getElementById('otherFortunePanel').classList.toggle('hidden', name !== 'fortune');
+  document.getElementById('otherFishingPanel').classList.toggle('hidden', name !== 'fishing');
   document.getElementById('otherAchievementsPanel').classList.toggle('hidden', name !== 'achievements');
   if (name === 'achievements') renderAchievementGallery();
+  if (name === 'fishing') startFishingScene();
 }
 
 function setupAchievements() {
@@ -4179,6 +4184,7 @@ function init() {
   setupPracticeControls();
   setupStatisticsControls();
   setupUsageTracking();
+  setupFishing();
   setupAchievements();
 }
 

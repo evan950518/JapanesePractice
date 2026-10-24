@@ -37,6 +37,9 @@
               examOverrides 按「我覺得這題對」的次數、examBlank 交白卷（1）、maxExamsInDay 單日最多考試次數
     使用時間：usageHours 累積使用小時數、maxDailyUsageMinutes 單日最長使用分鐘數、
               maxDailyIdleMinutes 單日最長閒置分鐘數、idleDominantDays 閒置至少 10 分鐘且多於使用時間的天數
+    釣魚：    fishCaught 釣到的魚數、fishSpecies 釣到的魚種數、fishDexPercent 魚類圖鑑收集百分比、
+              rareFishCaught 釣到稀有以上的魚數、superRareFishCaught 釣到超稀有以上的魚數、
+              fishMisses 空竿（沒上鉤就收竿）次數、moyuCaught 釣到摸魚的次數
 
   可用的 flag（事件）：
     nightOwl 在 23:00～04:00 完成一回練習、earlyBird 在 05:00～07:00 完成一回練習、
@@ -46,7 +49,7 @@
     lightSwitch 10 秒內切換深色模式 10 次、brianFan 插播含有「Brian」的訊息、
     echo 同一段發音連續播放 10 次、longSession 單次練習超過 30 分鐘、justLooking 進入練習分頁沒作答就離開、
     krabbyPatty 在凌晨 3 點完成一回練習、indecisive 30 秒內按「換一句」20 次、
-    threeMeals 同一天的早上、下午、晚上都完成過練習
+    threeMeals 同一天的早上、下午、晚上都完成過練習、quickReel 驚嘆號出現 0.3 秒內收竿並釣到魚
   新的 value 或 flag 需要在 app.js 補上計算方式（搜尋 computeAchievementValues、setAchievementFlag）。
 */
 window.achievementData = {
@@ -60,6 +63,7 @@ window.achievementData = {
     { id: 'exam', name: '考卷', icon: 'exam' },
     { id: 'fortune', name: '運勢', icon: 'dice' },
     { id: 'collection', name: '抽籤圖鑑', icon: 'collection' },
+    { id: 'fishing', name: '釣魚', icon: 'fish' },
     { id: 'sentence', name: '隨機例句', icon: 'message' },
     { id: 'fun', name: '特別', icon: 'trophy' },
     { id: 'secret', name: '隱藏成就', icon: 'lock' }
@@ -157,6 +161,16 @@ window.achievementData = {
     { id: 'exam-listening-perfect', name: '順風耳', description: '聽力部分拿到滿分', category: 'exam', icon: 'headphones', condition: { value: 'examListeningPerfect', target: 1 } },
     { id: 'exam-overrides', name: '自己的考卷自己改', description: '累積按「我覺得這題對」10 次', category: 'exam', icon: 'pen', condition: { value: 'examOverrides', target: 10 } },
     { id: 'secret-exam-blank', name: '白卷先生', description: '一題都沒寫就交卷', category: 'secret', icon: 'exam', hidden: true, hint: '留白，也是一種作答方式。', condition: { value: 'examBlank', target: 1 } },
-    { id: 'secret-exam-day', name: '考試吃到飽', description: '同一天考了 5 張考卷', category: 'secret', icon: 'repeat', hidden: true, hint: '今天的考運，你打算一次用完？', condition: { value: 'maxExamsInDay', target: 5 } }
+    { id: 'secret-exam-day', name: '考試吃到飽', description: '同一天考了 5 張考卷', category: 'secret', icon: 'repeat', hidden: true, hint: '今天的考運，你打算一次用完？', condition: { value: 'maxExamsInDay', target: 5 } },
+
+    { id: 'fishing-first', name: '初次上鉤', description: '釣到第一條魚', category: 'fishing', condition: { value: 'fishCaught', target: 1 } },
+    { id: 'fishing-30', name: '釣魚常客', description: '累積釣到 30 條魚', category: 'fishing', icon: 'repeat', condition: { value: 'fishCaught', target: 30 } },
+    { id: 'fishing-100', name: '漁獲豐收', description: '累積釣到 100 條魚', category: 'fishing', icon: 'mountain', condition: { value: 'fishCaught', target: 100 } },
+    { id: 'fishing-rare', name: '稀客上門', description: '釣到稀有以上的魚', category: 'fishing', icon: 'star', condition: { value: 'rareFishCaught', target: 1 } },
+    { id: 'fishing-super-rare', name: '可遇不可求', description: '釣到超稀有以上的魚', category: 'fishing', icon: 'crown', condition: { value: 'superRareFishCaught', target: 1 } },
+    { id: 'fishing-dex-complete', name: '魚類圖鑑大全', description: '魚類圖鑑全部收集', category: 'fishing', icon: 'collection', condition: { value: 'fishDexPercent', target: 100 } },
+    { id: 'fishing-quick', name: '眼明手快', description: '驚嘆號出現 0.3 秒內收竿並釣到魚', category: 'fishing', icon: 'bolt', condition: { flag: 'quickReel' } },
+    { id: 'fishing-miss-20', name: '空軍', description: '累積空竿 20 次（魚還沒上鉤就收竿）', category: 'fishing', icon: 'rain', condition: { value: 'fishMisses', target: 20 } },
+    { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'secret', icon: 'fish', hidden: true, hint: '水裡也有跟你一樣在偷懶的傢伙。', condition: { value: 'moyuCaught', target: 1 } }
   ]
 };

@@ -2825,7 +2825,8 @@ body,
   line-height: 1.6;
 }
 
-.fortune-reset-dialog #cancelFortuneReset {
+.fortune-reset-dialog #cancelFortuneReset,
+.fortune-reset-dialog #cancelFishReset {
   color: var(--text);
   background: var(--card-bg);
 }
@@ -2839,6 +2840,240 @@ body,
 
 .fortune-reset-confirm:hover {
   filter: brightness(0.92);
+}
+
+/* ---- 釣魚 ---- */
+.fishing-scene {
+  max-width: 720px;
+  margin: 24px auto 0;
+  overflow: hidden;
+  border: 3px solid #2b2b3a;
+  border-radius: 6px;
+  background: #4aa3df;
+  box-shadow: var(--shadow);
+}
+
+.fishing-scene canvas,
+.fish-sprite {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.fishing-scene canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 192 / 108;
+}
+
+.fish-sprite {
+  max-width: 100%;
+  height: auto;
+}
+
+.fishing-controls {
+  margin: 18px 0 8px;
+}
+
+.fishing-catch {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 640px;
+  margin: 8px auto 0;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card-bg);
+  animation: fishing-catch-in 360ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes fishing-catch-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.fish-catch-art {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 128px;
+  place-items: center;
+}
+
+.fish-catch-info {
+  min-width: 0;
+}
+
+.fish-catch-info h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.fish-catch-info .fortune-new-badge {
+  margin-left: 0;
+  vertical-align: baseline;
+}
+
+.fish-japanese-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.fish-japanese {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.fish-description {
+  margin: 8px 0 0;
+  line-height: 1.7;
+}
+
+.fish-meta {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fish-rarity {
+  --rarity: #6b7a8c;
+  display: inline-block;
+  padding: 1px 10px;
+  border: 1px solid color-mix(in srgb, var(--rarity) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rarity) 13%, transparent);
+  color: var(--rarity);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.fish-rarity--rare {
+  --rarity: #2f7fd6;
+}
+
+.fish-rarity--superRare {
+  --rarity: #8a4fd6;
+}
+
+.fish-rarity--legendary {
+  --rarity: #c98a12;
+}
+
+:root[data-theme="dark"] .fish-rarity {
+  --rarity: #a9b6c4;
+}
+
+:root[data-theme="dark"] .fish-rarity--rare {
+  --rarity: #7fb6f5;
+}
+
+:root[data-theme="dark"] .fish-rarity--superRare {
+  --rarity: #c9a2ff;
+}
+
+:root[data-theme="dark"] .fish-rarity--legendary {
+  --rarity: #e9bd67;
+}
+
+.fish-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.fish-dex-item {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  gap: 6px;
+  min-height: 128px;
+  padding: 14px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.fish-dex-item .fish-sprite {
+  align-self: center;
+}
+
+.fish-dex-item:not(:disabled):hover {
+  border-color: var(--primary);
+  box-shadow: var(--hover-shadow);
+  transform: translateY(-2px);
+}
+
+.fish-dex-item:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.fish-dex-item.is-locked {
+  border-style: dashed;
+  color: var(--muted);
+  cursor: default;
+}
+
+.fish-dex-item.is-locked .fish-sprite {
+  opacity: 0.22;
+}
+
+:root[data-theme="dark"] .fish-dex-item.is-locked .fish-sprite {
+  filter: invert(1);
+  opacity: 0.2;
+}
+
+.fish-dex-name {
+  font-weight: 700;
+}
+
+.fish-dex-count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fish-detail-body {
+  padding-top: 18px;
+}
+
+.fish-detail-art {
+  display: grid;
+  place-items: center;
+  padding: 22px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #bfe6ff, #4aa3df);
+}
+
+:root[data-theme="dark"] .fish-detail-art {
+  background: linear-gradient(180deg, #232f4f, #183354);
+}
+
+@media (max-width: 600px) {
+  .fishing-catch {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .fish-catch-info h3,
+  .fishing-catch .fish-japanese-row {
+    justify-content: center;
+  }
 }
 
 @media (max-width: 600px) {

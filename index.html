@@ -618,6 +618,7 @@
         <section id="other" class="tab-panel">
           <div class="other-subtabs" role="tablist" aria-label="其他功能">
             <button id="otherTabFortune" class="other-subtab active" type="button" role="tab" aria-selected="true" aria-controls="otherFortunePanel" data-subtab="fortune">今日運勢</button>
+            <button id="otherTabFishing" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherFishingPanel" data-subtab="fishing">釣魚</button>
             <button id="otherTabAchievements" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherAchievementsPanel" data-subtab="achievements">
               成就<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
             </button>
@@ -658,6 +659,31 @@
               </section>
             </div>
           </section>
+          </div>
+
+          <div id="otherFishingPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabFishing">
+            <section class="fortune-panel fishing-panel" aria-labelledby="fishingHeading">
+              <header class="fortune-header">
+                <button id="openFishDex" class="theme-toggle fortune-collection-button" type="button" aria-label="開啟魚類圖鑑" title="魚類圖鑑">
+                  <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M12 6.5C10.4 5.3 8.2 4.6 5.5 4.6H3.5v13.2h2c2.7 0 4.9.7 6.5 1.9 1.6-1.2 3.8-1.9 6.5-1.9h2V4.6h-2c-2.7 0-4.9.7-6.5 1.9Z" />
+                    <path d="M12 6.5v13.2" />
+                  </svg>
+                  <span class="tab-reminder-dot fortune-collection-button-dot hidden" aria-hidden="true"></span>
+                </button>
+                <p class="fortune-eyebrow">休息一下</p>
+                <h2 id="fishingHeading">釣魚</h2>
+                <p>拋竿之後，等釣客頭上冒出驚嘆號再收竿。</p>
+              </header>
+              <div class="fishing-scene">
+                <canvas id="fishingCanvas" width="192" height="108" role="img" aria-label="像素風的湖邊，釣客坐在碼頭上，水裡有魚影游來游去"></canvas>
+              </div>
+              <div class="fortune-draw-area fishing-controls">
+                <p id="fishingStatus" class="fortune-draw-status" role="status" aria-live="polite">按下「拋竿」開始釣魚。</p>
+                <button id="fishingAction" class="fortune-draw-button" type="button">拋竿</button>
+              </div>
+              <div id="fishingCatch" class="fishing-catch hidden" aria-live="polite"></div>
+            </section>
           </div>
 
           <div id="otherAchievementsPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabAchievements">
@@ -810,7 +836,45 @@
       </div>
     </dialog>
 
-    <dialog id="topicExamDialog" class="daily-word-dialog topic-exam-dialog" aria-labelledby="topicExamDialogTitle">
+    <dialog id="fishDexDialog" class="daily-word-dialog fortune-collection-dialog" aria-labelledby="fishDexTitle">
+      <div class="fortune-collection-card">
+        <header class="daily-word-header fortune-collection-header">
+          <div>
+            <p class="daily-word-eyebrow">釣魚</p>
+            <h2 id="fishDexTitle">魚類圖鑑</h2>
+            <p id="fishDexProgress" class="daily-word-date"></p>
+          </div>
+          <div class="fortune-collection-actions">
+            <button id="resetFishDex" class="fortune-collection-reset" type="button">重置紀錄</button>
+            <button id="closeFishDex" class="daily-word-close" type="button" aria-label="關閉魚類圖鑑" title="關閉">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="fishDexSections" class="fortune-collection-sections"></div>
+      </div>
+    </dialog>
+
+    <dialog id="fishDetailDialog" class="daily-word-dialog fish-detail-dialog" aria-labelledby="fishDetailTitle">
+      <div class="daily-word-card">
+        <header class="daily-word-header">
+          <div>
+            <p id="fishDetailRarity" class="daily-word-eyebrow"></p>
+            <h2 id="fishDetailTitle"></h2>
+          </div>
+          <button id="closeFishDetail" class="daily-word-close" type="button" aria-label="關閉魚的介紹" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div id="fishDetailBody" class="fish-detail-body"></div>
+      </div>
+    </dialog>
+
+    <dialog id="topicExamDialog"class="daily-word-dialog topic-exam-dialog" aria-labelledby="topicExamDialogTitle">
       <div class="topic-exam-card">
         <header class="daily-word-header topic-exam-header">
           <div>
@@ -914,6 +978,22 @@
       </div>
     </dialog>
 
+    <dialog id="fishResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="fishResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">魚類圖鑑</p>
+            <h2 id="fishResetTitle">確定要重置釣魚紀錄嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有釣到的魚、次數與日期都會清除，這個動作無法復原。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelFishReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmFishReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
     <script src="data/daily-words.js"></script>
     <script src="data/topics/number-topic.js"></script>
     <script src="data/topics/minna-lesson-1.js"></script>
@@ -926,7 +1006,9 @@
     <script src="data/achievements.js"></script>
     <script src="data/usage-comments.js"></script>
     <script src="data/kana-strokes.js"></script>
+    <script src="data/fish-data.js"></script>
     <script src="js/exam.js"></script>
+    <script src="js/fishing.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
