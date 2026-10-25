@@ -44,20 +44,44 @@ const fishingAnglerY = 35;
 const fishingPierEnd = 47;
 const fishingBobber = { x: 128, y: 61 };
 
+// 依裝置時間分成四個時段：清晨 5–7 點、白天 7–17 點、傍晚 17–19 點、夜晚 19–5 點。
 const fishingScenePalettes = {
+  dawn: {
+    sky: ['#7584bd', '#d9a7c7', '#ffd5a8'],
+    farHill: '#9a9cbc', hill: '#5f7d72',
+    water: ['#a3b6da', '#839ecb', '#6a86b5'], shimmer: '#ffe0cc',
+    shadow: 'rgba(30, 36, 70, 0.3)', line: 'rgba(255, 245, 240, 0.85)', overlay: 'rgba(255, 190, 210, 0.06)',
+    sun: '#ffe7a8', cloud: '#ffe6ee', lantern: true
+  },
   day: {
     sky: ['#8fd3ff', '#a6dcff', '#bfe6ff'],
     farHill: '#8cc59a', hill: '#5fae6b',
     water: ['#4aa3df', '#3b8fd0', '#2f7bbf'], shimmer: '#b5e2ff',
-    shadow: 'rgba(8, 28, 52, 0.34)', line: 'rgba(255, 255, 255, 0.85)', overlay: null
+    shadow: 'rgba(8, 28, 52, 0.34)', line: 'rgba(255, 255, 255, 0.85)', overlay: null,
+    sun: '#ffe680', cloud: '#ffffff', lantern: false
+  },
+  dusk: {
+    sky: ['#3f3b7c', '#c8587b', '#ff9b52'],
+    farHill: '#6e4262', hill: '#3e2d45',
+    water: ['#655d92', '#4c487c', '#383766'], shimmer: '#ffb37a',
+    shadow: 'rgba(20, 10, 30, 0.4)', line: 'rgba(255, 225, 200, 0.8)', overlay: 'rgba(255, 120, 60, 0.07)',
+    sun: '#ff8a3d', cloud: '#f2a39c', lantern: true
   },
   night: {
     sky: ['#141b33', '#1b2440', '#232f4f'],
     farHill: '#22383f', hill: '#1b3030',
     water: ['#1e3d5f', '#183354', '#132a47'], shimmer: '#4f7aa6',
-    shadow: 'rgba(0, 0, 0, 0.42)', line: 'rgba(200, 215, 235, 0.7)', overlay: 'rgba(8, 14, 40, 0.18)'
+    shadow: 'rgba(0, 0, 0, 0.42)', line: 'rgba(200, 215, 235, 0.7)', overlay: 'rgba(8, 14, 40, 0.18)',
+    lantern: true
   }
 };
+
+function getFishingTimeOfDay(hour) {
+  if (hour >= 5 && hour < 7) return 'dawn';
+  if (hour >= 7 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 19) return 'dusk';
+  return 'night';
+}
 
 const fishingState = {
   phase: 'idle',
@@ -72,8 +96,8 @@ const fishingState = {
   hookedShadow: null,
   running: false,
   lastFrame: 0,
-  night: false,
-  nightCheckedAt: 0
+  timeOfDay: 'day',
+  timeCheckedAt: 0
 };
 const fishingSpriteCache = new Map();
 
@@ -257,7 +281,8 @@ function updateFishingShadows(now, seconds) {
 }
 
 function drawFishingScene(context, now) {
-  const palette = fishingState.night ? fishingScenePalettes.night : fishingScenePalettes.day;
+  const { timeOfDay } = fishingState;
+  const palette = fishingScenePalettes[timeOfDay];
   const { phase } = fishingState;
   const seconds = now / 1000;
 
@@ -267,27 +292,57 @@ function drawFishingScene(context, now) {
     context.fillStyle = color;
     context.fillRect(0, skyBands[index], fishingWidth, fishingWaterTop - skyBands[index]);
   });
-  if (fishingState.night) {
-    for (let index = 0; index < 22; index += 1) {
+  const drawStars = (count, colors) => {
+    for (let index = 0; index < count; index += 1) {
       const x = (index * 53 + 17) % fishingWidth;
-      const y = (index * 29 + 5) % 34;
+      const y = (index * 29 + 5) % (timeOfDay === 'night' ? 34 : 16);
       if ((Math.floor(seconds * 1.5) + index) % 7 === 0) continue;
-      context.fillStyle = index % 3 ? '#cfd8ff' : '#fff6c8';
+      context.fillStyle = colors[index % colors.length];
       context.fillRect(x, y, 1, 1);
     }
-    // 彎月：亮圓減掉偏右上的一個圓
-    context.fillStyle = '#f5e9b8';
-    drawPixelDisc(context, 164, 13, 6, (x, y) => (x - 167) ** 2 + (y - 11) ** 2 > 25);
-  } else {
-    context.fillStyle = '#ffe680';
-    drawPixelDisc(context, 165, 13, 6);
-    context.fillStyle = '#ffffff';
+  };
+  const drawClouds = (color) => {
+    context.fillStyle = color;
     [[0, 12, 0.8], [70, 22, 0.5]].forEach(([offset, y, speed]) => {
       const x = ((offset + seconds * speed) % (fishingWidth + 40)) - 20;
       context.fillRect(Math.round(x), y, 16, 3);
       context.fillRect(Math.round(x) + 3, y - 2, 8, 2);
       context.fillRect(Math.round(x) + 9, y - 3, 4, 1);
     });
+  };
+  if (timeOfDay === 'night') {
+    drawStars(22, ['#fff6c8', '#cfd8ff', '#cfd8ff']);
+    // 彎月：亮圓減掉偏右上的一個圓
+    context.fillStyle = '#f5e9b8';
+    drawPixelDisc(context, 164, 13, 6, (x, y) => (x - 167) ** 2 + (y - 11) ** 2 > 25);
+  } else if (timeOfDay === 'day') {
+    context.fillStyle = palette.sun;
+    drawPixelDisc(context, 165, 13, 6);
+    drawClouds(palette.cloud);
+  } else {
+    // 清晨與傍晚：太陽貼著山稜線，後面一圈光暈；清晨還剩幾顆星，傍晚有歸鳥。
+    const dusk = timeOfDay === 'dusk';
+    if (!dusk) drawStars(8, ['#fff3e0', '#e8e4ff']);
+    const sunX = 150;
+    const sunY = dusk ? 44 : 45;
+    const radius = dusk ? 8 : 6;
+    context.fillStyle = dusk ? 'rgba(255, 170, 90, 0.35)' : 'rgba(255, 236, 190, 0.45)';
+    drawPixelDisc(context, sunX, sunY, radius + 3);
+    context.fillStyle = palette.sun;
+    drawPixelDisc(context, sunX, sunY, radius);
+    drawClouds(palette.cloud);
+    if (dusk) {
+      context.fillStyle = '#2b2238';
+      [[0, 16, 6], [14, 20, 4.5]].forEach(([offset, y, speed]) => {
+        const x = Math.round(fishingWidth + 10 - ((offset + seconds * speed) % (fishingWidth + 30)));
+        const flap = Math.floor(seconds * 4 + offset) % 2;
+        context.fillRect(x, y + flap, 1, 1);
+        context.fillRect(x + 1, y + 1 - flap, 1, 1);
+        context.fillRect(x + 2, y + 1, 1, 1);
+        context.fillRect(x + 3, y + 1 - flap, 1, 1);
+        context.fillRect(x + 4, y + flap, 1, 1);
+      });
+    }
   }
 
   // 遠山
@@ -314,6 +369,18 @@ function drawFishingScene(context, now) {
     context.fillRect(Math.round(x), y, 3 + (index % 4), 1);
   }
 
+  // 清晨與傍晚：太陽在水面上的倒影
+  if (timeOfDay === 'dawn' || timeOfDay === 'dusk') {
+    context.fillStyle = palette.sun;
+    for (let row = 0; row < 9; row += 1) {
+      const y = fishingWaterTop + 1 + row * 3;
+      const width = Math.max(2, 12 - row - ((Math.floor(seconds * 3) + row) % 3) * 2);
+      context.globalAlpha = 0.65 - row * 0.06;
+      context.fillRect(150 - Math.floor(width / 2) + ((row + Math.floor(seconds * 2)) % 2), y, width, 1);
+    }
+    context.globalAlpha = 1;
+  }
+
   // 水中的魚影
   context.fillStyle = palette.shadow;
   fishingState.shadows.forEach((shadow) => drawShadowFish(context, shadow));
@@ -335,7 +402,7 @@ function drawFishingScene(context, now) {
   context.fillStyle = '#4a3020';
   context.fillRect(10, 36, 1, 11);
   context.fillRect(8, 35, 5, 1);
-  context.fillStyle = fishingState.night ? '#ffd76a' : '#c99a4a';
+  context.fillStyle = palette.lantern ? '#ffd76a' : '#c99a4a';
   context.fillRect(8, 37, 5, 4);
 
   // 釣客
@@ -383,8 +450,10 @@ function drawFishingScene(context, now) {
   if (palette.overlay) {
     context.fillStyle = palette.overlay;
     context.fillRect(0, 0, fishingWidth, fishingHeight);
+  }
+  if (palette.lantern) {
     // 燈籠的光
-    context.fillStyle = 'rgba(255, 210, 110, 0.16)';
+    context.fillStyle = timeOfDay === 'night' ? 'rgba(255, 210, 110, 0.16)' : 'rgba(255, 210, 110, 0.1)';
     context.fillRect(4, 33, 13, 10);
     context.fillRect(6, 31, 9, 14);
   }
@@ -631,10 +700,9 @@ function runFishingFrame(now) {
   if (now - fishingState.lastFrame < 33) return;
   const seconds = Math.min(0.1, (now - fishingState.lastFrame) / 1000);
   fishingState.lastFrame = now;
-  if (now - fishingState.nightCheckedAt > 60000) {
-    const hour = new Date().getHours();
-    fishingState.night = hour < 6 || hour >= 18;
-    fishingState.nightCheckedAt = now;
+  if (now - fishingState.timeCheckedAt > 60000) {
+    fishingState.timeOfDay = getFishingTimeOfDay(new Date().getHours());
+    fishingState.timeCheckedAt = now;
   }
   updateFishingPhase(now);
   updateFishingShadows(now, seconds);
@@ -645,7 +713,7 @@ function startFishingScene() {
   if (fishingState.running || !isFishingVisible()) return;
   fishingState.running = true;
   fishingState.lastFrame = 0;
-  fishingState.nightCheckedAt = -Infinity;
+  fishingState.timeCheckedAt = -Infinity;
   window.requestAnimationFrame(runFishingFrame);
 }
 
