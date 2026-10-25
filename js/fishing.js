@@ -44,7 +44,7 @@ const fishingAnglerY = 35;
 const fishingPierEnd = 47;
 const fishingBobber = { x: 128, y: 61 };
 
-// 依裝置時間分成四個時段：清晨 5–7 點、白天 7–17 點、傍晚 17–19 點、夜晚 19–5 點。
+// 依裝置時間分成四個時段：清晨 5–9 點、白天 9–16 點、傍晚 16–19 點、夜晚 19–5 點。
 const fishingScenePalettes = {
   dawn: {
     sky: ['#7584bd', '#d9a7c7', '#ffd5a8'],
@@ -77,9 +77,9 @@ const fishingScenePalettes = {
 };
 
 function getFishingTimeOfDay(hour) {
-  if (hour >= 5 && hour < 7) return 'dawn';
-  if (hour >= 7 && hour < 17) return 'day';
-  if (hour >= 17 && hour < 19) return 'dusk';
+  if (hour >= 5 && hour < 9) return 'dawn';
+  if (hour >= 9 && hour < 16) return 'day';
+  if (hour >= 16 && hour < 19) return 'dusk';
   return 'night';
 }
 
