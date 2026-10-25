@@ -252,6 +252,117 @@ window.fishData = {
       }
     },
     {
+      id: 'tilapia',
+      name: '吳郭魚',
+      japanese: 'ティラピア',
+      reading: 'ティラピア',
+      rarity: 'common',
+      description: '台灣最常見的魚之一，名字來自當年引進牠的吳振輝、郭啟彰兩位先生。日文直接叫「ティラピア」，在日本有時會換個好聽的名字「泉鯛（いずみだい）」來賣。',
+      sprite: {
+        palette: { k: '#2a2e26', o: '#7f8c6c', d: '#4f5a44', l: '#c8cdb4', f: '#5c6650', r: '#c25a4a', w: '#f2f0e0' },
+        pixels: [
+          '..........k.k.k.k.k.k......',
+          '.........kfkfkfkfkfkfk.....',
+          '........kffffffffffffk.....',
+          '.k.......kkkkkoooookkk.....',
+          'krkk......koodoodoodook....',
+          'krrok....kdoodoodoodoook...',
+          'krrookk.kodoodoodoodoowok..',
+          'krrooookoodoodoodoodokkook.',
+          'krrooooooodoodoodoodoooook.',
+          'krrooooooodoodoodoodooooook',
+          'krrooooooodoodoodoodooookk.',
+          'krrooookoodoodoodoodoooook.',
+          'krrookk.kodoodoodoodooook..',
+          'krrlk....kdlldlldlldlllk...',
+          'krkk......klllllllllllk....',
+          '.k.........kkklllllkkk.....',
+          '.............kffkkk........',
+          '..............kfk..........'
+        ]
+      }
+    },
+    {
+      id: 'seabass',
+      name: '鱸魚',
+      japanese: '鱸',
+      reading: 'すずき',
+      rarity: 'common',
+      description: '日本的「出世魚」，長大的過程會換名字：セイゴ → フッコ → スズキ，像升官一樣。「スズキ」也是日本很常見的姓氏，釣到牠就像在湖裡遇到鈴木先生。',
+      sprite: {
+        palette: { k: '#22303a', w: '#e6ecef', b: '#5d7280', g: '#9aa9b3', s: '#c9d3d9' },
+        pixels: [
+          '.k............kkk....k...........',
+          'kbk..........kbbbk..kbk..........',
+          'kbbk........kbbbbbkkbbbk.........',
+          'kbbbkk.....kkkkbbbbbbbbbkkkk.....',
+          'kbbbbbk..kkbbbbbbbbbbbbbbbbbkk...',
+          'kbbbbbbkkbbbbbbbbbbbbbbbbbkwbbk..',
+          '.kkwwwwwwwwwwwwwwwwwwwwwwwwwwwwk.',
+          '..kwwwwwwwggggggggggggggggwwwwkwk',
+          '.kkwwwwwwwwwwwwwwwwwwwwwwwwkkkwk.',
+          'kwwwwwwkkwwwwwwwwwwwwwwwwwwwwwk..',
+          'ksssssk..kkssssssssssssssssskk...',
+          'kssskk.....kkkkssssssssskkkk.....',
+          'kssk...........kkkkkkkkk.........',
+          'ksk..............................',
+          '.k...............................'
+        ]
+      }
+    },
+    {
+      id: 'eel',
+      name: '鰻魚',
+      japanese: '鰻',
+      reading: 'うなぎ',
+      rarity: 'common',
+      description: '日本人在夏天的「土用の丑の日」吃鰻魚補體力。日文「うなぎ上り」是「直線上升」的意思，可惜你的成績沒有跟著牠一起上升。',
+      sprite: {
+        palette: { k: '#1c2418', o: '#46563a', y: '#d8c46a', w: '#f4f0d8' },
+        pixels: [
+          '...............kk.....................k.',
+          '.............kkookkk...............kkkok',
+          '...........kkoooooook.............kowook',
+          '..........kooooyyooookk.........kkooooyk',
+          '.........koooyykkyyyoook.......koooyyyk.',
+          '.kkk..kkkooyykk..kkkyoookkk..kkoooykkk..',
+          'koookkooooykk.......kyyooookkoooyyk.....',
+          '.koooooooyk..........kkyoooooooykk......',
+          '.kyyooyyyk.............kyyyooyyk........',
+          '..kkyykkk...............kkkyykk.........',
+          '....kk.....................kk...........'
+        ]
+      }
+    },
+    {
+      id: 'salmon',
+      name: '鮭魚',
+      japanese: '鮭',
+      reading: 'さけ',
+      rarity: 'common',
+      description: '日文可以念「さけ」也可以念「しゃけ」，便利商店飯糰上常寫「しゃけ」。牠千里迢迢逆流而上，結果游進了這座湖，好像走錯地方了。',
+      sprite: {
+        palette: { k: '#2a2324', w: '#f1e4e2', b: '#6f8a9a', r: '#e07a72', s: '#d8c8c6' },
+        pixels: [
+          '.k..............kk...............',
+          'kbk............kbbk..............',
+          'kkbk.........kkbbkbkkkkkkk.......',
+          'kbbbkk....kkkbbbbbbbkbbbbbkkk....',
+          'kbbbbbk..kbbbbbkbbbbbbbkbbbbbk...',
+          'kbkbbbbkkwkrrrrrrrkrrrrrrrkkwwk..',
+          '.kkbbkbbwwrrrkrrrrrrrkrrrrrrwwwk.',
+          '..kbbbbbbwrrrrrrrrrrrrrrrrrrwwwwk',
+          '.kkbbbbbwwrrrrrrrrrrrrrrrrrrwwwk.',
+          'kbbbbbbkkwwwwwwwwwwwwwwwwwwwwwkk.',
+          'kbbbbbk..kssssssssssssssssssskkk.',
+          'kbbbkk....kkkssssssssssssskkk....',
+          'kbbk.........kkkkkkkkkkkkk.......',
+          'kbk..............................',
+          '.k...............................'
+        ]
+      }
+    },
+    {
       id: 'moyu',
       name: '摸魚',
       japanese: 'サボり魚',
@@ -309,6 +420,118 @@ window.fishData = {
           'kwk......kkwwwwwwwwwwwkk...',
           '.k.........kkkkwwwkkkk.....',
           '...............kkk.........'
+        ]
+      }
+    },
+    {
+      id: 'early8',
+      name: '早八魚',
+      japanese: '一限魚',
+      reading: 'いちげんうお',
+      rarity: 'rare',
+      description: '只在早上八點出沒，眼睛永遠睜不開。日本大學的第一節課叫「一限（いちげん）」。據說釣到牠的人，明天早八會準時出席，但不保證醒著。',
+      sprite: {
+        palette: { k: '#273449', o: '#9cc3e6', d: '#7aa6d0', l: '#dcecf8', w: '#ffffff', b: '#6a6f96', c: '#bfe8ff' },
+        pixels: [
+          '..............k...k.........',
+          '...............k.k..k.......',
+          '................k..k........',
+          '.kk..........kkkkkkkkk......',
+          'kddk.......kkdddddddddkk....',
+          'kdddk....kkdddddddddddddkk..',
+          'kooook..koooooooooooooooook.',
+          'koooookkoooooooooooookkkoook',
+          'koooooooooooooooooooowkwoook',
+          '.kkoooooooooooooooooobbboook',
+          '.kkooooooooooooooooooooooook',
+          'kooooooooooooooooooooooookkk',
+          'koooookkoooooooooooooooooock',
+          'kllllk..klllllllllllllllllc.',
+          'klllk....kklllllllllllllkk..',
+          'kllk.......kklllllllllkk....',
+          '.kk..........kkkkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'parttime',
+      name: '打工魚',
+      japanese: 'バイト魚',
+      reading: 'バイトうお',
+      rarity: 'rare',
+      description: '日文的打工叫「バイト」，來自德文 Arbeit。牠同時兼三份差，臉上掛著營業用的微笑，被釣起來的第一句話是：「這段時間有算時薪嗎？」',
+      sprite: {
+        palette: { k: '#3a2416', o: '#f2a14a', l: '#ffd9a8', w: '#ffffff', b: '#5a7bc0', r: '#d9473d', R: '#a8322b' },
+        pixels: [
+          '..................rrrr......',
+          '.kk..........kkkkrrrrrr.....',
+          'kook.......kkooooRRRRRRrrr..',
+          'koook....kkoooooooooooookk..',
+          'kooook..koooooooooooookwook.',
+          'koooookkoooooooooooooooooook',
+          'kooooooooooooooooooooooooook',
+          '.kkooooooooowwwwwoooooookokk',
+          '.kkooooooooowbbbwooooooookok',
+          'kooooooooooowwwwwooooooooook',
+          'koooookkoooooooooooooooooook',
+          'kllllk..klllllllllllllllllk.',
+          'klllk....kklllllllllllllkk..',
+          'kllk.......kklllllllllkk....',
+          '.kk..........kkkkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'procrastinate',
+      name: '拖延症魚',
+      japanese: '先延ばし魚',
+      reading: 'さきのばしうお',
+      rarity: 'rare',
+      description: '日文的拖延叫「先延ばし」。牠說等一下再把後半身畫完，結果一直拖到現在。你能釣到牠，純粹是因為牠拖到來不及逃跑。',
+      sprite: {
+        palette: { k: '#2d2a3e', o: '#a98ad8', l: '#e2d6f6', w: '#ffffff', p: '#8d8d99' },
+        pixels: [
+          '..p...........ppkkkkkk......',
+          '...p.......p...oooooookk....',
+          'p...p.....p....pooooooookk..',
+          '.....p.........oooooooooook.',
+          'p.....p........poooooookwook',
+          '...............ooooooooooook',
+          '..p............poooooooooook',
+          '.p.............ooooooooooook',
+          'p..............poooooooookkk',
+          '.......p.......ooooooooooook',
+          'p.......p......pllllllllllk.',
+          '.........p.....lllllllllkk..',
+          'p...........p..pllllllkk....',
+          '.p...........p.kkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'shachiku',
+      name: '社畜魚',
+      japanese: '社畜魚',
+      reading: 'しゃちくうお',
+      rarity: 'rare',
+      description: '「社畜（しゃちく）」這個詞其實來自日文，是「會社（公司）」加「家畜」。牠打著領帶、眼神已死，被釣起來時鬆了一口氣：「終於可以下班了。」',
+      sprite: {
+        palette: { k: '#262d36', o: '#8a97a8', l: '#cdd5df', w: '#ffffff', r: '#c8323a', b: '#5d6478', c: '#a8dcff' },
+        pixels: [
+          '.kk..........kkkkkkkkk.......',
+          'kook.......kkooooowrrwkk...c.',
+          'koook....kkooooooowrrwookk.cc',
+          'kooook..kooooooooowrrwooook..',
+          'koooookkooooooooooorrookkook.',
+          'koooooooooooooooooorroobbook.',
+          '.kkooooooooooooooooorooooook.',
+          '.kkooooooooooooooooooooooook.',
+          'kooooooooooooooooooooooookkk.',
+          'koooookkoooooooooooooooooook.',
+          'kllllk..klllllllllllllllllk..',
+          'klllk....kklllllllllllllkk...',
+          'kllk.......kklllllllllkk.....',
+          '.kk..........kkkkkkkkk.......'
         ]
       }
     },
@@ -468,6 +691,65 @@ window.fishData = {
           'kwwbbbbkbbbbbbbbbwk.',
           '.kkwwwkwwwwwkwwwwk..',
           '...kkk.kkkkk.kkkk...'
+        ]
+      }
+    },
+    {
+      id: 'umbrella',
+      name: '破雨傘',
+      japanese: '壊れた傘',
+      reading: 'こわれたかさ',
+      rarity: 'junk',
+      description: '傘骨歪了三根、傘面缺了一角。下雨天撐它，會比不撐還濕。日本便利商店的透明傘，大概也都是這樣被遺忘在世界各個角落的。',
+      sprite: {
+        palette: { k: '#25303d', u: '#5a8fc8', d: '#3e6ea6', m: '#9aa3ad', h: '#6b4a32' },
+        pixels: [
+          '...........m...........',
+          '.......kkkkdk.kk.......',
+          '.....kkuuuudkkuukk.....',
+          '....kduuuuudkkuuduk....',
+          '...kuduuuuuduuuuduuk...',
+          '..kuuduuuuuduuuuduuuk..',
+          '.kuuuduuuuuduuuuduuuuk.',
+          '.kuukduuuuuduuuudukkk..',
+          '.kkk.kkuuuuduuuudukm...',
+          'kuk...kuuuuduuuudum.m..',
+          '.k.....kkkkhkkkkkkm..m.',
+          '...........h..........m',
+          '...........h...........',
+          '...........h...........',
+          '...........h...........',
+          '............h..........',
+          '............h..........',
+          '............h..........',
+          '.........h..h..........',
+          '.........h..h..........',
+          '..........hh...........'
+        ]
+      }
+    },
+    {
+      id: 'brokenrod',
+      name: '斷掉的魚竿',
+      japanese: '折れた釣り竿',
+      reading: 'おれたつりざお',
+      rarity: 'junk',
+      description: '上一位釣客的遺物。它到底經歷了什麼？是釣到了大魚，還是被大魚釣走了？請握緊你手上的這一支。',
+      sprite: {
+        palette: { k: '#2a2420', r: '#8a5a34', h: '#3a3a3a', m: '#a8b0b8', s: '#d8b27a', l: '#e8eef4' },
+        pixels: [
+          '...................kk.............',
+          '.................kkrrkk...........',
+          '................kskrrrrkkk........',
+          '..............kkskskkrrrrrkkk.....',
+          '...........kkkrrk.k..kkrrrrrrkk...',
+          '.........kkrrrrrk......kkkrrrrrkk.',
+          '......kkkrrrrrkk..........kkkrrrrk',
+          '...kkkrrrrrkkkl..l...........kkrrk',
+          '.kkrhhrrrkk....ll.l............kk.',
+          'krhhrrmmmk.....l.l.l.l............',
+          'krrhhmmmmmk.....l...l.l...........',
+          '.kkkkkmmmk........................'
         ]
       }
     }
