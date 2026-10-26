@@ -591,11 +591,11 @@ function updateFishingPhase(now) {
       setFishingStatus('有東西上鉤了！');
     }
   } else if (phase === 'bite' && now > fishingState.biteEnd) {
+    // 驚嘆號期間沒收竿：魚溜走，釣客和太早收竿一樣露出尷尬的樣子（不算空竿）。
     releaseHookedShadow();
     fishingState.biteFish = null;
-    setFishingPhase('waiting', now);
-    scheduleFishingBite(now);
-    setFishingStatus('魚溜走了……再等等看。');
+    setFishingPhase('missed', now);
+    setFishingStatus('魚溜走了……');
   } else if (phase === 'caught' && fishingState.catchCard && elapsed >= fishingCatchPopupDelayMs) {
     const { fish, count, firstTime } = fishingState.catchCard;
     fishingState.catchCard = null;
@@ -743,7 +743,7 @@ function openFishCard(fish, catchInfo) {
   title.textContent = fish.name;
   if (catchInfo?.firstTime) {
     const badge = document.createElement('span');
-    badge.className = 'fortune-new-badge';
+    badge.className = 'fish-new-badge';
     badge.title = '第一次釣到，已收進圖鑑';
     badge.textContent = 'NEW';
     title.appendChild(badge);
@@ -752,6 +752,13 @@ function openFishCard(fish, catchInfo) {
   const art = document.createElement('div');
   art.className = `fish-detail-art fish-card--${fish.rarity}`;
   art.appendChild(createFishSpriteElement(fish, 6));
+  if (catchInfo?.firstTime) {
+    const ribbon = document.createElement('span');
+    ribbon.className = 'fish-new-ribbon';
+    ribbon.textContent = 'NEW!';
+    ribbon.setAttribute('aria-hidden', 'true');
+    art.appendChild(ribbon);
+  }
   const divider = document.createElement('hr');
   divider.className = 'fish-detail-divider';
   const description = document.createElement('p');
