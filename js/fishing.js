@@ -167,7 +167,8 @@ function getFishingAchievementValues() {
     rareFishCaught: sumWhere((item) => fishingRareRarities.includes(item.rarity)),
     superRareFishCaught: sumWhere((item) => fishingSuperRareRarities.includes(item.rarity)),
     fishMisses: records.misses,
-    moyuCaught: records.fish.moyu?.count || 0
+    moyuCaught: records.fish.moyu?.count || 0,
+    early8Caught: records.fish.early8?.count || 0
   };
 }
 

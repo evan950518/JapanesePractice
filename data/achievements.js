@@ -39,7 +39,7 @@
               maxDailyIdleMinutes 單日最長閒置分鐘數、idleDominantDays 閒置至少 10 分鐘且多於使用時間的天數
     釣魚：    fishCaught 釣到的魚數、fishSpecies 釣到的魚種數、fishDexPercent 魚類圖鑑收集百分比、
               rareFishCaught 釣到稀有以上的魚數、superRareFishCaught 釣到超稀有以上的魚數、
-              fishMisses 空竿（沒上鉤就收竿）次數、moyuCaught 釣到摸魚的次數、junkCaught 釣到垃圾的次數
+              fishMisses 空竿（沒上鉤就收竿）次數、moyuCaught 釣到摸魚的次數、early8Caught 釣到早八魚的次數、junkCaught 釣到垃圾的次數
               （fishCaught 不含垃圾；fishSpecies、fishDexPercent 含垃圾）
 
   可用的 flag（事件）：
@@ -171,6 +171,7 @@ window.achievementData = {
     { id: 'fishing-super-rare', name: '可遇不可求', description: '釣到超稀有以上的魚', category: 'fishing', icon: 'crown', condition: { value: 'superRareFishCaught', target: 1 } },
     { id: 'fishing-dex-complete', name: '魚類圖鑑大全', description: '魚類圖鑑全部收集', category: 'fishing', icon: 'collection', condition: { value: 'fishDexPercent', target: 100 } },
     { id: 'fishing-quick', name: '眼明手快', description: '驚嘆號出現 0.3 秒內收竿並釣到魚', category: 'fishing', icon: 'bolt', condition: { flag: 'quickReel' } },
+    { id: 'fishing-early8', name: '早八準時出席', description: '釣到早八魚（清晨限定）', category: 'fishing', icon: 'sun', condition: { value: 'early8Caught', target: 1 } },
     { id: 'fishing-junk-10', name: '淨湖志工', description: '累積釣起 10 個垃圾', category: 'fishing', icon: 'archive', condition: { value: 'junkCaught', target: 10 } },
     { id: 'fishing-miss-20', name: '空軍', description: '累積空竿 20 次（魚還沒上鉤就收竿）', category: 'fishing', icon: 'rain', condition: { value: 'fishMisses', target: 20 } },
     { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } }
