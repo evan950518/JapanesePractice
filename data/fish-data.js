@@ -507,6 +507,60 @@ window.fishData = {
       }
     },
     {
+      id: 'final',
+      name: '期末考魚',
+      japanese: '期末テスト魚',
+      reading: 'きまつテストうお',
+      rarity: 'rare',
+      description: '期中考魚的學長，學期末才會浮出水面，壓力大到冒冷汗，身上還有熬夜灑到的咖啡漬。右上角寫著 62 分：剛好把期中考魚的 58 分拉到平均 60，兩隻是一起低空飛過的好夥伴。',
+      sprite: {
+        palette: { k: '#3f4350', w: '#f2ead6', g: '#d6ccb2', b: '#8ea8d2', c: '#c9a878', r: '#e23b3b', s: '#9fd6ff' },
+        pixels: [
+          '...............kkk..........',
+          '.k.........kkkkwwwkkkk......',
+          'kgk......kkwwwwwwrrrwrrr....',
+          'kggk....kwwwwwwwwrwwwwwrk...',
+          'kgggkk.kwwwwwwwwwrrrwrrrwk..',
+          'kggggwkwwbbbbbbbbrbrbrwwwwk.',
+          'kggggwwwwwwwwwwwwrrrwrrrwws.',
+          'kggggwwwwwwwwwwwwwwwwwwwwwss',
+          'kwwwwwwwwbbbbrbbbbbbbbkwwwk.',
+          'kwwwwwwwwwrwrwwwwwwwwwwkwwk.',
+          'kwwwwwkwwwwrwwwwwwwwwwwkwwk.',
+          'kwwwkk.kwbbbcbbbbbbbbbwwwk..',
+          'kwwk....kwwcccwwwwwwwwwwkk..',
+          'kwk......kkwcwwwwwwwwwkk....',
+          '.k.........kkkkwwwkkkk......',
+          '...............kkk..........'
+        ]
+      }
+    },
+    {
+      id: 'salted',
+      name: '鹹魚',
+      japanese: '干物',
+      reading: 'ひもの',
+      rarity: 'rare',
+      description: '中文說「鹹魚翻身」，牠已經努力了一整個學期，現在還是肚子朝上。日文的「干物（ひもの）」是曬乾的魚，也被拿來形容假日只想在家躺平的人。牠覺得躺平也是一種翻身。',
+      sprite: {
+        palette: { k: '#3a2c1c', o: '#b89a6c', l: '#e2cfa6', d: '#8a6e48', w: '#ffffff' },
+        pixels: [
+          '.kk..............................',
+          'kddk.........kkkkkkkkkkkkk.......',
+          'kddwkk...kkkklllwlllllllllkkkk...',
+          'kdddddkkklllllllllllwlllllllllkk.',
+          '.kkddddoooowoooooooooooowooooookk',
+          '..kdddddooooooowooooooooookokoook',
+          '.kkdddwoooooooooooowoooooookooook',
+          'kdddddkkkdwddddddddddddwddkdkdkk.',
+          'kwddkk...kkkkdwdddddddddddkkkk...',
+          'kddk.........kkkddddkkkkkk.......',
+          '.kk.............kdkk.............',
+          '.................k...............'
+        ]
+      }
+    },
+    {
       id: 'ai',
       name: 'AI 魚',
       japanese: 'AI魚',
