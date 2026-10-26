@@ -12,6 +12,7 @@
     japanese: '日文名稱',
     reading: 'にほんごのよみかた',  // 標音與發音用；漢字的讀音會自動標在漢字上方
     rarity: 'common',           // 對應 rarities 的 id（垃圾也寫在 fish 裡，rarity 填 'junk'）
+    times: ['night'],           // 選填，只在這些時段出沒：dawn 清晨、day 白天、dusk 傍晚、night 夜晚；不填就是全天
     description: '圖鑑說明文字',
     sprite: {
       palette: { k: '#000000' }, // 字元對應的顏色
@@ -424,36 +425,6 @@ window.fishData = {
       }
     },
     {
-      id: 'early8',
-      name: '早八魚',
-      japanese: '一限魚',
-      reading: 'いちげんうお',
-      rarity: 'rare',
-      description: '只在早上八點出沒，眼睛永遠睜不開。日本大學的第一節課叫「一限（いちげん）」。據說釣到牠的人，明天早八會準時出席，但不保證醒著。',
-      sprite: {
-        palette: { k: '#273449', o: '#9cc3e6', d: '#7aa6d0', l: '#dcecf8', w: '#ffffff', b: '#6a6f96', c: '#bfe8ff' },
-        pixels: [
-          '..............k...k.........',
-          '...............k.k..k.......',
-          '................k..k........',
-          '.kk..........kkkkkkkkk......',
-          'kddk.......kkdddddddddkk....',
-          'kdddk....kkdddddddddddddkk..',
-          'kooook..koooooooooooooooook.',
-          'koooookkoooooooooooookkkoook',
-          'koooooooooooooooooooowkwoook',
-          '.kkoooooooooooooooooobbboook',
-          '.kkooooooooooooooooooooooook',
-          'kooooooooooooooooooooooookkk',
-          'koooookkoooooooooooooooooock',
-          'kllllk..klllllllllllllllllc.',
-          'klllk....kklllllllllllllkk..',
-          'kllk.......kklllllllllkk....',
-          '.kk..........kkkkkkkkk......'
-        ]
-      }
-    },
-    {
       id: 'parttime',
       name: '打工魚',
       japanese: 'バイト魚',
@@ -561,6 +532,132 @@ window.fishData = {
           'kddkk...kdddddddddddddddk....',
           'kdk......kkdddddddddddkk.....',
           '.k.........kkkkkkkkkkk.......'
+        ]
+      }
+    },
+    {
+      id: 'early8',
+      name: '早八魚',
+      japanese: '一限魚',
+      reading: 'いちげんうお',
+      rarity: 'superRare',
+      times: ['dawn'],
+      description: '只在清晨出沒，眼睛永遠睜不開。日本大學的第一節課叫「一限（いちげん）」。據說釣到牠的人，明天早八會準時出席，但不保證醒著。',
+      sprite: {
+        palette: { k: '#273449', o: '#9cc3e6', d: '#7aa6d0', l: '#dcecf8', w: '#ffffff', b: '#6a6f96', c: '#bfe8ff' },
+        pixels: [
+          '..............k...k.........',
+          '...............k.k..k.......',
+          '................k..k........',
+          '.kk..........kkkkkkkkk......',
+          'kddk.......kkdddddddddkk....',
+          'kdddk....kkdddddddddddddkk..',
+          'kooook..koooooooooooooooook.',
+          'koooookkoooooooooooookkkoook',
+          'koooooooooooooooooooowkwoook',
+          '.kkoooooooooooooooooobbboook',
+          '.kkooooooooooooooooooooooook',
+          'kooooooooooooooooooooooookkk',
+          'koooookkoooooooooooooooooock',
+          'kllllk..klllllllllllllllllc.',
+          'klllk....kklllllllllllllkk..',
+          'kllk.......kklllllllllkk....',
+          '.kk..........kkkkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'ghost',
+      name: '幽靈魚',
+      japanese: '幽霊魚',
+      reading: 'ゆうれいうお',
+      rarity: 'superRare',
+      times: ['night'],
+      description: '只在夜晚出沒。日本的幽靈頭上會綁一塊白色三角巾，牠也很講究地綁了一條。仔細看，牠的尾巴已經化成一縷煙了……那你剛剛釣起來的到底是什麼？',
+      sprite: {
+        palette: { k: 'rgba(90, 110, 150, 0.9)', q: 'rgba(120, 140, 180, 0.5)', o: 'rgba(232, 240, 255, 0.85)', l: 'rgba(200, 215, 245, 0.85)', f: 'rgba(225, 235, 255, 0.45)', w: '#ffffff', e: '#3a4766' },
+        pixels: [
+          '......................k........',
+          '.....................kwk.......',
+          '....................kwwwk......',
+          '...................kwwwwwk.....',
+          '................kkkkokkkk......',
+          '......qkk.....kkoooooooookk....',
+          '.....qoook...koooooooooooook...',
+          '....qfooookkkoooooooooooeeook..',
+          '....qfooooooooooooooooooeeoook.',
+          '....qfoooooooooooooooooooooook.',
+          '.q.qffooooooooooooooooooooooook',
+          'qfqfffqkoooooooooooooooooooeok.',
+          '.qfffq.kooooooooooooooooooeeok.',
+          '..qfq...klllllllllllllllllllk..',
+          '...q.....klllklllllllllllllk...',
+          '..........kllkkklllllllllkk....',
+          '..........kllk..kkkklkkkk......',
+          '...........kk.......k..........'
+        ]
+      }
+    },
+    {
+      id: 'glow',
+      name: '螢光魚',
+      japanese: '蛍光魚',
+      reading: 'けいこううお',
+      rarity: 'superRare',
+      times: ['night'],
+      description: '只在夜晚出沒，身上的斑點和頭上的小燈會發出螢光。日文的「蛍（ほたる）」是螢火蟲，夏夜去看螢火蟲叫「蛍狩り」。牠大概是一隻游錯地方的螢火蟲。',
+      sprite: {
+        palette: { k: '#0b1424', o: '#1d2f52', d: '#14223d', g: '#7dffb2', y: '#f6ff8a', h: 'rgba(246, 255, 138, 0.45)', w: '#ffffff' },
+        pixels: [
+          '........................hyy.',
+          '.......................kkyyh',
+          '......................k..hh.',
+          '.....................k......',
+          '.kk..........kkkkkkkkk......',
+          'kook.......kkoogooooookk....',
+          'kogok....kkooooooogoooookk..',
+          'kgoook..kooogoooooooogooook.',
+          'kooogokkooooooogooooooogwook',
+          'koogooogoooooooooogooooooook',
+          '.kkooogooooogoooooooogoooook',
+          '.kkoogooooooooogoooooooogook',
+          'kooogooooooooooooogooooooggk',
+          'koogookkoooogoooooooogoooook',
+          'kddddk..kdddddddddddddddddk.',
+          'kdddk....kkdddddddddddddkk..',
+          'kddk.......kkdddddddddkk....',
+          '.kk..........kkkkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'sunset',
+      name: '夕陽魚',
+      japanese: '夕日魚',
+      reading: 'ゆうひうお',
+      rarity: 'superRare',
+      times: ['dusk'],
+      description: '只在傍晚出沒，身上的顏色和天空一模一樣。日文「夕日（ゆうひ）」就是夕陽。看著牠，會突然很想在河堤上奔跑，對著遠方大喊「青春！」',
+      sprite: {
+        palette: { k: '#3a1a2e', a: '#5b3b8a', b: '#b04a86', c: '#f07a52', d: '#ffb35a', e: '#ffd99a', s: '#fff1a8', h: '#ffe2c2', w: '#ffffff' },
+        pixels: [
+          '...............kk...........',
+          '..............kaak..........',
+          '.............kaaaak.........',
+          '.kk..........kkkkkkkkk......',
+          'kaak.......kkaaaaaaaaakk....',
+          'kaaak....kkaaaaaaaaaaaaakk..',
+          'kbbbbk..kbbbbbbbbbbbbbbbbbk.',
+          'kbbbbbkkbbbbbbsssbbbbbbkwbbk',
+          'kccccccccccccsssssccccccccck',
+          '.kkcccccccccssssssscccccccck',
+          '.kkcccccccccssssssscccccccck',
+          'kddddddddhhhhhhhhhhhhhhddkkk',
+          'kdddddkkdddddddddddddddddddk',
+          'keeeek..keeeeeeeeeeeeeeeeek.',
+          'keeek....kkeeeeeeeeeeeeekk..',
+          'keek.......kkeeeeeeeeekk....',
+          '.kk..........kkkkkkkkk......'
         ]
       }
     },

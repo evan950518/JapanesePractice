@@ -131,8 +131,20 @@ function getFishRarity(rarityId) {
 }
 
 // 先依權重抽稀有度（只在有魚的稀有度之間），再從該稀有度的魚平均抽一隻。
+const fishingTimeNames = { dawn: '清晨', day: '白天', dusk: '傍晚', night: '夜晚' };
+
+// 有 times 的魚只在那些時段出沒；不填就是全天。
+function isFishAvailable(item, timeOfDay) {
+  return !Array.isArray(item.times) || item.times.includes(timeOfDay);
+}
+
+function getFishTimeNames(item) {
+  return Array.isArray(item.times) ? item.times.map((time) => fishingTimeNames[time] || time).join('、') : '';
+}
+
 function pickFishingFish() {
-  const { rarities, fish } = window.fishData;
+  const { rarities } = window.fishData;
+  const fish = window.fishData.fish.filter((item) => isFishAvailable(item, fishingState.timeOfDay));
   const candidates = rarities.filter((rarity) => fish.some((item) => item.rarity === rarity.id));
   const total = candidates.reduce((sum, rarity) => sum + rarity.weight, 0);
   let roll = Math.random() * total;
@@ -769,8 +781,22 @@ function openFishCard(fish, catchInfo) {
   meta.textContent = catchInfo
     ? `第 ${catchInfo.count} 次釣到`
     : `釣到 ${record.count} 次・第一次釣到：${formatFishingDate(record.firstCaught)}`;
-  document.getElementById('fishDetailBody').replaceChildren(art, divider, createFishJapaneseRow(fish), description, meta);
+  const extras = [];
+  if (fish.times) {
+    const time = document.createElement('p');
+    time.className = 'fish-time';
+    time.textContent = `出沒時間：${getFishTimeNames(fish)}`;
+    extras.push(time);
+  }
+  document.getElementById('fishDetailBody').replaceChildren(art, divider, createFishJapaneseRow(fish), description, ...extras, meta);
   dialog.showModal();
+}
+
+function createFishTimeTag(item) {
+  const tag = document.createElement('span');
+  tag.className = 'fish-dex-time';
+  tag.textContent = `${getFishTimeNames(item)}限定`;
+  return tag;
 }
 
 function renderFishDex() {
@@ -814,6 +840,7 @@ function renderFishDex() {
         name.className = 'fish-dex-name';
         name.textContent = '？？？';
         card.appendChild(name);
+        if (item.times) card.appendChild(createFishTimeTag(item));
       } else {
         if (unseen.has(item.id)) {
           const dot = document.createElement('span');
@@ -829,6 +856,7 @@ function renderFishDex() {
         times.className = 'fish-dex-count';
         times.textContent = `× ${record.count}`;
         card.append(name, times);
+        if (item.times) card.appendChild(createFishTimeTag(item));
         card.addEventListener('click', () => openFishCard(item));
       }
       grid.appendChild(card);

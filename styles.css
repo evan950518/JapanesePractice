@@ -3008,6 +3008,23 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
+.fish-dex-time {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.fish-time {
+  margin: 8px 0 0;
+  color: var(--primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 .fish-detail-body {
   padding-top: 18px;
 }
