@@ -1,11 +1,16 @@
-// 設定：語音選擇、音量、語速與試播，大喇叭速度，今日詞卡自動跳出；所有語音播放都經過 speakJapanese。
+// 設定：語音選擇、音量、語速與試播，大喇叭速度，今日詞卡自動跳出，釣魚天氣；所有語音播放都經過 speakJapanese。
 
 const SETTINGS_KEY = 'kana-settings-v1';
 const SPEECH_TEST_TEXT = 'こんにちは。わたしは マイク・ミラーです。';
 // 「自動」時依序找比較自然的語音（Chrome 的 Google 日本語、Edge 的 Natural／Online 語音），
 // 都沒有才交給瀏覽器決定。電腦裝了日文輸入法後會多出本機語音，瀏覽器可能改用它們。
 const PREFERRED_VOICE_PATTERNS = [/google/i, /natural/i, /online/i];
-const DEFAULT_SETTINGS = { voiceURI: '', volume: 1, rate: 0.9, announcementSpeed: 1, dailyWordAutoOpen: true };
+const DEFAULT_SETTINGS = {
+  voiceURI: '', volume: 1, rate: 0.9, announcementSpeed: 1, dailyWordAutoOpen: true,
+  // 釣魚場景依定位查詢天氣；要連網並傳送位置，所以預設關閉。
+  fishingWeather: false
+};
+const SETTING_SWITCHES = ['dailyWordAutoOpen', 'fishingWeather'];
 const SETTING_RANGES = {
   volume: [0, 1],
   rate: [0.5, 1.5],
@@ -21,7 +26,9 @@ function loadSiteSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     if (saved && typeof saved.voiceURI === 'string') settings.voiceURI = saved.voiceURI;
-    if (saved && typeof saved.dailyWordAutoOpen === 'boolean') settings.dailyWordAutoOpen = saved.dailyWordAutoOpen;
+    SETTING_SWITCHES.forEach((key) => {
+      if (saved && typeof saved[key] === 'boolean') settings[key] = saved[key];
+    });
     Object.entries(SETTING_RANGES).forEach(([key, [min, max]]) => {
       if (saved && Number.isFinite(saved[key])) settings[key] = Math.min(max, Math.max(min, saved[key]));
     });
@@ -89,7 +96,6 @@ function setupSettings() {
   const dialog = document.getElementById('settingsDialog');
   const voiceSelect = document.getElementById('settingsVoice');
   const voiceNote = document.getElementById('settingsVoiceNote');
-  const dailyWordToggle = document.getElementById('settingsDailyWordAutoOpen');
 
   const renderVoiceNote = () => {
     const voices = getJapaneseVoices();
@@ -151,10 +157,14 @@ function setupSettings() {
     document.dispatchEvent(new CustomEvent('settingschange', { detail: { key: 'announcementSpeed' } }));
   });
 
-  dailyWordToggle.checked = siteSettings.dailyWordAutoOpen;
-  dailyWordToggle.addEventListener('change', () => {
-    siteSettings.dailyWordAutoOpen = dailyWordToggle.checked;
-    saveSiteSettings();
+  SETTING_SWITCHES.forEach((key) => {
+    const input = document.getElementById(`settings-${key}`);
+    input.checked = siteSettings[key];
+    input.addEventListener('change', () => {
+      siteSettings[key] = input.checked;
+      saveSiteSettings();
+      document.dispatchEvent(new CustomEvent('settingschange', { detail: { key } }));
+    });
   });
 
   document.getElementById('settingsToggle').addEventListener('click', () => {

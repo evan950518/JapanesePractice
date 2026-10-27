@@ -72,7 +72,7 @@ const fishingScenePalettes = {
     farHill: '#22383f', hill: '#1b3030',
     water: ['#1e3d5f', '#183354', '#132a47'], shimmer: '#4f7aa6',
     shadow: 'rgba(0, 0, 0, 0.42)', line: 'rgba(200, 215, 235, 0.7)', overlay: 'rgba(8, 14, 40, 0.18)',
-    lantern: true
+    cloud: '#3a4560', lantern: true
   }
 };
 
@@ -99,7 +99,12 @@ const fishingState = {
   timeOfDay: 'day',
   timeCheckedAt: 0,
   ambient: [],
-  nextAmbientAt: 0
+  nextAmbientAt: 0,
+  lunarDay: 15,
+  weather: 'clear',
+  thunderAt: -Infinity,
+  nextThunderAt: 0,
+  boltX: 0
 };
 const fishingSpriteCache = new Map();
 
@@ -297,7 +302,8 @@ function updateFishingShadows(now, seconds) {
 
 function drawFishingScene(context, now) {
   const { timeOfDay } = fishingState;
-  const palette = fishingScenePalettes[timeOfDay];
+  const weather = fishingWeatherEffects[fishingState.weather];
+  const palette = getFishingPalette(timeOfDay, fishingState.weather);
   const { phase } = fishingState;
   const seconds = now / 1000;
 
@@ -316,36 +322,42 @@ function drawFishingScene(context, now) {
       context.fillRect(x, y, 1, 1);
     }
   };
-  const drawClouds = (color) => {
+  const drawClouds = (color, count) => {
     context.fillStyle = color;
-    [[0, 12, 0.8], [70, 22, 0.5]].forEach(([offset, y, speed]) => {
+    fishingCloudTracks.slice(0, count).forEach(([offset, y, speed]) => {
       const x = ((offset + seconds * speed) % (fishingWidth + 40)) - 20;
       context.fillRect(Math.round(x), y, 16, 3);
       context.fillRect(Math.round(x) + 3, y - 2, 8, 2);
       context.fillRect(Math.round(x) + 9, y - 3, 4, 1);
     });
   };
+  if (weather.hideSky) drawFishingCloudCeiling(context, palette.cloud, seconds);
   if (timeOfDay === 'night') {
-    drawStars(22, ['#fff6c8', '#cfd8ff', '#cfd8ff']);
-    // 彎月：亮圓減掉偏右上的一個圓
-    context.fillStyle = '#f5e9b8';
-    drawPixelDisc(context, 164, 13, 6, (x, y) => (x - 167) ** 2 + (y - 11) ** 2 > 25);
+    if (!weather.hideSky) {
+      drawStars(22, ['#fff6c8', '#cfd8ff', '#cfd8ff']);
+      drawFishingMoon(context, fishingState.lunarDay);
+    }
+    drawClouds(palette.cloud, fishingState.weather === 'clear' ? 0 : weather.clouds);
   } else if (timeOfDay === 'day') {
-    context.fillStyle = palette.sun;
-    drawPixelDisc(context, 165, 13, 6);
-    drawClouds(palette.cloud);
+    if (!weather.hideSky) {
+      context.fillStyle = palette.sun;
+      drawPixelDisc(context, 165, 13, 6);
+    }
+    drawClouds(palette.cloud, weather.clouds);
   } else {
     // 清晨與傍晚：太陽貼著山稜線，後面一圈光暈；清晨還剩幾顆星，傍晚有歸鳥。
     const dusk = timeOfDay === 'dusk';
-    if (!dusk) drawStars(8, ['#fff3e0', '#e8e4ff']);
-    const sunX = 150;
-    const sunY = dusk ? 44 : 45;
-    const radius = dusk ? 8 : 6;
-    context.fillStyle = dusk ? 'rgba(255, 170, 90, 0.35)' : 'rgba(255, 236, 190, 0.45)';
-    drawPixelDisc(context, sunX, sunY, radius + 3);
-    context.fillStyle = palette.sun;
-    drawPixelDisc(context, sunX, sunY, radius);
-    drawClouds(palette.cloud);
+    if (!weather.hideSky) {
+      if (!dusk) drawStars(8, ['#fff3e0', '#e8e4ff']);
+      const sunX = 150;
+      const sunY = dusk ? 44 : 45;
+      const radius = dusk ? 8 : 6;
+      context.fillStyle = dusk ? 'rgba(255, 170, 90, 0.35)' : 'rgba(255, 236, 190, 0.45)';
+      drawPixelDisc(context, sunX, sunY, radius + 3);
+      context.fillStyle = palette.sun;
+      drawPixelDisc(context, sunX, sunY, radius);
+    }
+    drawClouds(palette.cloud, weather.clouds);
     if (dusk) {
       context.fillStyle = '#2b2238';
       [[0, 16, 6], [14, 20, 4.5]].forEach(([offset, y, speed]) => {
@@ -361,6 +373,7 @@ function drawFishingScene(context, now) {
   }
 
   drawFishingAmbient(context, now, 'sky');
+  if (weather.thunder) drawFishingLightningBolt(context, now);
 
   // 遠山
   for (let x = 0; x < fishingWidth; x += 1) {
@@ -386,22 +399,27 @@ function drawFishingScene(context, now) {
     context.fillRect(Math.round(x), y, 3 + (index % 4), 1);
   }
 
-  // 清晨與傍晚：太陽在水面上的倒影
-  if (timeOfDay === 'dawn' || timeOfDay === 'dusk') {
-    context.fillStyle = palette.sun;
+  // 清晨與傍晚：太陽在水面上的倒影；夜晚接近滿月時有月光倒影
+  const drawReflection = (centerX, color, maxWidth, alpha) => {
+    context.fillStyle = color;
     for (let row = 0; row < 9; row += 1) {
       const y = fishingWaterTop + 1 + row * 3;
-      const width = Math.max(2, 12 - row - ((Math.floor(seconds * 3) + row) % 3) * 2);
-      context.globalAlpha = 0.65 - row * 0.06;
-      context.fillRect(150 - Math.floor(width / 2) + ((row + Math.floor(seconds * 2)) % 2), y, width, 1);
+      const width = Math.max(2, maxWidth - row - ((Math.floor(seconds * 3) + row) % 3) * 2);
+      context.globalAlpha = (0.65 - row * 0.06) * alpha;
+      context.fillRect(centerX - Math.floor(width / 2) + ((row + Math.floor(seconds * 2)) % 2), y, width, 1);
     }
     context.globalAlpha = 1;
+  };
+  if (!weather.hideSky && (timeOfDay === 'dawn' || timeOfDay === 'dusk')) drawReflection(150, palette.sun, 12, 1);
+  if (!weather.hideSky && timeOfDay === 'night' && getFishingMoonLight(fishingState.lunarDay) > 0.85) {
+    drawReflection(fishingMoon.x, fishingMoon.color, 9, 0.55);
   }
 
   // 水中的魚影
   context.fillStyle = palette.shadow;
   fishingState.shadows.forEach((shadow) => drawShadowFish(context, shadow));
   drawFishingAmbient(context, now, 'water');
+  if (weather.fog) drawFishingFog(context, timeOfDay);
 
   // 碼頭
   context.fillStyle = '#5c3b22';
@@ -466,6 +484,8 @@ function drawFishingScene(context, now) {
   }
 
   drawFishingAmbient(context, now, 'front');
+  if (weather.rain) drawFishingRain(context, now, weather.rain);
+  if (weather.snow) drawFishingSnow(context, now, weather.snow);
 
   if (palette.overlay) {
     context.fillStyle = palette.overlay;
@@ -477,6 +497,7 @@ function drawFishingScene(context, now) {
     context.fillRect(4, 33, 13, 10);
     context.fillRect(6, 31, 9, 14);
   }
+  if (weather.thunder) drawFishingThunderFlash(context, now);
 
   // 驚嘆號與失落
   if (phase === 'bite') drawFishingExclamation(context, anglerX + 5, anglerY - 13, now - fishingState.phaseStart);
@@ -502,6 +523,281 @@ function drawFishingRipples(context, now, rings) {
   }
 }
 
+// ---- 月相 ----
+// 依裝置日期的農曆日決定月相：初一新月、初八上弦、十五滿月、廿三下弦。
+const fishingMoon = { x: 164, y: 13, radius: 6, color: '#f5e9b8' };
+const fishingLunarFormatter = (() => {
+  try {
+    return new Intl.DateTimeFormat('en-u-ca-chinese', { day: 'numeric' });
+  } catch {
+    return null;
+  }
+})();
+
+function getFishingLunarDay(date) {
+  try {
+    const day = Number(fishingLunarFormatter.formatToParts(date).find((part) => part.type === 'day').value);
+    if (day >= 1 && day <= 30) return day;
+  } catch {}
+  // 瀏覽器不支援農曆時，用平均朔望月從已知的新月（2000-01-06）推算。
+  const synodicMs = 29.530589 * 86400000;
+  const age = (((date - Date.UTC(2000, 0, 6, 18, 14)) % synodicMs) + synodicMs) % synodicMs;
+  return Math.floor(age / 86400000) + 1;
+}
+
+// 月齡換成 0–1 的圓周位置，cos 為 1 是新月、-1 是滿月。
+function getFishingMoonCos(lunarDay) {
+  return Math.cos(((lunarDay - 0.5) / 29.53) * Math.PI * 2);
+}
+
+function getFishingMoonLight(lunarDay) {
+  return (1 - getFishingMoonCos(lunarDay)) / 2;
+}
+
+function drawFishingMoon(context, lunarDay) {
+  const { x: centerX, y: centerY, radius, color } = fishingMoon;
+  const cos = getFishingMoonCos(lunarDay);
+  const waxing = lunarDay <= 15;
+  // 暗面淡淡畫出輪廓，新月時也找得到月亮在哪。
+  context.fillStyle = 'rgba(245, 233, 184, 0.14)';
+  drawPixelDisc(context, centerX, centerY, radius);
+  // 每一列的亮暗分界在 cos × 半寬；上半月亮在右邊，下半月亮在左邊。
+  context.fillStyle = color;
+  drawPixelDisc(context, centerX, centerY, radius, (x, y) => {
+    const nx = (x - centerX) / (radius + 0.5);
+    const ny = (y - centerY) / (radius + 0.5);
+    const halfWidth = Math.sqrt(Math.max(0, 1 - ny * ny));
+    return waxing ? nx >= cos * halfWidth : nx <= -cos * halfWidth;
+  });
+}
+
+// ---- 天氣 ----
+// 使用者開啟設定後，依定位向 Open-Meteo 查目前天氣（WMO 天氣代碼）；沒開、沒網路或沒權限都顯示晴天。
+const fishingWeatherCacheKey = 'kana-fishing-weather-v1';
+const fishingWeatherRefreshMs = 30 * 60 * 1000;
+const fishingWeatherRetryMs = 5 * 60 * 1000;
+// gray：天空、山、水混入灰色的比例；hideSky：看不到日月星；rain／snow：雨滴、雪花數量。
+const fishingWeatherEffects = {
+  clear: { gray: 0, clouds: 2 },
+  cloudy: { gray: 0.15, clouds: 4 },
+  overcast: { gray: 0.5, clouds: 6, hideSky: true },
+  fog: { gray: 0.4, clouds: 0, hideSky: true, fog: true },
+  drizzle: { gray: 0.5, clouds: 6, hideSky: true, rain: 25 },
+  rain: { gray: 0.6, clouds: 6, hideSky: true, rain: 55 },
+  heavyRain: { gray: 0.7, clouds: 6, hideSky: true, rain: 95 },
+  thunder: { gray: 0.75, clouds: 6, hideSky: true, rain: 80, thunder: true },
+  snow: { gray: 0.45, clouds: 6, hideSky: true, snow: 45 }
+};
+const fishingWeatherNames = {
+  clear: '晴', cloudy: '多雲', overcast: '陰', fog: '霧', drizzle: '毛毛雨',
+  rain: '雨', heavyRain: '大雨', thunder: '雷雨', snow: '雪'
+};
+const fishingCloudTracks = [[0, 12, 0.8], [70, 22, 0.5], [130, 7, 0.6], [35, 28, 0.4], [165, 17, 0.7], [100, 3, 0.3]];
+const fishingPaletteCache = new Map();
+let fishingWeatherRequest = null;
+let fishingWeatherAttemptAt = -Infinity;
+
+function getFishingWeatherKind(code) {
+  if (code <= 1) return 'clear';
+  if (code === 2) return 'cloudy';
+  if (code === 3) return 'overcast';
+  if (code === 45 || code === 48) return 'fog';
+  if (code >= 51 && code <= 57) return 'drizzle';
+  if (code === 65 || code === 67 || code === 82) return 'heavyRain';
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95) return 'thunder';
+  return 'clear';
+}
+
+// 顏色往自己的灰階靠攏並稍微變暗。
+function grayFishingColor(hex, amount, darken = 0.9) {
+  const value = parseInt(hex.slice(1), 16);
+  const rgb = [value >> 16, (value >> 8) & 255, value & 255];
+  const gray = (rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11) * darken;
+  return `rgb(${rgb.map((channel) => Math.round(channel + (gray - channel) * amount)).join(', ')})`;
+}
+
+function getFishingPalette(timeOfDay, weatherKind) {
+  const key = `${timeOfDay}-${weatherKind}`;
+  if (fishingPaletteCache.has(key)) return fishingPaletteCache.get(key);
+  const base = fishingScenePalettes[timeOfDay];
+  const { gray } = fishingWeatherEffects[weatherKind];
+  const mix = (color) => grayFishingColor(color, gray);
+  const palette = gray ? {
+    ...base,
+    sky: base.sky.map(mix),
+    farHill: mix(base.farHill),
+    hill: mix(base.hill),
+    water: base.water.map(mix),
+    shimmer: grayFishingColor(base.shimmer, gray, 0.75),
+    cloud: grayFishingColor(base.cloud, Math.min(1, gray + 0.3), 0.8)
+  } : base;
+  fishingPaletteCache.set(key, palette);
+  return palette;
+}
+
+function setFishingWeather(kind, status) {
+  fishingState.weather = kind;
+  const statusElement = document.getElementById('settingsWeatherStatus');
+  if (statusElement) statusElement.textContent = status;
+}
+
+function loadFishingWeatherCache() {
+  try {
+    const cache = JSON.parse(localStorage.getItem(fishingWeatherCacheKey));
+    return cache && Number.isFinite(cache.code) && Number.isFinite(cache.fetchedAt) ? cache : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyFishingWeatherCache(cache) {
+  const kind = getFishingWeatherKind(cache.code);
+  const time = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }).format(cache.fetchedAt);
+  setFishingWeather(kind, `目前天氣：${fishingWeatherNames[kind]}（${time} 更新）`);
+}
+
+// force：剛打開設定開關時馬上查詢（會跳出定位授權）。
+function refreshFishingWeather(force = false) {
+  if (!siteSettings.fishingWeather) {
+    setFishingWeather('clear', '');
+    return;
+  }
+  const cache = loadFishingWeatherCache();
+  if (!force && cache && Date.now() - cache.fetchedAt < fishingWeatherRefreshMs) {
+    applyFishingWeatherCache(cache);
+    return;
+  }
+  if (fishingWeatherRequest || (!force && performance.now() - fishingWeatherAttemptAt < fishingWeatherRetryMs)) return;
+  fishingWeatherAttemptAt = performance.now();
+  if (!navigator.geolocation) {
+    setFishingWeather('clear', '這個瀏覽器無法定位，維持晴天。');
+    return;
+  }
+  setFishingWeather(fishingState.weather, '正在取得位置與天氣……');
+  fishingWeatherRequest = new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 60 * 60 * 1000, timeout: 15000 });
+  })
+    .then((position) => {
+      // 只傳到小數點後兩位（約 1 公里），不保存座標。
+      const latitude = position.coords.latitude.toFixed(2);
+      const longitude = position.coords.longitude.toFixed(2);
+      return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code`);
+    })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((data) => {
+      const code = Number(data?.current?.weather_code);
+      if (!Number.isFinite(code)) throw new Error('沒有天氣代碼');
+      const newCache = { code, fetchedAt: Date.now() };
+      try {
+        localStorage.setItem(fishingWeatherCacheKey, JSON.stringify(newCache));
+      } catch {}
+      if (siteSettings.fishingWeather) applyFishingWeatherCache(newCache);
+    })
+    .catch((error) => {
+      if (!siteSettings.fishingWeather) return;
+      const denied = error && error.code === 1;
+      setFishingWeather('clear', denied ? '沒有定位權限，維持晴天。可在瀏覽器網址列左側允許位置存取。' : '無法取得天氣（可能沒有網路），暫時維持晴天。');
+    })
+    .finally(() => {
+      fishingWeatherRequest = null;
+    });
+}
+
+function updateFishingThunder(now) {
+  if (!fishingWeatherEffects[fishingState.weather].thunder || now < fishingState.nextThunderAt) return;
+  fishingState.thunderAt = now;
+  fishingState.boltX = 60 + Math.random() * (fishingWidth - 80);
+  fishingState.nextThunderAt = now + 6000 + Math.random() * 10000;
+}
+
+// 陰天：天空上緣一片起伏的雲層。
+function drawFishingCloudCeiling(context, color, seconds) {
+  context.fillStyle = color;
+  for (let x = 0; x < fishingWidth; x += 1) {
+    const height = Math.round(5 + 2 * Math.sin(x * 0.09 + seconds * 0.15) + 1.5 * Math.sin(x * 0.23 - seconds * 0.1));
+    context.fillRect(x, 0, 1, height);
+  }
+}
+
+function drawFishingFog(context, timeOfDay) {
+  context.fillStyle = timeOfDay === 'night' ? '#8a96a8' : '#e6eaee';
+  for (let y = 26; y < 80; y += 1) {
+    context.globalAlpha = 0.5 * Math.max(0, 1 - Math.abs(y - fishingWaterTop) / 26);
+    context.fillRect(0, y, fishingWidth, 1);
+  }
+  context.globalAlpha = 1;
+}
+
+// 固定種子的亂數，讓雨滴落點每格畫面不會亂跳。
+function fishingHash(seed) {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function drawFishingRain(context, now, count) {
+  const seconds = now / 1000;
+  const span = fishingHeight + 8;
+  context.fillStyle = 'rgba(214, 226, 242, 0.55)';
+  for (let index = 0; index < count; index += 1) {
+    const speed = 110 + (index % 5) * 14;
+    const y = ((fishingHash(index) * span + seconds * speed) % span) - 4;
+    const x = ((fishingHash(index + 0.5) * (fishingWidth + 30) - y * 0.3) % (fishingWidth + 30) + fishingWidth + 30) % (fishingWidth + 30) - 10;
+    context.fillRect(Math.round(x), Math.round(y), 1, 2);
+    context.fillRect(Math.round(x) - 1, Math.round(y) + 2, 1, 1);
+  }
+  // 水面上的雨點波紋
+  const splashes = Math.round(count / 5);
+  context.fillStyle = '#ffffff';
+  for (let index = 0; index < splashes; index += 1) {
+    const cycle = seconds * 2.5 + index / splashes;
+    const slot = Math.floor(cycle);
+    const progress = cycle - slot;
+    const x = fishingHash(slot * 31 + index) * fishingWidth;
+    const y = fishingWaterTop + 4 + fishingHash(slot * 17 + index + 0.3) * (fishingHeight - fishingWaterTop - 6);
+    context.globalAlpha = 0.45 * (1 - progress);
+    drawFishingRing(context, x, y, 1 + progress * 3);
+  }
+  context.globalAlpha = 1;
+}
+
+function drawFishingSnow(context, now, count) {
+  const seconds = now / 1000;
+  const span = fishingHeight + 4;
+  context.fillStyle = '#ffffff';
+  for (let index = 0; index < count; index += 1) {
+    const y = ((fishingHash(index) * span + seconds * (10 + (index % 4) * 3)) % span) - 2;
+    const x = fishingHash(index + 0.5) * fishingWidth + Math.sin(seconds * 1.2 + index) * 3;
+    context.globalAlpha = 0.7 + (index % 3) * 0.1;
+    context.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  context.globalAlpha = 1;
+}
+
+// 閃電：鋸齒狀的光從雲層打到山後，只在第一下閃光時出現。
+function drawFishingLightningBolt(context, now) {
+  const elapsed = now - fishingState.thunderAt;
+  if (elapsed > 110) return;
+  context.fillStyle = '#fffbe8';
+  let x = fishingState.boltX;
+  for (let y = 4; y < fishingWaterTop - 4; y += 1) {
+    if (y % 4 === 0) x += fishingHash(fishingState.thunderAt + y) < 0.5 ? -1 : 1;
+    context.fillRect(Math.round(x), y, 1, 1);
+  }
+}
+
+function drawFishingThunderFlash(context, now) {
+  const elapsed = now - fishingState.thunderAt;
+  const alpha = elapsed < 90 ? 0.4 : elapsed > 170 && elapsed < 240 ? 0.25 : 0;
+  if (!alpha) return;
+  context.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+  context.fillRect(0, 0, fishingWidth, fishingHeight);
+}
+
 // ---- 環境小變化 ----
 // 不定時出現一個，間隔 8–20 秒（使用者要求頻率不要太高）；流星只在夜晚、落葉只在傍晚。
 const fishingAmbientDelayRange = [8000, 20000];
@@ -509,7 +805,7 @@ const fishingAmbientKinds = [
   { kind: 'ripple', weight: 3 },
   { kind: 'bubbles', weight: 3 },
   { kind: 'fishJump', weight: 2 },
-  { kind: 'meteor', weight: 3, times: ['night'] },
+  { kind: 'meteor', weight: 3, times: ['night'], clearSky: true },
   { kind: 'leaves', weight: 3, times: ['dusk'] }
 ];
 const fishingLeafColors = ['#e0662f', '#f0a03a', '#c8432e', '#e8c04a'];
@@ -520,7 +816,8 @@ function scheduleFishingAmbient(now) {
 }
 
 function pickFishingAmbientKind() {
-  const choices = fishingAmbientKinds.filter((item) => !item.times || item.times.includes(fishingState.timeOfDay));
+  const skyHidden = fishingWeatherEffects[fishingState.weather].hideSky;
+  const choices = fishingAmbientKinds.filter((item) => (!item.times || item.times.includes(fishingState.timeOfDay)) && !(item.clearSky && skyHidden));
   let roll = Math.random() * choices.reduce((sum, item) => sum + item.weight, 0);
   return choices.find((item) => (roll -= item.weight) < 0)?.kind || choices[0].kind;
 }
@@ -937,12 +1234,16 @@ function runFishingFrame(now) {
   const seconds = Math.min(0.1, (now - fishingState.lastFrame) / 1000);
   fishingState.lastFrame = now;
   if (now - fishingState.timeCheckedAt > 60000) {
-    fishingState.timeOfDay = getFishingTimeOfDay(new Date().getHours());
+    const date = new Date();
+    fishingState.timeOfDay = getFishingTimeOfDay(date.getHours());
+    fishingState.lunarDay = getFishingLunarDay(date);
     fishingState.timeCheckedAt = now;
+    refreshFishingWeather();
   }
   updateFishingPhase(now);
   updateFishingShadows(now, seconds);
   updateFishingAmbient(now);
+  updateFishingThunder(now);
   drawFishingScene(getFishingElements().canvas.getContext('2d'), now);
 }
 
@@ -1107,6 +1408,15 @@ function setupFishing() {
   fishingState.shadows = Array.from({ length: fishingShadowCount }, () => createFishingShadow(false));
   action.addEventListener('click', handleFishingAction);
   document.addEventListener('visibilitychange', startFishingScene);
+  // 天氣只在釣魚畫面開著時查詢；載入網頁時先顯示上次的結果。
+  if (siteSettings.fishingWeather) {
+    const cache = loadFishingWeatherCache();
+    if (cache) applyFishingWeatherCache(cache);
+    else setFishingWeather('clear', '打開釣魚畫面時會查詢天氣。');
+  }
+  document.addEventListener('settingschange', (event) => {
+    if (event.detail.key === 'fishingWeather') refreshFishingWeather(true);
+  });
 
   const dexDialog = document.getElementById('fishDexDialog');
   const detailDialog = document.getElementById('fishDetailDialog');
