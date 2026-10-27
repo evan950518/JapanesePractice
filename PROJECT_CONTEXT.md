@@ -65,7 +65,7 @@
 | `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
 | `js/settings.js` | 設定對話框：日文語音、音量、語速、試播、跑馬燈速度、今日詞卡自動跳出；全域 `siteSettings`；所有語音播放都經過它的 `speakJapanese`。排在 `app.js` 之前載入。 |
 | `js/exam.js` | 主題考卷：出題、判分、成績與作答紀錄、考卷統計。排在 `app.js` 之前載入（`app.js` 的 `init` 會呼叫它的函式）。 |
-| `js/fishing.js` | 釣魚：像素場景、拋竿／收竿流程、魚類圖鑑、釣魚紀錄與成就數值。排在 `app.js` 之前載入。 |
+| `js/fishing.js` | 釣魚：像素場景（含月相、天氣、環境小變化）、拋竿／收竿流程、魚類圖鑑、釣魚紀錄與成就數值。排在 `app.js` 之前載入。 |
 | `data/daily-words.js` | 今日詞卡資料。 |
 | `data/announcement-messages.js` | 大喇叭公告訊息。 |
 | `data/fortune-data.js` | 今日運勢：類別、詞條星級、今日忠告、彩蛋、等級分數對照。 |
