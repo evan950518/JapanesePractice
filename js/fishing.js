@@ -97,7 +97,9 @@ const fishingState = {
   running: false,
   lastFrame: 0,
   timeOfDay: 'day',
-  timeCheckedAt: 0
+  timeCheckedAt: 0,
+  ambient: [],
+  nextAmbientAt: 0
 };
 const fishingSpriteCache = new Map();
 
@@ -358,6 +360,8 @@ function drawFishingScene(context, now) {
     }
   }
 
+  drawFishingAmbient(context, now, 'sky');
+
   // 遠山
   for (let x = 0; x < fishingWidth; x += 1) {
     const far = Math.round(10 + 3 * Math.sin(x * 0.04) + 2 * Math.sin(x * 0.11 + 1));
@@ -397,6 +401,7 @@ function drawFishingScene(context, now) {
   // 水中的魚影
   context.fillStyle = palette.shadow;
   fishingState.shadows.forEach((shadow) => drawShadowFish(context, shadow));
+  drawFishingAmbient(context, now, 'water');
 
   // 碼頭
   context.fillStyle = '#5c3b22';
@@ -460,6 +465,8 @@ function drawFishingScene(context, now) {
     context.drawImage(sprite, tipX - sprite.width + 2, tipY + 5 - Math.round(sprite.height / 2) + swing);
   }
 
+  drawFishingAmbient(context, now, 'front');
+
   if (palette.overlay) {
     context.fillStyle = palette.overlay;
     context.fillRect(0, 0, fishingWidth, fishingHeight);
@@ -493,6 +500,222 @@ function drawFishingRipples(context, now, rings) {
     context.fillRect(Math.round(fishingBobber.x - radius), y, 2, 1);
     context.fillRect(Math.round(fishingBobber.x + radius - 1), y, 2, 1);
   }
+}
+
+// ---- 環境小變化 ----
+// 不定時出現一個，間隔 8–20 秒（使用者要求頻率不要太高）；流星只在夜晚、落葉只在傍晚。
+const fishingAmbientDelayRange = [8000, 20000];
+const fishingAmbientKinds = [
+  { kind: 'ripple', weight: 3 },
+  { kind: 'bubbles', weight: 3 },
+  { kind: 'fishJump', weight: 2 },
+  { kind: 'meteor', weight: 3, times: ['night'] },
+  { kind: 'leaves', weight: 3, times: ['dusk'] }
+];
+const fishingLeafColors = ['#e0662f', '#f0a03a', '#c8432e', '#e8c04a'];
+
+function scheduleFishingAmbient(now) {
+  const [min, max] = fishingAmbientDelayRange;
+  fishingState.nextAmbientAt = now + min + Math.random() * (max - min);
+}
+
+function pickFishingAmbientKind() {
+  const choices = fishingAmbientKinds.filter((item) => !item.times || item.times.includes(fishingState.timeOfDay));
+  let roll = Math.random() * choices.reduce((sum, item) => sum + item.weight, 0);
+  return choices.find((item) => (roll -= item.weight) < 0)?.kind || choices[0].kind;
+}
+
+// 波紋和氣泡避開碼頭與浮標附近，免得和魚咬餌搞混。
+function pickFishingWaterSpot() {
+  for (let tries = 0; tries < 10; tries += 1) {
+    const x = 60 + Math.random() * (fishingWidth - 70);
+    const y = fishingWaterTop + 8 + Math.random() * (fishingHeight - fishingWaterTop - 14);
+    if (Math.abs(x - fishingBobber.x) > 16 || Math.abs(y - fishingBobber.y) > 8) return { x: Math.round(x), y: Math.round(y) };
+  }
+  return { x: 80, y: 92 };
+}
+
+function createFishingAmbient(now, kind = pickFishingAmbientKind()) {
+  const random = (min, max) => min + Math.random() * (max - min);
+  if (kind === 'ripple') return { kind, start: now, duration: 1800, ...pickFishingWaterSpot() };
+  if (kind === 'bubbles') {
+    const count = 2 + Math.floor(Math.random() * 3);
+    const bubbles = Array.from({ length: count }, (_, index) => ({
+      delay: index * 450 + random(0, 200),
+      dx: Math.round(random(-3, 3)),
+      dy: Math.round(random(-1, 1))
+    }));
+    return { kind, start: now, duration: bubbles[count - 1].delay + 800, bubbles, ...pickFishingWaterSpot() };
+  }
+  if (kind === 'fishJump') {
+    return {
+      kind, start: now, duration: 1500,
+      x: Math.round(random(70, fishingWidth - 20)),
+      y: Math.round(fishingWaterTop + random(3, 7)),
+      dir: Math.random() < 0.5 ? 1 : -1
+    };
+  }
+  if (kind === 'meteor') {
+    // 起點限制在月亮（x 164）左邊，避免劃過月亮。
+    return { kind, start: now, duration: 900, x: Math.round(random(55, 140)), y: Math.round(random(2, 14)) };
+  }
+  // 落葉：從畫面上方隨風往右飄落，落到水面後漂一下再淡出。
+  const count = 1 + Math.floor(Math.random() * 3);
+  const leaves = Array.from({ length: count }, (_, index) => ({
+    delay: index * random(700, 1500),
+    x: random(55, fishingWidth - 30),
+    landY: random(fishingWaterTop + 6, fishingHeight - 8),
+    fallMs: random(3500, 4800),
+    sway: random(0, Math.PI * 2),
+    color: fishingLeafColors[Math.floor(Math.random() * fishingLeafColors.length)]
+  }));
+  const duration = Math.max(...leaves.map((leaf) => leaf.delay + leaf.fallMs)) + 2500;
+  return { kind, start: now, duration, leaves };
+}
+
+function updateFishingAmbient(now) {
+  fishingState.ambient = fishingState.ambient.filter((event) => now - event.start < event.duration);
+  if (now >= fishingState.nextAmbientAt) {
+    fishingState.ambient.push(createFishingAmbient(now));
+    scheduleFishingAmbient(now);
+  }
+}
+
+// 水面上的橢圓圈（俯視角的波紋）。
+function drawFishingRing(context, centerX, centerY, radius) {
+  const steps = Math.max(8, Math.round(radius * 5));
+  for (let step = 0; step < steps; step += 1) {
+    const angle = (step / steps) * Math.PI * 2;
+    context.fillRect(Math.round(centerX + Math.cos(angle) * radius), Math.round(centerY + Math.sin(angle) * radius * 0.35), 1, 1);
+  }
+}
+
+function drawFishingRippleEvent(context, event, elapsed) {
+  const t = elapsed / event.duration;
+  context.fillStyle = '#ffffff';
+  [0, 4].forEach((lag) => {
+    const radius = 2 + t * 11 - lag;
+    if (radius < 1) return;
+    context.globalAlpha = 0.55 * (1 - t);
+    drawFishingRing(context, event.x, event.y, radius);
+  });
+}
+
+function drawFishingBubblesEvent(context, event, elapsed) {
+  context.fillStyle = '#ffffff';
+  event.bubbles.forEach((bubble) => {
+    const t = elapsed - bubble.delay;
+    if (t < 0 || t > 800) return;
+    const x = event.x + bubble.dx;
+    const y = event.y + bubble.dy;
+    if (t < 250) {
+      context.globalAlpha = 0.7;
+      context.fillRect(x, y, 1, 1);
+    } else if (t < 550) {
+      // 浮上來的小泡泡：中間空心的一圈
+      context.globalAlpha = 0.75;
+      context.fillRect(x, y - 1, 2, 1);
+      context.fillRect(x - 1, y, 1, 1);
+      context.fillRect(x + 2, y, 1, 1);
+      context.fillRect(x, y + 1, 2, 1);
+    } else {
+      // 破掉：四個小點往外散開
+      const spread = 2 + Math.round((t - 550) / 90);
+      context.globalAlpha = 0.6 * (1 - (t - 550) / 250);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => context.fillRect(x + dx * spread, y + Math.round(dy * spread * 0.5), 1, 1));
+    }
+  });
+}
+
+function drawFishingJumpEvent(context, event, elapsed, timeOfDay) {
+  const airMs = 900;
+  const splash = (centerX, splashElapsed) => {
+    const u = splashElapsed / 450;
+    if (u < 0 || u > 1) return;
+    context.fillStyle = '#ffffff';
+    context.globalAlpha = 0.7 * (1 - u);
+    drawFishingRing(context, centerX, event.y, 1 + u * 5);
+    [-1, 0, 1].forEach((side) => {
+      const height = Math.sin(u * Math.PI) * (side === 0 ? 4 : 3);
+      context.fillRect(Math.round(centerX + side * (1 + u * 3)), Math.round(event.y - height), 1, 1);
+    });
+  };
+  const landX = event.x + event.dir * 14;
+  splash(event.x, elapsed);
+  splash(landX, elapsed - airMs);
+  if (elapsed < airMs) {
+    // 遠處的小魚（頭在 0、尾鰭在 -5）：跳起時頭朝上、落下時頭朝下
+    const p = elapsed / airMs;
+    const x = event.x + event.dir * 14 * p;
+    const y = event.y - 1 - Math.sin(p * Math.PI) * 9;
+    const slope = Math.cos(p * Math.PI) * 0.7;
+    context.globalAlpha = 1;
+    context.fillStyle = timeOfDay === 'night' ? '#8fa3b8' : '#e4edf3';
+    [[0, 0], [-1, 0], [-2, 0], [-3, 0], [-1, 1], [-2, 1], [-4, 0], [-5, -1], [-5, 1]].forEach(([fx, fy]) => {
+      context.fillRect(Math.round(x + event.dir * fx), Math.round(y + fy - fx * slope), 1, 1);
+    });
+  }
+}
+
+function drawFishingMeteorEvent(context, event, elapsed) {
+  const t = elapsed / event.duration;
+  const headX = event.x - t * 34;
+  const headY = event.y + t * 15;
+  const fade = t > 0.7 ? (1 - t) / 0.3 : 1;
+  context.fillStyle = '#fffbe0';
+  for (let index = 0; index < 8; index += 1) {
+    context.globalAlpha = fade * (1 - index / 8);
+    context.fillRect(Math.round(headX + index * 2.2), Math.round(headY - index), 1, 1);
+  }
+}
+
+function drawFishingLeavesEvent(context, event, elapsed) {
+  event.leaves.forEach((leaf) => {
+    const t = elapsed - leaf.delay;
+    if (t < 0) return;
+    let x;
+    let y;
+    let alpha = 1;
+    let flat = false;
+    if (t < leaf.fallMs) {
+      const p = t / leaf.fallMs;
+      x = leaf.x + p * 16 + Math.sin(t / 380 + leaf.sway) * 4;
+      y = -3 + (leaf.landY + 3) * p;
+    } else {
+      // 浮在水面：慢慢往右漂、上下輕晃，最後淡出
+      const floatMs = t - leaf.fallMs;
+      x = leaf.x + 16 + Math.sin(leaf.fallMs / 380 + leaf.sway) * 4 + floatMs / 600;
+      y = leaf.landY + (Math.floor(floatMs / 500) % 2);
+      alpha = Math.max(0, 1 - floatMs / 2500);
+      flat = true;
+      if (floatMs < 450) {
+        context.fillStyle = '#ffffff';
+        context.globalAlpha = 0.5 * (1 - floatMs / 450);
+        drawFishingRing(context, x + 1, leaf.landY + 1, 2 + floatMs / 110);
+      }
+    }
+    // 飄落時兩種角度交替，看起來在翻轉
+    const flip = !flat && Math.floor(t / 260) % 2 === 1;
+    const pixels = flat ? [[0, 0], [1, 0], [2, 0]] : flip ? [[0, -1], [1, 0], [2, 0]] : [[0, 0], [1, 0], [2, -1]];
+    context.globalAlpha = alpha;
+    context.fillStyle = leaf.color;
+    pixels.forEach(([dx, dy]) => context.fillRect(Math.round(x) + dx, Math.round(y) + dy, 1, 1));
+  });
+}
+
+// layer：sky（在遠山後面）、water（水面，魚影之上、碼頭之下）、front（最前面，在色調濾鏡之下）。
+function drawFishingAmbient(context, now, layer) {
+  const layers = { meteor: 'sky', ripple: 'water', bubbles: 'water', fishJump: 'water', leaves: 'front' };
+  fishingState.ambient.forEach((event) => {
+    if (layers[event.kind] !== layer) return;
+    const elapsed = now - event.start;
+    if (event.kind === 'ripple') drawFishingRippleEvent(context, event, elapsed);
+    else if (event.kind === 'bubbles') drawFishingBubblesEvent(context, event, elapsed);
+    else if (event.kind === 'fishJump') drawFishingJumpEvent(context, event, elapsed, fishingState.timeOfDay);
+    else if (event.kind === 'meteor') drawFishingMeteorEvent(context, event, elapsed);
+    else drawFishingLeavesEvent(context, event, elapsed);
+  });
+  context.globalAlpha = 1;
 }
 
 // 上鉤：驚嘆號從頭上彈出來，之後左右抖動、上下跳，旁邊閃著短線。
@@ -719,6 +942,7 @@ function runFishingFrame(now) {
   }
   updateFishingPhase(now);
   updateFishingShadows(now, seconds);
+  updateFishingAmbient(now);
   drawFishingScene(getFishingElements().canvas.getContext('2d'), now);
 }
 
@@ -727,6 +951,9 @@ function startFishingScene() {
   fishingState.running = true;
   fishingState.lastFrame = 0;
   fishingState.timeCheckedAt = -Infinity;
+  // 暫停期間（離開小分頁）的事件不補播，回來後重新計時。
+  fishingState.ambient = [];
+  scheduleFishingAmbient(performance.now());
   window.requestAnimationFrame(runFishingFrame);
 }
 
