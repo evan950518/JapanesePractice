@@ -331,6 +331,7 @@
 |---|---|
 | `kana-practice-attempts-v1` | 練習紀錄（所有作答，統計與加權出題的來源） |
 | `kana-practice-theme` | 一般／深色模式 |
+| `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
 | `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
 | `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間，不存座標） |
 | `kana-furigana-visible-v1` | 「顯示標音」開關 |

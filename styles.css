@@ -209,11 +209,70 @@ select {
 /* 分頁按鈕和「其他」的小分頁同風格：一條膠囊軌道，高度和右邊的圓形按鈕一樣 44px。 */
 .nav-tabs {
   display: flex;
-  gap: 4px;
+  align-items: center;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--panel);
+}
+
+/* 可收合：收起時只剩箭頭按鈕，外觀和右邊的圓形按鈕一樣；狀態記在 <html data-nav-collapsed>。 */
+.nav-toggle {
+  position: relative;
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.nav-toggle:hover {
+  background: var(--card-bg);
+  color: var(--text);
+}
+
+.nav-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nav-toggle-icon {
+  width: 20px;
+  height: 20px;
+  transform: rotate(180deg);
+  transition: transform 300ms ease;
+}
+
+.nav-toggle .tab-reminder-dot {
+  top: 0;
+  right: 0;
+}
+
+.nav-tab-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-left: 4px;
+  transition: grid-template-columns 300ms ease, margin-left 300ms ease;
+}
+
+.nav-tab-track {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+:root[data-nav-collapsed] .nav-tab-list {
+  grid-template-columns: 0fr;
+  margin-left: 0;
+}
+
+:root[data-nav-collapsed] .nav-toggle-icon {
+  transform: rotate(0deg);
 }
 
 .theme-toggle {
@@ -3969,6 +4028,14 @@ body,
   .nav-tabs {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  :root[data-nav-collapsed] .nav-tabs {
+    justify-self: start;
+  }
+
+  .nav-tab-list {
+    flex: 1 1 auto;
   }
 
   .tab-button {

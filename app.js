@@ -340,6 +340,7 @@ const otherTabVisitedDateKey = 'kana-other-tab-visited-date-v1';
 const savedAnnouncementMessagesKey = 'kana-announcement-messages-v1';
 const topicExamplesVisibleKey = 'kana-topic-examples-visible-v1';
 const furiganaVisibleKey = 'kana-furigana-visible-v1';
+const navCollapsedKey = 'kana-nav-collapsed-v1';
 const newTopicStatsKey = 'kana-topic-stats-new-v1';
 const fortuneCollectionKey = 'kana-fortune-collection-v1';
 const fortuneCollectionStartedKey = 'kana-fortune-collection-started-v1';
@@ -427,6 +428,41 @@ function setupThemeToggle() {
       localStorage.setItem('kana-practice-theme', nextTheme);
     } catch {}
     recordThemeToggle();
+  });
+}
+
+// 分頁按鈕可收合成一顆圓形按鈕；狀態記在 <html data-nav-collapsed>，index.html 開頭會先套用，避免閃一下。
+function setupNavToggle() {
+  const root = document.documentElement;
+  const button = document.getElementById('navToggle');
+  const list = document.getElementById('navTabList');
+  const toggleDot = button.querySelector('.tab-reminder-dot');
+
+  // 收起時，任一分頁有紅點就在箭頭按鈕上顯示紅點。
+  const updateDot = () => {
+    const hasDot = Boolean(list.querySelector('.tab-reminder-dot:not(.hidden)'));
+    toggleDot.classList.toggle('hidden', !('navCollapsed' in root.dataset) || !hasDot);
+  };
+  const render = () => {
+    const collapsed = 'navCollapsed' in root.dataset;
+    const label = collapsed ? '展開分頁' : '收合分頁';
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    list.inert = collapsed;
+    updateDot();
+  };
+
+  render();
+  new MutationObserver(updateDot).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  button.addEventListener('click', () => {
+    const collapsed = !('navCollapsed' in root.dataset);
+    if (collapsed) root.dataset.navCollapsed = '';
+    else delete root.dataset.navCollapsed;
+    try {
+      localStorage.setItem(navCollapsedKey, String(collapsed));
+    } catch {}
+    render();
   });
 }
 
@@ -4181,6 +4217,7 @@ function init() {
   setupFortuneCollection();
   setupChartType();
   setupThemeToggle();
+  setupNavToggle();
   setupSettings();
   setupFuriganaToggle();
   setupAnnouncementTicker();

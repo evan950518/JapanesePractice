@@ -10,6 +10,9 @@
         if (localStorage.getItem('kana-practice-theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark';
         }
+        if (localStorage.getItem('kana-nav-collapsed-v1') === 'true') {
+          document.documentElement.dataset.navCollapsed = '';
+        }
       } catch {}
     </script>
     <link rel="stylesheet" href="styles.css" />
@@ -20,15 +23,25 @@
         <h1>日文練習小工具</h1>
         <div class="header-actions">
           <nav class="nav-tabs">
-            <button class="tab-button active" data-tab="chart">五十音表</button>
-            <button class="tab-button" data-tab="practice">練習</button>
-            <button class="tab-button" data-tab="topics">主題</button>
-            <button class="tab-button" data-tab="stats">
-              統計<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+            <button id="navToggle" class="nav-toggle" type="button" aria-controls="navTabList" aria-expanded="true" aria-label="收合分頁" title="收合分頁">
+              <svg class="nav-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m14.5 6-6 6 6 6" />
+              </svg>
+              <span class="tab-reminder-dot hidden" aria-hidden="true"></span>
             </button>
-            <button class="tab-button" data-tab="other" aria-label="其他（今天尚未查看）">
-              其他<span class="tab-reminder-dot" aria-hidden="true"></span>
-            </button>
+            <div id="navTabList" class="nav-tab-list">
+              <div class="nav-tab-track">
+                <button class="tab-button active" data-tab="chart">五十音表</button>
+                <button class="tab-button" data-tab="practice">練習</button>
+                <button class="tab-button" data-tab="topics">主題</button>
+                <button class="tab-button" data-tab="stats">
+                  統計<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+                </button>
+                <button class="tab-button" data-tab="other" aria-label="其他（今天尚未查看）">
+                  其他<span class="tab-reminder-dot" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
           </nav>
           <button id="themeToggle" class="theme-toggle" type="button" aria-label="切換至深色模式" aria-pressed="false" title="切換至深色模式">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
