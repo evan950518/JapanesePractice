@@ -870,6 +870,7 @@ function renderFishDex() {
   const percent = fish.length ? Math.round((caughtSpecies / fish.length) * 100) : 0;
   const totalCaught = Object.values(records.fish).reduce((sum, record) => sum + (record.count || 0), 0);
   progress.textContent = `已收集 ${caughtSpecies} / ${fish.length} 種（${percent}%）・總共釣起 ${totalCaught} 次`;
+  renderCollectionProgressBar('fishDexProgressBar', percent);
   document.getElementById('resetFishDex').disabled = totalCaught === 0 && records.casts === 0;
 }
 

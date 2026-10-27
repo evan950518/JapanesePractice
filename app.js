@@ -477,6 +477,7 @@ function setupAnnouncementTicker() {
       ],
       { duration, easing: 'linear' }
     );
+    animation.playbackRate = siteSettings.announcementSpeed;
     animation.onfinish = () => {
       playAnnouncement();
     };
@@ -535,6 +536,9 @@ function setupAnnouncementTicker() {
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimeout);
     resizeTimeout = window.setTimeout(playAnnouncement, 100);
+  });
+  document.addEventListener('settingschange', (event) => {
+    if (event.detail.key === 'announcementSpeed') animation?.updatePlaybackRate(siteSettings.announcementSpeed);
   });
   playAnnouncement();
 }
@@ -706,6 +710,15 @@ function drawKanaStrokes(strokes) {
   });
 }
 
+// 運勢圖鑑、魚類圖鑑、成就共用的收集進度條（js/fishing.js 也會呼叫）。
+function renderCollectionProgressBar(id, percent) {
+  const bar = document.getElementById(id);
+  if (!bar) return;
+  bar.style.setProperty('--progress', `${percent}%`);
+  bar.setAttribute('aria-valuenow', String(percent));
+  bar.classList.toggle('is-complete', percent >= 100);
+}
+
 function setupKanaStrokeDialog() {
   const dialog = document.getElementById('kanaStrokeDialog');
   document.getElementById('closeKanaStroke').addEventListener('click', () => dialog.close());
@@ -849,6 +862,7 @@ function setupDailyWord() {
     if (event.target === dialog) dialog.close();
   });
 
+  if (!siteSettings.dailyWordAutoOpen) return;
   try {
     if (localStorage.getItem(dailyWordDismissedDateKey) !== getLocalDateKey(today)) {
       openDailyWord();
@@ -2703,6 +2717,7 @@ function setupFortuneCollection() {
 
     const percent = entryTotal ? Math.round((unlockedTotal / entryTotal) * 100) : 0;
     progress.textContent = `已解鎖 ${unlockedTotal} / ${entryTotal}（${percent}%）`;
+    renderCollectionProgressBar('fortuneCollectionProgressBar', percent);
     const started = getFortuneCollectionStartDate();
     const startedDate = started ? new Date(`${started}T00:00:00`) : null;
     startedLabel.textContent = startedDate && !Number.isNaN(startedDate.getTime())
@@ -3198,6 +3213,7 @@ function renderAchievementGallery() {
   const unlockedCount = data.achievements.filter((achievement) => state.unlocked[achievement.id]).length;
   const percent = data.achievements.length ? Math.round((unlockedCount / data.achievements.length) * 100) : 0;
   document.getElementById('achievementProgress').textContent = `已解鎖 ${unlockedCount} / ${data.achievements.length}（${percent}%）`;
+  renderCollectionProgressBar('achievementProgressBar', percent);
   document.getElementById('resetAchievements').disabled = unlockedCount === 0;
   const dateFormatter = new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
