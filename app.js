@@ -722,17 +722,7 @@ function setupKanaStrokeDialog() {
 
 function playText(text) {
   recordAudioPlay(text);
-  if (!('speechSynthesis' in window)) {
-    alert('這個瀏覽器不支援語音播放，請使用支援 Japanese TTS 的瀏覽器。');
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'ja-JP';
-  utterance.rate = 0.9;
-  utterance.pitch = 1.1;
-  window.speechSynthesis.speak(utterance);
+  speakJapanese(text);
 }
 
 const kanjiPattern = /[㐀-䶿一-鿿々〆ヶ]/u;
@@ -4175,6 +4165,7 @@ function init() {
   setupFortuneCollection();
   setupChartType();
   setupThemeToggle();
+  setupSettings();
   setupFuriganaToggle();
   setupAnnouncementTicker();
   setupDailyWord();

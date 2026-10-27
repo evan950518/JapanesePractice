@@ -523,6 +523,84 @@ select {
   color: var(--muted);
 }
 
+.settings-section {
+  display: grid;
+  gap: 14px;
+  padding-top: 18px;
+}
+
+.settings-section h3,
+.settings-note,
+.settings-test-label,
+.settings-test-text {
+  margin: 0;
+}
+
+.settings-section h3 {
+  font-size: 1rem;
+}
+
+.settings-field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.settings-field select {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: var(--text);
+}
+
+.settings-field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-field-label output {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-field input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.settings-note {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.settings-test {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings-test-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.settings-test-text {
+  margin-top: 4px;
+  font-size: 1.05rem;
+}
+
 .daily-word-close:hover,
 .daily-word-play:hover {
   transform: translateY(-1px);
@@ -3761,9 +3839,21 @@ body,
     padding: 20px 14px 32px;
   }
 
+  /* 圓形按鈕和標題同一列，分頁按鈕換到下一列。 */
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    column-gap: 8px;
+    row-gap: 14px;
+  }
+
   .header-actions {
-    width: 100%;
-    justify-content: space-between;
+    display: contents;
+  }
+
+  .nav-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .topic-prompt {

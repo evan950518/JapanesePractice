@@ -45,6 +45,12 @@
               <path d="M12 3v1m7.1 2.9-.7.7M5.6 6.9l-.7-.7" />
             </svg>
           </button>
+          <button id="settingsToggle" class="theme-toggle" type="button" aria-label="開啟設定" title="設定">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -749,6 +755,50 @@
       </div>
     </dialog>
 
+    <dialog id="settingsDialog" class="daily-word-dialog settings-dialog" aria-labelledby="settingsTitle">
+      <div class="daily-word-card">
+        <header class="daily-word-header">
+          <div>
+            <p class="daily-word-eyebrow">設定</p>
+            <h2 id="settingsTitle">偏好設定</h2>
+            <p class="daily-word-date">設定只會存在這台裝置的瀏覽器。</p>
+          </div>
+          <button id="closeSettings" class="daily-word-close" type="button" aria-label="關閉設定" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <section class="settings-section" aria-labelledby="settingsSpeechTitle">
+          <h3 id="settingsSpeechTitle">語音</h3>
+          <label class="settings-field" for="settingsVoice">
+            <span>日文語音</span>
+            <select id="settingsVoice"></select>
+          </label>
+          <p id="settingsVoiceNote" class="settings-note"></p>
+          <div class="settings-field">
+            <span class="settings-field-label">
+              <label for="settingsVolume">音量</label>
+              <output id="settingsVolumeValue" for="settingsVolume">100%</output>
+            </span>
+            <input id="settingsVolume" type="range" min="0" max="100" step="5" value="100" />
+          </div>
+          <div class="settings-test">
+            <div>
+              <p class="settings-test-label">試播</p>
+              <p class="settings-test-text" lang="ja">こんにちは。わたしは マイク・ミラーです。</p>
+            </div>
+            <button id="playSettingsTest" class="daily-word-play" type="button" aria-label="試播語音" title="試播語音">
+              <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+
     <dialog id="kanaStrokeDialog" class="daily-word-dialog kana-stroke-dialog" aria-labelledby="kanaStrokeTitle">
       <div class="daily-word-card">
         <header class="daily-word-header">
@@ -1006,6 +1056,7 @@
     <script src="data/usage-comments.js"></script>
     <script src="data/kana-strokes.js"></script>
     <script src="data/fish-data.js"></script>
+    <script src="js/settings.js"></script>
     <script src="js/exam.js"></script>
     <script src="js/fishing.js"></script>
     <script src="app.js"></script>
