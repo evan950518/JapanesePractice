@@ -654,6 +654,215 @@ const fishingWeatherJapanese = {
   snow: { word: '雪', reading: 'ゆき', romaji: 'yuki' }
 };
 
+// 天氣視窗的像素圖示（16×16，同魚圖的格式）；晴、多雲在夜晚換成月亮。
+const fishingWeatherIcons = {
+  palette: {
+    o: '#e39a2d', y: '#ffd84a', h: '#fff3b0', n: '#b8a463', m: '#f6e7a8', s: '#fff6c8',
+    k: '#7d8ea3', c: '#ffffff', e: '#d9e2ec', d: '#4b5563', g: '#9aa5b4', G: '#7f8a99',
+    r: '#3d8bff', b: '#ffd23f', w: '#ffffff', f: '#eef2f6'
+  },
+  pixels: {
+    clearDay: [
+      '................',
+      '.......oo.......',
+      '..o....oo....o..',
+      '...o........o...',
+      '......oooo......',
+      '.....ohyyyo.....',
+      '....ohyyyyyo....',
+      '.oo.oyyyyyyo.oo.',
+      '.oo.oyyyyyyo.oo.',
+      '....oyyyyyyo....',
+      '.....oyyyyo.....',
+      '......oooo......',
+      '...o........o...',
+      '..o....oo....o..',
+      '.......oo.......',
+      '................'
+    ],
+    clearNight: [
+      '................',
+      '.............s..',
+      '......nnnn......',
+      '....nnmmn.......',
+      '...nmmmn........',
+      '...nmmn.....s...',
+      '..nmmmn.........',
+      '..nmmmn.........',
+      '..nmmmn.........',
+      '..nmmmmn........',
+      '..nmmmmmnn......',
+      '...nmmmmmmnnnn..',
+      '....nnmmmmmmn...',
+      '......nnnnnn....',
+      '.s..............',
+      '................'
+    ],
+    cloudyDay: [
+      '................',
+      '..........oooo..',
+      '.........ohyyyo.',
+      '.........oyyyyo.',
+      '.........oyyyyo.',
+      '......kkkkyyyyo.',
+      '.....kcccckooo..',
+      '..kkkccccccoo...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................'
+    ],
+    cloudyNight: [
+      '................',
+      '...........nnn..',
+      '.........nnmn...',
+      '........nmmn....',
+      '........nmmn....',
+      '......kkkkmn....',
+      '.....kcccck.....',
+      '..kkkcccccckk...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '................',
+      '................'
+    ],
+    overcast: [
+      '................',
+      '.........ddd....',
+      '........dGGGd...',
+      '.......dGGGGGd..',
+      '.......dGGGGGGd.',
+      '......ddddGGGGd.',
+      '.....dggggdGGGd.',
+      '..dddggggggddd..',
+      '.dgggggggggggd..',
+      'dgggggggggggggd.',
+      'dgggggggggggggd.',
+      'dGGGGGGGGGGGGGd.',
+      '.ddddddddddddd..',
+      '................',
+      '................',
+      '................'
+    ],
+    fog: [
+      '................',
+      '......kkkk......',
+      '.....kcccck.....',
+      '..kkkcccccckk...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '.ffffff..fffff..',
+      '................',
+      '...ffffffff.fff.',
+      '................',
+      '.fff..fffffffff.',
+      '................'
+    ],
+    drizzle: [
+      '................',
+      '......kkkk......',
+      '.....kcccck.....',
+      '..kkkcccccckk...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '....r.....r.....',
+      '...r.....r......',
+      '................',
+      '.......r........',
+      '......r.........',
+      '................'
+    ],
+    rain: [
+      '................',
+      '......kkkk......',
+      '.....kcccck.....',
+      '..kkkcccccckk...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '..r...r...r...r.',
+      '.r...r...r...r..',
+      '................',
+      '....r...r...r...',
+      '...r...r...r....',
+      '................'
+    ],
+    heavyRain: [
+      '......dddd......',
+      '.....dggggd.....',
+      '..dddggggggdd...',
+      '.dgggggggggggd..',
+      'dgggggggggggggd.',
+      'dgggggggggggggd.',
+      'dGGGGGGGGGGGGGd.',
+      '.ddddddddddddd..',
+      '................',
+      '.r..r..r..r..r..',
+      'r..r..r..r..r...',
+      '..r..r..r..r..r.',
+      '.r..r..r..r..r..',
+      '..r..r..r..r..r.',
+      'r..r..r..r..r...',
+      '................'
+    ],
+    thunder: [
+      '......dddd......',
+      '.....dggggd.....',
+      '..dddggggggdd...',
+      '.dgggggggggggd..',
+      'dgggggggggggggd.',
+      'dgggggggggggggd.',
+      'dGGGGGGGGGGGGGd.',
+      '.ddddddddddddd..',
+      '................',
+      '.r.....bb....r..',
+      'r.....bb....r...',
+      '.....bbbb.......',
+      '.......bb.......',
+      '......bb........',
+      '......b.........',
+      '................'
+    ],
+    snow: [
+      '................',
+      '......kkkk......',
+      '.....kcccck.....',
+      '..kkkcccccckk...',
+      '.kccccccccccck..',
+      'kccccccccccccck.',
+      'kccccccccccccck.',
+      'keeeeeeeeeeeeek.',
+      '.kkkkkkkkkkkkk..',
+      '................',
+      '...w.......w....',
+      '..www.....www...',
+      '...w...w...w....',
+      '.......w........',
+      '......www.......',
+      '.......w........'
+    ]
+  }
+};
+
 // updatedAt：成功查到天氣的時間；失敗或查詢中時沒有，天氣視窗改顯示 status。
 function setFishingWeather(kind, status, updatedAt = null) {
   fishingState.weather = kind;
@@ -668,10 +877,14 @@ function setFishingWeather(kind, status, updatedAt = null) {
 function renderFishingWeatherDialog() {
   const kind = fishingState.weather;
   const japanese = fishingWeatherJapanese[kind];
-  renderFurigana(document.getElementById('fishWeatherJapanese'), japanese.word, japanese.reading);
-  document.getElementById('fishWeatherReading').textContent = japanese.reading;
-  document.getElementById('fishWeatherRomaji').textContent = japanese.romaji;
+  const night = fishingState.timeOfDay === 'night';
+  const iconKey = kind === 'clear' || kind === 'cloudy' ? `${kind}${night ? 'Night' : 'Day'}` : kind;
+  const art = document.getElementById('fishWeatherArt');
+  art.className = `fish-weather-art is-${kind}${night ? ' is-night' : ''}`;
+  art.replaceChildren(createFishSpriteElement({ sprite: { pixels: fishingWeatherIcons.pixels[iconKey], palette: fishingWeatherIcons.palette } }, 6));
   document.getElementById('fishWeatherMeaning').textContent = fishingWeatherNames[kind];
+  renderFurigana(document.getElementById('fishWeatherJapanese'), japanese.word, japanese.reading);
+  document.getElementById('fishWeatherRomaji').textContent = japanese.romaji;
   const updatedAt = fishingState.weatherUpdatedAt;
   let status = '還沒開啟天氣功能，場景固定是晴天。可在右上角齒輪的設定裡開啟「依所在地天氣改變場景」。';
   if (siteSettings.fishingWeather && updatedAt) {
@@ -1497,13 +1710,9 @@ function setupFishing() {
     refreshFishingWeather();
   });
   document.getElementById('closeFishWeather').addEventListener('click', () => weatherDialog.close());
-  document.getElementById('playFishWeather').addEventListener('click', () => {
-    playText(fishingWeatherJapanese[fishingState.weather].reading);
-  });
   weatherDialog.addEventListener('click', (event) => {
     if (event.target === weatherDialog) weatherDialog.close();
   });
-  weatherDialog.addEventListener('close', () => window.speechSynthesis && window.speechSynthesis.cancel());
 
   const dexDialog = document.getElementById('fishDexDialog');
   const detailDialog = document.getElementById('fishDetailDialog');

@@ -966,21 +966,16 @@
             </svg>
           </button>
         </header>
-        <section class="daily-word-main" aria-label="天氣">
-          <div class="daily-word-text-row">
-            <div>
-              <p id="fishWeatherJapanese" class="daily-word-japanese" lang="ja"></p>
-              <p id="fishWeatherReading" class="daily-word-reading" lang="ja"></p>
-            </div>
-            <button id="playFishWeather" class="daily-word-play" type="button" aria-label="播放天氣的日文發音" title="播放日文發音">
-              <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
-                <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
-              </svg>
-            </button>
+        <section class="fish-weather-body" aria-label="天氣">
+          <div id="fishWeatherArt" class="fish-weather-art"></div>
+          <div class="fish-weather-text">
+            <p id="fishWeatherMeaning" class="fish-weather-name"></p>
+            <p class="fish-weather-japanese-row">
+              <span class="fish-weather-tag">日文</span>
+              <span id="fishWeatherJapanese" class="fish-weather-japanese furigana-always" lang="ja"></span>
+            </p>
+            <p id="fishWeatherRomaji" class="fish-weather-romaji"></p>
           </div>
-          <p id="fishWeatherRomaji" class="daily-word-romaji"></p>
-          <p id="fishWeatherMeaning" class="daily-word-meaning"></p>
         </section>
       </div>
     </dialog>

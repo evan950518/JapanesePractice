@@ -2888,6 +2888,93 @@ body,
   right: 0;
 }
 
+/* 天氣視窗：左邊像素圖示（底色跟著天氣），右邊中文、日文 */
+.fish-weather-body {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-top: 18px;
+}
+
+.fish-weather-art {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border: 3px solid rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+  background: #9ad6ff;
+}
+
+.fish-weather-art.is-cloudy { background: #b9d7ee; }
+.fish-weather-art.is-overcast { background: #b3bcc7; }
+.fish-weather-art.is-fog { background: #b8c0c9; }
+.fish-weather-art.is-drizzle { background: #a9b4c1; }
+.fish-weather-art.is-rain { background: #98a4b2; }
+.fish-weather-art.is-heavyRain { background: #6b7685; }
+.fish-weather-art.is-thunder { background: #4f5968; }
+.fish-weather-art.is-snow { background: #c4cfdb; }
+.fish-weather-art.is-night { box-shadow: inset 0 0 0 200px rgba(12, 20, 48, 0.45); }
+.fish-weather-art.is-clear.is-night { background: #1f2b4a; box-shadow: none; }
+.fish-weather-art.is-cloudy.is-night { background: #2a3550; box-shadow: none; }
+
+.fish-weather-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fish-weather-text p {
+  margin: 0;
+}
+
+.fish-weather-name {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fish-weather-japanese-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.fish-weather-tag {
+  margin-bottom: 0.45em;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.fish-weather-japanese {
+  font-size: 1.4rem;
+  line-height: 2;
+}
+
+@media (max-width: 420px) {
+  .fish-weather-japanese-row {
+    justify-content: center;
+  }
+}
+
+.fish-weather-romaji {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .fish-weather-body {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
 .fortune-new-badge {
   display: inline-block;
   margin-left: 8px;
