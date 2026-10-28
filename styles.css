@@ -648,6 +648,22 @@ select {
   font-size: 0.82rem;
 }
 
+.settings-details summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.settings-details summary:hover {
+  color: var(--text);
+}
+
+.settings-details .settings-note {
+  margin-top: 6px;
+  padding-left: 1em;
+}
+
 .settings-weather-row {
   display: flex;
   align-items: center;

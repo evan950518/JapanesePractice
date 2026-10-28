@@ -844,10 +844,14 @@
           <label class="settings-switch-row" for="settings-fishingWeather">
             <span>
               <span class="settings-switch-label">依所在地天氣改變場景</span>
-              <span class="settings-note">第一次會詢問位置權限，約略位置（約 1 公里內）存在這台裝置，之後不再詢問；位置只傳給天氣服務 Open-Meteo 查詢目前天氣，每 30 分鐘更新一次。換地方時按「重新定位」；關閉開關會刪除存下的位置。沒有網路時顯示晴天。</span>
+              <span class="settings-note">會用到約略位置與網路。</span>
             </span>
             <input id="settings-fishingWeather" class="settings-switch" type="checkbox" role="switch" />
           </label>
+          <details class="settings-details">
+            <summary>位置與天氣怎麼使用？</summary>
+            <p class="settings-note">第一次會詢問位置權限，約略位置（約 1 公里內）存在這台裝置，之後不再詢問；位置只傳給天氣服務 Open-Meteo 查詢目前天氣，每 30 分鐘更新一次。換地方時按「重新定位」；關閉開關會刪除存下的位置。沒有網路時顯示晴天。</p>
+          </details>
           <div class="settings-weather-row">
             <p id="settingsWeatherStatus" class="settings-note" aria-live="polite"></p>
             <button id="settingsRelocate" class="secondary-button hidden" type="button">重新定位</button>
