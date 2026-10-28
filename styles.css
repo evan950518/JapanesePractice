@@ -4476,6 +4476,20 @@ body,
   margin-top: 0;
 }
 
+.topic-exam-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.topic-exam-option input {
+  accent-color: var(--primary);
+}
+
 .topic-exam-section-block {
   padding-top: 14px;
 }

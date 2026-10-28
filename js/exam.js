@@ -13,6 +13,8 @@ const examTranslatePoints = 8;
 const examListeningCount = 2;
 const examListeningJapanesePoints = 5;
 const examListeningChinesePoints = 3;
+// 勾「這次不考聽力」時，聽力 2 題（共 16 分）換成 2 題句子題（每題 8 分），滿分仍是 100。
+const examNoListeningTranslateCount = 2;
 const examIgnoredCharacters = /[\s。、，,.．・？?！!「」『』〜～~…]/gu;
 // 中文「那」分不出遠近，それ／あれ等互相算對；否定的ではありません／じゃありません也互相算對。
 const examDemonstrativeGroups = [['それ', 'あれ'], ['その', 'あの'], ['そこ', 'あそこ'], ['そちら', 'あちら'], ['ではありません', 'じゃありません']];
@@ -34,7 +36,11 @@ const topicExamState = {
   submitted: false,
   resultIndex: -1,
   reviewing: false,
-  date: null
+  date: null,
+  // 聽力題與替代的句子題開考時都先出好，切換「這次不考聽力」時只換掉這一組，其他題目和作答保留。
+  listeningQuestions: [],
+  replacementQuestions: [],
+  noListening: false
 };
 
 function normalizeExamAnswer(text) {
@@ -285,8 +291,10 @@ function buildExamChineseChoices(topic, sentence) {
   return shuffleArray([...choices]);
 }
 
+// 回傳固定題目（單字＋句子）、聽力題，以及不考聽力時取代聽力的句子題。
 function buildTopicExam(topic) {
-  const translations = pickExamSentences(topic, examTranslateCount, () => true);
+  const allTranslations = pickExamSentences(topic, examTranslateCount + examNoListeningTranslateCount, () => true);
+  const translations = allTranslations.slice(0, examTranslateCount);
   const listenings = pickExamSentences(
     topic,
     examListeningCount,
@@ -294,7 +302,7 @@ function buildTopicExam(topic) {
     new Set(translations.map((sentence) => sentence.pattern))
   );
   const pool = getSentenceWordPool(topic);
-  const translateQuestions = translations.map((sentence) => {
+  const toTranslateQuestion = (sentence) => {
     const lines = buildExamSentenceLines(sentence.pattern.ja, sentence.values, getExamSlotSynonyms(sentence.pattern, sentence.values, pool));
     const zhLines = sentence.zh.match(/「[^」]*」/g);
     const prompts = lines.length > 1 && zhLines && zhLines.length === lines.length
@@ -307,7 +315,7 @@ function buildTopicExam(topic) {
       points: examTranslatePoints,
       score: 0
     };
-  });
+  };
   const listeningQuestions = listenings.map((sentence) => ({
     type: 'listening',
     sentence,
@@ -319,7 +327,11 @@ function buildTopicExam(topic) {
     chineseScore: 0,
     score: 0
   }));
-  return [...getExamWordQuestions(topic), ...translateQuestions, ...listeningQuestions];
+  return {
+    fixed: [...getExamWordQuestions(topic), ...translations.map(toTranslateQuestion)],
+    listening: listeningQuestions,
+    replacement: allTranslations.slice(examTranslateCount).map(toTranslateQuestion)
+  };
 }
 
 function loadTopicExamResults() {
@@ -356,6 +368,7 @@ function saveTopicExamReview() {
   const review = {
     topicId: topicExamState.topic.id,
     date: topicExamState.date,
+    ...(topicExamState.noListening ? { noListening: true } : {}),
     questions: topicExamState.questions.map((question) => {
       const base = { type: question.type, points: question.points, score: question.score, overridden: Boolean(question.overridden) };
       if (question.type === 'word') {
@@ -406,6 +419,9 @@ function openTopicExamReview(review) {
   topicExamState.reviewing = true;
   topicExamState.resultIndex = -1;
   topicExamState.date = review.date;
+  topicExamState.noListening = Boolean(review.noListening);
+  topicExamState.listeningQuestions = [];
+  topicExamState.replacementQuestions = [];
   topicExamState.questions = review.questions.map((saved) => {
     const question = { type: saved.type, points: saved.points, score: saved.score, overridden: saved.overridden };
     if (saved.type === 'word') {
@@ -435,6 +451,7 @@ function openTopicExamReview(review) {
   document.getElementById('topicExamDialogTitle').textContent = `${topic.title}考卷`;
   document.getElementById('submitTopicExam').classList.add('hidden');
   document.getElementById('retakeTopicExam').classList.add('hidden');
+  document.getElementById('topicExamNoListeningOption').classList.add('hidden');
   renderTopicExam();
   topicExamState.questions.forEach((question) => {
     if (question.input) question.input.value = question.answer;
@@ -641,9 +658,39 @@ function renderTopicExam() {
   }
 }
 
+// 勾選「這次不考聽力」：聽力題和替代的句子題互換。重畫前先記下作答，換完填回去（含切換前寫的聽力作答）。
+function setTopicExamNoListening(noListening) {
+  if (topicExamState.submitted) return;
+  [...topicExamState.questions, ...topicExamState.listeningQuestions, ...topicExamState.replacementQuestions].forEach((question) => {
+    if (question.input) question.draft = question.input.value;
+    (question.lines || []).forEach((line) => {
+      if (line.input) line.draft = line.input.value;
+    });
+    if (question.choiceInputs) question.draftChoice = (question.choiceInputs.find((radio) => radio.checked) || {}).value;
+  });
+  topicExamState.noListening = noListening;
+  const fixed = topicExamState.questions.filter((question) => !topicExamState.listeningQuestions.includes(question) && !topicExamState.replacementQuestions.includes(question));
+  topicExamState.questions = [...fixed, ...(noListening ? topicExamState.replacementQuestions : topicExamState.listeningQuestions)];
+  renderTopicExam();
+  topicExamState.questions.forEach((question) => {
+    if (question.input && question.draft != null) question.input.value = question.draft;
+    (question.lines || []).forEach((line) => {
+      if (line.draft != null) line.input.value = line.draft;
+    });
+    if (question.choiceInputs) {
+      question.choiceInputs.forEach((radio) => {
+        radio.checked = radio.value === question.draftChoice;
+      });
+    }
+  });
+}
+
 function startTopicExam() {
+  const exam = buildTopicExam(activeTopic);
   topicExamState.topic = activeTopic;
-  topicExamState.questions = buildTopicExam(activeTopic);
+  topicExamState.listeningQuestions = exam.listening;
+  topicExamState.replacementQuestions = exam.replacement;
+  topicExamState.questions = exam.fixed;
   topicExamState.submitted = false;
   topicExamState.resultIndex = -1;
   topicExamState.reviewing = false;
@@ -653,7 +700,9 @@ function startTopicExam() {
   document.getElementById('topicExamScore').textContent = '滿分 100 分。數字請用漢字或假名作答；姓氏不計分。';
   document.getElementById('submitTopicExam').classList.remove('hidden');
   document.getElementById('retakeTopicExam').classList.add('hidden');
-  renderTopicExam();
+  document.getElementById('topicExamNoListeningOption').classList.remove('hidden');
+  // 勾選狀態沿用到「再考一次」，重新整理頁面才恢復預設（裝置不能出聲通常是一時的）。
+  setTopicExamNoListening(document.getElementById('topicExamNoListening').checked);
   const dialog = document.getElementById('topicExamDialog');
   if (!dialog.open) dialog.showModal();
   document.getElementById('topicExamBody').scrollTop = 0;
@@ -675,7 +724,7 @@ function getTopicExamTotals() {
 function renderTopicExamScore() {
   const totals = getTopicExamTotals();
   document.getElementById('topicExamScore').textContent =
-    `總分 ${totals.total} / 100 · 單字 ${totals.word}/${totals.wordMax} · 句子 ${totals.translate}/${totals.translateMax} · 聽力 ${totals.listening}/${totals.listeningMax}`;
+    `總分 ${totals.total} / 100 · 單字 ${totals.word}/${totals.wordMax} · 句子 ${totals.translate}/${totals.translateMax} · ${topicExamState.noListening ? '不考聽力' : `聽力 ${totals.listening}/${totals.listeningMax}`}`;
 }
 
 function renderExamQuestionResult(question) {
@@ -747,17 +796,15 @@ function renderExamQuestionResult(question) {
   }
 }
 
-// 存進紀錄的分數欄位：總分與各部分 [得分, 滿分]。
+// 存進紀錄的分數欄位：總分與各部分 [得分, 滿分]；不考聽力時不存聽力欄位，聽力得分率不算這次。
 function getTopicExamScoreFields() {
   const totals = getTopicExamTotals();
-  return {
-    score: totals.total,
-    parts: {
-      word: [totals.word, totals.wordMax],
-      translate: [totals.translate, totals.translateMax],
-      listening: [totals.listening, totals.listeningMax]
-    }
+  const parts = {
+    word: [totals.word, totals.wordMax],
+    translate: [totals.translate, totals.translateMax]
   };
+  if (!topicExamState.noListening) parts.listening = [totals.listening, totals.listeningMax];
+  return { score: totals.total, parts };
 }
 
 function updateStoredTopicExamScore() {
@@ -823,7 +870,8 @@ function submitTopicExam() {
     ...getTopicExamScoreFields(),
     seconds: Math.round((Date.now() - topicExamState.startedAt) / 1000),
     answered: countTopicExamAnswers(),
-    overrides: 0
+    overrides: 0,
+    ...(topicExamState.noListening ? { noListening: true } : {})
   });
   topicExamState.resultIndex = list.length - 1;
   saveTopicExamResults(results);
@@ -832,6 +880,7 @@ function submitTopicExam() {
   checkAchievements();
   document.getElementById('submitTopicExam').classList.add('hidden');
   document.getElementById('retakeTopicExam').classList.remove('hidden');
+  document.getElementById('topicExamNoListeningOption').classList.add('hidden');
   document.getElementById('topicExamBody').scrollTop = 0;
 }
 
@@ -945,7 +994,10 @@ function renderExamStatistics() {
     .slice(0, 10)
     .map((entry) => {
       const row = document.createElement('tr');
-      const part = (name) => (entry.parts?.[name] ? `${entry.parts[name][0]} / ${entry.parts[name][1]}` : '—');
+      const part = (name) => {
+        if (name === 'listening' && entry.noListening) return '不考';
+        return entry.parts?.[name] ? `${entry.parts[name][0]} / ${entry.parts[name][1]}` : '—';
+      };
       [
         dateFormat.format(new Date(entry.date)),
         entry.topic.title,
@@ -1006,6 +1058,7 @@ function setupTopicExam() {
   document.getElementById('startTopicExam').addEventListener('click', startTopicExam);
   document.getElementById('retakeTopicExam').addEventListener('click', startTopicExam);
   document.getElementById('submitTopicExam').addEventListener('click', submitTopicExam);
+  document.getElementById('topicExamNoListening').addEventListener('change', (event) => setTopicExamNoListening(event.target.checked));
   document.getElementById('closeTopicExam').addEventListener('click', requestClose);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
