@@ -648,6 +648,23 @@ select {
   font-size: 0.82rem;
 }
 
+.settings-weather-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-weather-row .settings-note {
+  margin: 0;
+}
+
+.settings-weather-row .secondary-button {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
 .settings-range-ends {
   display: flex;
   justify-content: space-between;

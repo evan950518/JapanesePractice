@@ -574,6 +574,8 @@ function drawFishingMoon(context, lunarDay) {
 // ---- 天氣 ----
 // 使用者開啟設定後，依定位向 Open-Meteo 查目前天氣（WMO 天氣代碼）；沒開、沒網路或沒權限都顯示晴天。
 const fishingWeatherCacheKey = 'kana-fishing-weather-v1';
+// 第一次定位後存約略座標（小數點後兩位），之後查天氣不再定位：用檔案打開網頁時瀏覽器不會記住定位授權，每次定位都會再問。
+const fishingLocationKey = 'kana-fishing-location-v1';
 const fishingWeatherRefreshMs = 30 * 60 * 1000;
 const fishingWeatherRetryMs = 5 * 60 * 1000;
 // gray：天空、山、水混入灰色的比例；hideSky：看不到日月星；rain／snow：雨滴、雪花數量。
@@ -658,9 +660,27 @@ function applyFishingWeatherCache(cache) {
   setFishingWeather(kind, `目前天氣：${fishingWeatherNames[kind]}（${time} 更新）`);
 }
 
-// force：剛打開設定開關時馬上查詢（會跳出定位授權）。
-function refreshFishingWeather(force = false) {
+function loadFishingLocation() {
+  try {
+    const location = JSON.parse(localStorage.getItem(fishingLocationKey));
+    return location && typeof location.latitude === 'string' && typeof location.longitude === 'string' ? location : null;
+  } catch {
+    return null;
+  }
+}
+
+function updateFishingRelocateButton() {
+  const button = document.getElementById('settingsRelocate');
+  if (button) button.classList.toggle('hidden', !siteSettings.fishingWeather);
+}
+
+// force：剛打開設定開關時馬上查詢；relocate：按「重新定位」時不用存的座標（會跳出定位授權）。
+function refreshFishingWeather(force = false, relocate = false) {
+  updateFishingRelocateButton();
   if (!siteSettings.fishingWeather) {
+    try {
+      localStorage.removeItem(fishingLocationKey);
+    } catch {}
     setFishingWeather('clear', '');
     return;
   }
@@ -671,20 +691,31 @@ function refreshFishingWeather(force = false) {
   }
   if (fishingWeatherRequest || (!force && performance.now() - fishingWeatherAttemptAt < fishingWeatherRetryMs)) return;
   fishingWeatherAttemptAt = performance.now();
-  if (!navigator.geolocation) {
+  const savedLocation = relocate ? null : loadFishingLocation();
+  if (!savedLocation && !navigator.geolocation) {
     setFishingWeather('clear', '這個瀏覽器無法定位，維持晴天。');
     return;
   }
-  setFishingWeather(fishingState.weather, '正在取得位置與天氣……');
-  fishingWeatherRequest = new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 60 * 60 * 1000, timeout: 15000 });
-  })
-    .then((position) => {
-      // 只傳到小數點後兩位（約 1 公里），不保存座標。
-      const latitude = position.coords.latitude.toFixed(2);
-      const longitude = position.coords.longitude.toFixed(2);
-      return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code`);
-    })
+  setFishingWeather(fishingState.weather, savedLocation ? '正在更新天氣……' : '正在取得位置與天氣……');
+  const locating = savedLocation
+    ? Promise.resolve(savedLocation)
+    : new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 60 * 60 * 1000, timeout: 15000 });
+    }).then((position) => {
+      // 只取到小數點後兩位（約 1 公里），存在本機供之後查天氣。
+      const location = {
+        latitude: position.coords.latitude.toFixed(2),
+        longitude: position.coords.longitude.toFixed(2)
+      };
+      if (siteSettings.fishingWeather) {
+        try {
+          localStorage.setItem(fishingLocationKey, JSON.stringify(location));
+        } catch {}
+      }
+      return location;
+    });
+  fishingWeatherRequest = locating
+    .then(({ latitude, longitude }) => fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code`))
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
@@ -1414,9 +1445,11 @@ function setupFishing() {
     if (cache) applyFishingWeatherCache(cache);
     else setFishingWeather('clear', '打開釣魚畫面時會查詢天氣。');
   }
+  updateFishingRelocateButton();
   document.addEventListener('settingschange', (event) => {
     if (event.detail.key === 'fishingWeather') refreshFishingWeather(true);
   });
+  document.getElementById('settingsRelocate').addEventListener('click', () => refreshFishingWeather(true, true));
 
   const dexDialog = document.getElementById('fishDexDialog');
   const detailDialog = document.getElementById('fishDetailDialog');

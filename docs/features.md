@@ -274,7 +274,10 @@
     - 夜晚 19–5 點：星星、月亮、亮著的燈籠。
     - 各時段的配色在 `fishingScenePalettes`。
   - **月相**（使用者要求）：依裝置日期的農曆日（`Intl.DateTimeFormat` 的 `chinese` 曆，不支援時用平均朔望月推算）畫月亮，初一新月、初八上弦、十五滿月、廿三下弦；暗面淡淡畫出輪廓。月亮亮度超過 85%（約十三到十八）時水面有月光倒影。
-  - **天氣**（使用者選擇依定位，設定的「釣魚」開關，預設關閉）：開啟時詢問定位權限，把座標取到小數點後兩位（約 1 公里）後向 Open-Meteo 查 `current=weather_code`，結果快取在 `kana-fishing-weather-v1`（只存代碼與時間，不存座標），30 分鐘更新一次；只在釣魚畫面開著時查。沒開、沒權限、沒網路都顯示晴天（使用者決定），失敗後 5 分鐘再試。設定裡顯示目前天氣或失敗原因。
+  - **天氣**（使用者選擇依定位，設定的「釣魚」開關，預設關閉）：開啟時詢問定位權限，把座標取到小數點後兩位（約 1 公里）後向 Open-Meteo 查 `current=weather_code`，結果快取在 `kana-fishing-weather-v1`（只存代碼與時間），30 分鐘更新一次。
+    - 座標存在 `kana-fishing-location-v1`，之後更新天氣都用它、不再定位（2026-10-28，使用者決定）。原因：用 `file://` 打開網頁時瀏覽器不記住定位授權，原本每次更新都會再問。放上 `https://` 後瀏覽器會記住授權，這個做法仍可沿用。
+    - 設定的天氣狀態旁有「重新定位」按鈕（開關打開時才顯示），換地方時重新定位並覆蓋座標；關閉開關會刪除存下的座標。
+    - 只在釣魚畫面開著時查。沒開、沒權限、沒網路都顯示晴天（使用者決定），失敗後 5 分鐘再試。設定裡顯示目前天氣或失敗原因。
     - WMO 代碼對應：0–1 晴、2 多雲、3 陰、45/48 霧、51–57 毛毛雨、61–67/80–82 雨（65、67、82 大雨）、71–77/85–86 雪、95–99 雷雨。
     - 畫面（`fishingWeatherEffects`）：天空、山、水依程度混入灰色（`getFishingPalette`）；陰天以上看不到日月星、天空上緣有雲層、雲變多；霧在地平線附近蓋一層白霧；雨有斜雨絲與水面雨點波紋，雨量分三級；雷雨偶爾閃電（鋸齒光＋兩下閃白）；雪是緩慢飄落的白點。看不到天空時不出現流星。
     - 雨天限定魚：使用者還在考慮，尚未實作。
@@ -338,7 +341,8 @@
 | `kana-practice-theme` | 一般／深色模式 |
 | `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
 | `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
-| `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間，不存座標） |
+| `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間） |
+| `kana-fishing-location-v1` | 釣魚天氣用的約略座標：`{ latitude, longitude }`（小數點後兩位的字串）；關閉天氣開關時刪除 |
 | `kana-furigana-visible-v1` | 「顯示標音」開關 |
 | `kana-topic-examples-visible-v1` | 「顯示例句」開關 |
 | `kana-topic-stats-new-v1` | 統計頁新主題紅點 |
