@@ -335,7 +335,6 @@ const sampleWords = [
 ];
 
 const practiceHistoryKey = 'kana-practice-attempts-v1';
-const dailyWordDismissedDateKey = 'kana-daily-word-dismissed-date-v1';
 const otherTabVisitedDateKey = 'kana-other-tab-visited-date-v1';
 const savedAnnouncementMessagesKey = 'kana-announcement-messages-v1';
 const topicExamplesVisibleKey = 'kana-topic-examples-visible-v1';
@@ -361,18 +360,6 @@ const topicModules = [
   minnaLessonFourTopic,
   minnaLessonFiveTopic
 ];
-const curatedTopicWords = new Set(topicModules.flatMap((topic) => (topic.dailyWords || []).map((item) => item.word)));
-const topicLessonWords = topicModules
-  .flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items))
-  .filter((item) => !curatedTopicWords.has(item.japanese))
-  .map((item) => ({
-    word: item.japanese,
-    reading: item.reading,
-    romaji: item.romaji,
-    meaning: item.meaning,
-    example: item.example
-  }));
-const dailyWordPool = [...dailyWords, ...topicModules.flatMap((topic) => topic.dailyWords || []), ...topicLessonWords];
 const statisticFeatures = [
   { key: 'seion', label: '清音' },
   { key: 'voiced', label: '濁音' },
@@ -826,86 +813,6 @@ function getLocalDateKey(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
-
-function getDailyWord(date) {
-  const dayNumber = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
-  const index = ((dayNumber % dailyWordPool.length) + dailyWordPool.length) % dailyWordPool.length;
-  return dailyWordPool[index];
-}
-
-function getDailyWordExample(word) {
-  if (word.example) return { ...word.example, generated: false };
-
-  const quotedWord = `「${word.word}」`;
-  const romajiWord = (word.romaji || word.reading || word.word).replace(/[。．.!?！？]+$/u, '');
-  return {
-    japanese: `${quotedWord}を覚えます。`,
-    romaji: `${romajiWord} o oboemasu.`,
-    meaning: `我記住${quotedWord}這個詞。`,
-    generated: true
-  };
-}
-
-function setupDailyWord() {
-  const dialog = document.getElementById('dailyWordDialog');
-  const today = new Date();
-  let currentWord = null;
-  let currentExample = null;
-
-  const renderDailyWord = (date) => {
-    const word = getDailyWord(date);
-    const example = getDailyWordExample(word);
-    currentWord = word;
-    currentExample = example;
-    document.getElementById('dailyWordDate').textContent = new Intl.DateTimeFormat('zh-TW', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    }).format(date);
-    renderFurigana(document.getElementById('dailyWordJapanese'), word.word, word.reading);
-    const reading = document.getElementById('dailyWordReading');
-    reading.textContent = word.reading || '';
-    reading.classList.toggle('hidden', !word.reading);
-    document.getElementById('dailyWordRomaji').textContent = word.romaji;
-    document.getElementById('dailyWordMeaning').textContent = word.meaning;
-    document.getElementById('dailyWordExampleTitle').textContent = example.generated ? '補充例句' : '例句';
-    document.getElementById('dailyWordExampleJapanese').textContent = example.japanese;
-    document.getElementById('dailyWordExampleRomaji').textContent = example.romaji;
-    document.getElementById('dailyWordExampleMeaning').textContent = example.meaning;
-    dialog.dataset.date = getLocalDateKey(date);
-  };
-
-  const openDailyWord = () => {
-    renderDailyWord(new Date());
-    if (!dialog.open) dialog.showModal();
-  };
-
-  document.getElementById('dailyWordToggle').addEventListener('click', openDailyWord);
-  document.getElementById('closeDailyWord').addEventListener('click', () => dialog.close());
-  document.getElementById('playDailyWord').addEventListener('click', () => {
-    if (currentWord) playText(currentWord.reading || currentWord.word);
-  });
-  document.getElementById('playDailyExample').addEventListener('click', () => {
-    if (currentExample) playText(currentExample.japanese);
-  });
-  dialog.addEventListener('close', () => {
-    try {
-      localStorage.setItem(dailyWordDismissedDateKey, dialog.dataset.date);
-    } catch {}
-  });
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-
-  if (!siteSettings.dailyWordAutoOpen) return;
-  try {
-    if (localStorage.getItem(dailyWordDismissedDateKey) !== getLocalDateKey(today)) {
-      openDailyWord();
-    }
-  } catch {
-    openDailyWord();
-  }
 }
 
 function createSpeakerButton(label, text) {
