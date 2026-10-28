@@ -2881,6 +2881,13 @@ body,
   right: 0;
 }
 
+/* 釣魚的天氣按鈕排在圖鑑按鈕下方 */
+.fishing-weather-button {
+  position: absolute;
+  top: 54px;
+  right: 0;
+}
+
 .fortune-new-badge {
   display: inline-block;
   margin-left: 8px;

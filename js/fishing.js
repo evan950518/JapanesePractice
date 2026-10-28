@@ -102,6 +102,8 @@ const fishingState = {
   nextAmbientAt: 0,
   lunarDay: 15,
   weather: 'clear',
+  weatherStatus: '',
+  weatherUpdatedAt: null,
   thunderAt: -Infinity,
   nextThunderAt: 0,
   boltX: 0
@@ -639,10 +641,46 @@ function getFishingPalette(timeOfDay, weatherKind) {
   return palette;
 }
 
-function setFishingWeather(kind, status) {
+// 天氣視窗顯示的日文名稱（為之後依天氣出現的魚種做準備）。
+const fishingWeatherJapanese = {
+  clear: { word: '晴れ', reading: 'はれ', romaji: 'hare' },
+  cloudy: { word: '晴れ時々曇り', reading: 'はれときどきくもり', romaji: 'hare tokidoki kumori' },
+  overcast: { word: '曇り', reading: 'くもり', romaji: 'kumori' },
+  fog: { word: '霧', reading: 'きり', romaji: 'kiri' },
+  drizzle: { word: '霧雨', reading: 'きりさめ', romaji: 'kirisame' },
+  rain: { word: '雨', reading: 'あめ', romaji: 'ame' },
+  heavyRain: { word: '大雨', reading: 'おおあめ', romaji: 'ooame' },
+  thunder: { word: '雷雨', reading: 'らいう', romaji: 'raiu' },
+  snow: { word: '雪', reading: 'ゆき', romaji: 'yuki' }
+};
+
+// updatedAt：成功查到天氣的時間；失敗或查詢中時沒有，天氣視窗改顯示 status。
+function setFishingWeather(kind, status, updatedAt = null) {
   fishingState.weather = kind;
+  fishingState.weatherStatus = status;
+  fishingState.weatherUpdatedAt = updatedAt;
   const statusElement = document.getElementById('settingsWeatherStatus');
   if (statusElement) statusElement.textContent = status;
+  const dialog = document.getElementById('fishWeatherDialog');
+  if (dialog && dialog.open) renderFishingWeatherDialog();
+}
+
+function renderFishingWeatherDialog() {
+  const kind = fishingState.weather;
+  const japanese = fishingWeatherJapanese[kind];
+  renderFurigana(document.getElementById('fishWeatherJapanese'), japanese.word, japanese.reading);
+  document.getElementById('fishWeatherReading').textContent = japanese.reading;
+  document.getElementById('fishWeatherRomaji').textContent = japanese.romaji;
+  document.getElementById('fishWeatherMeaning').textContent = fishingWeatherNames[kind];
+  const updatedAt = fishingState.weatherUpdatedAt;
+  let status = '還沒開啟天氣功能，場景固定是晴天。可在右上角齒輪的設定裡開啟「依所在地天氣改變場景」。';
+  if (siteSettings.fishingWeather && updatedAt) {
+    const time = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }).format(updatedAt);
+    status = `依所在地天氣 · ${time} 更新`;
+  } else if (siteSettings.fishingWeather) {
+    status = fishingState.weatherStatus || '打開釣魚畫面時會查詢天氣。';
+  }
+  document.getElementById('fishWeatherStatus').textContent = status;
 }
 
 function loadFishingWeatherCache() {
@@ -657,7 +695,7 @@ function loadFishingWeatherCache() {
 function applyFishingWeatherCache(cache) {
   const kind = getFishingWeatherKind(cache.code);
   const time = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }).format(cache.fetchedAt);
-  setFishingWeather(kind, `目前天氣：${fishingWeatherNames[kind]}（${time} 更新）`);
+  setFishingWeather(kind, `目前天氣：${fishingWeatherNames[kind]}（${time} 更新）`, cache.fetchedAt);
 }
 
 function loadFishingLocation() {
@@ -1450,6 +1488,22 @@ function setupFishing() {
     if (event.detail.key === 'fishingWeather') refreshFishingWeather(true);
   });
   document.getElementById('settingsRelocate').addEventListener('click', () => refreshFishingWeather(true, true));
+
+  const weatherDialog = document.getElementById('fishWeatherDialog');
+  document.getElementById('openFishWeather').addEventListener('click', () => {
+    renderFishingWeatherDialog();
+    weatherDialog.showModal();
+    // 快取過期時順便更新，結果出來會直接更新視窗。
+    refreshFishingWeather();
+  });
+  document.getElementById('closeFishWeather').addEventListener('click', () => weatherDialog.close());
+  document.getElementById('playFishWeather').addEventListener('click', () => {
+    playText(fishingWeatherJapanese[fishingState.weather].reading);
+  });
+  weatherDialog.addEventListener('click', (event) => {
+    if (event.target === weatherDialog) weatherDialog.close();
+  });
+  weatherDialog.addEventListener('close', () => window.speechSynthesis && window.speechSynthesis.cancel());
 
   const dexDialog = document.getElementById('fishDexDialog');
   const detailDialog = document.getElementById('fishDetailDialog');

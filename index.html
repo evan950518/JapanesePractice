@@ -690,6 +690,11 @@
                   </svg>
                   <span class="tab-reminder-dot fortune-collection-button-dot hidden" aria-hidden="true"></span>
                 </button>
+                <button id="openFishWeather" class="theme-toggle fishing-weather-button" type="button" aria-label="查看目前天氣" title="目前天氣">
+                  <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.9 9.6 4.5 4.5 0 0 0 7 18.5Z" />
+                  </svg>
+                </button>
                 <p class="fortune-eyebrow">休息一下</p>
                 <h2 id="fishingHeading">釣魚</h2>
                 <p>你又想要來這邊摸魚喔？</p>
@@ -944,6 +949,39 @@
           </div>
         </header>
         <div id="fortuneCollectionSections" class="fortune-collection-sections"></div>
+      </div>
+    </dialog>
+
+    <dialog id="fishWeatherDialog" class="daily-word-dialog" aria-labelledby="fishWeatherTitle">
+      <div class="daily-word-card">
+        <header class="daily-word-header">
+          <div>
+            <p class="daily-word-eyebrow">釣魚</p>
+            <h2 id="fishWeatherTitle">目前天氣</h2>
+            <p id="fishWeatherStatus" class="daily-word-date" aria-live="polite"></p>
+          </div>
+          <button id="closeFishWeather" class="daily-word-close" type="button" aria-label="關閉天氣" title="關閉">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <section class="daily-word-main" aria-label="天氣">
+          <div class="daily-word-text-row">
+            <div>
+              <p id="fishWeatherJapanese" class="daily-word-japanese" lang="ja"></p>
+              <p id="fishWeatherReading" class="daily-word-reading" lang="ja"></p>
+            </div>
+            <button id="playFishWeather" class="daily-word-play" type="button" aria-label="播放天氣的日文發音" title="播放日文發音">
+              <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" />
+                <path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" />
+              </svg>
+            </button>
+          </div>
+          <p id="fishWeatherRomaji" class="daily-word-romaji"></p>
+          <p id="fishWeatherMeaning" class="daily-word-meaning"></p>
+        </section>
       </div>
     </dialog>
 
