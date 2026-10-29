@@ -197,9 +197,33 @@
 
 ## 大喇叭系統
 
+- 程式在 `js/announcement.js`（2026-10-29 從 `app.js` 搬出）。
 - 公告跑馬燈的內容寫在 `data/announcement-messages.js`，使用者可自行增減；速度可在設定調整。
+- 平常隨機播放：公告清單、使用者存下的公告，加上**今日一詞**（「📖 今日一詞：詞（讀音） 意思」，和今日詞卡同一個詞，使用者決定直接加進隨機序列）。今日一詞每次抽到時才向 `getDailyWord` 取，跨過午夜會換新。
 - 按喇叭圖示可以插播公告，插播後會在下一輪跑馬燈出現。
 - 插播時可選擇存進公告清單，但只存在該裝置的瀏覽器，不會寫進 `data/announcement-messages.js`。
+- 視窗縮放時重播同一則，不換訊息、不消耗插播佇列。
+
+### 系統公告
+- 其他系統呼叫 `broadcastAnnouncement(text, tone)`，排進和手動插播同一個佇列（`announcementPriorityQueue`）。
+- **不立刻切入**，等目前這則播完（使用者決定，留點餘韻）；同時有好幾則就依序播。
+- **不算進「插播次數」成就**（`announcementsInserted` 只算手動插播，使用者決定）。
+- 播放時在 `.announcement-marquee` 設 `data-tone`，底色與特效寫在 `styles.css`（共通流光；部分加星芒、外光暈或流動漸層），深色模式各一組顏色；「減少動態效果」時關閉動畫。
+- 觸發時機與 tone：
+
+| 觸發 | 位置 | tone | 樣式 |
+|---|---|---|---|
+| 達成成就 | `app.js` 的 `checkAchievements` | `achievement` | 金黃 |
+| 解鎖隱藏成就 | 同上 | `secret` | 紫金＋星芒 |
+| 一次解鎖超過 3 個 | 同上，合併成一則 | 有隱藏成就時 `secret`，否則 `achievement` | |
+| 運勢彩蛋（廁所運、？？運） | `app.js` 抽籤 | `fortune-egg` | 粉彩流動漸層 |
+| 運勢無敵運 | 同上 | `fortune-invincible` | 濃金＋星芒＋光暈 |
+| 釣到超稀有 | `js/fishing.js` 收竿 | `fish-superRare` | 水藍 |
+| 釣到傳說 | 同上 | `fish-legendary` | 彩虹流動＋星芒＋光暈 |
+| 考卷 100 分 | `js/exam.js` 的 `submitTopicExam` | `exam-perfect` | 綠＋金色星芒 |
+
+- 成就補發（`backfill`）不廣播；改判後才變成 100 分也不廣播（使用者決定）。成就公告和右下角通知卡片並存。
+- 彩蛋、稀有魚、滿分公告排在同一次動作觸發的成就公告前面。
 
 ## 統計系統
 

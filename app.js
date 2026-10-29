@@ -336,7 +336,6 @@ const sampleWords = [
 
 const practiceHistoryKey = 'kana-practice-attempts-v1';
 const otherTabVisitedDateKey = 'kana-other-tab-visited-date-v1';
-const savedAnnouncementMessagesKey = 'kana-announcement-messages-v1';
 const topicExamplesVisibleKey = 'kana-topic-examples-visible-v1';
 const furiganaVisibleKey = 'kana-furigana-visible-v1';
 const navCollapsedKey = 'kana-nav-collapsed-v1';
@@ -344,14 +343,6 @@ const newTopicStatsKey = 'kana-topic-stats-new-v1';
 const fortuneCollectionKey = 'kana-fortune-collection-v1';
 const fortuneCollectionStartedKey = 'kana-fortune-collection-started-v1';
 const fortuneCollectionUnseenKey = 'kana-fortune-collection-unseen-v1';
-const announcementMessages = Array.isArray(window.announcementMessages) && window.announcementMessages.length
-  ? window.announcementMessages
-  : [
-      '今天也要學一點日文！',
-      '待辦：複習五十音，至少 10 題。',
-      '垃圾話：先做事，後面再感傷。',
-      '小提醒：たのしい = 很開心。'
-    ];
 const topicModules = [
   numberTopic,
   minnaLessonOneTopic,
@@ -451,119 +442,6 @@ function setupNavToggle() {
     } catch {}
     render();
   });
-}
-
-function setupAnnouncementTicker() {
-  const ticker = document.getElementById('announcementText');
-  const marquee = ticker?.parentElement;
-  const dialog = document.getElementById('announcementDialog');
-  const form = document.getElementById('announcementForm');
-  const input = document.getElementById('announcementInput');
-  const saveCheckbox = document.getElementById('saveAnnouncement');
-  const errorMessage = document.getElementById('announcementError');
-  if (!ticker || !marquee || !dialog || !form || !input || !saveCheckbox || !errorMessage) return;
-
-  let savedMessages = [];
-  try {
-    const storedMessages = JSON.parse(localStorage.getItem(savedAnnouncementMessagesKey) || '[]');
-    if (Array.isArray(storedMessages)) {
-      savedMessages = storedMessages.filter((message) => typeof message === 'string' && message.trim());
-    }
-  } catch (error) {
-    console.error('無法讀取已儲存的大喇叭公告。', error);
-  }
-
-  const messages = [...announcementMessages, ...savedMessages];
-  const priorityMessages = [];
-  let previousMessage = '';
-  let animation;
-
-  const chooseRandomMessage = () => {
-    const choices = messages.filter((message) => message !== previousMessage);
-    const pool = choices.length ? choices : messages;
-    return pool[Math.floor(Math.random() * pool.length)];
-  };
-
-  const playAnnouncement = () => {
-    animation?.cancel();
-    const message = priorityMessages.shift() || chooseRandomMessage();
-    previousMessage = message;
-    ticker.textContent = message;
-
-    const startX = marquee.clientWidth;
-    const endX = -ticker.getBoundingClientRect().width;
-    const duration = ((startX - endX) / 55) * 1000;
-    animation = ticker.animate(
-      [
-        { transform: `translateX(${startX}px)` },
-        { transform: `translateX(${endX}px)` }
-      ],
-      { duration, easing: 'linear' }
-    );
-    animation.playbackRate = siteSettings.announcementSpeed;
-    animation.onfinish = () => {
-      playAnnouncement();
-    };
-  };
-
-  const closeDialog = () => {
-    dialog.close();
-  };
-  dialog.addEventListener('close', () => {
-    form.reset();
-    errorMessage.textContent = '';
-    errorMessage.classList.add('hidden');
-  });
-
-  document.getElementById('announcementCompose').addEventListener('click', () => {
-    errorMessage.textContent = '';
-    errorMessage.classList.add('hidden');
-    dialog.showModal();
-    input.focus();
-  });
-  document.getElementById('closeAnnouncementDialog').addEventListener('click', closeDialog);
-  document.getElementById('cancelAnnouncement').addEventListener('click', closeDialog);
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) closeDialog();
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const message = input.value.trim();
-    if (!message) {
-      errorMessage.textContent = '請先輸入公告內容。';
-      errorMessage.classList.remove('hidden');
-      input.focus();
-      return;
-    }
-
-    if (saveCheckbox.checked && !messages.includes(message)) {
-      const updatedSavedMessages = [...savedMessages, message];
-      try {
-        localStorage.setItem(savedAnnouncementMessagesKey, JSON.stringify(updatedSavedMessages));
-      } catch (error) {
-        console.error('無法儲存大喇叭公告。', error);
-        errorMessage.textContent = '公告無法儲存，請檢查瀏覽器儲存空間後再試。';
-        errorMessage.classList.remove('hidden');
-        return;
-      }
-      savedMessages = updatedSavedMessages;
-      messages.push(message);
-    }
-
-    priorityMessages.push(message);
-    recordAnnouncementInserted(message);
-    closeDialog();
-  });
-
-  let resizeTimeout;
-  window.addEventListener('resize', () => {
-    window.clearTimeout(resizeTimeout);
-    resizeTimeout = window.setTimeout(playAnnouncement, 100);
-  });
-  document.addEventListener('settingschange', (event) => {
-    if (event.detail.key === 'announcementSpeed') animation?.updatePlaybackRate(siteSettings.announcementSpeed);
-  });
-  playAnnouncement();
 }
 
 function getKanaRows(type) {
@@ -2998,6 +2876,17 @@ function checkAchievements({ backfill = false } = {}) {
       });
     });
   }
+  // 大喇叭：補發不廣播；一次很多個時和通知卡片一樣合併成一則（使用者決定）。
+  if (!backfill) {
+    if (newlyUnlocked.length > 3) {
+      broadcastAnnouncement(`🏆 一口氣解鎖了 ${newlyUnlocked.length} 個成就！`, newlyUnlocked.some((item) => item.hidden) ? 'secret' : 'achievement');
+    } else {
+      newlyUnlocked.forEach((achievement) => {
+        if (achievement.hidden) broadcastAnnouncement(`✨ 發現隱藏成就「${achievement.name}」！`, 'secret');
+        else broadcastAnnouncement(`🏆 恭喜達成成就「${achievement.name}」！`, 'achievement');
+      });
+    }
+  }
   updateAchievementReminders();
   if (state.currentTab === 'other' && state.otherSubtab === 'achievements') renderAchievementGallery();
   return newlyUnlocked;
@@ -3439,6 +3328,12 @@ function setupDailyFortune() {
         const bonusKey = bonusResult ? getFortuneEntryKey(bonusResult.egg.id, bonusResult.entry) : null;
         const adviceKey = getFortuneEntryKey('advice', advice);
         const newKeys = recordFortuneUnlocks([...categoryKeys, ...(bonusKey ? [bonusKey] : []), adviceKey]);
+        // 大喇叭：彩蛋公告排在成就公告前面。
+        if (bonusResult) {
+          broadcastAnnouncement(`👑 今日運勢抽中彩蛋「${bonusResult.egg.name}」！今天的你天下無敵！`, 'fortune-invincible');
+        }
+        categoryResults.filter((item) => data.easterEggs.some((egg) => egg.type === 'replace' && egg.category === item.category))
+          .forEach((item) => broadcastAnnouncement(`🎉 今日運勢抽中彩蛋「${item.category.name}」！`, 'fortune-egg'));
         recordFortuneDrawForAchievements({
           categoryIds: categoryResults.map((item) => item.category.id),
           hasBonus: Boolean(bonusResult),

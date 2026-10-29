@@ -195,6 +195,190 @@ select {
   will-change: transform;
 }
 
+/* 系統公告的底色與特效（js/announcement.js 依 tone 設定 data-tone） */
+.announcement-marquee {
+  transition: background 400ms ease, box-shadow 400ms ease;
+}
+
+.announcement-marquee[data-tone] {
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1px var(--tone-edge);
+}
+
+.announcement-marquee[data-tone] .announcement-marquee__content {
+  position: relative;
+  z-index: 1;
+  color: var(--tone-text);
+  font-weight: 600;
+}
+
+/* 流光：一道亮光由左往右掃過 */
+.announcement-marquee[data-tone]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--tone-shine) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: announcement-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 星芒：散落的小光點閃爍（隱藏成就、無敵運、傳說魚、滿分） */
+.announcement-marquee[data-tone="secret"]::after,
+.announcement-marquee[data-tone="fortune-invincible"]::after,
+.announcement-marquee[data-tone="fish-legendary"]::after,
+.announcement-marquee[data-tone="exam-perfect"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 30%, var(--tone-spark) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 23% 75%, var(--tone-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 41% 20%, var(--tone-spark) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 58% 80%, var(--tone-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 74% 35%, var(--tone-spark) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 91% 70%, var(--tone-spark) 0 1px, transparent 2px);
+  animation: announcement-twinkle 1.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.announcement-marquee[data-tone="achievement"] {
+  --tone-bg: linear-gradient(90deg, #fff6d8, #ffe9a8, #fff6d8);
+  --tone-edge: #f0c64a;
+  --tone-text: #6b4a00;
+  --tone-shine: rgba(255, 255, 255, 0.75);
+}
+
+.announcement-marquee[data-tone="secret"] {
+  --tone-bg: linear-gradient(90deg, #efe4ff, #f7e7c4, #efe4ff);
+  --tone-edge: #b48cf0;
+  --tone-text: #4b2a86;
+  --tone-shine: rgba(255, 244, 210, 0.85);
+  --tone-spark: #c79a2e;
+}
+
+.announcement-marquee[data-tone="fortune-egg"] {
+  --tone-bg: linear-gradient(90deg, #ffe6ef, #ffefd9, #e9f7ff, #ffe6ef);
+  --tone-edge: #f59bb8;
+  --tone-text: #8a2f52;
+  --tone-shine: rgba(255, 255, 255, 0.7);
+  background-size: 300% 100%;
+  animation: announcement-drift 6s linear infinite;
+}
+
+.announcement-marquee[data-tone="fortune-invincible"] {
+  --tone-bg: linear-gradient(90deg, #ffe17a, #fff3c0, #ffd34d, #fff3c0, #ffe17a);
+  --tone-edge: #e0a800;
+  --tone-text: #5c3b00;
+  --tone-shine: rgba(255, 255, 255, 0.9);
+  --tone-spark: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--tone-edge), 0 0 14px rgba(255, 196, 0, 0.55);
+}
+
+.announcement-marquee[data-tone="fish-superRare"] {
+  --tone-bg: linear-gradient(90deg, #dff3ff, #c9ecf7, #e4f0ff);
+  --tone-edge: #5fb4e0;
+  --tone-text: #0d4c6e;
+  --tone-shine: rgba(255, 255, 255, 0.7);
+}
+
+.announcement-marquee[data-tone="fish-legendary"] {
+  --tone-bg: linear-gradient(90deg, #ffd6d6, #ffeec2, #d8f7d0, #cfeeff, #e6d8ff, #ffd6d6);
+  --tone-edge: #d39af0;
+  --tone-text: #3d2466;
+  --tone-shine: rgba(255, 255, 255, 0.8);
+  --tone-spark: #ffffff;
+  background-size: 300% 100%;
+  animation: announcement-drift 5s linear infinite;
+  box-shadow: inset 0 0 0 1px var(--tone-edge), 0 0 14px rgba(190, 140, 255, 0.45);
+}
+
+.announcement-marquee[data-tone="exam-perfect"] {
+  --tone-bg: linear-gradient(90deg, #dcf7e6, #f0fbd9, #dcf7e6);
+  --tone-edge: #4fbf7d;
+  --tone-text: #135c33;
+  --tone-shine: rgba(255, 255, 255, 0.75);
+  --tone-spark: #e8a317;
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="achievement"] {
+  --tone-bg: linear-gradient(90deg, #3a2f12, #4a3b14, #3a2f12);
+  --tone-edge: #b8902c;
+  --tone-text: #ffe39a;
+  --tone-shine: rgba(255, 230, 150, 0.22);
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="secret"] {
+  --tone-bg: linear-gradient(90deg, #2c1f48, #3d3020, #2c1f48);
+  --tone-edge: #8f6ad0;
+  --tone-text: #eadcff;
+  --tone-shine: rgba(255, 225, 160, 0.22);
+  --tone-spark: #f3cf6d;
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="fortune-egg"] {
+  --tone-bg: linear-gradient(90deg, #47202f, #46331d, #1f3747, #47202f);
+  --tone-edge: #c26685;
+  --tone-text: #ffd3e2;
+  --tone-shine: rgba(255, 255, 255, 0.15);
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="fortune-invincible"] {
+  --tone-bg: linear-gradient(90deg, #4d3a06, #6b5210, #574006, #6b5210, #4d3a06);
+  --tone-edge: #e0b236;
+  --tone-text: #fff0b8;
+  --tone-shine: rgba(255, 235, 160, 0.28);
+  --tone-spark: #ffe68a;
+  box-shadow: inset 0 0 0 1px var(--tone-edge), 0 0 14px rgba(255, 196, 0, 0.3);
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="fish-superRare"] {
+  --tone-bg: linear-gradient(90deg, #102f42, #12394a, #142c48);
+  --tone-edge: #3d8db8;
+  --tone-text: #c4ecff;
+  --tone-shine: rgba(190, 235, 255, 0.18);
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="fish-legendary"] {
+  --tone-bg: linear-gradient(90deg, #4a2230, #4a3d1c, #23402a, #1d3a4c, #33284f, #4a2230);
+  --tone-edge: #a77fd0;
+  --tone-text: #f3e8ff;
+  --tone-shine: rgba(255, 255, 255, 0.18);
+  --tone-spark: #fff3c4;
+  box-shadow: inset 0 0 0 1px var(--tone-edge), 0 0 14px rgba(190, 140, 255, 0.3);
+}
+
+:root[data-theme="dark"] .announcement-marquee[data-tone="exam-perfect"] {
+  --tone-bg: linear-gradient(90deg, #17392a, #2a3d1a, #17392a);
+  --tone-edge: #3f9e66;
+  --tone-text: #cdf5dc;
+  --tone-shine: rgba(200, 255, 220, 0.18);
+  --tone-spark: #f3c552;
+}
+
+@keyframes announcement-shine {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@keyframes announcement-twinkle {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@keyframes announcement-drift {
+  from { background-position: 0% 0; }
+  to { background-position: 300% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-marquee[data-tone],
+  .announcement-marquee[data-tone]::before,
+  .announcement-marquee[data-tone]::after {
+    animation: none;
+  }
+}
+
 .header-actions {
   display: flex;
   align-items: center;

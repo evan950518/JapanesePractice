@@ -1460,6 +1460,9 @@ function handleFishingAction() {
     setFishingPhase('caught', now);
     setFishingStatus(`釣到了${fish.name}！`);
     fishingState.catchCard = { fish, count: records.fish[fish.id].count, firstTime };
+    // 大喇叭：超稀有以上插播，傳說另有特效。
+    if (fish.rarity === 'legendary') broadcastAnnouncement(`🐉 傳說現身！釣到了「${fish.name}」！`, 'fish-legendary');
+    else if (fish.rarity === 'superRare') broadcastAnnouncement(`🎣 釣到了超稀有的「${fish.name}」！`, 'fish-superRare');
     if (reaction <= fishingQuickReelMs && fish.rarity !== 'junk') setAchievementFlag('quickReel');
     checkAchievements();
     return;

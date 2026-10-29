@@ -877,6 +877,8 @@ function submitTopicExam() {
   saveTopicExamResults(results);
   saveTopicExamReview();
   renderTopicExamRecord();
+  // 大喇叭：交卷滿分才插播，改判後變滿分不算（使用者決定）。
+  if (getTopicExamTotals().total === 100) broadcastAnnouncement(`💯 「${topicExamState.topic.title}」考卷滿分！`, 'exam-perfect');
   checkAchievements();
   document.getElementById('submitTopicExam').classList.add('hidden');
   document.getElementById('retakeTopicExam').classList.remove('hidden');
