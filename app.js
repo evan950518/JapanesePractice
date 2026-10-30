@@ -1744,19 +1744,32 @@ function buildQuestionPool() {
       kanaTargets: [...new Set(kanaTokens.map((token) => token.kana))]
     };
   }).filter((word) => word.features.every((feature) => enabledFeatures.has(feature)));
-  const topicWordPool = topicModules.flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items.map((item) => ({
-    answer: item.japanese,
-    altAnswer: item.romaji,
-    katakanaReading: item.reading ? toKatakana(item.reading) : '',
-    meaning: item.meaning,
-    kind: 'word',
-    family: 'topic',
-    displayFamily: selectedFamily,
-    topic: topic.id,
-    topicLesson: lesson.id,
-    features: [],
-    kanaTargets: []
-  }))));
+  // 主題詞彙一律用讀音出題：選項或題目是漢字就考不到假名。片假名時把讀音轉成片假名；
+  // 平假名時不出本來就是片假名的詞（テレビ）。含〜的句型不出，同樣讀音只留一題。
+  // 原本的寫法存在 japanese，questionId 用它，讓主題頁的加權出題與熟悉度照常對應。
+  const topicAnswers = new Set();
+  const topicWordPool = topicModules.flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items.flatMap((item) => {
+    const reading = (item.reading || item.japanese).replace(/[。？?！!]/gu, '');
+    if (!/^[ぁ-ゖァ-ヺー、]+$/u.test(reading)) return [];
+    if (selectedFamily === 'hiragana' && /[ァ-ヺ]/u.test(reading)) return [];
+    const answer = selectedFamily === 'katakana' ? toKatakana(reading) : reading;
+    if (topicAnswers.has(answer)) return [];
+    topicAnswers.add(answer);
+    const kanaTokens = analyzeKana(answer);
+    return [{
+      answer,
+      altAnswer: item.romaji.replace(/[.?!]+$/u, ''),
+      japanese: item.japanese,
+      meaning: item.meaning,
+      kind: 'word',
+      family: 'topic',
+      displayFamily: selectedFamily,
+      topic: topic.id,
+      topicLesson: lesson.id,
+      features: [...new Set(kanaTokens.flatMap((token) => token.features))],
+      kanaTargets: [...new Set(kanaTokens.map((token) => token.kana))]
+    }];
+  }))).filter((word) => word.features.every((feature) => enabledFeatures.has(feature)));
   const wordSource = document.getElementById('questionWordSource').value;
   const wordPool = wordSource === 'sample'
     ? regularWordPool
@@ -1807,8 +1820,10 @@ function buildChoices(question, pool) {
     item.answer !== question.answer;
   const homophoneAnswers = new Set(pool.filter(isHomophone).map((item) => item.answer));
 
+  const candidateTexts = new Set(pool.filter((item) => item.kind === question.kind).map(getChoiceText));
   const choices = [correctChoice];
-  if (typeof previousWrongChoice === 'string' && previousWrongChoice !== correctChoice && !homophoneAnswers.has(previousWrongChoice)) {
+  // 上次選錯的答案放回選項；舊紀錄可能是現在不會出現的寫法（例如修正前主題詞彙的漢字），不在候選裡就不放。
+  if (typeof previousWrongChoice === 'string' && previousWrongChoice !== correctChoice && !homophoneAnswers.has(previousWrongChoice) && candidateTexts.has(previousWrongChoice)) {
     choices.push(previousWrongChoice);
   }
   // 特殊音題優先放相近寫法當干擾項（ティ→チ、テイ），規則同大考（js/major-exam.js）；純聽力不放念起來一樣的（ヴァ／バ）。
@@ -1825,7 +1840,13 @@ function buildChoices(question, pool) {
     .map(getChoiceText)
     .filter(Boolean))]
     .filter((choice) => !choices.includes(choice));
-  choices.push(...shuffleArray(candidates).slice(0, Math.max(0, 4 - choices.length)));
+  // 詞語題優先挑長度相近（差 2 個字以內）的干擾項，免得靠長短就能刪去（詞語題庫裡有很長的數字讀音）。
+  const lengthOf = (text) => Array.from(text).length;
+  const similar = question.kind === 'word'
+    ? candidates.filter((choice) => Math.abs(lengthOf(choice) - lengthOf(correctChoice)) <= 2)
+    : candidates;
+  const ordered = [...shuffleArray(similar), ...shuffleArray(candidates.filter((choice) => !similar.includes(choice)))];
+  choices.push(...ordered.slice(0, Math.max(0, 4 - choices.length)));
 
   return shuffleArray(choices);
 }
@@ -1839,7 +1860,14 @@ function startPractice() {
   }
 
   state.questionPool = pool;
-  state.questionList = shuffleArray(pool).slice(0, 10);
+  // 混合題型：單字符和詞語各 5 題（詞語題庫大很多，直接隨機抽幾乎都是詞語）；某一邊不夠時由另一邊補。
+  if (document.getElementById('questionType').value === 'mixed') {
+    const picked = ['char', 'word'].flatMap((kind) => shuffleArray(pool.filter((question) => question.kind === kind)).slice(0, 5));
+    const rest = shuffleArray(pool.filter((question) => !picked.includes(question))).slice(0, 10 - picked.length);
+    state.questionList = shuffleArray([...picked, ...rest]);
+  } else {
+    state.questionList = shuffleArray(pool).slice(0, 10);
+  }
   state.fastWrongStreak = 0;
   state.sessionStartedAt = Date.now();
   state.questionIndex = 0;
@@ -1882,14 +1910,7 @@ function renderQuestion() {
   } else if (question.mode === 'hear') {
     promptText.textContent = question.altAnswer;
   } else {
-    const hasKanji = /[\u3400-\u4DBF\u4E00-\u9FFF]/.test(question.answer);
-    const shouldShowKatakanaReading = question.kind === 'word' &&
-      question.displayFamily === 'katakana' &&
-      hasKanji &&
-      question.katakanaReading;
-    promptText.textContent = shouldShowKatakanaReading
-      ? `${question.answer}（${question.katakanaReading}）`
-      : question.answer;
+    promptText.textContent = question.answer;
   }
 
   feedback.textContent = '-';
@@ -1926,7 +1947,7 @@ function renderSessionSummary() {
     const correctAnswer = question.mode === 'read' ? question.altAnswer : question.answer;
     const resultText = correct ? '答對' : `答錯，正解：${correctAnswer}`;
     const cells = [
-      question.answer,
+      question.japanese && question.japanese !== question.answer ? `${question.answer}（${question.japanese}）` : question.answer,
       question.altAnswer || '—',
       question.kind === 'word' ? question.meaning : '—',
       selected,
@@ -1961,7 +1982,7 @@ function getQuestionId(question) {
     question.topicLesson || null,
     question.kind || null,
     question.family || null,
-    question.answer ?? question.japanese ?? null,
+    (question.topic ? question.japanese ?? question.answer : question.answer ?? question.japanese) ?? null,
     question.direction || question.mode || null
   ]);
 }
