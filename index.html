@@ -84,21 +84,23 @@
 
       <main>
         <section id="chart" class="tab-panel active">
-          <div class="toolbar">
-            <div class="chart-type-selector" role="radiogroup" aria-label="假名表類型">
-              <span>顯示：</span>
-              <div class="chart-type-options">
-                <label class="choice-card">
-                  <input type="radio" name="chartType" value="hiragana" checked />
-                  <span>平假名</span>
-                </label>
-                <label class="choice-card">
-                  <input type="radio" name="chartType" value="katakana" />
-                  <span>片假名</span>
-                </label>
-              </div>
+          <header class="topics-overview-header chart-overview-header">
+            <div>
+              <p class="topic-eyebrow">假名表</p>
+              <h2>五十音表</h2>
+              <p class="chart-overview-description">全部都給拎北背起來就對了。</p>
             </div>
-          </div>
+            <div class="other-subtabs chart-type-switch" role="radiogroup" aria-label="假名表類型">
+              <label class="other-subtab">
+                <input type="radio" name="chartType" value="hiragana" checked />
+                平假名
+              </label>
+              <label class="other-subtab">
+                <input type="radio" name="chartType" value="katakana" />
+                片假名
+              </label>
+            </div>
+          </header>
 
           <div id="chartGrid" class="chart-sections"></div>
         </section>

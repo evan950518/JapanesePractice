@@ -1093,7 +1093,6 @@ button {
   display: block;
 }
 
-.toolbar,
 .settings-panel,
 .practice-card,
 .info-panel,
@@ -1104,28 +1103,57 @@ button {
   box-shadow: var(--shadow);
 }
 
-.toolbar {
-  padding: 16px 18px;
-  margin-bottom: 20px;
+/* 五十音表標題區：左邊標題，右邊平／片假名切換（沿用小分頁的膠囊樣式，窄螢幕時換到標題下方）。 */
+.chart-overview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 24px;
 }
 
-.chart-type-selector {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+.chart-overview-header h2,
+.chart-overview-header p {
+  margin: 0;
+}
+
+.chart-overview-header h2 {
+  font-size: 1.8rem;
+}
+
+.chart-overview-description {
+  margin-top: 6px !important;
   color: var(--muted);
 }
 
-.chart-type-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* 小分頁預設 margin: 0 auto 置中，這裡要靠右（窄螢幕換行後靠左）。 */
+.chart-overview-header .chart-type-switch {
+  margin: 0;
 }
 
-.chart-type-options .choice-card {
-  min-width: 112px;
-  min-height: 42px;
+.chart-type-switch .other-subtab {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 22px;
+}
+
+.chart-type-switch .other-subtab:has(input:checked) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.chart-type-switch .other-subtab:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.chart-type-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
 }
 
 .chart-sections {
@@ -1208,12 +1236,6 @@ button {
   margin-top: 8px;
   color: var(--muted);
   font-size: 0.82rem;
-}
-
-.kana-card .label {
-  margin-top: 4px;
-  font-size: 0.7rem;
-  color: var(--muted);
 }
 
 .kana-stroke-dialog {
@@ -2736,7 +2758,6 @@ rt {
 }
 
 body,
-.toolbar,
 .settings-panel,
 .practice-card,
 .info-panel,

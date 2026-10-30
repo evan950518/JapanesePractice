@@ -517,17 +517,16 @@ function createKanaChartCard(item) {
   romaji.className = 'romaji';
   romaji.textContent = item.romaji;
 
-  const label = document.createElement('div');
-  label.className = 'label';
-  label.textContent = item.type === 'hiragana' ? '平假名' : '片假名';
+  card.append(button, romaji);
+  // 平／片假名由上方切換決定，卡片不再逐張標示；特殊音在這一行顯示例詞。
   if (item.example) {
-    label.className = 'kana-card-example';
-    label.lang = 'ja';
-    label.textContent = item.example.word;
-    label.title = `${item.example.word}（${item.example.romaji}）：${item.example.meaning}`;
+    const example = document.createElement('div');
+    example.className = 'kana-card-example';
+    example.lang = 'ja';
+    example.textContent = item.example.word;
+    example.title = `${item.example.word}（${item.example.romaji}）：${item.example.meaning}`;
+    card.appendChild(example);
   }
-
-  card.append(button, romaji, label);
   return card;
 }
 
