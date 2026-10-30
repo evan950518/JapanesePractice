@@ -1,4 +1,4 @@
-// 設定：語音選擇、音量、語速與試播，大喇叭速度，今日詞卡自動跳出，釣魚天氣；所有語音播放都經過 speakJapanese。
+// 設定：語音選擇、音量、語速與試播，大喇叭速度與固定在頂端，今日詞卡自動跳出，釣魚天氣；所有語音播放都經過 speakJapanese。
 
 const SETTINGS_KEY = 'kana-settings-v1';
 const SPEECH_TEST_TEXT = 'こんにちは。わたしは マイク・ミラーです。';
@@ -6,11 +6,11 @@ const SPEECH_TEST_TEXT = 'こんにちは。わたしは マイク・ミラー�
 // 都沒有才交給瀏覽器決定。電腦裝了日文輸入法後會多出本機語音，瀏覽器可能改用它們。
 const PREFERRED_VOICE_PATTERNS = [/google/i, /natural/i, /online/i];
 const DEFAULT_SETTINGS = {
-  voiceURI: '', volume: 1, rate: 0.9, announcementSpeed: 1, dailyWordAutoOpen: true,
+  voiceURI: '', volume: 1, rate: 0.9, announcementSpeed: 1, announcementSticky: true, dailyWordAutoOpen: true,
   // 釣魚場景依定位查詢天氣；要連網並傳送位置，所以預設關閉。
   fishingWeather: false
 };
-const SETTING_SWITCHES = ['dailyWordAutoOpen', 'fishingWeather'];
+const SETTING_SWITCHES = ['announcementSticky', 'dailyWordAutoOpen', 'fishingWeather'];
 const SETTING_RANGES = {
   volume: [0, 1],
   rate: [0.5, 1.5],

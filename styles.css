@@ -146,6 +146,14 @@ select {
   box-shadow: var(--hover-shadow);
 }
 
+/* 設定「固定在頁面頂端」開啟時，捲動時停在畫面上方；蓋在內容上，所以陰影加深一點。 */
+.announcement-sticky .announcement-bar {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  box-shadow: var(--shadow);
+}
+
 .announcement-icon {
   display: grid;
   place-items: center;

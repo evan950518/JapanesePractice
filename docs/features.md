@@ -226,7 +226,7 @@
 
 ## 設定
 
-- 程式在 `js/settings.js`。右上角齒輪按鈕（在今日詞卡按鈕右邊）開啟「偏好設定」對話框，分「語音」「大喇叭」「今日詞卡」三區。
+- 程式在 `js/settings.js`。右上角齒輪按鈕（在今日詞卡按鈕右邊）開啟「偏好設定」對話框，分「語音」「大喇叭」「今日詞卡」「釣魚」四區。
 - 設定存在全域 `siteSettings`（`kana-settings-v1`），`app.js` 直接讀取；跑馬燈速度改變時發出 `settingschange` 事件。
 - **所有語音播放都經過 `speakJapanese`**（`app.js` 的 `playText` 先記錄播放次數再呼叫它）；音高 1.1 固定。
 - **日文語音**：下拉選單列出瀏覽器提供的日文語音（線上語音標「（線上）」），另有「自動」。下方顯示實際使用的語音。
@@ -236,6 +236,7 @@
 - **播放中調整立即生效**（使用者要求）：瀏覽器語音無法在播放中改音量或語速，所以改設定時取消目前的語音，從最後念到的位置（`boundary` 事件）用新設定重新播放；拖動滑桿時等 200ms 沒變動才重播。不回報位置的語音（例如 Google 日本語）會從頭重播。
 - **試播**：播放固定句「こんにちは。わたしは マイク・ミラーです。」，不計入播放次數；關閉對話框會停止播放。
 - **跑馬燈速度**：0.5–2 倍，每格 0.25，預設 1 倍（基準 55 px/秒）；用動畫的 `playbackRate`，拖動時立即改變。
+- **大喇叭固定在頁面頂端**：開關，預設開啟；細節見[大喇叭系統](#大喇叭系統)。
 - **今日詞卡自動跳出**：開關，預設開啟；關閉後仍可按燈泡按鈕查看。
 - **釣魚：依所在地天氣改變場景**：開關，預設關閉（要連網並傳送位置）；打開時馬上查詢。細節見[釣魚](#釣魚)。
 - 開關都列在 `SETTING_SWITCHES`，切換時發出 `settingschange` 事件。
@@ -249,6 +250,7 @@
 - 按喇叭圖示可以插播公告，插播後會在下一輪跑馬燈出現。
 - 插播時可選擇存進公告清單，但只存在該裝置的瀏覽器，不會寫進 `data/announcement-messages.js`。
 - 視窗縮放時重播同一則，不換訊息、不消耗插播佇列。
+- **固定在頁面頂端**（2026-10-30，使用者要求，設定可關，預設開啟）：往下捲動時大喇叭停在畫面上方（`position: sticky`，距頂 10px，陰影加深）。由 `<html>` 的 `announcement-sticky` class 切換，`setupAnnouncementTicker` 依設定套用，`settingschange` 時更新。
 
 ### 系統公告
 - 其他系統呼叫 `broadcastAnnouncement(text, tone)`，排進和手動插播同一個佇列（`announcementPriorityQueue`）。
@@ -426,7 +428,7 @@
 | `kana-practice-attempts-v1` | 練習紀錄（所有作答，統計與加權出題的來源） |
 | `kana-practice-theme` | 一般／深色模式 |
 | `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
-| `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
+| `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
 | `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間） |
 | `kana-fishing-location-v1` | 釣魚天氣用的約略座標：`{ latitude, longitude }`（小數點後兩位的字串）；關閉天氣開關時刪除 |
 | `kana-furigana-visible-v1` | 「顯示標音」開關 |

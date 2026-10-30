@@ -144,8 +144,12 @@ function setupAnnouncementTicker() {
     window.clearTimeout(resizeTimeout);
     resizeTimeout = window.setTimeout(() => playAnnouncement({ replay: true }), 100);
   });
+  // 捲動時固定在頁面頂端（設定可關）：用 <html> 上的 class 切換 CSS 的 position: sticky。
+  const applySticky = () => document.documentElement.classList.toggle('announcement-sticky', siteSettings.announcementSticky);
+  applySticky();
   document.addEventListener('settingschange', (event) => {
     if (event.detail.key === 'announcementSpeed') animation?.updatePlaybackRate(siteSettings.announcementSpeed);
+    if (event.detail.key === 'announcementSticky') applySticky();
   });
   playAnnouncement();
 }
