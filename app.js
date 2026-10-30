@@ -2035,6 +2035,8 @@ function savePracticeAttempt(question, correct, selectedAnswer) {
     selectedAnswer,
     kind: question.kind,
     family: question.family,
+    // 練習分頁的主題詞彙 family 是 topic，另記實際練習的假名類型，供統計頁篩選。
+    ...(question.displayFamily ? { kanaFamily: question.displayFamily } : {}),
     mode: question.direction || question.mode,
     topic: question.topic || null,
     topicLesson: question.topicLesson || null,
@@ -2118,11 +2120,14 @@ function renderStatistics() {
   }
   const topicAttempts = periodAttempts.filter((attempt) => attempt.topic);
   renderTopicStatistics(topicAttempts);
+  // 練習分頁考到的主題詞彙（用讀音出題）也算進來；主題頁的作答和修正前沒有假名資料的舊紀錄不算。
+  const isKanaPractice = (attempt) => !attempt.topic ||
+    (['listen', 'read', 'hear'].includes(attempt.mode) && (attempt.kanaTargets || []).length > 0);
   const attempts = allAttempts.filter((attempt) => (
     attempt.timestamp >= cutoff &&
-    !attempt.topic &&
+    isKanaPractice(attempt) &&
     (selectedKind === 'all' || attempt.kind === selectedKind) &&
-    (selectedFamily === 'all' || attempt.family === selectedFamily)
+    (selectedFamily === 'all' || (attempt.kanaFamily || attempt.family) === selectedFamily)
   ));
   const empty = document.getElementById('statsEmpty');
   const content = document.getElementById('statsContent');
