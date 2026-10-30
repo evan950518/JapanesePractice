@@ -1,0 +1,991 @@
+// ---- 大考 ----
+// 跨多個主題的大型考試，資料在 data/major-exams.js，主題目錄最上方的橫幅進入。
+// 題目與作答都是純資料（不含 DOM），作答中隨時暫存到 localStorage，關掉視窗或重新整理後可以接著寫。
+// 判分、斷詞、作答格與統計長條共用 js/exam.js 的函式；排在 js/exam.js 之後、app.js 之前載入。
+const majorExamResultsKey = 'kana-major-exam-results-v1';
+// 改完的考卷，所有大考合計只留最近 10 份（同主題考卷的作答紀錄）。
+const majorExamReviewsKey = 'kana-major-exam-reviews-v1';
+// 還沒交卷的作答：{ 大考 id: { questions, startedAt, elapsed, sessions } }。
+const majorExamDraftsKey = 'kana-major-exam-drafts-v1';
+const majorExamParts = [
+  { type: 'romaji', title: '一、羅馬拼音轉假名', count: 10, points: 2, note: '選出羅馬拼音對應的假名' },
+  { type: 'convert', title: '二、平假名／片假名轉換', count: 10, points: 2, note: '逐字轉換，長音照原本的字寫' },
+  { type: 'word', title: '三、單字中翻日', count: 10, points: 3, note: '錯一個字扣 2 分' },
+  { type: 'dialog', title: '四、填空與翻譯', count: 4, points: 5, note: '每格 1 分＋中文 2 分；（　）填助詞，＿＿填其他詞' },
+  { type: 'translate', title: '五、句子中翻日', count: 2, points: 5, note: '錯一個詞扣 1 分' }
+];
+const majorExamBlankCount = 3;
+const majorExamChoicePoints = 2;
+const majorExamParticles = ['は', 'が', 'の', 'も', 'か', 'を', 'に', 'へ', 'で', 'と', 'から', 'まで'];
+// 第一部分的干擾項：把詞裡的一個音換成長得像或容易念混的寫法。
+const majorExamSpecialSwaps = {
+  ファ: ['ハ', 'フア'], フィ: ['ヒ', 'フイ'], フェ: ['ヘ', 'フエ'], フォ: ['ホ', 'フオ'],
+  ティ: ['チ', 'テイ'], ディ: ['ジ', 'デイ'], デュ: ['ジュ', 'デユ'], トゥ: ['ツ', 'トウ'],
+  ウィ: ['イ', 'ウイ'], ウェ: ['エ', 'ウエ'], ウォ: ['オ', 'ウオ'],
+  シェ: ['セ', 'シエ'], ジェ: ['ゼ', 'ジエ'], チェ: ['テ', 'チエ'], ヴァ: ['バ', 'ブア'], ツァ: ['サ', 'ツア']
+};
+const majorExamLookalikes = [
+  ['シ', 'ツ'], ['ソ', 'ン'], ['ク', 'ワ', 'ウ'], ['ナ', 'メ'], ['チ', 'テ'], ['コ', 'ユ'], ['ル', 'レ'], ['ヌ', 'ス'],
+  ['マ', 'ア'], ['セ', 'ヤ'], ['ロ', 'コ'], ['ド', 'ト'], ['ジ', 'シ'], ['バ', 'パ'], ['ビ', 'ピ'], ['ブ', 'プ'], ['ベ', 'ペ'], ['ボ', 'ポ'],
+  ['ぬ', 'め'], ['ね', 'れ', 'わ'], ['る', 'ろ'], ['さ', 'ち'], ['き', 'さ'], ['は', 'ほ'], ['い', 'り'], ['あ', 'お'],
+  ['ま', 'も'], ['こ', 'に'], ['し', 'つ'], ['ど', 'と'], ['じ', 'し'], ['ば', 'ぱ'], ['び', 'ぴ'], ['ぶ', 'ぷ'], ['べ', 'ぺ'], ['ぼ', 'ぽ']
+];
+
+const majorExamState = {
+  exam: null,
+  questions: [],
+  submitted: false,
+  reviewing: false,
+  date: null,
+  startedAt: null,
+  // 作答時間只算視窗開著的時間（毫秒）；分好幾次寫完時逐次累加。
+  elapsed: 0,
+  sessionStart: null,
+  sessions: 1,
+  resultIndex: -1
+};
+
+const toMajorExamKatakana = (text) => text.replace(/[ぁ-ゖ]/gu, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
+const toMajorExamHiragana = (text) => text.replace(/[ァ-ヶ]/gu, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
+// 拆成「音」：小寫的ャュョァィゥェォ併入前一個字；っ、ー各自算一個。
+const splitMajorExamMorae = (text) => text.match(/.[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]?/gu) || [];
+
+function getMajorExamTopics(exam) {
+  return exam.topicIds.map((id) => topicModules.find((topic) => topic.id === id)).filter(Boolean);
+}
+
+function getMajorExamItems(exam) {
+  return getMajorExamTopics(exam).flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items.map((item) => ({ item, topic }))));
+}
+
+function getMajorExamKanaVariants(word) {
+  const morae = splitMajorExamMorae(word);
+  const variants = new Set();
+  morae.forEach((mora, index) => {
+    const options = [...(majorExamSpecialSwaps[mora] || [])];
+    // 小字寫成大字（シャ→シヤ、ッ→ツ）：小寫假名的字碼都比大寫少 1。
+    if (mora.length === 2 && !majorExamSpecialSwaps[mora]) options.push(mora[0] + String.fromCharCode(mora.charCodeAt(1) + 1));
+    if (mora === 'っ' || mora === 'ッ') options.push(String.fromCharCode(mora.charCodeAt(0) + 1));
+    if (mora === 'ー') options.push('');
+    majorExamLookalikes.filter((group) => group.includes(mora[0])).forEach((group) => {
+      group.filter((other) => other !== mora[0]).forEach((other) => options.push(other + mora.slice(1)));
+    });
+    options.forEach((option) => variants.add([...morae.slice(0, index), option, ...morae.slice(index + 1)].join('')));
+  });
+  variants.delete(word);
+  return [...variants];
+}
+
+// 一、羅馬拼音轉假名：片假名特殊音詞 4 題、範圍內的片假名詞 3 題、平假名詞 3 題，都是選擇題。
+function buildMajorExamRomajiQuestions(exam, usedReadings) {
+  const items = getMajorExamItems(exam);
+  const unique = (list) => [...new Map(list.map((entry) => [entry.word, entry])).values()];
+  const special = shuffleArray(katakanaSpecialSounds).map((sound) => shuffleArray(sound.words)[0]);
+  const katakana = unique(items.filter(({ item }) => /^[ァ-ヶー]+$/u.test(item.reading)).map(({ item }) => ({ word: item.reading, romaji: item.romaji })));
+  // 平假名詞不取數字主題，免得大半都是數字。
+  const hiragana = unique(items
+    .filter(({ item, topic }) => topic.id !== 'numbers' && /^[ぁ-ゖ]{3,8}$/u.test(item.reading))
+    .map(({ item }) => ({ word: item.reading, romaji: item.romaji })));
+  const questions = [];
+  [[special, 4], [shuffleArray(katakana), 3], [shuffleArray(hiragana), 3]].forEach(([source, count]) => {
+    let added = 0;
+    source.forEach((entry) => {
+      if (added >= count || usedReadings.has(entry.word)) return;
+      const variants = getMajorExamKanaVariants(entry.word);
+      if (variants.length < 3) return;
+      usedReadings.add(entry.word);
+      added += 1;
+      questions.push({
+        type: 'romaji',
+        romaji: entry.romaji.toLowerCase(),
+        answer: entry.word,
+        script: /[ァ-ヶ]/u.test(entry.word) ? '片假名' : '平假名',
+        choices: shuffleArray([entry.word, ...shuffleArray(variants).slice(0, 3)]),
+        selected: null,
+        points: 2,
+        score: 0
+      });
+    });
+  });
+  return questions;
+}
+
+// 二、平假名／片假名轉換：各 5 題。片假名轉平假名不出有「ー」或特殊音小字的詞（轉成平假名不自然）。
+function buildMajorExamConvertQuestions(exam, usedReadings) {
+  const readings = [...new Set(getMajorExamItems(exam)
+    .filter(({ topic }) => topic.id !== 'numbers')
+    .map(({ item }) => item.reading))];
+  const hiragana = shuffleArray(readings.filter((reading) => /^[ぁ-ゖ]{2,7}$/u.test(reading)));
+  const katakana = shuffleArray(readings.filter((reading) => /^[ァ-ヶ]{2,8}$/u.test(reading) && !/[ァィゥェォヮ]/u.test(reading)));
+  const pick = (source, count, toKatakana) => source.filter((reading) => !usedReadings.has(reading)).slice(0, count).map((reading) => {
+    usedReadings.add(reading);
+    return {
+      type: 'convert',
+      direction: toKatakana ? '片假名' : '平假名',
+      prompt: reading,
+      answer: toKatakana ? toMajorExamKatakana(reading) : toMajorExamHiragana(reading),
+      input: '',
+      points: 2,
+      score: 0
+    };
+  });
+  return shuffleArray([...pick(hiragana, 5, true), ...pick(katakana, 5, false)]);
+}
+
+// 三、單字中翻日：規則同主題考卷（中文相同的詞都算對），已在前兩部分出現的讀音不出。
+function buildMajorExamWordQuestions(exam, usedReadings) {
+  const allItems = topicModules.flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items));
+  const usedMeanings = new Set();
+  const questions = [];
+  shuffleArray(getMajorExamItems(exam)).forEach(({ item, topic }) => {
+    if (questions.length >= 10 || usedReadings.has(item.reading) || usedMeanings.has(item.meaning)) return;
+    if (/[〜～]/u.test(item.japanese)) return;
+    if (!topic.examAllowLongWords && (/[。？?！!]/u.test(item.japanese) || item.reading.length > 8)) return;
+    usedReadings.add(item.reading);
+    usedMeanings.add(item.meaning);
+    questions.push({
+      type: 'word',
+      meaning: item.meaning,
+      japanese: item.japanese,
+      reading: item.reading,
+      accepted: [...new Set(allItems
+        .filter((other) => other.meaning === item.meaning)
+        .flatMap((other) => [other.japanese, other.reading])
+        .map(normalizeExamAnswer)
+        .filter(Boolean))],
+      input: '',
+      points: 3,
+      score: 0
+    });
+  });
+  return questions;
+}
+
+// 對話文字拆成片段：一般文字、[漢字|かな] 標音、{答案} 空格。
+function parseMajorExamDialogText(text) {
+  const pieces = [];
+  let lastIndex = 0;
+  text.replace(/\[([^|\]]+)\|([^\]]+)\]|\{([^}]+)\}/g, (match, rubyText, rubyReading, blank, offset) => {
+    if (offset > lastIndex) pieces.push({ text: text.slice(lastIndex, offset) });
+    if (blank) {
+      const [main, others = ''] = blank.split('|');
+      const [reading, ...alternatives] = others.split(';');
+      const [first, ...rest] = main.split(';');
+      pieces.push({ text: first, reading: reading || '', accepted: [first, reading, ...rest, ...alternatives].filter(Boolean), isBlank: true });
+    } else {
+      pieces.push({ text: rubyText, reading: rubyReading });
+    }
+    lastIndex = offset + match.length;
+    return match;
+  });
+  if (lastIndex < text.length) pieces.push({ text: text.slice(lastIndex) });
+  return pieces;
+}
+
+// 四、填空與翻譯：從題庫抽 4 題，每題在 A 的可挖空格中隨機挖 3 格，其餘照常顯示。
+function buildMajorExamDialogQuestions(exam) {
+  return shuffleArray(exam.dialogs).slice(0, 4).map((dialog) => {
+    const pieces = parseMajorExamDialogText(dialog.a);
+    const blankIndexes = new Set(shuffleArray(pieces.map((piece, index) => (piece.isBlank ? index : -1)).filter((index) => index >= 0)).slice(0, majorExamBlankCount));
+    return {
+      type: 'dialog',
+      a: pieces.map((piece, index) => {
+        if (!piece.isBlank) return piece;
+        if (!blankIndexes.has(index)) return { text: piece.text, reading: piece.reading };
+        return { ...piece, particle: majorExamParticles.includes(piece.text), input: '', correct: false };
+      }),
+      b: dialog.b,
+      zh: dialog.zh,
+      choices: shuffleArray([dialog.zh, ...dialog.wrong]),
+      selected: null,
+      points: majorExamBlankCount + majorExamChoicePoints,
+      score: 0
+    };
+  });
+}
+
+// 五、句子中翻日：只從範圍內的長句（對話或 14 字以上）出題，兩題盡量來自不同主題。
+function buildMajorExamTranslateQuestions(exam) {
+  const topics = getMajorExamTopics(exam);
+  const pool = getSentenceWordPool(topics[topics.length - 1]);
+  const plainLength = (template) => template.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1').replace(/\{\w+(?::\w+)?\}/g, '〇〇').length;
+  const candidates = shuffleArray(topics.flatMap((topic) => (topic.sentencePatterns || [])
+    .filter((pattern) => pattern.ja.includes('「') || plainLength(pattern.ja) >= 14)
+    .map((pattern) => ({ pattern, topic }))));
+  const picked = [];
+  const ordered = [...candidates.filter((candidate, index) => candidates.findIndex((other) => other.topic === candidate.topic) === index), ...candidates];
+  for (const { pattern } of ordered) {
+    if (picked.length >= 2) break;
+    if (picked.some((question) => question.pattern === pattern)) continue;
+    const values = fillSentencePattern(pattern, pool);
+    if (!values) continue;
+    picked.push({ pattern, values, zh: renderSentenceChinese(pattern.zh, values) });
+  }
+  return picked.map(({ pattern, values, zh }) => {
+    const lines = buildExamSentenceLines(pattern.ja, values, getExamSlotSynonyms(pattern, values, pool));
+    const zhLines = zh.match(/「[^」]*」/g);
+    const prompts = lines.length > 1 && zhLines && zhLines.length === lines.length ? zhLines.map((line) => line.slice(1, -1)) : [zh];
+    const grouped = lines.length === prompts.length ? lines : [lines.flat()];
+    return {
+      type: 'translate',
+      pattern,
+      zh,
+      lines: grouped.map((tokens, index) => ({ tokens, prompt: prompts[index], input: '', wrong: [] })),
+      points: 5,
+      score: 0
+    };
+  });
+}
+
+function buildMajorExam(exam) {
+  const usedReadings = new Set();
+  return [
+    ...buildMajorExamRomajiQuestions(exam, usedReadings),
+    ...buildMajorExamConvertQuestions(exam, usedReadings),
+    ...buildMajorExamWordQuestions(exam, usedReadings),
+    ...buildMajorExamDialogQuestions(exam),
+    ...buildMajorExamTranslateQuestions(exam)
+  ];
+}
+
+function loadMajorExamStore(key, fallback) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+    return parsed && typeof parsed === 'object' && Array.isArray(parsed) === Array.isArray(fallback) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveMajorExamStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+const loadMajorExamResults = () => loadMajorExamStore(majorExamResultsKey, {});
+const loadMajorExamReviews = () => loadMajorExamStore(majorExamReviewsKey, []);
+const loadMajorExamDrafts = () => loadMajorExamStore(majorExamDraftsKey, {});
+
+function getMajorExamElapsed() {
+  return majorExamState.elapsed + (majorExamState.sessionStart ? Date.now() - majorExamState.sessionStart : 0);
+}
+
+// 暫存作答：每次作答都存，關掉分頁也不會掉。
+function saveMajorExamDraft() {
+  if (!majorExamState.exam || majorExamState.submitted) return;
+  const drafts = loadMajorExamDrafts();
+  drafts[majorExamState.exam.id] = {
+    questions: serializeMajorExamQuestions(majorExamState.questions),
+    startedAt: majorExamState.startedAt,
+    elapsed: getMajorExamElapsed(),
+    sessions: majorExamState.sessions
+  };
+  saveMajorExamStore(majorExamDraftsKey, drafts);
+}
+
+function removeMajorExamDraft(examId) {
+  const drafts = loadMajorExamDrafts();
+  delete drafts[examId];
+  saveMajorExamStore(majorExamDraftsKey, drafts);
+}
+
+function countMajorExamAnswers(questions) {
+  return questions.reduce((count, question) => {
+    if (question.type === 'romaji') return count + (question.selected ? 1 : 0);
+    if (question.type === 'dialog') {
+      return count + question.a.filter((piece) => piece.isBlank && piece.input.trim()).length + (question.selected ? 1 : 0);
+    }
+    if (question.type === 'translate') return count + question.lines.filter((line) => line.input.trim()).length;
+    return count + (question.input.trim() ? 1 : 0);
+  }, 0);
+}
+
+function countMajorExamFields(questions) {
+  return questions.reduce((count, question) => {
+    if (question.type === 'dialog') return count + question.a.filter((piece) => piece.isBlank).length + 1;
+    if (question.type === 'translate') return count + question.lines.length;
+    return count + 1;
+  }, 0);
+}
+
+// ---- 畫面 ----
+
+function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set(), markBlanks = false } = {}) {
+  pieces.forEach((piece, index) => {
+    const span = document.createElement('span');
+    if (markBlanks && piece.isBlank) span.className = `topic-exam-token major-exam-filled${wrongIndexes.has(index) ? ' is-wrong' : ''}`;
+    if (piece.reading) renderFurigana(span, piece.text, piece.reading);
+    else span.textContent = piece.text;
+    container.appendChild(span);
+  });
+}
+
+function createMajorExamChoices(question, number, labelForChoice = (choice) => choice) {
+  const choices = document.createElement('div');
+  choices.className = `topic-exam-choices${question.type === 'romaji' ? ' major-exam-kana-choices' : ''}`;
+  question.choiceInputs = question.choices.map((choice) => {
+    const label = document.createElement('label');
+    label.className = 'topic-exam-choice';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = `major-exam-choice-${number}`;
+    radio.value = choice;
+    radio.checked = question.selected === choice;
+    radio.addEventListener('change', () => {
+      question.selected = choice;
+      saveMajorExamDraft();
+    });
+    const text = document.createElement('span');
+    if (question.type === 'romaji') text.lang = 'ja';
+    text.textContent = labelForChoice(choice);
+    label.append(radio, text);
+    choices.appendChild(label);
+    return radio;
+  });
+  return choices;
+}
+
+function bindMajorExamInput(input, target, key = 'input') {
+  input.value = target[key] || '';
+  input.addEventListener('input', () => {
+    target[key] = input.value;
+    saveMajorExamDraft();
+  });
+  return input;
+}
+
+function renderMajorExam() {
+  const body = document.getElementById('majorExamBody');
+  body.replaceChildren();
+  let number = 0;
+  majorExamParts.forEach((part) => {
+    const questions = majorExamState.questions.filter((question) => question.type === part.type);
+    if (!questions.length) return;
+    const { section } = createExamSection(part.title, `${questions.length} 題 · 每題 ${part.points} 分；${part.note}`);
+    questions.forEach((question) => {
+      number += 1;
+      const element = document.createElement('div');
+      element.className = `topic-exam-question topic-exam-question--${question.type}`;
+      const marker = document.createElement('span');
+      marker.className = 'topic-exam-number';
+      marker.textContent = String(number);
+      const content = document.createElement('div');
+      content.className = 'topic-exam-question-content';
+      const result = document.createElement('div');
+      result.className = 'topic-exam-result hidden';
+      element.append(marker, content);
+      question.element = element;
+      question.resultElement = result;
+      renderMajorExamQuestion(question, content, number);
+      content.appendChild(result);
+      section.appendChild(element);
+    });
+    body.appendChild(section);
+  });
+}
+
+function renderMajorExamQuestion(question, content, number) {
+  const prompt = document.createElement('p');
+  prompt.className = 'topic-exam-prompt';
+
+  if (question.type === 'romaji') {
+    const romaji = document.createElement('span');
+    romaji.className = 'major-exam-romaji';
+    romaji.textContent = question.romaji;
+    const tag = document.createElement('span');
+    tag.className = 'topic-exam-source';
+    tag.textContent = question.script;
+    prompt.append(romaji, tag);
+    content.append(prompt, createMajorExamChoices(question, number));
+    return;
+  }
+
+  if (question.type === 'convert') {
+    const kana = document.createElement('span');
+    kana.className = 'major-exam-kana-prompt';
+    kana.lang = 'ja';
+    kana.textContent = question.prompt;
+    const tag = document.createElement('span');
+    tag.className = 'topic-exam-source';
+    tag.textContent = `寫成${question.direction}`;
+    prompt.append(kana, tag);
+    question.inputElement = bindMajorExamInput(createExamInput(`第 ${number} 題作答`), question);
+    content.append(prompt, question.inputElement);
+    return;
+  }
+
+  if (question.type === 'word') {
+    prompt.textContent = question.meaning;
+    question.inputElement = bindMajorExamInput(createExamInput(`第 ${number} 題作答`), question);
+    content.append(prompt, question.inputElement);
+    return;
+  }
+
+  if (question.type === 'dialog') {
+    const lines = document.createElement('div');
+    lines.className = 'major-exam-dialog furigana-always';
+    lines.lang = 'ja';
+    const lineA = document.createElement('div');
+    lineA.className = 'topic-exam-line';
+    const textA = document.createElement('p');
+    textA.className = 'major-exam-dialog-text';
+    let blankNumber = 0;
+    question.a.forEach((piece) => {
+      if (!piece.isBlank) {
+        renderMajorExamDialogText(textA, [piece]);
+        return;
+      }
+      blankNumber += 1;
+      const input = createExamInput(`第 ${number} 題第 ${blankNumber} 格（${piece.particle ? '助詞' : '詞彙'}）`);
+      input.classList.add('major-exam-blank', piece.particle ? 'is-particle' : 'is-word');
+      input.style.width = `${Math.max(piece.particle ? 1.6 : 3, Array.from(piece.text).length * 1.15 + 1.2)}em`;
+      piece.inputElement = bindMajorExamInput(input, piece);
+      if (piece.particle) textA.append('（', input, '）');
+      else textA.append(input);
+    });
+    const lineB = document.createElement('div');
+    lineB.className = 'topic-exam-line';
+    const textB = document.createElement('p');
+    textB.className = 'major-exam-dialog-text';
+    renderMajorExamDialogText(textB, parseMajorExamDialogText(question.b));
+    [[lineA, textA, 'A'], [lineB, textB, 'B']].forEach(([line, text, speaker]) => {
+      const badge = document.createElement('span');
+      badge.className = 'topic-exam-speaker';
+      badge.textContent = speaker;
+      line.append(badge, text);
+      lines.appendChild(line);
+    });
+    const hint = document.createElement('p');
+    hint.className = 'major-exam-hint';
+    hint.textContent = '這段對話的中文意思是：';
+    content.append(lines, hint, createMajorExamChoices(question, number));
+    return;
+  }
+
+  question.lines.forEach((line, index) => {
+    const row = document.createElement('div');
+    row.className = 'topic-exam-line';
+    if (question.lines.length > 1) {
+      const speaker = document.createElement('span');
+      speaker.className = 'topic-exam-speaker';
+      speaker.textContent = String.fromCharCode(65 + index);
+      row.appendChild(speaker);
+    }
+    const lineBody = document.createElement('div');
+    lineBody.className = 'topic-exam-line-body';
+    const linePrompt = document.createElement('p');
+    linePrompt.className = 'topic-exam-prompt';
+    linePrompt.textContent = line.prompt;
+    line.inputElement = bindMajorExamInput(createExamInput(`第 ${number} 題${question.lines.length > 1 ? ` ${String.fromCharCode(65 + index)} 欄` : ''}作答`), line);
+    lineBody.append(linePrompt, line.inputElement);
+    row.appendChild(lineBody);
+    content.appendChild(row);
+  });
+}
+
+// ---- 判分 ----
+
+function gradeMajorExamQuestion(question) {
+  if (question.type === 'romaji') {
+    question.score = question.selected === question.answer ? question.points : 0;
+  } else if (question.type === 'convert') {
+    question.score = normalizeExamAnswer(question.input) === question.answer ? question.points : 0;
+  } else if (question.type === 'word') {
+    const answer = normalizeExamAnswer(question.input);
+    const errors = answer ? Math.min(...question.accepted.map((form) => {
+      const distance = getExamEditDistance(answer, form);
+      return distance >= Array.from(form).length ? Infinity : distance;
+    })) : Infinity;
+    question.score = Math.max(0, question.points - errors * examWordCharacterPenalty);
+  } else if (question.type === 'dialog') {
+    question.a.forEach((piece) => {
+      if (!piece.isBlank) return;
+      const answer = normalizeExamAnswer(piece.input);
+      piece.correct = Boolean(answer) && piece.accepted.some((form) => normalizeExamAnswer(form) === answer);
+    });
+    question.blankScore = question.a.filter((piece) => piece.isBlank && piece.correct).length;
+    question.choiceScore = question.selected === question.zh ? majorExamChoicePoints : 0;
+    question.score = question.blankScore + question.choiceScore;
+  } else {
+    let deduction = 0;
+    let scorable = 0;
+    question.lines.forEach((line) => {
+      const grade = normalizeExamAnswer(line.input)
+        ? gradeExamLine(line.tokens, line.input)
+        : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
+      line.wrong = [...grade.wrong];
+      deduction += grade.deduction;
+      scorable += line.tokens.filter((token) => !token.free).length;
+    });
+    if (deduction >= scorable) deduction = Infinity;
+    question.score = Math.max(0, question.points - deduction);
+  }
+}
+
+function getMajorExamTotals(questions = majorExamState.questions) {
+  const parts = Object.fromEntries(majorExamParts.map((part) => {
+    const list = questions.filter((question) => question.type === part.type);
+    return [part.type, [list.reduce((total, question) => total + question.score, 0), list.reduce((total, question) => total + question.points, 0)]];
+  }));
+  return { parts, score: Object.values(parts).reduce((total, [earned]) => total + earned, 0) };
+}
+
+function renderMajorExamScore() {
+  const { parts, score } = getMajorExamTotals();
+  const labels = { romaji: '一', convert: '二', word: '三', dialog: '四', translate: '五' };
+  document.getElementById('majorExamScore').textContent =
+    `總分 ${score} / 100 · ${Object.entries(parts).map(([type, [earned, max]]) => `${labels[type]} ${earned}/${max}`).join(' · ')}`;
+}
+
+function markMajorExamChoices(question, correctValue) {
+  (question.choiceInputs || []).forEach((radio) => {
+    radio.disabled = true;
+    const label = radio.parentElement;
+    label.classList.toggle('correct', radio.value === correctValue);
+    label.classList.toggle('wrong', radio.checked && radio.value !== correctValue);
+  });
+}
+
+function renderMajorExamResult(question) {
+  const result = question.resultElement;
+  result.replaceChildren();
+  result.classList.remove('hidden');
+  question.element.classList.toggle('is-full', question.score === question.points);
+  [question.inputElement, ...(question.lines || []).map((line) => line.inputElement), ...(question.a || []).map((piece) => piece.inputElement)]
+    .filter(Boolean)
+    .forEach((input) => {
+      input.disabled = true;
+    });
+
+  const scoreLine = document.createElement('p');
+  scoreLine.className = 'topic-exam-points';
+  scoreLine.textContent = `${question.score} / ${question.points} 分${question.overridden ? '（已改判）' : ''}`;
+  result.appendChild(scoreLine);
+
+  const addAnswer = (labelText, fill, lang = 'ja') => {
+    const answer = document.createElement('p');
+    answer.className = 'topic-exam-answer furigana-always';
+    if (lang) answer.lang = lang;
+    const label = document.createElement('span');
+    label.className = 'topic-exam-answer-label';
+    label.textContent = labelText;
+    const value = document.createElement('span');
+    fill(value);
+    answer.append(label, value);
+    result.appendChild(answer);
+  };
+
+  if (question.type === 'romaji') {
+    markMajorExamChoices(question, question.answer);
+  } else if (question.type === 'convert') {
+    addAnswer('正確答案', (value) => { value.textContent = question.answer; });
+  } else if (question.type === 'word') {
+    addAnswer('正確答案', (value) => renderFurigana(value, question.japanese, question.reading));
+  } else if (question.type === 'dialog') {
+    question.a.forEach((piece) => {
+      if (piece.inputElement) piece.inputElement.classList.toggle('is-wrong', !piece.correct && !question.overridden);
+    });
+    const wrongIndexes = new Set(question.overridden ? [] : question.a.map((piece, index) => (piece.isBlank && !piece.correct ? index : -1)).filter((index) => index >= 0));
+    addAnswer('A 原句', (value) => renderMajorExamDialogText(value, question.a, { wrongIndexes, markBlanks: true }));
+    markMajorExamChoices(question, question.zh);
+  } else {
+    question.lines.forEach((line, index) => {
+      addAnswer(question.lines.length > 1 ? `${String.fromCharCode(65 + index)} 欄` : '正確答案', (value) => {
+        renderExamTokens(value, line.tokens, new Set(question.overridden ? [] : line.wrong));
+      });
+    });
+  }
+
+  // 選擇題（第一部分、第四部分的中文）不能改判；查看舊紀錄時也不能改判。
+  const canOverride = question.type === 'dialog' ? question.blankScore < majorExamBlankCount : question.type !== 'romaji';
+  if (canOverride && question.score < question.points && !majorExamState.reviewing && !question.overridden) {
+    const override = document.createElement('button');
+    override.type = 'button';
+    override.className = 'topic-exam-override';
+    override.textContent = question.type === 'dialog' ? '我覺得填空都對' : '我覺得這題對';
+    override.addEventListener('click', () => overrideMajorExamQuestion(question));
+    result.appendChild(override);
+  }
+}
+
+function overrideMajorExamQuestion(question) {
+  question.overridden = true;
+  if (question.type === 'dialog') {
+    question.blankScore = majorExamBlankCount;
+    question.score = question.blankScore + question.choiceScore;
+  } else {
+    question.score = question.points;
+  }
+  renderMajorExamResult(question);
+  renderMajorExamScore();
+  const results = loadMajorExamResults();
+  const entry = (results[majorExamState.exam.id] || [])[majorExamState.resultIndex];
+  if (entry) {
+    const { score, parts } = getMajorExamTotals();
+    Object.assign(entry, { score, parts, overrides: (entry.overrides || 0) + 1 });
+    saveMajorExamStore(majorExamResultsKey, results);
+  }
+  saveMajorExamReview();
+  renderMajorExamDirectory();
+  checkAchievements();
+}
+
+// 存作答紀錄時拿掉 DOM 參照。
+function serializeMajorExamQuestions(questions) {
+  return JSON.parse(JSON.stringify(questions, (key, value) => (['element', 'resultElement', 'inputElement', 'choiceInputs'].includes(key) ? undefined : value)));
+}
+
+function saveMajorExamReview() {
+  const review = { examId: majorExamState.exam.id, date: majorExamState.date, questions: serializeMajorExamQuestions(majorExamState.questions) };
+  const reviews = loadMajorExamReviews().filter((item) => !(item.examId === review.examId && item.date === review.date));
+  reviews.push(review);
+  reviews.sort((first, second) => new Date(first.date) - new Date(second.date));
+  saveMajorExamStore(majorExamReviewsKey, reviews.slice(-examReviewLimit));
+}
+
+function submitMajorExam() {
+  if (majorExamState.submitted) return;
+  const seconds = Math.round(getMajorExamElapsed() / 1000);
+  majorExamState.submitted = true;
+  majorExamState.sessionStart = null;
+  majorExamState.questions.forEach((question) => {
+    gradeMajorExamQuestion(question);
+    renderMajorExamResult(question);
+  });
+  renderMajorExamScore();
+
+  const exam = majorExamState.exam;
+  const { score, parts } = getMajorExamTotals();
+  const results = loadMajorExamResults();
+  const list = results[exam.id] = (results[exam.id] || []).slice(-49);
+  majorExamState.date = new Date().toISOString();
+  list.push({
+    date: majorExamState.date,
+    startedAt: majorExamState.startedAt,
+    score,
+    parts,
+    seconds,
+    sessions: majorExamState.sessions,
+    answered: countMajorExamAnswers(majorExamState.questions),
+    overrides: 0
+  });
+  majorExamState.resultIndex = list.length - 1;
+  saveMajorExamStore(majorExamResultsKey, results);
+  saveMajorExamReview();
+  removeMajorExamDraft(exam.id);
+  renderMajorExamDirectory();
+  updateMajorExamReminder();
+  if (score === 100) broadcastAnnouncement(`🎓 「${exam.title}」滿分！`, 'major-exam-perfect');
+  checkAchievements();
+  document.getElementById('submitMajorExam').classList.add('hidden');
+  document.getElementById('retakeMajorExam').classList.remove('hidden');
+  document.getElementById('majorExamSaveNote').classList.add('hidden');
+  document.getElementById('majorExamBody').scrollTop = 0;
+}
+
+function requestSubmitMajorExam() {
+  const remaining = countMajorExamFields(majorExamState.questions) - countMajorExamAnswers(majorExamState.questions);
+  if (remaining <= 0) {
+    submitMajorExam();
+    return;
+  }
+  document.getElementById('majorExamSubmitMessage').textContent = `還有 ${remaining} 格沒有作答，交卷後就不能再修改。`;
+  document.getElementById('majorExamSubmitDialog').showModal();
+}
+
+function openMajorExamDialog() {
+  const dialog = document.getElementById('majorExamDialog');
+  if (!dialog.open) dialog.showModal();
+  document.getElementById('majorExamBody').scrollTop = 0;
+}
+
+// 有暫存就接著寫，沒有就出一份新的。
+function startMajorExam(exam, { fresh = false } = {}) {
+  const draft = fresh ? null : loadMajorExamDrafts()[exam.id];
+  majorExamState.exam = exam;
+  majorExamState.submitted = false;
+  majorExamState.reviewing = false;
+  majorExamState.resultIndex = -1;
+  majorExamState.date = null;
+  if (draft && Array.isArray(draft.questions)) {
+    majorExamState.questions = draft.questions;
+    majorExamState.startedAt = draft.startedAt;
+    majorExamState.elapsed = draft.elapsed || 0;
+    majorExamState.sessions = (draft.sessions || 1) + 1;
+  } else {
+    majorExamState.questions = buildMajorExam(exam);
+    majorExamState.startedAt = new Date().toISOString();
+    majorExamState.elapsed = 0;
+    majorExamState.sessions = 1;
+  }
+  majorExamState.sessionStart = Date.now();
+  saveMajorExamDraft();
+  renderMajorExamDirectory();
+  updateMajorExamReminder();
+
+  document.getElementById('majorExamEyebrow').textContent = draft ? '大考 · 接續作答' : '大考';
+  document.getElementById('majorExamDialogTitle').textContent = exam.title;
+  document.getElementById('majorExamScore').textContent = `滿分 100 分 · ${exam.description}`;
+  document.getElementById('submitMajorExam').classList.remove('hidden');
+  document.getElementById('retakeMajorExam').classList.add('hidden');
+  document.getElementById('majorExamSaveNote').classList.remove('hidden');
+  renderMajorExam();
+  openMajorExamDialog();
+}
+
+function openMajorExamReview(review) {
+  const exam = majorExams.find((item) => item.id === review.examId);
+  if (!exam) return;
+  majorExamState.exam = exam;
+  majorExamState.questions = review.questions;
+  majorExamState.submitted = true;
+  majorExamState.reviewing = true;
+  majorExamState.date = review.date;
+  majorExamState.sessionStart = null;
+  const date = new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+    .format(new Date(review.date));
+  document.getElementById('majorExamEyebrow').textContent = `作答紀錄 · ${date}`;
+  document.getElementById('majorExamDialogTitle').textContent = exam.title;
+  document.getElementById('submitMajorExam').classList.add('hidden');
+  document.getElementById('retakeMajorExam').classList.add('hidden');
+  document.getElementById('majorExamSaveNote').classList.add('hidden');
+  renderMajorExam();
+  majorExamState.questions.forEach(renderMajorExamResult);
+  renderMajorExamScore();
+  openMajorExamDialog();
+}
+
+// ---- 主題目錄橫幅、紅點 ----
+
+function renderMajorExamDirectory() {
+  const container = document.getElementById('majorExamDirectory');
+  if (!container) return;
+  const results = loadMajorExamResults();
+  const drafts = loadMajorExamDrafts();
+  container.replaceChildren(...majorExams.map((exam) => {
+    const card = document.createElement('article');
+    card.className = 'major-exam-card';
+    const draft = drafts[exam.id];
+    const list = results[exam.id] || [];
+
+    const copy = document.createElement('div');
+    copy.className = 'major-exam-copy';
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'major-exam-eyebrow';
+    eyebrow.textContent = '大考';
+    const title = document.createElement('h3');
+    title.textContent = exam.title;
+    const description = document.createElement('p');
+    description.className = 'major-exam-description';
+    description.textContent = exam.description;
+    const parts = document.createElement('ul');
+    parts.className = 'major-exam-parts';
+    parts.setAttribute('aria-label', '題型與配分');
+    [['假名辨識', 20], ['假名轉換', 20], ['單字', 30], ['填空與翻譯', 20], ['中翻日', 10]].forEach(([name, points]) => {
+      const item = document.createElement('li');
+      item.textContent = `${name} ${points}`;
+      parts.appendChild(item);
+    });
+    copy.append(eyebrow, title, description, parts);
+
+    const side = document.createElement('div');
+    side.className = 'major-exam-side';
+    const record = document.createElement('p');
+    record.className = 'major-exam-record';
+    record.textContent = list.length
+      ? `最高 ${Math.max(...list.map((entry) => entry.score))} 分 · 上次 ${list[list.length - 1].score} 分 · 共考 ${list.length} 次`
+      : '尚未考過';
+    side.appendChild(record);
+    if (draft) {
+      const status = document.createElement('p');
+      status.className = 'major-exam-status';
+      const dot = document.createElement('span');
+      dot.className = 'tab-reminder-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      status.append(dot, `作答中 · 已寫 ${countMajorExamAnswers(draft.questions)} / ${countMajorExamFields(draft.questions)} 格`);
+      side.appendChild(status);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'major-exam-actions';
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'major-exam-start';
+    start.textContent = draft ? '繼續作答' : '開始考試';
+    start.addEventListener('click', () => startMajorExam(exam));
+    actions.appendChild(start);
+    if (draft) {
+      const discard = document.createElement('button');
+      discard.type = 'button';
+      discard.className = 'major-exam-discard';
+      discard.textContent = '放棄重考';
+      discard.addEventListener('click', () => {
+        majorExamState.pendingDiscard = exam;
+        document.getElementById('majorExamDiscardDialog').showModal();
+      });
+      actions.appendChild(discard);
+    }
+    side.appendChild(actions);
+    card.append(copy, side);
+    return card;
+  }));
+}
+
+// 有還沒交卷的大考時，「主題」分頁按鈕顯示紅點。
+function updateMajorExamReminder() {
+  const button = document.querySelector('.tab-button[data-tab="topics"]');
+  const dot = button?.querySelector('.tab-reminder-dot');
+  if (!dot) return;
+  const pending = Object.keys(loadMajorExamDrafts()).length > 0;
+  dot.classList.toggle('hidden', !pending);
+  if (pending) button.setAttribute('aria-label', '主題（有未完成的大考）');
+  else button.removeAttribute('aria-label');
+}
+
+// ---- 統計與成就 ----
+
+function getMajorExamAchievementValues() {
+  const all = Object.values(loadMajorExamResults()).flat();
+  const isFull = (entry, part) => Boolean(entry.parts?.[part] && entry.parts[part][1] > 0 && entry.parts[part][0] === entry.parts[part][1]);
+  return {
+    majorExamsTaken: all.length,
+    majorExamBestScore: Math.max(0, ...all.map((entry) => entry.score)),
+    majorExamKanaPerfect: all.some((entry) => isFull(entry, 'romaji') && isFull(entry, 'convert')) ? 1 : 0,
+    majorExamDialogPerfect: all.some((entry) => isFull(entry, 'dialog')) ? 1 : 0,
+    majorExamMultiDay: all.some((entry) => entry.startedAt && getLocalDateKey(new Date(entry.startedAt)) !== getLocalDateKey(new Date(entry.date))) ? 1 : 0
+  };
+}
+
+function hasMajorExamResults() {
+  return Object.values(loadMajorExamResults()).some((list) => list.length);
+}
+
+function renderMajorExamStatistics() {
+  const results = loadMajorExamResults();
+  const entries = majorExams.flatMap((exam) => (results[exam.id] || []).map((entry) => ({ ...entry, exam })));
+  document.getElementById('majorExamStatsEmpty').classList.toggle('hidden', entries.length > 0);
+  document.getElementById('majorExamStatsContent').classList.toggle('hidden', !entries.length);
+  if (!entries.length) return;
+  const average = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+
+  document.getElementById('majorExamStatList').replaceChildren(...majorExams.map((exam) => {
+    const list = entries.filter((entry) => entry.exam === exam);
+    if (!list.length) return createExamStatRow(exam.title, '尚未考過', null);
+    const scores = list.map((entry) => entry.score);
+    const best = Math.max(...scores);
+    return createExamStatRow(exam.title, `最高 ${best} · 平均 ${Math.round(average(scores))} · ${scores.length} 次 · 平均 ${formatExamDuration(Math.round(average(list.map((entry) => entry.seconds))))}`, best);
+  }));
+
+  document.getElementById('majorExamPartStatistics').replaceChildren(...majorExamParts.map((part) => {
+    const withPart = entries.filter((entry) => entry.parts?.[part.type]?.[1] > 0);
+    const label = part.title.replace(/^.、/u, '');
+    if (!withPart.length) return createExamStatRow(label, '尚無資料', null);
+    const percent = Math.round((withPart.reduce((total, entry) => total + entry.parts[part.type][0], 0) / withPart.reduce((total, entry) => total + entry.parts[part.type][1], 0)) * 100);
+    return createExamStatRow(label, `${percent}%`, percent);
+  }));
+
+  const dateFormat = new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const reviews = loadMajorExamReviews();
+  document.getElementById('majorExamHistoryRows').replaceChildren(...entries
+    .sort((first, second) => new Date(second.date) - new Date(first.date))
+    .slice(0, 10)
+    .map((entry) => {
+      const row = document.createElement('tr');
+      [
+        dateFormat.format(new Date(entry.date)),
+        entry.exam.title,
+        `${entry.score}${entry.overrides ? '（含改判）' : ''}`,
+        ...majorExamParts.map((part) => (entry.parts?.[part.type] ? `${entry.parts[part.type][0]} / ${entry.parts[part.type][1]}` : '—')),
+        `${formatExamDuration(entry.seconds)}${entry.sessions > 1 ? `（分 ${entry.sessions} 次）` : ''}`
+      ].forEach((text, index) => {
+        const cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) cell.scope = 'row';
+        if (index === 2) cell.className = `exam-history-score exam-text-${entry.score >= 80 ? 'good' : entry.score >= 60 ? 'ok' : 'low'}`;
+        cell.textContent = text;
+        row.appendChild(cell);
+      });
+      const reviewCell = document.createElement('td');
+      const review = reviews.find((item) => item.examId === entry.exam.id && item.date === entry.date);
+      if (review) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'exam-review-button';
+        button.textContent = '查看';
+        button.setAttribute('aria-label', `查看 ${dateFormat.format(new Date(entry.date))} ${entry.exam.title}`);
+        button.addEventListener('click', () => openMajorExamReview(review));
+        reviewCell.appendChild(button);
+      } else {
+        reviewCell.textContent = '—';
+      }
+      row.appendChild(reviewCell);
+      return row;
+    }));
+}
+
+// 清除考卷紀錄時一併清除大考成績與作答紀錄（暫存中的作答保留）。
+function clearMajorExamResults() {
+  try {
+    localStorage.removeItem(majorExamResultsKey);
+    localStorage.removeItem(majorExamReviewsKey);
+  } catch {}
+  renderMajorExamDirectory();
+}
+
+function setupMajorExam() {
+  const dialog = document.getElementById('majorExamDialog');
+  const submitDialog = document.getElementById('majorExamSubmitDialog');
+  const discardDialog = document.getElementById('majorExamDiscardDialog');
+  renderMajorExamDirectory();
+  updateMajorExamReminder();
+
+  // 關閉視窗不會放棄作答：先把這次開著的時間加進去再暫存。
+  const close = () => {
+    if (!majorExamState.submitted && majorExamState.sessionStart) {
+      majorExamState.elapsed = getMajorExamElapsed();
+      majorExamState.sessionStart = null;
+      saveMajorExamDraft();
+    }
+    dialog.close();
+  };
+  document.getElementById('closeMajorExam').addEventListener('click', close);
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('close', () => {
+    renderMajorExamDirectory();
+    updateMajorExamReminder();
+  });
+  window.addEventListener('pagehide', saveMajorExamDraft);
+  document.getElementById('submitMajorExam').addEventListener('click', requestSubmitMajorExam);
+  document.getElementById('retakeMajorExam').addEventListener('click', () => startMajorExam(majorExamState.exam, { fresh: true }));
+  document.getElementById('majorExamBody').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || !event.target.matches('.topic-exam-input')) return;
+    event.preventDefault();
+    const inputs = [...document.querySelectorAll('#majorExamBody .topic-exam-input:not(:disabled)')];
+    const next = inputs[inputs.indexOf(event.target) + 1];
+    if (next) next.focus();
+  });
+
+  document.getElementById('cancelMajorExamSubmit').addEventListener('click', () => submitDialog.close());
+  document.getElementById('confirmMajorExamSubmit').addEventListener('click', () => {
+    submitDialog.close();
+    submitMajorExam();
+  });
+  document.getElementById('cancelMajorExamDiscard').addEventListener('click', () => discardDialog.close());
+  document.getElementById('confirmMajorExamDiscard').addEventListener('click', () => {
+    if (majorExamState.pendingDiscard) removeMajorExamDraft(majorExamState.pendingDiscard.id);
+    majorExamState.pendingDiscard = null;
+    discardDialog.close();
+    renderMajorExamDirectory();
+    updateMajorExamReminder();
+  });
+  [submitDialog, discardDialog].forEach((confirmDialog) => {
+    confirmDialog.addEventListener('click', (event) => {
+      if (event.target === confirmDialog) confirmDialog.close();
+    });
+  });
+}

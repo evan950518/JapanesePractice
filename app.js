@@ -2780,6 +2780,7 @@ function computeAchievementValues() {
     achievementsUnlocked: Object.keys(loadAchievementState().unlocked).length,
     ...getUsageAchievementValues(),
     ...getExamAchievementValues(),
+    ...getMajorExamAchievementValues(),
     ...getFishingAchievementValues(),
     flags: counters.flags
   };
@@ -4028,6 +4029,7 @@ function init() {
   setupKanaStrokeDialog();
   setupTopics();
   setupTopicExam();
+  setupMajorExam();
   setupPracticeControls();
   setupStatisticsControls();
   setupUsageTracking();

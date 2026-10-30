@@ -957,11 +957,12 @@ function createExamStatRow(label, valueText, percent) {
 }
 
 function renderExamStatistics() {
+  renderMajorExamStatistics();
   const results = loadTopicExamResults();
   const entries = topicModules.flatMap((topic) => (Array.isArray(results[topic.id]) ? results[topic.id] : []).map((entry) => ({ ...entry, topic })));
   document.getElementById('examStatsEmpty').classList.toggle('hidden', entries.length > 0);
   document.getElementById('examStatsContent').classList.toggle('hidden', !entries.length);
-  document.getElementById('resetExamResults').disabled = !entries.length;
+  document.getElementById('resetExamResults').disabled = !entries.length && !hasMajorExamResults();
   if (!entries.length) return;
 
   const average = (values) => (values.length ? values.reduce((total, value) => total + value, 0) / values.length : null);
@@ -1050,6 +1051,7 @@ function setupTopicExam() {
       localStorage.removeItem(topicExamResultsKey);
       localStorage.removeItem(topicExamReviewsKey);
     } catch {}
+    clearMajorExamResults();
     resetDialog.close();
     renderExamStatistics();
     renderTopicExamRecord();

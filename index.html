@@ -33,7 +33,9 @@
               <div class="nav-tab-track">
                 <button class="tab-button active" data-tab="chart">五十音表</button>
                 <button class="tab-button" data-tab="practice">練習</button>
-                <button class="tab-button" data-tab="topics">主題</button>
+                <button class="tab-button" data-tab="topics">
+                  主題<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+                </button>
                 <button class="tab-button" data-tab="stats">
                   統計<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
                 </button>
@@ -237,6 +239,7 @@
               <h2 id="topicsTitle" tabindex="-1">主題</h2>
               <p>依主題或課程整理詞彙、用法與練習。</p>
             </header>
+            <div id="majorExamDirectory" class="major-exam-directory"></div>
             <div id="topicDirectory" class="topic-directory"></div>
           </div>
 
@@ -416,13 +419,47 @@
             <div class="stats-header">
               <div>
                 <h2>考卷</h2>
-                <p class="stats-description">各主題考卷的成績、各部分得分率與作答時間。</p>
+                <p class="stats-description">大考與各主題考卷的成績、各部分得分率與作答時間。</p>
               </div>
               <button id="resetExamResults" class="clear-statistics-button" type="button" disabled>清除考卷紀錄</button>
             </div>
 
+            <div class="statistics-stack major-exam-stats">
+              <section class="statistics-section">
+                <h3>大考</h3>
+                <p id="majorExamStatsEmpty" class="stats-empty">還沒有大考紀錄。到「主題」分頁最上方的大考區塊開始考試，成績會顯示在這裡。</p>
+                <div id="majorExamStatsContent" class="hidden">
+                  <p class="stats-note">長條是該份大考的最高分；作答時間只算考卷視窗開著的時間。</p>
+                  <div id="majorExamStatList" class="stat-list"></div>
+                  <h4 class="major-exam-stats-heading">各部分得分率</h4>
+                  <div id="majorExamPartStatistics" class="stat-list"></div>
+                  <h4 class="major-exam-stats-heading">最近紀錄</h4>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table exam-history-table major-exam-history-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">日期</th>
+                          <th scope="col">大考</th>
+                          <th scope="col">總分</th>
+                          <th scope="col">假名辨識</th>
+                          <th scope="col">假名轉換</th>
+                          <th scope="col">單字</th>
+                          <th scope="col">填空翻譯</th>
+                          <th scope="col">中翻日</th>
+                          <th scope="col">作答時間</th>
+                          <th scope="col">考卷</th>
+                        </tr>
+                      </thead>
+                      <tbody id="majorExamHistoryRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+              <h3 class="major-exam-stats-divider">主題考卷</h3>
+            </div>
+
             <div id="examStatsEmpty" class="stats-empty">
-              還沒有考卷紀錄。到任一主題頁最下方按「開始考試」，成績會顯示在這裡。
+              還沒有主題考卷紀錄。到任一主題頁最下方按「開始考試」，成績會顯示在這裡。
             </div>
 
             <div id="examStatsContent" class="hidden">
@@ -1053,7 +1090,7 @@
             <h2 id="examResetTitle">確定要清除考卷紀錄嗎？</h2>
           </div>
         </header>
-        <p class="fortune-reset-message">所有主題的考卷成績、作答時間與作答紀錄都會清除，這個動作無法復原。練習紀錄與已解鎖的成就不受影響。</p>
+        <p class="fortune-reset-message">所有主題考卷與大考的成績、作答時間與作答紀錄都會清除，這個動作無法復原（還沒交卷的大考作答會保留）。練習紀錄與已解鎖的成就不受影響。</p>
         <div class="announcement-dialog-actions">
           <button id="cancelExamReset" class="secondary-button" type="button">取消</button>
           <button id="confirmExamReset" class="fortune-reset-confirm" type="button">確定清除</button>
@@ -1073,6 +1110,61 @@
         <div class="announcement-dialog-actions">
           <button id="cancelTopicExamQuit" class="secondary-button" type="button">繼續作答</button>
           <button id="confirmTopicExamQuit" class="fortune-reset-confirm" type="button">放棄考試</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="majorExamDialog" class="daily-word-dialog topic-exam-dialog major-exam-dialog" aria-labelledby="majorExamDialogTitle">
+      <div class="topic-exam-card">
+        <header class="daily-word-header topic-exam-header major-exam-header">
+          <div>
+            <p id="majorExamEyebrow" class="daily-word-eyebrow">大考</p>
+            <h2 id="majorExamDialogTitle"></h2>
+            <p id="majorExamScore" class="daily-word-date">滿分 100 分</p>
+          </div>
+          <button id="closeMajorExam" class="daily-word-close" type="button" aria-label="關閉大考（作答會暫存）" title="關閉（作答會暫存）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div id="majorExamBody" class="topic-exam-body"></div>
+        <footer class="topic-exam-footer">
+          <p id="majorExamSaveNote" class="topic-exam-option">作答會自動暫存，關閉後可以接著寫。</p>
+          <button id="submitMajorExam" class="topic-start-button" type="button">交卷</button>
+          <button id="retakeMajorExam" class="topic-start-button hidden" type="button">再考一次</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="majorExamSubmitDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="majorExamSubmitTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">大考</p>
+            <h2 id="majorExamSubmitTitle">確定要交卷嗎？</h2>
+          </div>
+        </header>
+        <p id="majorExamSubmitMessage" class="fortune-reset-message"></p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelMajorExamSubmit" class="secondary-button" type="button">繼續作答</button>
+          <button id="confirmMajorExamSubmit" class="fortune-reset-confirm" type="button">交卷</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="majorExamDiscardDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="majorExamDiscardTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">大考</p>
+            <h2 id="majorExamDiscardTitle">確定放棄這次作答？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">暫存的作答會刪除，也不會記錄分數；下次開始會出一份新的考卷。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelMajorExamDiscard" class="secondary-button" type="button">保留作答</button>
+          <button id="confirmMajorExamDiscard" class="fortune-reset-confirm" type="button">放棄作答</button>
         </div>
       </div>
     </dialog>
@@ -1151,6 +1243,8 @@
     <script src="data/topics/minna-lesson-3.js"></script>
     <script src="data/topics/minna-lesson-4.js"></script>
     <script src="data/topics/minna-lesson-5.js"></script>
+    <script src="data/katakana-special.js"></script>
+    <script src="data/major-exams.js"></script>
     <script src="data/announcement-messages.js"></script>
     <script src="data/fortune-data.js"></script>
     <script src="data/achievements.js"></script>
@@ -1160,6 +1254,7 @@
     <script src="js/settings.js"></script>
     <script src="js/announcement.js"></script>
     <script src="js/exam.js"></script>
+    <script src="js/major-exam.js"></script>
     <script src="js/fishing.js"></script>
     <script src="js/daily-word.js"></script>
     <script src="app.js"></script>
