@@ -197,13 +197,15 @@ function gradeExamLine(tokens, answer) {
 function getExamWordQuestions(topic) {
   const topicIndex = topicModules.indexOf(topic);
   const sources = [topic, ...topicModules.slice(0, topicIndex).reverse()];
-  const isUsable = (item) => !/[〜～。？?！!]/u.test(item.japanese) && (item.reading || item.japanese).length <= 8;
+  // 一般不出長句；主題設 examAllowLongWords（招呼語）時，只排除含 〜 的詞條。
+  const isUsable = (item, source) => !/[〜～]/u.test(item.japanese) && (source.examAllowLongWords
+    || (!/[。？?！!]/u.test(item.japanese) && (item.reading || item.japanese).length <= 8));
   const picked = [];
   const usedWords = new Set();
   const usedMeanings = new Set();
   sources.forEach((source) => {
     shuffleArray(source.lessons.flatMap((lesson) => lesson.items)).forEach((item) => {
-      if (picked.length >= examWordCount || !isUsable(item) || usedWords.has(item.japanese) || usedMeanings.has(item.meaning)) return;
+      if (picked.length >= examWordCount || !isUsable(item, source) || usedWords.has(item.japanese) || usedMeanings.has(item.meaning)) return;
       usedWords.add(item.japanese);
       usedMeanings.add(item.meaning);
       picked.push({ item, source });

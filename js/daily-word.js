@@ -17,6 +17,7 @@ function getDailyWordPool() {
   if (dailyWordPoolCache) return dailyWordPoolCache;
   const curatedTopicWords = new Set(topicModules.flatMap((topic) => (topic.dailyWords || []).map((item) => item.word)));
   const topicLessonWords = topicModules.flatMap((topic) => topic.lessons
+    .filter((lesson) => !lesson.excludeFromDailyWord)
     .flatMap((lesson) => lesson.items)
     .filter((item) => !curatedTopicWords.has(item.japanese))
     .map((item) => ({

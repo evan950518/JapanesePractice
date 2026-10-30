@@ -345,6 +345,7 @@ const fortuneCollectionStartedKey = 'kana-fortune-collection-started-v1';
 const fortuneCollectionUnseenKey = 'kana-fortune-collection-unseen-v1';
 const topicModules = [
   numberTopic,
+  greetingsTopic,
   minnaLessonOneTopic,
   minnaLessonTwoTopic,
   minnaLessonThreeTopic,
