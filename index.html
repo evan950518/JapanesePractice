@@ -104,8 +104,14 @@
         </section>
 
         <section id="practice" class="tab-panel">
+          <header class="topics-overview-header practice-overview-header">
+            <p class="topic-eyebrow">假名練習</p>
+            <h2>練習</h2>
+            <p>選擇假名類型與音類，用聽音、看字或看音的方式練習假名與詞語。</p>
+          </header>
+
           <div class="settings-panel">
-            <h2>練習設定</h2>
+            <h3 class="settings-panel-title">練習設定</h3>
 
             <div class="settings-grid">
               <fieldset class="family-selector">
@@ -121,26 +127,35 @@
                   </label>
                 </div>
               </fieldset>
-              <label class="check-item">
-                <input type="checkbox" id="includeVoiced" checked />
-                濁音
-              </label>
-              <label class="check-item">
-                <input type="checkbox" id="includeHalfVoiced" checked />
-                半濁音
-              </label>
-              <label class="check-item">
-                <input type="checkbox" id="includeLongVowel" />
-                長音
-              </label>
-              <label class="check-item">
-                <input type="checkbox" id="includeSokuon" />
-                促音
-              </label>
-              <label class="check-item">
-                <input type="checkbox" id="includeYoon" />
-                拗音
-              </label>
+              <fieldset class="family-selector practice-feature-selector">
+                <legend>包含音類<span class="practice-feature-hint">清音一定會出；詞語只要含有沒勾的音類就不出</span></legend>
+                <div class="practice-feature-options">
+                  <label class="check-item">
+                    <input type="checkbox" id="includeVoiced" checked />
+                    濁音
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="includeHalfVoiced" checked />
+                    半濁音
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="includeLongVowel" />
+                    長音
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="includeSokuon" />
+                    促音
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="includeYoon" />
+                    拗音
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="includeSpecial" />
+                    特殊音<span class="practice-feature-tag">限片假名</span>
+                  </label>
+                </div>
+              </fieldset>
             </div>
 
             <div class="mode-grid">
@@ -580,6 +595,11 @@
                   <h3>依音類</h3>
                   <p class="stats-note">詞語題依詞中包含的音類計算。</p>
                   <div id="featureStatistics" class="stat-list feature-stat-list"></div>
+                </section>
+                <section id="specialConfusionSection" class="statistics-section">
+                  <h3>特殊音易混淆</h3>
+                  <p class="stats-note">特殊音題目最常選錯的答案（例如 ティ 選成 チ），最多列 5 組。</p>
+                  <ol id="specialConfusionList" class="special-confusion-list"></ol>
                 </section>
                 <section class="statistics-section">
                   <div class="kana-stats-heading">

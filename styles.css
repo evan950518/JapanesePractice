@@ -1140,8 +1140,26 @@ button {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+.chart-grid-special {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.chart-section-note {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.kana-card-example {
+  margin-top: 4px;
+  color: var(--primary);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
-  .chart-grid-yoon {
+  .chart-grid-yoon,
+  .chart-grid-special {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1904,9 +1922,55 @@ rt {
 
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.settings-panel-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.practice-overview-header {
+  margin-bottom: 22px;
+}
+
+/* 音類：膠囊樣式的勾選框，一列排不下就換行。 */
+.practice-feature-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.practice-feature-options .check-item {
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+.practice-feature-hint {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.practice-feature-tag {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.check-item:has(input:disabled) {
+  background: var(--card-bg);
+  border-color: var(--border);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .family-selector {
@@ -1976,10 +2040,6 @@ rt {
 }
 
 @media (max-width: 760px) {
-  .settings-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .number-topic-header {
     align-items: stretch;
     flex-direction: column;
@@ -1995,12 +2055,6 @@ rt {
   }
 
   .number-lesson-overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 420px) {
-  .settings-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2121,6 +2175,16 @@ rt {
 .prompt-text {
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
+}
+
+.prompt-text.is-listen {
+  color: var(--muted);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+#answerOptions .answer-button:lang(ja) {
+  font-size: 1.45rem;
 }
 
 .answer-options {
@@ -5449,4 +5513,47 @@ body,
   .major-exam-card::after {
     animation: none;
   }
+}
+
+/* 統計：特殊音易混淆 */
+.special-confusion-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.special-confusion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.special-confusion-answer {
+  min-width: 3em;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.special-confusion-arrow {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.special-confusion-selected {
+  color: var(--danger);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.special-confusion-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }

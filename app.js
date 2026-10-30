@@ -217,7 +217,15 @@ const specialKana = [
   { kana: 'ピュ', romaji: 'pyu', type: 'katakana', tag: 'yoon', voicing: 'halfVoiced' },
   { kana: 'ピョ', romaji: 'pyo', type: 'katakana', tag: 'yoon', voicing: 'halfVoiced' },
   { kana: 'ー', romaji: 'long vowel', type: 'katakana', tag: 'longVowel' },
-  { kana: 'ッ', romaji: 'small tsu', type: 'katakana', tag: 'sokuon' }
+  { kana: 'ッ', romaji: 'small tsu', type: 'katakana', tag: 'sokuon' },
+  // 片假名特殊音（ファ、ティ…），資料在 data/katakana-special.js；example 是五十音表卡片上的例詞（取最短的一個）。
+  ...katakanaSpecialSounds.map((sound) => ({
+    kana: sound.kana,
+    romaji: sound.romaji,
+    type: 'katakana',
+    tag: 'special',
+    example: [...sound.words].sort((first, second) => first.word.length - second.word.length)[0]
+  }))
 ];
 
 const allKana = [...baseKana.hiragana, ...baseKana.katakana, ...specialKana];
@@ -358,7 +366,8 @@ const statisticFeatures = [
   { key: 'halfVoiced', label: '半濁音' },
   { key: 'longVowel', label: '長音' },
   { key: 'sokuon', label: '促音' },
-  { key: 'yoon', label: '拗音' }
+  { key: 'yoon', label: '拗音' },
+  { key: 'special', label: '特殊音' }
 ];
 const kanaSymbolsByLength = [...new Set(allKana.map((item) => item.kana))]
   .sort((first, second) => second.length - first.length);
@@ -498,8 +507,9 @@ function createKanaChartCard(item) {
   button.type = 'button';
   button.textContent = item.kana;
   button.title = `${item.kana} (${item.romaji})`;
+  // 特殊音單獨念時語音不一定準，連例詞一起念。
   button.addEventListener('click', () => {
-    playText(item.kana);
+    playText(item.example ? `${item.kana}、${item.example.word}` : item.kana);
     openKanaStroke(item);
   });
 
@@ -510,6 +520,12 @@ function createKanaChartCard(item) {
   const label = document.createElement('div');
   label.className = 'label';
   label.textContent = item.type === 'hiragana' ? '平假名' : '片假名';
+  if (item.example) {
+    label.className = 'kana-card-example';
+    label.lang = 'ja';
+    label.textContent = item.example.word;
+    label.title = `${item.example.word}（${item.example.romaji}）：${item.example.meaning}`;
+  }
 
   card.append(button, romaji, label);
   return card;
@@ -523,8 +539,9 @@ function buildChart(viewMode) {
   const sections = [
     { title: '清音', items: getKanaRows(viewMode).flat() },
     { title: '濁音・半濁音', items: familyKana.filter((item) => item.tag === 'voiced' || item.tag === 'halfVoiced') },
-    { title: '拗音', items: familyKana.filter((item) => item.tag === 'yoon'), gridClass: 'chart-grid-yoon' }
-  ];
+    { title: '拗音', items: familyKana.filter((item) => item.tag === 'yoon'), gridClass: 'chart-grid-yoon' },
+    { title: '特殊音', note: '外來語用的組合，卡片下方是例詞；點一下連例詞一起念。', items: familyKana.filter((item) => item.tag === 'special'), gridClass: 'chart-grid-special' }
+  ].filter((section) => section.items.length);
 
   sections.forEach((section) => {
     const sectionElement = document.createElement('section');
@@ -534,7 +551,14 @@ function buildChart(viewMode) {
     const grid = document.createElement('div');
     grid.className = `chart-grid${section.gridClass ? ` ${section.gridClass}` : ''}`;
     section.items.forEach((item) => grid.appendChild(createKanaChartCard(item)));
-    sectionElement.append(heading, grid);
+    sectionElement.appendChild(heading);
+    if (section.note) {
+      const note = document.createElement('p');
+      note.className = 'chart-section-note';
+      note.textContent = section.note;
+      sectionElement.appendChild(note);
+    }
+    sectionElement.appendChild(grid);
     container.appendChild(sectionElement);
   });
 }
@@ -1613,9 +1637,11 @@ function getEnabledFeatures() {
     ['halfVoiced', 'includeHalfVoiced'],
     ['longVowel', 'includeLongVowel'],
     ['sokuon', 'includeSokuon'],
-    ['yoon', 'includeYoon']
+    ['yoon', 'includeYoon'],
+    ['special', 'includeSpecial']
   ].forEach(([feature, id]) => {
-    if (document.getElementById(id).checked) enabled.add(feature);
+    const checkbox = document.getElementById(id);
+    if (checkbox.checked && !checkbox.disabled) enabled.add(feature);
   });
   return enabled;
 }
@@ -1698,7 +1724,11 @@ function buildQuestionPool() {
     kanaTargets: [item.kana]
   }));
 
-  const regularWordPool = sampleWords.map((item) => {
+  // 片假名時，常規詞語另外加上特殊音的例詞（パーティー、カフェ…）。
+  const specialWords = selectedFamily === 'katakana'
+    ? katakanaSpecialSounds.flatMap((sound) => sound.words).map((item) => ({ answer: item.word, katakana: item.word, romaji: item.romaji, meaning: item.meaning }))
+    : [];
+  const regularWordPool = [...sampleWords, ...specialWords].map((item) => {
     const answer = selectedFamily === 'katakana'
       ? item.katakana || toKatakana(item.answer)
       : item.answer;
@@ -1781,6 +1811,14 @@ function buildChoices(question, pool) {
   if (typeof previousWrongChoice === 'string' && previousWrongChoice !== correctChoice && !homophoneAnswers.has(previousWrongChoice)) {
     choices.push(previousWrongChoice);
   }
+  // 特殊音題優先放相近寫法當干擾項（ティ→チ、テイ），規則同大考（js/major-exam.js）；純聽力不放念起來一樣的（ヴァ／バ）。
+  if (question.mode !== 'read' && (question.features || []).includes('special')) {
+    const sameSound = (text) => text.replace(/ヴァ/gu, 'バ');
+    const alike = getMajorExamKanaVariants(question.answer)
+      .filter((choice) => question.mode !== 'listen' || sameSound(choice) !== sameSound(question.answer))
+      .filter((choice) => !choices.includes(choice));
+    choices.push(...shuffleArray(alike).slice(0, Math.max(0, Math.min(2, 4 - choices.length))));
+  }
 
   const candidates = [...new Set(pool
     .filter((item) => item.kind === question.kind && !isHomophone(item))
@@ -1838,8 +1876,9 @@ function renderQuestion() {
   state.questionShownAt = performance.now();
   updatePreviousMissBadge(question, 'promptPreviousMiss');
 
+  promptText.classList.toggle('is-listen', question.mode === 'listen');
   if (question.mode === 'listen') {
-    promptText.textContent = '聽音';
+    promptText.textContent = '聽發音，選出聽到的答案';
   } else if (question.mode === 'hear') {
     promptText.textContent = question.altAnswer;
   } else {
@@ -1865,6 +1904,7 @@ function renderQuestion() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'answer-button';
+    if (question.mode !== 'read') button.lang = 'ja';
     button.textContent = choice;
     button.addEventListener('click', () => handleAnswer(button, choice));
     answerOptions.appendChild(button);
@@ -2110,6 +2150,57 @@ function renderStatistics() {
     '目前沒有符合條件的音類紀錄。'
   );
   renderKanaStatistics(document.getElementById('kanaStatistics'), kanaCounts, selectedFamily);
+  renderSpecialConfusions(attempts, selectedFamily);
+}
+
+// 特殊音最常選錯的組合（題目 → 選了什麼），只看答錯的特殊音題，最多列 5 組。
+function renderSpecialConfusions(attempts, selectedFamily) {
+  const section = document.getElementById('specialConfusionSection');
+  section.classList.toggle('hidden', selectedFamily === 'hiragana');
+  const counts = new Map();
+  attempts.forEach((attempt) => {
+    if (attempt.correct || typeof attempt.selectedAnswer !== 'string' || !(attempt.features || []).includes('special')) return;
+    let answer;
+    let mode;
+    try {
+      [, , , , answer, mode] = JSON.parse(attempt.questionId);
+    } catch {
+      return;
+    }
+    const key = `${answer}\u0000${attempt.selectedAnswer}`;
+    const entry = counts.get(key) || { answer, selected: attempt.selectedAnswer, read: mode === 'read', count: 0 };
+    entry.count += 1;
+    counts.set(key, entry);
+  });
+  const list = document.getElementById('specialConfusionList');
+  const rows = [...counts.values()].sort((first, second) => second.count - first.count).slice(0, 5);
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'stat-empty-message';
+    empty.textContent = '目前沒有答錯的特殊音紀錄。';
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(...rows.map((row) => {
+    const item = document.createElement('li');
+    item.className = 'special-confusion-item';
+    const answer = document.createElement('span');
+    answer.className = 'special-confusion-answer';
+    answer.lang = 'ja';
+    answer.textContent = row.answer;
+    const arrow = document.createElement('span');
+    arrow.className = 'special-confusion-arrow';
+    arrow.textContent = row.read ? '念成' : '選成';
+    const selected = document.createElement('span');
+    selected.className = 'special-confusion-selected';
+    if (!row.read) selected.lang = 'ja';
+    selected.textContent = row.selected;
+    const count = document.createElement('span');
+    count.className = 'special-confusion-count';
+    count.textContent = `${row.count} 次`;
+    item.append(answer, arrow, selected, count);
+    return item;
+  }));
 }
 
 function chunkArray(items, size) {
@@ -2168,6 +2259,7 @@ function renderKanaStatistics(container, kanaCounts, selectedFamily) {
         rows: chunkArray(familyKana.filter((item) => item.tag === 'voiced' || item.tag === 'halfVoiced'), 5)
       },
       { title: '拗音', columns: 6, rows: chunkArray(familyKana.filter((item) => item.tag === 'yoon'), 6) },
+      { title: '特殊音', columns: 4, rows: chunkArray(familyKana.filter((item) => item.tag === 'special'), 4) },
       {
         title: '長音・促音',
         columns: 5,
@@ -3388,6 +3480,15 @@ function setupChartType() {
 }
 
 function setupPracticeControls() {
+  // 特殊音只有片假名：選平假名時停用勾選框（保留勾選狀態，切回片假名時恢復）。
+  const special = document.getElementById('includeSpecial');
+  const updateSpecialAvailability = () => {
+    const isKatakana = document.querySelector('input[name="kanaFamily"]:checked').value === 'katakana';
+    special.disabled = !isKatakana;
+    special.closest('.check-item').title = isKatakana ? '' : '特殊音只有片假名';
+  };
+  document.querySelectorAll('input[name="kanaFamily"]').forEach((radio) => radio.addEventListener('change', updateSpecialAvailability));
+  updateSpecialAvailability();
   document.getElementById('startPractice').addEventListener('click', startPractice);
   document.getElementById('restartPractice').addEventListener('click', startPractice);
   document.getElementById('playPrompt').addEventListener('click', () => {
