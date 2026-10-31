@@ -1130,6 +1130,83 @@ window.fishData = {
           '.kkkkkmmmk........................'
         ]
       }
+    },
+    {
+      id: 'bottle',
+      name: '破碎玻璃瓶',
+      japanese: '割れた瓶',
+      reading: 'われたびん',
+      rarity: 'junk',
+      weathers: ['drizzle', 'rain', 'heavyRain', 'thunder'],
+      description: '只有下雨天才會被沖進湖裡。瓶子裡還塞著一張紙條，字早就被雨水泡糊了，只看得出最後一句「……請回信」。日文把漂流瓶裡的信叫「ボトルメール」。撿的時候小心別割到手。',
+      sprite: {
+        palette: { k: '#1f3a2a', g: '#5fae7a', l: '#a8e0b8', d: '#3d7d55', w: '#ffffff', p: '#efe4c4' },
+        pixels: [
+          '..k..k....................',
+          '.kgkkgkkkkkkkkkk..........',
+          'kgglgggglllllgggkk........',
+          'kgwwlllgggggggggggkkkkk...',
+          '.kgggggppppppggggggggggkk.',
+          'kggggggpkkkkpgggggggggggpk',
+          '.kdggggppppppggggggggggppk',
+          'kgdddggggggggggggggggkkkk.',
+          '.kdddddddddddddddkkk......',
+          '..kkk.kkkkkkkkkkk.........'
+        ]
+      }
+    },
+    {
+      id: 'newspaper',
+      name: '濕掉的報紙',
+      japanese: '濡れた新聞',
+      reading: 'ぬれたしんぶん',
+      rarity: 'junk',
+      weathers: ['drizzle', 'rain', 'heavyRain', 'thunder'],
+      description: '下雨天被風吹進湖裡的報紙，整份都泡爛了，只剩天氣預報那一欄還看得清楚：「明日は晴れ」（明天晴天）。順帶一提，日文的「新聞（しんぶん）」是報紙，不是新聞。',
+      sprite: {
+        palette: { k: '#4a4a4a', p: '#dcd6c4', d: '#b3ab95', t: '#6d6a62', b: 'rgba(120, 175, 225, 0.75)', w: '#ffffff' },
+        pixels: [
+          '.kkkkkkkkkkkkkkkkkkk..',
+          '.kpppppppppppppppppk..',
+          '.kptttttttttttpppppk..',
+          '.kpppppppppppppdddpk..',
+          '.kptttpptttpkkkkddpk..',
+          '.kpppppppppkdddkdddk..',
+          '.kptttpptttkdddkdpk...',
+          'kddppppppppkkkkkddk...',
+          'kdtttpptttppppdddk....',
+          'kddpppppppppdddddk....',
+          'kddtttppttdddddkk.....',
+          '.kddddddddddkkk.......',
+          '..kkkkkkkkkk.....b....',
+          '................bwb...',
+          '.................b....'
+        ]
+      }
+    },
+    {
+      id: 'rustykey',
+      name: '生鏽的鑰匙',
+      japanese: '錆びた鍵',
+      reading: 'さびたかぎ',
+      rarity: 'junk',
+      times: ['night'],
+      description: '只在夜裡被釣上來，月光下閃著一點鏽色的光。它能打開哪一扇門？某人的家、某人的日記，還是你早就忘了密碼的置物櫃？日文的「鍵（かぎ）」也有「關鍵」的意思，例如「成功の鍵」。',
+      sprite: {
+        palette: { k: '#3a2a1c', o: '#a8743a', y: '#d8aa5c', r: '#7e4220' },
+        pixels: [
+          '..kkkk....................',
+          '.kyyook...................',
+          'kyokkook..................',
+          'kyk..kokkkkkkkkkkkkkkkkk..',
+          'kok..kooyyyyyyryyyyyyyyyk.',
+          'kok..koooorooooooooooroook',
+          'kook.kookkkkkkkkkkkokkokkk',
+          '.kooooook.........kok.kok.',
+          '..koroook..........k...k..',
+          '...kkkkk..................'
+        ]
+      }
     }
   ]
 };
