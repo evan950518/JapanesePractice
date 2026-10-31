@@ -561,6 +561,65 @@ window.fishData = {
       }
     },
     {
+      id: 'sunglasses',
+      name: '墨鏡魚',
+      japanese: 'サングラス魚',
+      reading: 'サングラスうお',
+      rarity: 'rare',
+      description: '一隻對自己魅力極度有自信的魚。無論身處何種環境，總是戴著墨鏡，似乎認為只要夠帥，就能解決所有問題。據說牠甚至不知道自己為什麼要戴墨鏡。',
+      sprite: {
+        palette: { k: '#1f2533', o: '#4fb3d9', l: '#8fd8f0', d: '#2f86b0', g: '#111318', s: '#c9d6e3', r: '#e0605a' },
+        pixels: [
+          '.................kkkk...........',
+          '..............kkkooook..........',
+          '.kkkkkkkk....kooooooookk........',
+          'kooooooook.kkkllllllllllkkk.....',
+          '.kkooooookkllllllllllllllllk....',
+          '...koooookooooooooosgggosgggkk..',
+          '....koooogggggggggggsggggsggook.',
+          '.....koooooooooooooggggoggggook.',
+          '......koooooooooooooggoooggoook.',
+          '......kdooooooooooooooooooooook.',
+          '.....kddooooooooooooooooooooork.',
+          '....kddddddddddddddddddddddrrdk.',
+          '...kdddddkddddddddddddddddddkk..',
+          '.kkddddddkkddddddddddddddddk....',
+          'kddddddddk.kkkddddddddddkkk.....',
+          '.kkkkkkkk.....kkkkkkkkkk........'
+        ]
+      }
+    },
+    {
+      id: 'crystal',
+      name: '水晶魚',
+      japanese: '水晶魚',
+      reading: 'すいしょううお',
+      rarity: 'rare',
+      description: '傳說中由湖水與月光凝結而成的神祕魚種。牠的身體如同水晶般透明，能將周圍的光線折射成美麗的色彩。是魚還是裝飾品至今仍是個謎。',
+      sprite: {
+        palette: { k: '#4f78a6', b: 'rgba(196, 232, 255, 0.6)', c: '#eefaff', e: '#9fcdf0', p: '#ffb8ec', y: '#fff3a0', g: '#a8ffd8', w: '#ffffff', i: '#2a4a78' },
+        pixels: [
+          '...................k............',
+          '..kkkkkkkk........kek...........',
+          '.kebbcbbbbk.....kkbcekk.........',
+          '..kecbbbbbk....kbbcbbebk........',
+          '...kebbbbbk..kkybcbbbbebkk......',
+          '....kebbbck.kbebcbbbbbbcbbk.....',
+          '.....kebcbkkbbbcbbbbbbcbewbkk...',
+          '......kcbbbbbbcbebbbbcbbbwibck..',
+          '.......kebbbbcbbbebbcbbbbiicbbk.',
+          '......kbbebycbbbbbecbbbbbbcebk..',
+          '.....kbbbbkkbbbbbbcebbbbbcbkk...',
+          '....kbbbbbk.kbbbbcbbebgpcbk.....',
+          '...kbgbbbck..kkbcbbbbebckk......',
+          '..kbebbbcbk....kbbgbbbck........',
+          '.kbbbebcbbk.....kkbbbkk.........',
+          '..kkkkkkkk........kbk...........',
+          '...................k............'
+        ]
+      }
+    },
+    {
       id: 'ai',
       name: 'AI 魚',
       japanese: 'AI魚',
