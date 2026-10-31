@@ -14,9 +14,11 @@
     rarity: 'common',           // 對應 rarities 的 id（垃圾也寫在 fish 裡，rarity 填 'junk'）
     times: ['night'],           // 選填，只在這些時段出沒：dawn 清晨、day 白天、dusk 傍晚、night 夜晚；不填就是全天
     lunarDays: [13, 17],        // 選填，只在農曆這幾日之間出沒（含頭尾）；不填就是每天
+                                //   可以跨月，例如 [29, 2] 是廿九、三十、初一、初二
     weathers: ['rain'],         // 選填，只在這些天氣出沒：clear 晴、cloudy 多雲、overcast 陰、fog 霧、drizzle 毛毛雨、
                                 //   rain 雨、heavyRain 大雨、thunder 雷雨、snow 雪；不填就是任何天氣
                                 //   出沒條件只在魚的視窗顯示，圖鑑格子不顯示（使用者決定：釣到前不透露）
+    aura: 'rainbow',            // 選填，魚身周圍的光暈動態：rainbow 虹彩、abyss 深紫幽藍（樣式在 styles.css 的 .fish-aura--名稱）
     description: '圖鑑說明文字',
     sprite: {
       palette: { k: '#000000' }, // 字元對應的顏色
@@ -29,7 +31,7 @@ window.fishData = {
     { id: 'common', name: '普通', weight: 60, reactionMs: 3000 },
     { id: 'rare', name: '稀有', weight: 28, reactionMs: 1800 },
     { id: 'superRare', name: '超稀有', weight: 10, reactionMs: 1000 },
-    { id: 'legendary', name: '傳說', weight: 2, reactionMs: 600 },
+    { id: 'legendary', name: '傳說', weight: 2, reactionMs: 800 },
     // 垃圾不算魚：不計入「釣到的魚數」等成就，但會收進圖鑑。
     { id: 'junk', name: '垃圾', weight: 20, reactionMs: 3500 }
   ],
@@ -870,6 +872,73 @@ window.fishData = {
           '.kdddddddk.kkdddddddddddddkk....',
           '..kkkkkkk....kkkkdddddkkkk......',
           '.................kkkkk..........'
+        ]
+      }
+    },
+    {
+      id: 'rainbow',
+      name: '虹光魚',
+      japanese: '虹色魚',
+      reading: 'にじいろうお',
+      rarity: 'legendary',
+      aura: 'rainbow',
+      description: '身體如同珍珠般潔白，在光線照射下會折射出世間各種色彩。即使身處昏暗的湖底，牠依然散發著難以言喻的光芒。傳說中釣到它的人會中頭獎。',
+      sprite: {
+        palette: { k: '#b3a3cc', l: '#ffffff', o: '#f7f3fa', d: '#e7e0f0', f: '#f1ecf8', p: '#ffd3ea', y: '#fff1c2', b: '#d2eaff', g: '#d3fbe4', w: '#ffffff', i: '#5b4a78' },
+        pixels: [
+          '.................kkkk.............',
+          '..............kkkyffbkk...........',
+          '............kkffyffbffgk..........',
+          '...kkkkkkkkkpffyffbffgkkkkk.......',
+          '..kopoooooykkkkkblllllgllllkkk....',
+          '...kkooopookklylllllglllllplllk...',
+          '.....kpbbbbkylllllblllllgllllllk..',
+          '......kooopoooooyooooogooooopoook.',
+          '.......kpoooooyooooobooooogowioook',
+          '........kggopoooooyooooogoooiioook',
+          '........kdpoooooyooooobooooogooook',
+          '.......kgdoooopoooooyooooogooooook',
+          '......kppppopoooooyoooooboooooook.',
+          '.....kddddgkddddpdddddydddddgddk..',
+          '...kkdddbddkkdpdddddydddddbdddk...',
+          '..kyyybyyyyk.kkkddpdddddyddkkk....',
+          '...kkkkkkkk....kfyffbkkkkkk.......',
+          '................kffbk.............',
+          '.................kkk..............'
+        ]
+      }
+    },
+    {
+      id: 'abyss',
+      name: '深淵魚',
+      japanese: '深淵魚',
+      reading: 'しんえんうお',
+      rarity: 'legendary',
+      times: ['night'],
+      lunarDays: [29, 2],
+      aura: 'abyss',
+      description: '據說，牠只會在月亮隱去、夜色最深沉的時刻現身，身體幾乎與黑暗融為一體，只有那雙幽藍色的眼睛，彷彿正注視著湖底深處的某個秘密。所以你死守了幾天幾夜才釣到牠？',
+      sprite: {
+        palette: { k: '#05030c', l: '#221c3c', o: '#16122a', d: '#0d0a1c', f: '#2a1f4a', e: '#4fd2ff', E: '#d2f6ff', m: '#000000', t: '#c9c4d8' },
+        pixels: [
+          '.............kk..kk..kk..kk.......',
+          '............kffkkffkkffkkffk......',
+          '...........kfffkfffkfffkfffk......',
+          '...kkkkkkkkffffffffflffffffk......',
+          '..koooooookkkklllllllllllllkk.....',
+          '...kooooookklllllllllllllllllkk...',
+          '....kooooollllllllllllllllEelllk..',
+          '.....kooooooooooooooooooooeeooook.',
+          '......koooooooooooooooooooooooook.',
+          '.......koolololololololololooooook',
+          '......kddoooooooooooooooooooototk.',
+          '.....kdddooooooooooooooooooommmmk.',
+          '....kdddddddddddddddddddddddddtk..',
+          '...kddddddkkdddddddddddddddddkk...',
+          '..kdddddddk.kkdddddddddddddkk.....',
+          '...kkkkkkk..kfffkkkfdfkkkkk.......',
+          '............kffk..kffk............',
+          '.............kk....kk.............'
         ]
       }
     },

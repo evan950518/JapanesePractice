@@ -150,7 +150,9 @@ function isFishAvailable(item) {
   if (Array.isArray(item.lunarDays)) {
     const [first, last] = item.lunarDays;
     const day = Math.floor(fishingState.lunarDay);
-    if (day < first || day > last) return false;
+    // 起日比迄日大代表跨月，例如 [29, 2]。
+    const inRange = first <= last ? day >= first && day <= last : day >= first || day <= last;
+    if (!inRange) return false;
   }
   return !Array.isArray(item.weathers) || item.weathers.includes(fishingState.weather);
 }
@@ -159,7 +161,7 @@ function isFishAvailable(item) {
 function getFishConditionText(item) {
   const parts = [];
   if (Array.isArray(item.times)) parts.push(item.times.map((time) => fishingTimeNames[time] || time).join('、'));
-  if (Array.isArray(item.lunarDays)) parts.push(`農曆 ${item.lunarDays[0]}～${item.lunarDays[1]} 日`);
+  if (Array.isArray(item.lunarDays)) parts.push(`農曆 ${item.lunarDays[0]}～${item.lunarDays[1] < item.lunarDays[0] ? '次月 ' : ''}${item.lunarDays[1]} 日`);
   if (Array.isArray(item.weathers)) {
     const isRain = fishingRainWeathers.every((kind) => item.weathers.includes(kind));
     const others = item.weathers.filter((kind) => !isRain || !fishingRainWeathers.includes(kind));
@@ -226,6 +228,8 @@ function createFishSpriteElement(fish, scale, silhouette) {
   canvas.height = source.height;
   canvas.getContext('2d').drawImage(source, 0, 0);
   canvas.className = 'fish-sprite';
+  // 光暈只給已釣到的魚，剪影不透露。
+  if (fish.aura && !silhouette) canvas.classList.add('fish-aura', `fish-aura--${fish.aura}`);
   canvas.style.width = `${source.width * scale}px`;
   canvas.setAttribute('aria-hidden', 'true');
   return canvas;
