@@ -43,6 +43,7 @@
               rareFishCaught 釣到稀有以上的魚數、superRareFishCaught 釣到超稀有以上的魚數、
               fishMisses 空竿（沒上鉤就收竿）次數、moyuCaught 釣到摸魚的次數、early8Caught 釣到早八魚的次數、junkCaught 釣到垃圾的次數
               （fishCaught 不含垃圾；fishSpecies、fishDexPercent 含垃圾）
+              bottlesFound 撿到的漂流瓶數（含重複的信）、bottleLetters 收集到的信件種類數、bottleLetterPercent 漂流瓶收藏百分比
 
   可用的 flag（事件）：
     nightOwl 在 23:00～04:00 完成一回練習、earlyBird 在 05:00～07:00 完成一回練習、
@@ -183,6 +184,10 @@ window.achievementData = {
     { id: 'fishing-early8', name: '早八準時出席', description: '釣到早八魚（清晨限定）', category: 'fishing', icon: 'sun', condition: { value: 'early8Caught', target: 1 } },
     { id: 'fishing-junk-10', name: '淨湖志工', description: '累積釣起 10 個垃圾', category: 'fishing', icon: 'archive', condition: { value: 'junkCaught', target: 10 } },
     { id: 'fishing-miss-20', name: '空軍', description: '累積空竿 20 次（魚還沒上鉤就收竿）', category: 'fishing', icon: 'rain', condition: { value: 'fishMisses', target: 20 } },
+    { id: 'bottle-first', name: '瓶中信', description: '撿到第一個漂流瓶', category: 'fishing', icon: 'message', condition: { value: 'bottlesFound', target: 1 } },
+    { id: 'bottle-10', name: '湖面拾荒者', description: '累積撿到 10 個漂流瓶', category: 'fishing', icon: 'wave', condition: { value: 'bottlesFound', target: 10 } },
+    { id: 'bottle-half', name: '筆友遍天下', description: '漂流瓶收藏收集一半以上的信', category: 'fishing', icon: 'archive', condition: { value: 'bottleLetterPercent', target: 50 } },
+    { id: 'bottle-complete', name: '湖畔郵差', description: '漂流瓶收藏全部收集', category: 'fishing', icon: 'collection', condition: { value: 'bottleLetterPercent', target: 100 } },
     { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } }
   ]
 };

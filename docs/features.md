@@ -403,6 +403,20 @@
 - **紀錄**：每種魚的次數、第一次與最近一次釣到的日期，另記拋竿與空竿次數。
 - **之後再做**：魚的隨機大小／重量與最大紀錄（使用者想加，第一版先不做）。
 
+### 漂流瓶
+程式在 `js/drift-bottle.js`（排在 `js/fishing.js` 之後、`app.js` 之前；`setupFishing` 最後呼叫 `setupDriftBottle`），信件在 `data/bottle-letters.js`，開頭註解說明欄位。2026-10-31 使用者提出，先評估再實作。
+- **出現**：只計算釣魚畫面看得到的時間，每 5–20 分鐘一瓶（使用者決定，全距大一點比較隨機），一次最多一瓶。從畫面右邊漂進來，在水面（y 68–92，避開碼頭上方與浮標）上下浮動，約 38 秒漂出左邊；沒點到就漂走，不會怎樣（使用者決定）。偶爾閃一下光。
+  - 雨天水流比較急（使用者要求）：毛毛雨 ×1.3、雨 ×1.7、大雨與雷雨 ×2.2（`driftBottleWeatherSpeed`）。
+  - 測試時可以在主控台呼叫 `spawnDriftBottle()`。
+- **點擊**：場景上疊透明按鈕（`#driftBottleButton` 跟著瓶子移動、`#openBottleDex` 在水桶上），點擊範圍比圖大一圈，鍵盤也選得到。
+- **信紙**（`#bottleLetterDialog`）：舊紙色、橫線、楷體，顯示類型、標題、內文、第一次撿到的 NEW。點任何地方或按 Esc 收起：信紙先壓扁再縮小、旋轉飛進水桶，水桶跳一下；減少動態時只淡出。從收藏重讀的信直接關閉。
+  - **讀信時釣魚的計時暫停**（使用者決定）：`pauseFishingPhase`／`resumeFishingPhase`（在 `fishing.js`）把階段、上鉤與浮標輕碰的時間點整個往後挪，不會因為讀信讓魚溜走；打開水桶收藏時也暫停。暫停期間漂流瓶的計時也停。
+- **抽信**：每次從全部信件平均隨機，不優先沒收過的，收集完也照樣重複（使用者決定）。
+- **信件類型**：出沒提示、魚種背景、神祕來信、垃圾話；助理依內容分類，使用者給的詞條不寫類型。出沒提示可以寫 `fish`（講哪一隻魚，只供整理，畫面不顯示），使用者給詞條時會另外標註，之後新增隱藏魚種時可以據此設計提示信。依條件出現的信，使用者說之後再說。
+- **水桶**（漂流瓶收藏入口）：從 6×5 放大到 10×8 並加提把；收到 1、5、12 封以上的信時，桶口露出越來越多信紙。
+- **漂流瓶收藏**（`#bottleDexDialog`）：依類型分區，已收集的顯示標題與次數、點開重讀；沒收集的顯示「？？？」。有自己的「重置收藏」，不影響釣魚紀錄與成就（使用者決定）。
+- **成就**（釣魚分類）：瓶中信（第一個）、湖面拾荒者（10 個）、筆友遍天下（收集一半）、湖畔郵差（全部）。數值 `bottlesFound`、`bottleLetters`、`bottleLetterPercent` 由 `getDriftBottleAchievementValues` 計算，併進 `getFishingAchievementValues`。
+
 ### 成就系統
 - **定義**集中在 `data/achievements.js`（名稱、說明、分類、圖示、條件）。檔案開頭註解列出所有可用的 `value`（數值，達到 `target` 解鎖，未解鎖時顯示進度條）和 `flag`（特定事件）。
   - **新增成就時，在 `achievements` 陣列加一筆即可**；需要新的數值或事件時，才要改 `app.js`（`computeAchievementValues`、`setAchievementFlag` 與各 `record…` 函式）。
@@ -462,3 +476,4 @@
 | `kana-major-exam-drafts-v1` | 還沒交卷的大考（題目、作答、已用時間），用來接著寫 |
 | `kana-fishing-records-v1` | 釣魚紀錄：各魚種次數與第一次／最近釣到日期、拋竿與空竿次數（鍵名在 `js/fishing.js`） |
 | `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種 |
+| `kana-drift-bottles-v1` | 漂流瓶紀錄：`{ found, letters: { 信件 id: { count, firstFound } } }`（鍵名在 `js/drift-bottle.js`） |

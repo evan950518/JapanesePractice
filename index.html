@@ -760,6 +760,8 @@
               </header>
               <div class="fishing-scene">
                 <canvas id="fishingCanvas" width="192" height="108" role="img" aria-label="像素風的湖邊，釣客坐在碼頭上，水裡有魚影游來游去"></canvas>
+                <button id="openBottleDex" class="drift-scene-button drift-bucket-button" type="button" aria-label="水桶：漂流瓶收藏" title="漂流瓶收藏"></button>
+                <button id="driftBottleButton" class="drift-scene-button drift-bottle-button hidden" type="button" aria-label="水面上漂來一個漂流瓶，點一下撿起來" title="撿起漂流瓶"></button>
               </div>
               <div class="fortune-draw-area fishing-controls">
                 <p id="fishingStatus" class="visually-hidden" role="status" aria-live="polite"></p>
@@ -1248,6 +1250,56 @@
       </div>
     </dialog>
 
+    <dialog id="bottleLetterDialog" class="bottle-letter-dialog" aria-labelledby="bottleLetterTitle">
+      <article class="bottle-letter-paper">
+        <p class="bottle-letter-meta">
+          <span id="bottleLetterType" class="bottle-letter-type"></span>
+          <span id="bottleLetterNew" class="fish-new-badge hidden">NEW</span>
+        </p>
+        <h2 id="bottleLetterTitle"></h2>
+        <p id="bottleLetterBody" class="bottle-letter-body"></p>
+        <p id="bottleLetterFooter" class="bottle-letter-footer"></p>
+      </article>
+    </dialog>
+
+    <dialog id="bottleDexDialog" class="daily-word-dialog fortune-collection-dialog" aria-labelledby="bottleDexTitle">
+      <div class="fortune-collection-card">
+        <header class="daily-word-header fortune-collection-header">
+          <div class="collection-heading">
+            <p class="daily-word-eyebrow">釣魚・水桶</p>
+            <h2 id="bottleDexTitle">漂流瓶收藏</h2>
+            <p id="bottleDexProgress" class="daily-word-date"></p>
+            <div id="bottleDexProgressBar" class="collection-progress" role="progressbar" aria-label="漂流瓶收藏進度" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+          </div>
+          <div class="fortune-collection-actions">
+            <button id="resetBottleDex" class="fortune-collection-reset" type="button">重置收藏</button>
+            <button id="closeBottleDex" class="daily-word-close" type="button" aria-label="關閉漂流瓶收藏" title="關閉">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="bottleDexSections" class="fortune-collection-sections"></div>
+      </div>
+    </dialog>
+
+    <dialog id="bottleResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="bottleResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">漂流瓶收藏</p>
+            <h2 id="bottleResetTitle">確定要重置漂流瓶收藏嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有撿到的信與次數都會清除，這個動作無法復原。釣魚紀錄與成就不受影響。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelBottleReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmBottleReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog id="fishResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="fishResetTitle">
       <div class="announcement-form">
         <header class="announcement-dialog-header">
@@ -1280,11 +1332,13 @@
     <script src="data/usage-comments.js"></script>
     <script src="data/kana-strokes.js"></script>
     <script src="data/fish-data.js"></script>
+    <script src="data/bottle-letters.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/announcement.js"></script>
     <script src="js/exam.js"></script>
     <script src="js/major-exam.js"></script>
     <script src="js/fishing.js"></script>
+    <script src="js/drift-bottle.js"></script>
     <script src="js/daily-word.js"></script>
     <script src="app.js"></script>
   </body>

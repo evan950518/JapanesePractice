@@ -89,6 +89,8 @@ const fishingState = {
   biteAt: 0,
   biteEnd: 0,
   nibbles: [],
+  pauseDepth: 0,
+  pausedAt: 0,
   biteFish: null,
   caughtFish: null,
   catchCard: null,
@@ -196,7 +198,8 @@ function getFishingAchievementValues() {
     superRareFishCaught: sumWhere((item) => fishingSuperRareRarities.includes(item.rarity)),
     fishMisses: records.misses,
     moyuCaught: records.fish.moyu?.count || 0,
-    early8Caught: records.fish.early8?.count || 0
+    early8Caught: records.fish.early8?.count || 0,
+    ...getDriftBottleAchievementValues()
   };
 }
 
@@ -442,6 +445,7 @@ function drawFishingScene(context, now) {
   context.fillStyle = palette.shadow;
   fishingState.shadows.forEach((shadow) => drawShadowFish(context, shadow));
   drawFishingAmbient(context, now, 'water');
+  drawDriftBottle(context, now);
   if (weather.fog) drawFishingFog(context, timeOfDay);
 
   // 碼頭
@@ -453,11 +457,8 @@ function drawFishingScene(context, now) {
   context.fillRect(0, 50, fishingPierEnd + 1, 1);
   for (let x = 7; x < fishingPierEnd; x += 8) context.fillRect(x, 47, 1, 3);
 
-  // 水桶與燈籠
-  context.fillStyle = '#6f7f8c';
-  context.fillRect(28, 42, 6, 5);
-  context.fillStyle = '#93a3b0';
-  context.fillRect(28, 42, 6, 1);
+  // 水桶（漂流瓶收藏，畫法在 drift-bottle.js）與燈籠
+  drawDriftBucket(context, now);
   context.fillStyle = '#4a3020';
   context.fillRect(10, 36, 1, 11);
   context.fillRect(8, 35, 5, 1);
@@ -1406,6 +1407,23 @@ function releaseHookedShadow() {
   fishingState.hookedShadow = null;
 }
 
+// 讀漂流瓶的信或看收藏時，釣魚的計時暫停；恢復時把所有時間點往後挪，等待與驚嘆號都接著原本的進度。
+function pauseFishingPhase() {
+  if (fishingState.pauseDepth === 0) fishingState.pausedAt = performance.now();
+  fishingState.pauseDepth += 1;
+}
+
+function resumeFishingPhase() {
+  if (fishingState.pauseDepth === 0) return;
+  fishingState.pauseDepth -= 1;
+  if (fishingState.pauseDepth > 0) return;
+  const paused = performance.now() - fishingState.pausedAt;
+  fishingState.phaseStart += paused;
+  fishingState.biteAt += paused;
+  fishingState.biteEnd += paused;
+  fishingState.nibbles = fishingState.nibbles.map((time) => time + paused);
+}
+
 function updateFishingPhase(now) {
   const { phase } = fishingState;
   const elapsed = now - fishingState.phaseStart;
@@ -1546,7 +1564,10 @@ function runFishingFrame(now) {
     fishingState.timeCheckedAt = now;
     refreshFishingWeather();
   }
-  updateFishingPhase(now);
+  if (!fishingState.pauseDepth) {
+    updateFishingPhase(now);
+    updateDriftBottle(seconds);
+  }
   updateFishingShadows(now, seconds);
   updateFishingAmbient(now);
   updateFishingThunder(now);
@@ -1770,4 +1791,5 @@ function setupFishing() {
     updateFishDexReminder();
   });
   updateFishDexReminder();
+  setupDriftBottle();
 }

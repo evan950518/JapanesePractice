@@ -3997,6 +3997,156 @@ body,
   }
 }
 
+/* 漂流瓶：場景上的透明按鈕（點擊範圍比圖大一圈，鍵盤也選得到），位置由 drift-bottle.js 依場景座標設定 */
+.fishing-scene {
+  position: relative;
+}
+
+.drift-scene-button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.drift-scene-button:focus-visible {
+  outline: 2px dashed #fff3c4;
+  outline-offset: 2px;
+}
+
+.drift-bucket-button {
+  width: 8%;
+  height: 16%;
+}
+
+.drift-bottle-button {
+  width: 11%;
+  height: 16%;
+}
+
+/* 漂流瓶的信紙：舊紙色、微微傾斜、楷體 */
+.bottle-letter-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.bottle-letter-dialog::backdrop {
+  background: rgba(10, 16, 30, 0.55);
+}
+
+.bottle-letter-paper {
+  position: relative;
+  padding: 28px 30px 20px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(150, 110, 50, 0.12), transparent 38%),
+    radial-gradient(circle at 82% 78%, rgba(150, 110, 50, 0.14), transparent 42%),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(120, 90, 50, 0.13) 31px 32px),
+    linear-gradient(170deg, #fbf3dc, #eedcb2);
+  color: #4a3a26;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(140, 100, 40, 0.18);
+  transform: rotate(-1.2deg);
+  font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", serif;
+}
+
+.bottle-letter-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+
+.bottle-letter-type {
+  padding: 1px 10px;
+  border: 1px solid rgba(110, 80, 40, 0.45);
+  border-radius: 999px;
+  color: #7a5a30;
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+
+.bottle-letter-paper h2 {
+  margin: 4px 0 12px;
+  font-size: 1.4rem;
+}
+
+.bottle-letter-body {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.bottle-letter-footer {
+  margin: 18px 0 0;
+  color: #8a7050;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* 漂流瓶收藏 */
+.bottle-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.bottle-dex-item {
+  display: grid;
+  gap: 4px;
+  min-height: 72px;
+  padding: 12px 12px 10px;
+  border: 1px solid #dcc79a;
+  border-radius: 6px;
+  background: linear-gradient(170deg, #fbf3dc, #f0e0b8);
+  color: #4a3a26;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bottle-dex-item:not(.is-locked):hover {
+  transform: rotate(-1deg) translateY(-1px);
+}
+
+.bottle-dex-title {
+  font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.bottle-dex-count {
+  color: #8a7050;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bottle-dex-item.is-locked {
+  border-style: dashed;
+  border-color: var(--border);
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: default;
+}
+
+:root[data-theme="dark"] .bottle-dex-item:not(.is-locked) {
+  border-color: #7a6640;
+  background: linear-gradient(170deg, #3e3424, #2e271b);
+  color: #f1e3c2;
+}
+
+:root[data-theme="dark"] .bottle-dex-item:not(.is-locked) .bottle-dex-count {
+  color: #c6ad80;
+}
+
 /* 傳說魚的光暈：沿著魚的像素輪廓慢慢變化，不超出魚身附近（神話魚之後再往上加特效）。
    圖鑑格子的魚圖小，光暈減半。 */
 .fish-aura {
