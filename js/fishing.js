@@ -142,18 +142,35 @@ function getFishRarity(rarityId) {
 // 先依權重抽稀有度（只在有魚的稀有度之間），再從該稀有度的魚平均抽一隻。
 const fishingTimeNames = { dawn: '清晨', day: '白天', dusk: '傍晚', night: '夜晚' };
 
-// 有 times 的魚只在那些時段出沒；不填就是全天。
-function isFishAvailable(item, timeOfDay) {
-  return !Array.isArray(item.times) || item.times.includes(timeOfDay);
+const fishingRainWeathers = ['drizzle', 'rain', 'heavyRain', 'thunder'];
+
+// 出沒條件：times 時段、lunarDays 農曆日（含頭尾）、weathers 天氣；沒填的條件不限制。
+function isFishAvailable(item) {
+  if (Array.isArray(item.times) && !item.times.includes(fishingState.timeOfDay)) return false;
+  if (Array.isArray(item.lunarDays)) {
+    const [first, last] = item.lunarDays;
+    const day = Math.floor(fishingState.lunarDay);
+    if (day < first || day > last) return false;
+  }
+  return !Array.isArray(item.weathers) || item.weathers.includes(fishingState.weather);
 }
 
-function getFishTimeNames(item) {
-  return Array.isArray(item.times) ? item.times.map((time) => fishingTimeNames[time] || time).join('、') : '';
+// 只在魚的視窗顯示，圖鑑格子不透露（使用者決定）。
+function getFishConditionText(item) {
+  const parts = [];
+  if (Array.isArray(item.times)) parts.push(item.times.map((time) => fishingTimeNames[time] || time).join('、'));
+  if (Array.isArray(item.lunarDays)) parts.push(`農曆 ${item.lunarDays[0]}～${item.lunarDays[1]} 日`);
+  if (Array.isArray(item.weathers)) {
+    const isRain = fishingRainWeathers.every((kind) => item.weathers.includes(kind));
+    const others = item.weathers.filter((kind) => !isRain || !fishingRainWeathers.includes(kind));
+    parts.push([isRain ? '雨天' : '', ...others.map((kind) => fishingWeatherNames[kind] || kind)].filter(Boolean).join('、'));
+  }
+  return parts.join('・');
 }
 
 function pickFishingFish() {
   const { rarities } = window.fishData;
-  const fish = window.fishData.fish.filter((item) => isFishAvailable(item, fishingState.timeOfDay));
+  const fish = window.fishData.fish.filter(isFishAvailable);
   const candidates = rarities.filter((rarity) => fish.some((item) => item.rarity === rarity.id));
   const total = candidates.reduce((sum, rarity) => sum + rarity.weight, 0);
   let roll = Math.random() * total;
@@ -1596,21 +1613,15 @@ function openFishCard(fish, catchInfo) {
     ? `第 ${catchInfo.count} 次釣到`
     : `釣到 ${record.count} 次・第一次釣到：${formatFishingDate(record.firstCaught)}`;
   const extras = [];
-  if (fish.times) {
+  const condition = getFishConditionText(fish);
+  if (condition) {
     const time = document.createElement('p');
     time.className = 'fish-time';
-    time.textContent = `出沒時間：${getFishTimeNames(fish)}`;
+    time.textContent = `出沒條件：${condition}`;
     extras.push(time);
   }
   document.getElementById('fishDetailBody').replaceChildren(art, divider, createFishJapaneseRow(fish), description, ...extras, meta);
   dialog.showModal();
-}
-
-function createFishTimeTag(item) {
-  const tag = document.createElement('span');
-  tag.className = 'fish-dex-time';
-  tag.textContent = `${getFishTimeNames(item)}限定`;
-  return tag;
 }
 
 function renderFishDex() {
@@ -1654,7 +1665,6 @@ function renderFishDex() {
         name.className = 'fish-dex-name';
         name.textContent = '？？？';
         card.appendChild(name);
-        if (item.times) card.appendChild(createFishTimeTag(item));
       } else {
         if (unseen.has(item.id)) {
           const dot = document.createElement('span');
@@ -1670,7 +1680,6 @@ function renderFishDex() {
         times.className = 'fish-dex-count';
         times.textContent = `× ${record.count}`;
         card.append(name, times);
-        if (item.times) card.appendChild(createFishTimeTag(item));
         card.addEventListener('click', () => openFishCard(item));
       }
       grid.appendChild(card);

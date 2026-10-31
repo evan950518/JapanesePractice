@@ -13,6 +13,10 @@
     reading: 'にほんごのよみかた',  // 標音與發音用；漢字的讀音會自動標在漢字上方
     rarity: 'common',           // 對應 rarities 的 id（垃圾也寫在 fish 裡，rarity 填 'junk'）
     times: ['night'],           // 選填，只在這些時段出沒：dawn 清晨、day 白天、dusk 傍晚、night 夜晚；不填就是全天
+    lunarDays: [13, 17],        // 選填，只在農曆這幾日之間出沒（含頭尾）；不填就是每天
+    weathers: ['rain'],         // 選填，只在這些天氣出沒：clear 晴、cloudy 多雲、overcast 陰、fog 霧、drizzle 毛毛雨、
+                                //   rain 雨、heavyRain 大雨、thunder 雷雨、snow 雪；不填就是任何天氣
+                                //   出沒條件只在魚的視窗顯示，圖鑑格子不顯示（使用者決定：釣到前不透露）
     description: '圖鑑說明文字',
     sprite: {
       palette: { k: '#000000' }, // 字元對應的顏色
@@ -771,6 +775,101 @@ window.fishData = {
           'keeek....kkeeeeeeeeeeeeekk..',
           'keek.......kkeeeeeeeeekk....',
           '.kk..........kkkkkkkkk......'
+        ]
+      }
+    },
+    {
+      id: 'stardust',
+      name: '星塵魚',
+      japanese: '星屑魚',
+      reading: 'ほしくずうお',
+      rarity: 'superRare',
+      description: '一種身上帶有奇異光點的神祕魚類。牠的身體呈現深邃的藍色，彷彿將整片星空都收納其中。即使在陽光下，那些星星依然閃爍著微弱的光芒。有人相信，牠其實來自遙遠的宇宙。',
+      sprite: {
+        palette: { k: '#0a1030', l: '#2a3c8a', o: '#1b2766', d: '#121a4a', w: '#ffffff', y: '#ffe98a', c: '#bfe6ff', i: '#05081c' },
+        pixels: [
+          '.................kkk............',
+          '...............kkoook...........',
+          '.kkkkkkkk.....kooooookkk........',
+          'kooooooook..kkklllllllllkkk.....',
+          '.kooowoookkklllllwlllllllllkk...',
+          '..kooooookllwllllllllllllwlllk..',
+          '...kooooollllllllllllyllllllllk.',
+          '....kooooooooooyooooooooooowiok.',
+          '.....koooowooooooooooooocooiiook',
+          '......koooooooooowoooowcccoooook',
+          '.....kddoooooowooooooooocoyooook',
+          '....kddddooooooooooyooooooooook.',
+          '...kddddddddddddddddwdddddddddk.',
+          '..kdwddddkddyddddddddddddddddk..',
+          '.kdddddddkkkdddddddddddwdddkk...',
+          'kddddddddk..kkkdddddddddkkk.....',
+          '.kkkkkkkk......kkkkkkkkk........'
+        ]
+      }
+    },
+    {
+      id: 'fullmoon',
+      name: '滿月魚',
+      japanese: '満月魚',
+      reading: 'まんげつうお',
+      rarity: 'superRare',
+      lunarDays: [13, 17],
+      description: '傳說中，牠是由月光凝聚而成的魚。每當月亮逐漸圓滿，牠便會悄悄游到湖面附近。牠的身體散發著柔和的銀白色光芒，彷彿將月亮的倒影帶進了湖水之中。',
+      sprite: {
+        palette: { k: '#8a93a8', l: '#ffffff', o: '#eef1f7', d: '#cfd5e2', m: '#d3d9e5', w: '#ffffff', i: '#3a4258', h: 'rgba(255, 250, 220, 0.45)' },
+        pixels: [
+          '................hhhhhhh.........',
+          '..kkkkkkkkkh..hhkkkkkkkhh.......',
+          '.koooooooookhhkklllllllkkhh.....',
+          '..kooooooookkklllllllllllkkh....',
+          '...koooooookllllllllllmllllkh...',
+          '....koooooolllllllllllllllllkh..',
+          '.....kooooooooommoooooooooookh..',
+          '......koooooooomoooooooowioookh.',
+          '.......kooooooooooooooooiioookh.',
+          '........kooooooooomooooooooookh.',
+          '.......kddoooooooooooooooooookh.',
+          '......kdddooomoooooooooooooookh.',
+          '.....kdddddooooooooommooooookh..',
+          '....kdddddddddddddddddddddddkh..',
+          '...kdddddddkdddddddddddddddkh...',
+          '..kddddddddkkkdddddddddddkkh....',
+          '.kdddddddddkhhkkdddddddkkhh.....',
+          '..kkkkkkkkkh..hhkkkkkkkhh.......'
+        ]
+      }
+    },
+    {
+      id: 'raindrop',
+      name: '雨滴魚',
+      japanese: '雨粒魚',
+      reading: 'あまつぶうお',
+      rarity: 'superRare',
+      weathers: ['drizzle', 'rain', 'heavyRain', 'thunder'],
+      description: '一種只會在降雨期間出現的特殊魚類。牠的背上總是附著著幾顆晶瑩剔透的水珠，即使游動也不會掉落。沒有人知道那些水珠究竟是雨水，還是牠身體的一部分。',
+      sprite: {
+        palette: { k: '#2c3e55', l: '#9fb7cc', o: '#6f8ca8', d: '#4f6a86', b: 'rgba(170, 220, 255, 0.75)', w: '#ffffff', i: '#1c2838' },
+        pixels: [
+          '...................k............',
+          '..................kbk...........',
+          '............k....kbwbk..........',
+          '...........kbk...kbbbk...k......',
+          '..........kbwbkkkkkkkk..kbk.....',
+          '..kkkkkkk.kbbbkoooooookkbwbk....',
+          '.koooooook.kklllllllllllbbbk....',
+          '..kooooookklllllllllllllllllkk..',
+          '...kooooolllllllllllllllllllllk.',
+          '....koooooooooooooooooooooooook.',
+          '.....kooooooooooooooooooooowiook',
+          '......kooooooooooooooooooooiiook',
+          '.....kddoooooooooooooooooooooook',
+          '....kddddoooooooooooooooooooook.',
+          '...kddddddddddddddddddddddddddk.',
+          '..kddddddkkdddddddddddddddddkk..',
+          '.kdddddddk.kkdddddddddddddkk....',
+          '..kkkkkkk....kkkkdddddkkkk......',
+          '.................kkkkk..........'
         ]
       }
     },
