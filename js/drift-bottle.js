@@ -257,6 +257,11 @@ function closeDriftBottleLetter() {
 
 // ---- 漂流瓶收藏（水桶）----
 
+function sortDriftBottleLettersMixed(letters) {
+  const hash = (text) => [...text].reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0, 7);
+  return [...letters].sort((a, b) => hash(a.id) - hash(b.id));
+}
+
 function renderDriftBottleDex() {
   const container = document.getElementById('bottleDexSections');
   const progress = document.getElementById('bottleDexProgress');
@@ -265,51 +270,34 @@ function renderDriftBottleDex() {
   container.replaceChildren();
   let collected = 0;
 
-  (window.bottleLetterData?.types || []).forEach((type) => {
-    const members = letters.filter((letter) => letter.type === type.id);
-    if (!members.length) return;
-    const collectedCount = members.filter((letter) => records.letters[letter.id]).length;
-    collected += collectedCount;
-
-    const section = document.createElement('section');
-    section.className = 'fortune-collection-section';
-    const heading = document.createElement('div');
-    heading.className = 'fortune-collection-section-heading';
-    const title = document.createElement('h3');
-    title.textContent = type.name;
-    const count = document.createElement('span');
-    count.textContent = `${collectedCount} / ${members.length}`;
-    heading.append(title, count);
-
-    const grid = document.createElement('div');
-    grid.className = 'bottle-dex-grid';
-    members.forEach((letter) => {
-      const record = records.letters[letter.id];
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'bottle-dex-item';
-      const name = document.createElement('span');
-      name.className = 'bottle-dex-title';
-      if (!record) {
-        card.classList.add('is-locked');
-        card.disabled = true;
-        card.setAttribute('aria-label', '尚未撿到');
-        name.textContent = '？？？';
-        card.appendChild(name);
-      } else {
-        name.textContent = letter.title;
-        const times = document.createElement('span');
-        times.className = 'bottle-dex-count';
-        times.textContent = `× ${record.count}`;
-        card.append(name, times);
-        card.addEventListener('click', () => showDriftBottleLetter(letter, { fromBottle: false, firstTime: false, count: record.count }));
-      }
-      grid.appendChild(card);
-    });
-
-    section.append(heading, grid);
-    container.appendChild(section);
+  // 不分類型，全部放在同一格；資料檔是依類型排的，所以用 id 算出固定的混合順序，每次打開順序都一樣。
+  const grid = document.createElement('div');
+  grid.className = 'bottle-dex-grid';
+  sortDriftBottleLettersMixed(letters).forEach((letter) => {
+    const record = records.letters[letter.id];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'bottle-dex-item';
+    const name = document.createElement('span');
+    name.className = 'bottle-dex-title';
+    if (!record) {
+      card.classList.add('is-locked');
+      card.disabled = true;
+      card.setAttribute('aria-label', '尚未撿到');
+      name.textContent = '？？？';
+      card.appendChild(name);
+    } else {
+      collected += 1;
+      name.textContent = letter.title;
+      const times = document.createElement('span');
+      times.className = 'bottle-dex-count';
+      times.textContent = `× ${record.count}`;
+      card.append(name, times);
+      card.addEventListener('click', () => showDriftBottleLetter(letter, { fromBottle: false, firstTime: false, count: record.count }));
+    }
+    grid.appendChild(card);
   });
+  container.appendChild(grid);
 
   const percent = letters.length ? Math.round((collected / letters.length) * 100) : 0;
   progress.textContent = `已收集 ${collected} / ${letters.length} 封（${percent}%）・總共撿到 ${records.found} 個漂流瓶`;

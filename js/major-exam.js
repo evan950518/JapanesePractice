@@ -54,8 +54,13 @@ function getMajorExamTopics(exam) {
   return exam.topicIds.map((id) => topicModules.find((topic) => topic.id === id)).filter(Boolean);
 }
 
+// 大考的數字最多兩位數：文字裡的阿拉伯數字（1,000 去掉逗號）都不超過 99。
+const isMajorExamSmallNumber = (text = '') => (text.match(/\d[\d,]*/g) || []).every((digits) => Number(digits.replace(/,/g, '')) <= 99);
+
 function getMajorExamItems(exam) {
-  return getMajorExamTopics(exam).flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items.map((item) => ({ item, topic }))));
+  return getMajorExamTopics(exam).flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items
+    .filter((item) => isMajorExamSmallNumber(item.meaning))
+    .map((item) => ({ item, topic }))));
 }
 
 function getMajorExamKanaVariants(word) {
@@ -217,7 +222,12 @@ function buildMajorExamTranslateQuestions(exam) {
   for (const { pattern } of ordered) {
     if (picked.length >= 2) break;
     if (picked.some((question) => question.pattern === pattern)) continue;
-    const values = fillSentencePattern(pattern, pool);
+    // 金額等隨機數字可能超過兩位數，多抽幾次，抽不到就換下一個樣板。
+    let values = null;
+    for (let attempt = 0; attempt < 30 && !values; attempt += 1) {
+      values = fillSentencePattern(pattern, pool);
+      if (values && !Object.values(values).every((word) => isMajorExamSmallNumber(word.zh))) values = null;
+    }
     if (!values) continue;
     picked.push({ pattern, values, zh: renderSentenceChinese(pattern.zh, values) });
   }
@@ -424,7 +434,7 @@ function renderMajorExamQuestion(question, content, number) {
 
   if (question.type === 'dialog') {
     const lines = document.createElement('div');
-    lines.className = 'major-exam-dialog furigana-always';
+    lines.className = 'major-exam-dialog-lines furigana-always';
     lines.lang = 'ja';
     const lineA = document.createElement('div');
     lineA.className = 'topic-exam-line';
