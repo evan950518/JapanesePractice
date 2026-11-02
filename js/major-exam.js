@@ -16,7 +16,7 @@ const majorExamParts = [
 ];
 const majorExamBlankCount = 3;
 const majorExamChoicePoints = 2;
-const majorExamParticles = ['は', 'が', 'の', 'も', 'か', 'を', 'に', 'へ', 'で', 'と', 'から', 'まで'];
+const majorExamParticles = ['は', 'が', 'の', 'も', 'か', 'を', 'に', 'へ', 'で', 'と', 'から', 'まで', 'でも'];
 // 第一部分的干擾項：把詞裡的一個音換成長得像或容易念混的寫法。
 const majorExamSpecialSwaps = {
   ファ: ['ハ', 'フア'], フィ: ['ヒ', 'フイ'], フェ: ['ヘ', 'フエ'], フォ: ['ホ', 'フオ'],
@@ -167,17 +167,18 @@ function buildMajorExamWordQuestions(exam, usedReadings) {
   return questions;
 }
 
-// 對話文字拆成片段：一般文字、[漢字|かな] 標音、{答案} 空格。
+// 對話文字拆成片段：一般文字、[漢字|かな] 標音、{答案} 空格（結尾 #標籤 見 buildMajorExamDialogQuestions）。
 function parseMajorExamDialogText(text) {
   const pieces = [];
   let lastIndex = 0;
   text.replace(/\[([^|\]]+)\|([^\]]+)\]|\{([^}]+)\}/g, (match, rubyText, rubyReading, blank, offset) => {
     if (offset > lastIndex) pieces.push({ text: text.slice(lastIndex, offset) });
     if (blank) {
-      const [main, others = ''] = blank.split('|');
+      const [, body, group = ''] = blank.match(/^(.*?)(?:#(\w+))?$/u);
+      const [main, others = ''] = body.split('|');
       const [reading, ...alternatives] = others.split(';');
       const [first, ...rest] = main.split(';');
-      pieces.push({ text: first, reading: reading || '', accepted: [first, reading, ...rest, ...alternatives].filter(Boolean), isBlank: true });
+      pieces.push({ text: first, reading: reading || '', accepted: [first, reading, ...rest, ...alternatives].filter(Boolean), isBlank: true, group });
     } else {
       pieces.push({ text: rubyText, reading: rubyReading });
     }
@@ -188,19 +189,27 @@ function parseMajorExamDialogText(text) {
   return pieces;
 }
 
-// 四、填空與翻譯：從題庫抽 4 題，每題在 A 的可挖空格中隨機挖 3 格，其餘照常顯示。
+// 四、填空與翻譯：從題庫抽 4 題，在 A、B 的可挖空格中隨機挖 3 格，其餘照常顯示。
+// 標籤相同的空格互為線索（例如 A 的も與 B 的も），最多只挖其中一個，確保每格都推敲得出來。
 function buildMajorExamDialogQuestions(exam) {
   return shuffleArray(exam.dialogs).slice(0, 4).map((dialog) => {
-    const pieces = parseMajorExamDialogText(dialog.a);
-    const blankIndexes = new Set(shuffleArray(pieces.map((piece, index) => (piece.isBlank ? index : -1)).filter((index) => index >= 0)).slice(0, majorExamBlankCount));
+    const lines = [parseMajorExamDialogText(dialog.a), parseMajorExamDialogText(dialog.b)];
+    const usedGroups = new Set();
+    const chosen = new Set();
+    shuffleArray(lines.flat().filter((piece) => piece.isBlank)).forEach((piece) => {
+      if (chosen.size >= majorExamBlankCount || (piece.group && usedGroups.has(piece.group))) return;
+      chosen.add(piece);
+      if (piece.group) usedGroups.add(piece.group);
+    });
+    const [a, b] = lines.map((pieces) => pieces.map((piece) => {
+      if (!piece.isBlank) return piece;
+      if (!chosen.has(piece)) return { text: piece.text, reading: piece.reading };
+      return { text: piece.text, reading: piece.reading, accepted: piece.accepted, isBlank: true, particle: majorExamParticles.includes(piece.text), input: '', correct: false };
+    }));
     return {
       type: 'dialog',
-      a: pieces.map((piece, index) => {
-        if (!piece.isBlank) return piece;
-        if (!blankIndexes.has(index)) return { text: piece.text, reading: piece.reading };
-        return { ...piece, particle: majorExamParticles.includes(piece.text), input: '', correct: false };
-      }),
-      b: dialog.b,
+      a,
+      b,
       zh: dialog.zh,
       choices: shuffleArray([dialog.zh, ...dialog.wrong]),
       selected: null,
@@ -209,6 +218,14 @@ function buildMajorExamDialogQuestions(exam) {
     };
   });
 }
+
+// 對話的兩行片段。舊的暫存考卷 B 是字串（沒有空格），在這裡轉成片段。
+function getMajorExamDialogLines(question) {
+  if (typeof question.b === 'string') question.b = parseMajorExamDialogText(question.b);
+  return [['A', question.a], ['B', question.b]];
+}
+
+const getMajorExamDialogBlanks = (question) => getMajorExamDialogLines(question).flatMap(([, pieces]) => pieces.filter((piece) => piece.isBlank));
 
 // 五、句子中翻日：只從範圍內的長句（對話或 14 字以上）出題，兩題盡量來自不同主題。
 function buildMajorExamTranslateQuestions(exam) {
@@ -305,7 +322,7 @@ function countMajorExamAnswers(questions) {
   return questions.reduce((count, question) => {
     if (question.type === 'romaji') return count + (question.selected ? 1 : 0);
     if (question.type === 'dialog') {
-      return count + question.a.filter((piece) => piece.isBlank && piece.input.trim()).length + (question.selected ? 1 : 0);
+      return count + getMajorExamDialogBlanks(question).filter((piece) => piece.input.trim()).length + (question.selected ? 1 : 0);
     }
     if (question.type === 'translate') return count + question.lines.filter((line) => line.input.trim()).length;
     return count + (question.input.trim() ? 1 : 0);
@@ -314,7 +331,7 @@ function countMajorExamAnswers(questions) {
 
 function countMajorExamFields(questions) {
   return questions.reduce((count, question) => {
-    if (question.type === 'dialog') return count + question.a.filter((piece) => piece.isBlank).length + 1;
+    if (question.type === 'dialog') return count + getMajorExamDialogBlanks(question).length + 1;
     if (question.type === 'translate') return count + question.lines.length;
     return count + 1;
   }, 0);
@@ -437,30 +454,25 @@ function renderMajorExamQuestion(question, content, number) {
     const lines = document.createElement('div');
     lines.className = 'major-exam-dialog-lines furigana-always';
     lines.lang = 'ja';
-    const lineA = document.createElement('div');
-    lineA.className = 'topic-exam-line';
-    const textA = document.createElement('p');
-    textA.className = 'major-exam-dialog-text';
     let blankNumber = 0;
-    question.a.forEach((piece) => {
-      if (!piece.isBlank) {
-        renderMajorExamDialogText(textA, [piece]);
-        return;
-      }
-      blankNumber += 1;
-      const input = createExamInput(`第 ${number} 題第 ${blankNumber} 格（${piece.particle ? '助詞' : '詞彙'}）`);
-      input.classList.add('major-exam-blank', piece.particle ? 'is-particle' : 'is-word');
-      input.style.width = `${Math.max(piece.particle ? 1.6 : 3, Array.from(piece.text).length * 1.15 + 1.2)}em`;
-      piece.inputElement = bindMajorExamInput(input, piece);
-      if (piece.particle) textA.append('（', input, '）');
-      else textA.append(input);
-    });
-    const lineB = document.createElement('div');
-    lineB.className = 'topic-exam-line';
-    const textB = document.createElement('p');
-    textB.className = 'major-exam-dialog-text';
-    renderMajorExamDialogText(textB, parseMajorExamDialogText(question.b));
-    [[lineA, textA, 'A'], [lineB, textB, 'B']].forEach(([line, text, speaker]) => {
+    getMajorExamDialogLines(question).forEach(([speaker, pieces]) => {
+      const line = document.createElement('div');
+      line.className = 'topic-exam-line';
+      const text = document.createElement('p');
+      text.className = 'major-exam-dialog-text';
+      pieces.forEach((piece) => {
+        if (!piece.isBlank) {
+          renderMajorExamDialogText(text, [piece]);
+          return;
+        }
+        blankNumber += 1;
+        const input = createExamInput(`第 ${number} 題第 ${blankNumber} 格（${piece.particle ? '助詞' : '詞彙'}）`);
+        input.classList.add('major-exam-blank', piece.particle ? 'is-particle' : 'is-word');
+        input.style.width = `${Math.max(piece.particle ? 1.6 : 3, Array.from(piece.text).length * 1.15 + 1.2)}em`;
+        piece.inputElement = bindMajorExamInput(input, piece);
+        if (piece.particle) text.append('（', input, '）');
+        else text.append(input);
+      });
       const badge = document.createElement('span');
       badge.className = 'topic-exam-speaker';
       badge.textContent = speaker;
@@ -512,12 +524,11 @@ function gradeMajorExamQuestion(question) {
     }));
     question.score = Math.max(0, question.points - errors * examWordCharacterPenalty);
   } else if (question.type === 'dialog') {
-    question.a.forEach((piece) => {
-      if (!piece.isBlank) return;
+    getMajorExamDialogBlanks(question).forEach((piece) => {
       const answer = normalizeExamAnswer(piece.input);
       piece.correct = Boolean(answer) && piece.accepted.some((form) => normalizeExamAnswer(form) === answer);
     });
-    question.blankScore = question.a.filter((piece) => piece.isBlank && piece.correct).length;
+    question.blankScore = getMajorExamDialogBlanks(question).filter((piece) => piece.correct).length;
     question.choiceScore = question.selected === question.zh ? majorExamChoicePoints : 0;
     question.score = question.blankScore + question.choiceScore;
   } else {
@@ -565,7 +576,7 @@ function renderMajorExamResult(question) {
   result.replaceChildren();
   result.classList.remove('hidden');
   question.element.classList.toggle('is-full', question.score === question.points);
-  [question.inputElement, ...(question.lines || []).map((line) => line.inputElement), ...(question.a || []).map((piece) => piece.inputElement)]
+  [question.inputElement, ...(question.lines || []).map((line) => line.inputElement), ...(question.type === 'dialog' ? getMajorExamDialogBlanks(question) : []).map((piece) => piece.inputElement)]
     .filter(Boolean)
     .forEach((input) => {
       input.disabled = true;
@@ -596,11 +607,14 @@ function renderMajorExamResult(question) {
   } else if (question.type === 'word') {
     addAnswer('正確答案', (value) => renderFurigana(value, question.japanese, question.reading));
   } else if (question.type === 'dialog') {
-    question.a.forEach((piece) => {
+    getMajorExamDialogBlanks(question).forEach((piece) => {
       if (piece.inputElement) piece.inputElement.classList.toggle('is-wrong', !piece.correct && !question.overridden);
     });
-    const wrongIndexes = new Set(question.overridden ? [] : question.a.map((piece, index) => (piece.isBlank && !piece.correct ? index : -1)).filter((index) => index >= 0));
-    addAnswer('A 原句', (value) => renderMajorExamDialogText(value, question.a, { wrongIndexes, markBlanks: true }));
+    // 有挖空的那一行才顯示原句。
+    getMajorExamDialogLines(question).filter(([, pieces]) => pieces.some((piece) => piece.isBlank)).forEach(([speaker, pieces]) => {
+      const wrongIndexes = new Set(question.overridden ? [] : pieces.map((piece, index) => (piece.isBlank && !piece.correct ? index : -1)).filter((index) => index >= 0));
+      addAnswer(`${speaker} 原句`, (value) => renderMajorExamDialogText(value, pieces, { wrongIndexes, markBlanks: true }));
+    });
     markMajorExamChoices(question, question.zh);
   } else {
     question.lines.forEach((line, index) => {
