@@ -44,6 +44,7 @@
               fishMisses 空竿（沒上鉤就收竿）次數、moyuCaught 釣到摸魚的次數、early8Caught 釣到早八魚的次數、junkCaught 釣到垃圾的次數
               （fishCaught 不含垃圾；fishSpecies、fishDexPercent 含垃圾）
               bottlesFound 撿到的漂流瓶數（含重複的信）、bottleLetters 收集到的信件種類數、bottleLetterPercent 漂流瓶收藏百分比
+              frogsScared 讓青蛙跳進水裡的次數、ducksScared 嚇跑鴨子的次數、pondCrittersScared 兩者合計
 
   可用的 flag（事件）：
     nightOwl 在 23:00～04:00 完成一回練習、earlyBird 在 05:00～07:00 完成一回練習、
@@ -188,6 +189,9 @@ window.achievementData = {
     { id: 'bottle-10', name: '湖面拾荒者', description: '累積撿到 10 個漂流瓶', category: 'fishing', icon: 'wave', condition: { value: 'bottlesFound', target: 10 } },
     { id: 'bottle-half', name: '筆友遍天下', description: '漂流瓶收藏收集一半以上的信', category: 'fishing', icon: 'archive', condition: { value: 'bottleLetterPercent', target: 50 } },
     { id: 'bottle-complete', name: '湖畔郵差', description: '漂流瓶收藏全部收集', category: 'fishing', icon: 'collection', condition: { value: 'bottleLetterPercent', target: 100 } },
+    { id: 'pond-frog', name: '撲通一聲', description: '讓荷葉上的青蛙跳進水裡', category: 'fishing', icon: 'droplet', condition: { value: 'frogsScared', target: 1 } },
+    { id: 'pond-duck', name: '驚弓之鴨', description: '把湖面上的鴨子嚇跑', category: 'fishing', icon: 'wave', condition: { value: 'ducksScared', target: 1 } },
+    { id: 'pond-critters-20', name: '湖畔小霸王', description: '累積嚇跑青蛙和鴨子共 20 次', category: 'fishing', icon: 'crown', condition: { value: 'pondCrittersScared', target: 20 } },
     { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } }
   ]
 };

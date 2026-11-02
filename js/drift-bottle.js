@@ -1,13 +1,10 @@
 // ---- 漂流瓶 ----
-// 釣魚畫面開著時，每隔 5–20 分鐘有一個漂流瓶從右邊漂進水面，點到就打開信，關閉時信紙飛進水桶；沒點到就漂走。
+// 釣魚畫面開著時，每隔 3–8 分鐘有一個漂流瓶從右邊漂進水面，點到就打開信，關閉時信紙飛進水桶；沒點到就漂走。
 // 水桶是漂流瓶收藏（圖鑑）的入口。信件資料在 data/bottle-letters.js。
 // 排在 js/fishing.js 之後載入：共用 fishingState、場景尺寸與暫停釣魚計時的函式。
 const driftBottleRecordsKey = 'kana-drift-bottles-v1';
-// 只計算釣魚畫面看得到的時間（使用者決定 5–20 分鐘，全距大一點比較隨機）。
-const driftBottleDelayRange = [5 * 60000, 20 * 60000];
-// 每秒漂幾格；全程約 38 秒。雨天水流比較急，漂得比較快（使用者要求）。
-const driftBottleSpeed = 5.5;
-const driftBottleWeatherSpeed = { drizzle: 1.3, rain: 1.7, heavyRain: 2.2, thunder: 2.2 };
+// 只計算釣魚畫面看得到的時間（原本 5–20 分鐘，實測太難遇到，使用者改為 3–8 分鐘，暫定）。
+const driftBottleDelayRange = [3 * 60000, 8 * 60000];
 // 漂流的水道避開碼頭上方與浮標附近。
 const driftBottleLaneRange = [68, 92];
 const driftBottleSize = { width: 9, height: 4 };
@@ -61,9 +58,9 @@ function scheduleDriftBottle() {
   driftBottleState.nextIn = driftBottleDelayRange[0] + Math.random() * (driftBottleDelayRange[1] - driftBottleDelayRange[0]);
 }
 
-// 一次最多一瓶。測試時可以在主控台呼叫 spawnDriftBottle()。
+// 一次最多一瓶；畫面上有青蛙或鴨子時不出現（可以點的東西一次只有一個）。測試時可以在主控台呼叫 spawnDriftBottle()。
 function spawnDriftBottle() {
-  if (driftBottleState.bottle) return;
+  if (driftBottleState.bottle || isPondCritterActive()) return;
   const [top, bottom] = driftBottleLaneRange;
   driftBottleState.bottle = { x: fishingWidth + 4, y: top + Math.random() * (bottom - top), phase: Math.random() * Math.PI * 2 };
   updateDriftBottleButton();
@@ -73,13 +70,14 @@ function updateDriftBottle(seconds) {
   const { bottle } = driftBottleState;
   if (!bottle) {
     driftBottleState.nextIn -= seconds * 1000;
-    if (driftBottleState.nextIn <= 0) {
+    // 時間到了但青蛙或鴨子還在畫面上，就等牠們離開再出現。
+    if (driftBottleState.nextIn <= 0 && !isPondCritterActive()) {
       spawnDriftBottle();
       scheduleDriftBottle();
     }
     return;
   }
-  bottle.x -= driftBottleSpeed * (driftBottleWeatherSpeed[fishingState.weather] || 1) * seconds;
+  bottle.x -= getFishingCurrentSpeed() * seconds;
   // 漂出畫面就算了，不會怎樣（使用者決定）。
   if (bottle.x < -driftBottleSize.width - 2) driftBottleState.bottle = null;
   updateDriftBottleButton();

@@ -4027,6 +4027,54 @@ body,
   height: 16%;
 }
 
+/* 青蛙與鴨子：按鈕大小由 js/pond-life.js 依圖的範圍設定；叫聲是場景上的對話框 */
+.pond-speech {
+  position: absolute;
+  padding: 2px 8px;
+  border: 2px solid #2b2b3a;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #2b2b3a;
+  font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.pond-speech::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top-color: #2b2b3a;
+  transform: translateX(-50%);
+}
+
+.pond-speech.is-showing {
+  animation: pond-speech-pop 1.2s ease-out forwards;
+}
+
+@keyframes pond-speech-pop {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(0.4); }
+  15% { opacity: 1; transform: translate(-50%, -100%) scale(1.12); }
+  25% { transform: translate(-50%, -100%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, -100%); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 6px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pond-speech.is-showing {
+    animation-name: pond-speech-fade;
+  }
+
+  @keyframes pond-speech-fade {
+    0%, 75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
+
 /* 漂流瓶的信紙：舊紙色、微微傾斜、楷體 */
 .bottle-letter-dialog {
   width: min(440px, calc(100vw - 32px));
