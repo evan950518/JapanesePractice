@@ -189,10 +189,37 @@ function parseMajorExamDialogText(text) {
   return pieces;
 }
 
-// 四、填空與翻譯：從題庫抽 4 題，在 A、B 的可挖空格中隨機挖 3 格，其餘照常顯示。
+// 名詞替換：dialog.swap 是幾組完整的替換值（'漢字|かな|中文'），每次抽一組。
+// <key> 在空格裡換成「漢字|かな」，其他日文換成標音，中文與干擾選項換成中文。
+function applyMajorExamSwap(dialog) {
+  if (!dialog.swap) return dialog;
+  const values = Object.fromEntries(Object.entries(shuffleArray(dialog.swap)[0]).map(([key, value]) => {
+    const [japanese, reading = '', zh = japanese] = value.split('|');
+    return [key, { japanese, reading, zh }];
+  }));
+  const ja = (text) => text
+    .replace(/\{<(\w+)>/g, (match, key) => `{${values[key].japanese}${values[key].reading ? `|${values[key].reading}` : ''}`)
+    .replace(/<(\w+)>/g, (match, key) => (values[key].reading ? `[${values[key].japanese}|${values[key].reading}]` : values[key].japanese));
+  const zh = (text) => text.replace(/<(\w+)>/g, (match, key) => values[key].zh);
+  return { ...dialog, a: ja(dialog.a), b: ja(dialog.b), zh: zh(dialog.zh), wrong: dialog.wrong.map(zh) };
+}
+
+// 上一次交卷的考卷出過哪幾組對話（題庫的索引）。
+function getRecentMajorExamDialogs(exam) {
+  const latest = loadMajorExamReviews()
+    .filter((review) => review.examId === exam.id)
+    .sort((first, second) => String(second.date).localeCompare(String(first.date)))[0];
+  return new Set((latest ? latest.questions : []).filter((question) => question.type === 'dialog' && Number.isInteger(question.source)).map((question) => question.source));
+}
+
+// 四、填空與翻譯：從題庫抽 4 題（優先抽上次沒出過的），在 A、B 的可挖空格中隨機挖 3 格，其餘照常顯示。
 // 標籤相同的空格互為線索（例如 A 的も與 B 的も），最多只挖其中一個，確保每格都推敲得出來。
 function buildMajorExamDialogQuestions(exam) {
-  return shuffleArray(exam.dialogs).slice(0, 4).map((dialog) => {
+  const recent = getRecentMajorExamDialogs(exam);
+  const indexes = shuffleArray(exam.dialogs.map((dialog, index) => index));
+  const picked = [...indexes.filter((index) => !recent.has(index)), ...indexes.filter((index) => recent.has(index))].slice(0, 4);
+  return picked.map((source) => {
+    const dialog = applyMajorExamSwap(exam.dialogs[source]);
     const lines = [parseMajorExamDialogText(dialog.a), parseMajorExamDialogText(dialog.b)];
     const usedGroups = new Set();
     const chosen = new Set();
@@ -208,6 +235,7 @@ function buildMajorExamDialogQuestions(exam) {
     }));
     return {
       type: 'dialog',
+      source,
       a,
       b,
       zh: dialog.zh,
