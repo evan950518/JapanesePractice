@@ -1087,7 +1087,9 @@ function generateTopicSentence(topic) {
   return null;
 }
 
-function renderSentenceJapanese(element, template, values) {
+function renderSentenceJapanese(element, rawTemplate, values) {
+  // (…) 是考卷判分用的「可寫可不寫」的詞，例句與語音不顯示。
+  const template = rawTemplate.replace(/\([^)]*\)/g, '');
   const nodes = [];
   let speech = '';
   let lastIndex = 0;

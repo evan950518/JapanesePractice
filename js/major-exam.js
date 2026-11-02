@@ -214,7 +214,7 @@ function buildMajorExamDialogQuestions(exam) {
 function buildMajorExamTranslateQuestions(exam) {
   const topics = getMajorExamTopics(exam);
   const pool = getSentenceWordPool(topics[topics.length - 1]);
-  const plainLength = (template) => template.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1').replace(/\{\w+(?::\w+)?\}/g, '〇〇').length;
+  const plainLength = (template) => template.replace(/\([^)]*\)/g, '').replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1').replace(/\{\w+(?::\w+)?\}/g, '〇〇').length;
   const candidates = shuffleArray(topics.flatMap((topic) => (topic.sentencePatterns || [])
     .filter((pattern) => pattern.ja.includes('「') || plainLength(pattern.ja) >= 14)
     .map((pattern) => ({ pattern, topic }))));
@@ -529,7 +529,7 @@ function gradeMajorExamQuestion(question) {
         : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
       line.wrong = [...grade.wrong];
       deduction += grade.deduction;
-      scorable += line.tokens.filter((token) => !token.free).length;
+      scorable += countExamScorableTokens(line.tokens);
     });
     if (deduction >= scorable) deduction = Infinity;
     question.score = Math.max(0, question.points - deduction);

@@ -161,50 +161,73 @@ function getExamSlotSynonyms(pattern, values, pool) {
 }
 
 // 把樣板與填入的詞轉成作答行（對話每個「」一行），每行是一串詞。
+// 樣板裡的 (…) 是可寫可不寫的詞（例如 ([私|わたし]は)），做成 optional 的詞。
 function buildExamSentenceLines(template, values, synonyms = {}) {
   const lines = [[]];
   const currentLine = () => lines[lines.length - 1];
+  let optional = false;
+  const push = (...tokens) => currentLine().push(...tokens.map((token) => (optional ? { ...token, optional: true } : token)));
   const pushText = (text, atStart) => {
     text.split(/([「」])/).forEach((piece, index) => {
       if (piece === '「' || piece === '」') {
         if (currentLine().length) lines.push([]);
         return;
       }
-      currentLine().push(...splitExamFixedText(piece, index > 0 || atStart));
+      push(...splitExamFixedText(piece, index > 0 || atStart));
     });
   };
 
-  const pattern = /\{(\w+)(?::\w+)?\}|\[([^|\]]+)\|([^\]]+)\]/g;
-  let lastIndex = 0;
-  let match;
-  while ((match = pattern.exec(template))) {
-    pushText(template.slice(lastIndex, match.index), lastIndex === 0);
-    lastIndex = pattern.lastIndex;
-    const [, key, rubyText, rubyReading] = match;
-    if (key) {
-      const word = values[key];
-      const token = createExamToken(
-        [word, ...(synonyms[key] || [])].flatMap((option) => [option.japanese, option.reading]),
-        [{ text: word.japanese, reading: word.reading, whole: word.isName }],
-        Boolean(word.isName)
-      );
-      token.fallback = normalizeExamAnswer(word.reading || word.japanese);
-      currentLine().push(token);
-      continue;
+  let previous = '';
+  template.split(/(\([^)]*\))/).filter(Boolean).forEach((part) => {
+    optional = part.startsWith('(');
+    const text = optional ? part.slice(1, -1) : part;
+    const partAtStart = !previous || /[\s。、，,.．・？?！!「」]$/u.test(previous);
+    previous = text;
+    const pattern = /\{(\w+)(?::\w+)?\}|\[([^|\]]+)\|([^\]]+)\]/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(text))) {
+      pushText(text.slice(lastIndex, match.index), lastIndex === 0 && partAtStart);
+      lastIndex = pattern.lastIndex;
+      const [, key, rubyText, rubyReading] = match;
+      if (key) {
+        const word = values[key];
+        const token = createExamToken(
+          [word, ...(synonyms[key] || [])].flatMap((option) => [option.japanese, option.reading]),
+          [{ text: word.japanese, reading: word.reading, whole: word.isName }],
+          Boolean(word.isName)
+        );
+        token.fallback = normalizeExamAnswer(word.reading || word.japanese);
+        push(token);
+        continue;
+      }
+      const okurigana = getExamOkurigana(text.slice(lastIndex));
+      lastIndex += okurigana.length;
+      pattern.lastIndex = lastIndex;
+      const segments = [{ text: rubyText, reading: rubyReading, whole: true }];
+      if (okurigana) segments.push({ text: okurigana });
+      push(createExamToken([rubyText + okurigana, rubyReading + okurigana], segments));
     }
-    const okurigana = getExamOkurigana(template.slice(lastIndex));
-    lastIndex += okurigana.length;
-    pattern.lastIndex = lastIndex;
-    const segments = [{ text: rubyText, reading: rubyReading, whole: true }];
-    if (okurigana) segments.push({ text: okurigana });
-    currentLine().push(createExamToken([rubyText + okurigana, rubyReading + okurigana], segments));
-  }
-  pushText(template.slice(lastIndex), lastIndex === 0);
+    pushText(text.slice(lastIndex), lastIndex === 0 && partAtStart);
+  });
   return lines.filter((line) => line.length);
 }
 
-// 每個詞挑使用者實際寫的寫法（漢字或假名），再逐字比對，把差異歸到所屬的詞。
+// 可寫可不寫的詞：分別照「有寫」與「沒寫」判一次，取扣分少的。沒寫時這些詞不算錯。
 function gradeExamLine(tokens, answer) {
+  if (!tokens.some((token) => token.optional)) return gradeExamLineTokens(tokens, answer);
+  const withOptional = gradeExamLineTokens(tokens, answer);
+  const kept = tokens.map((token, index) => index).filter((index) => !tokens[index].optional);
+  const without = gradeExamLineTokens(kept.map((index) => tokens[index]), answer);
+  if (withOptional.deduction <= without.deduction) return withOptional;
+  return { wrong: new Set([...without.wrong].map((index) => kept[index])), deduction: without.deduction };
+}
+
+// 計分的詞數（姓氏、可寫可不寫的詞不算）。
+const countExamScorableTokens = (tokens) => tokens.filter((token) => !token.free && !token.optional).length;
+
+// 每個詞挑使用者實際寫的寫法（漢字或假名），再逐字比對，把差異歸到所屬的詞。
+function gradeExamLineTokens(tokens, answer) {
   const input = Array.from(normalizeExamAnswer(answer));
   const inputText = input.join('');
   const expected = [];
@@ -424,7 +447,7 @@ function findTopicExamReview(topicId, date) {
 
 // 把目前改完的考卷存成紀錄；同一份（主題＋交卷時間）已存在時覆蓋，用於改判後更新。
 function saveTopicExamReview() {
-  const tokens = (line) => line.tokens.map((token) => ({ segments: token.segments, free: token.free }));
+  const tokens = (line) => line.tokens.map((token) => ({ segments: token.segments, free: token.free, optional: token.optional }));
   const review = {
     topicId: topicExamState.topic.id,
     date: topicExamState.date,
@@ -558,6 +581,9 @@ function renderExamTokens(container, tokens, wrong = new Set()) {
   container.replaceChildren(...tokens.map((token, index) => {
     const span = document.createElement('span');
     span.className = `topic-exam-token${wrong.has(index) ? ' is-wrong' : ''}${token.free ? ' is-free' : ''}`;
+    // 可寫可不寫的詞用（　）括起來。
+    if (token.optional) span.classList.add('is-optional');
+    if (token.optional && !tokens[index - 1]?.optional) span.append('（');
     token.segments.forEach((segment) => {
       const parts = segment.whole ? [segment] : getFuriganaSegments(segment.text, segment.reading);
       parts.forEach((part) => {
@@ -572,6 +598,7 @@ function renderExamTokens(container, tokens, wrong = new Set()) {
         span.appendChild(ruby);
       });
     });
+    if (token.optional && !tokens[index + 1]?.optional) span.append('）');
     return span;
   }));
 }
@@ -904,7 +931,7 @@ function submitTopicExam() {
         ? gradeExamLine(line.tokens, line.input.value)
         : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
       deduction += line.grade.deduction;
-      scorable += line.tokens.filter((token) => !token.free).length;
+      scorable += countExamScorableTokens(line.tokens);
       line.input.disabled = true;
     });
     // 短句詞數少，全部寫錯時扣分可能扣不完；每個詞都錯就直接 0 分。
