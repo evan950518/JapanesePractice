@@ -92,6 +92,62 @@ function splitExamFixedText(text, atStart) {
   });
 }
 
+// 漢字與假名混寫（ごじゅう円、かん国）：每個漢字可寫本字或寫它那段讀音，順序要對。
+// 一段漢字的讀音沒有逐字資料，所以每個字可分到任意長度（至少 1 個假名）的讀音。
+function matchExamMixedRun(chars, reading, input, position, index = 0, used = 0) {
+  if (index === chars.length) return used === reading.length ? [position] : [];
+  const ends = [];
+  for (let length = 1; used + length <= reading.length - (chars.length - index - 1); length += 1) {
+    if (input[position] === chars[index]) ends.push(...matchExamMixedRun(chars, reading, input, position + 1, index + 1, used + length));
+    const chunk = reading.slice(used, used + length);
+    if (input.startsWith(chunk, position)) ends.push(...matchExamMixedRun(chars, reading, input, position + chunk.length, index + 1, used + length));
+  }
+  return ends;
+}
+
+// segments：[{ text, reading? }]，有 reading 的是漢字段。回傳從 start 起能對上的所有結束位置。
+function getExamMixedEnds(segments, input, start = 0) {
+  return segments.reduce((positions, segment) => [...new Set(positions.flatMap((position) => {
+    const text = normalizeExamAnswer(segment.text);
+    const reading = normalizeExamAnswer(segment.reading);
+    if (!reading || reading === text) return input.startsWith(text, position) ? [position + text.length] : [];
+    return matchExamMixedRun(Array.from(text), reading, input, position);
+  }))], [start]);
+}
+
+// 詞條的漢字寫法對上讀音，拆成漢字段與假名段（初めまして → 初|はじ、めまして）；對不上就回傳 null。
+function splitExamRubyWord(japanese, reading) {
+  const text = normalizeExamAnswer(japanese);
+  const kana = normalizeExamAnswer(reading);
+  const parts = text.match(/[ぁ-ゖァ-ヶー]+|[^ぁ-ゖァ-ヶー]+/gu) || [];
+  if (!kana || !parts.some((part) => !/^[ぁ-ゖァ-ヶー]+$/u.test(part))) return null;
+  const pattern = parts.map((part) => (/^[ぁ-ゖァ-ヶー]+$/u.test(part) ? part : '(.+?)')).join('');
+  const match = kana.match(new RegExp(`^${pattern}$`, 'u'));
+  if (!match) return null;
+  let group = 0;
+  return parts.map((part) => (/^[ぁ-ゖァ-ヶー]+$/u.test(part) ? { text: part } : { text: part, reading: match[++group] }));
+}
+
+// 單字題：答案是否為某個正確寫法的混寫。writings：[[漢字寫法, 讀音], ...]。
+function isExamMixedWord(answer, writings = []) {
+  return writings.some(([japanese, reading]) => {
+    const segments = splitExamRubyWord(japanese, reading);
+    return segments && getExamMixedEnds(segments, answer).includes(answer.length);
+  });
+}
+
+// 句子題：在作答裡找這個詞的混寫，回傳最長的那段（找不到回傳空字串）。
+function findExamMixedWriting(inputText, segments) {
+  if (!segments.some((segment) => segment.reading)) return '';
+  let best = '';
+  for (let start = 0; start < inputText.length; start += 1) {
+    getExamMixedEnds(segments, inputText, start).forEach((end) => {
+      if (end - start > best.length) best = inputText.slice(start, end);
+    });
+  }
+  return best;
+}
+
 // 中文相同的詞互相算對，例如「課」可寫 授業 或 講義、「汽車」可寫 車 或 自動車（只用於中翻日）。
 function getExamSlotSynonyms(pattern, values, pool) {
   return Object.fromEntries(Object.entries(pattern.slots).map(([key, definition]) => {
@@ -156,7 +212,7 @@ function gradeExamLine(tokens, answer) {
   tokens.forEach((token, tokenIndex) => {
     const written = token.forms
       .filter((form) => inputText.includes(form))
-      .sort((first, second) => second.length - first.length)[0];
+      .sort((first, second) => second.length - first.length)[0] || findExamMixedWriting(inputText, token.segments);
     Array.from(written || token.fallback || token.forms[token.forms.length - 1]).forEach((character) => {
       expected.push(character);
       owners.push(tokenIndex);
@@ -222,6 +278,7 @@ function getExamWordQuestions(topic) {
       .flatMap((other) => [other.japanese, other.reading])
       .map(normalizeExamAnswer)
       .filter(Boolean)),
+    writings: allItems.filter((other) => other.meaning === item.meaning).map((other) => [other.japanese, other.reading]),
     points: examWordPoints,
     score: 0
   }));
@@ -245,6 +302,7 @@ function getExamEditDistance(first, second) {
 // 和最接近的正確寫法比；錯的字數達到該寫法的字數（例如片假名寫成平假名、整個寫錯）就 0 分。
 function gradeExamWord(question, answer) {
   if (!answer) return 0;
+  if (isExamMixedWord(answer, question.writings)) return examWordPoints;
   const errors = Math.min(...[...question.accepted].map((form) => {
     const distance = getExamEditDistance(answer, form);
     return distance >= Array.from(form).length ? Infinity : distance;

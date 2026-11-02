@@ -158,6 +158,7 @@ function buildMajorExamWordQuestions(exam, usedReadings) {
         .flatMap((other) => [other.japanese, other.reading])
         .map(normalizeExamAnswer)
         .filter(Boolean))],
+      writings: allItems.filter((other) => other.meaning === item.meaning).map((other) => [other.japanese, other.reading]),
       input: '',
       points: 3,
       score: 0
@@ -503,10 +504,12 @@ function gradeMajorExamQuestion(question) {
     question.score = normalizeExamAnswer(question.input) === question.answer ? question.points : 0;
   } else if (question.type === 'word') {
     const answer = normalizeExamAnswer(question.input);
-    const errors = answer ? Math.min(...question.accepted.map((form) => {
+    // 舊的暫存考卷沒有 writings，用題目本身的寫法。
+    const writings = question.writings || [[question.japanese, question.reading]];
+    const errors = !answer ? Infinity : isExamMixedWord(answer, writings) ? 0 : Math.min(...question.accepted.map((form) => {
       const distance = getExamEditDistance(answer, form);
       return distance >= Array.from(form).length ? Infinity : distance;
-    })) : Infinity;
+    }));
     question.score = Math.max(0, question.points - errors * examWordCharacterPenalty);
   } else if (question.type === 'dialog') {
     question.a.forEach((piece) => {
