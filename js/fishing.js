@@ -224,6 +224,57 @@ function getFishingSpriteCanvas(sprite, silhouette) {
   return canvas;
 }
 
+// 場景裡（釣起來掛在竿上）的光暈：canvas 套不到 CSS 的 .fish-aura，改畫兩圈像素外框，
+// 顏色循環和 styles.css 的 fish-aura-rainbow／fish-aura-abyss 一致。
+const fishingAuraColors = {
+  rainbow: { period: 6000, colors: [[255, 170, 220], [255, 225, 140], [150, 240, 190], [150, 205, 255], [200, 165, 255]] },
+  abyss: { period: 4500, colors: [[120, 70, 220], [60, 150, 255]] }
+};
+const fishingAuraRingCache = new Map();
+
+// 魚身外第一圈（相鄰 8 格）與第二圈（再往外一格）的像素座標。
+function getFishingAuraRings(sprite) {
+  const cacheKey = sprite.pixels.join('/');
+  if (fishingAuraRingCache.has(cacheKey)) return fishingAuraRingCache.get(cacheKey);
+  const isBody = (x, y) => sprite.pixels[y]?.[x] !== undefined && sprite.pixels[y][x] !== '.';
+  const distance = new Map();
+  const width = sprite.pixels[0].length;
+  const height = sprite.pixels.length;
+  for (let y = -2; y < height + 2; y += 1) {
+    for (let x = -2; x < width + 2; x += 1) {
+      if (isBody(x, y)) continue;
+      let nearest = Infinity;
+      for (let dy = -2; dy <= 2; dy += 1) {
+        for (let dx = -2; dx <= 2; dx += 1) {
+          if (isBody(x + dx, y + dy)) nearest = Math.min(nearest, Math.max(Math.abs(dx), Math.abs(dy)));
+        }
+      }
+      if (nearest <= 2) distance.set(`${x},${y}`, nearest);
+    }
+  }
+  const rings = [[], []];
+  distance.forEach((value, key) => rings[value - 1].push(key.split(',').map(Number)));
+  fishingAuraRingCache.set(cacheKey, rings);
+  return rings;
+}
+
+function drawFishingAura(context, fish, left, top, now) {
+  const aura = fishingAuraColors[fish.aura];
+  if (!aura) return;
+  const { colors, period } = aura;
+  const phase = ((now % period) / period) * colors.length;
+  const from = colors[Math.floor(phase)];
+  const to = colors[(Math.floor(phase) + 1) % colors.length];
+  const mix = phase % 1;
+  const rgb = from.map((value, index) => Math.round(value + (to[index] - value) * mix)).join(', ');
+  const pulse = 0.8 + 0.2 * Math.sin(now / 400);
+  const [inner, outer] = getFishingAuraRings(fish.sprite);
+  context.fillStyle = `rgba(${rgb}, ${(0.85 * pulse).toFixed(2)})`;
+  inner.forEach(([x, y]) => context.fillRect(left + x, top + y, 1, 1));
+  context.fillStyle = `rgba(${rgb}, ${(0.35 * pulse).toFixed(2)})`;
+  outer.forEach(([x, y]) => context.fillRect(left + x, top + y, 1, 1));
+}
+
 // 圖鑑與結果卡用的放大魚圖。
 function createFishSpriteElement(fish, scale, silhouette) {
   const source = getFishingSpriteCanvas(fish.sprite, silhouette);
@@ -505,8 +556,11 @@ function drawFishingScene(context, now) {
   } else if (phase === 'caught' && fishingState.caughtFish) {
     const sprite = getFishingSpriteCanvas(fishingState.caughtFish.sprite);
     const swing = Math.round(Math.sin(now / 160));
+    const left = tipX - sprite.width + 2;
+    const top = tipY + 5 - Math.round(sprite.height / 2) + swing;
     drawPixelLine(context, tipX, tipY, tipX, tipY + 5);
-    context.drawImage(sprite, tipX - sprite.width + 2, tipY + 5 - Math.round(sprite.height / 2) + swing);
+    if (fishingState.caughtFish.aura) drawFishingAura(context, fishingState.caughtFish, left, top, now);
+    context.drawImage(sprite, left, top);
   }
 
   drawFishingAmbient(context, now, 'front');

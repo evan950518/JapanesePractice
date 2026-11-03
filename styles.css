@@ -3888,9 +3888,7 @@ body,
 }
 
 .fish-detail-art.fish-card--superRare::after,
-.fish-detail-art.fish-card--legendary::after,
-.fish-dex-item:not(.is-locked).fish-card--superRare::after,
-.fish-dex-item:not(.is-locked).fish-card--legendary::after {
+.fish-dex-item:not(.is-locked).fish-card--superRare::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
@@ -3900,17 +3898,104 @@ body,
   animation: fish-card-sheen 4.5s ease-in-out infinite;
 }
 
-.fish-detail-art.fish-card--legendary::after,
-.fish-dex-item:not(.is-locked).fish-card--legendary::after {
-  background-image: linear-gradient(115deg, transparent 36%, rgba(255, 248, 220, 0.75) 50%, transparent 64%);
-  animation-duration: 3.2s;
+:root[data-theme="dark"] .fish-detail-art.fish-card--superRare::after,
+:root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--superRare::after {
+  opacity: 0.35;
 }
 
-:root[data-theme="dark"] .fish-detail-art.fish-card--superRare::after,
+/* 傳說：和超稀有的單道流光區隔——虹彩箔光來回流動、輪流閃爍的星點、金色外光呼吸。 */
+.fish-detail-art.fish-card--legendary,
+.fish-dex-item:not(.is-locked).fish-card--legendary {
+  --sparkle: 12px;
+}
+
+.fish-detail-art.fish-card--legendary {
+  --sparkle: 20px;
+}
+
+.fish-detail-art.fish-card--legendary::after,
+.fish-dex-item:not(.is-locked).fish-card--legendary::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%),
+    linear-gradient(125deg, rgba(255, 120, 180, 0.55), rgba(255, 215, 110, 0.55), rgba(130, 235, 170, 0.55), rgba(120, 190, 255, 0.55), rgba(200, 150, 255, 0.55), rgba(255, 120, 180, 0.55));
+  background-size: 260% 100%, 300% 300%;
+  content: "";
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  animation: fish-card-holo 4s ease-in-out infinite alternate;
+}
+
+.fish-detail-art.fish-card--legendary::before,
+.fish-dex-item:not(.is-locked).fish-card--legendary::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 12% 18%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 86% 26%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 70% 84%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 22% 78%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 50% 8%;
+  background-repeat: no-repeat;
+  background-size: var(--sparkle) var(--sparkle), 0 0, 0 0, 0 0, 0 0;
+  content: "";
+  pointer-events: none;
+  animation: fish-card-twinkle 2.6s ease-in-out infinite;
+}
+
+.fish-dex-item:not(.is-locked).fish-card--legendary {
+  animation: fish-card-legend-pulse 2.8s ease-in-out infinite;
+}
+
 :root[data-theme="dark"] .fish-detail-art.fish-card--legendary::after,
-:root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--superRare::after,
 :root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--legendary::after {
-  opacity: 0.35;
+  opacity: 0.6;
+}
+
+@keyframes fish-card-holo {
+  from {
+    background-position: 130% 0, 0% 50%;
+  }
+
+  to {
+    background-position: -130% 0, 100% 50%;
+  }
+}
+
+@keyframes fish-card-twinkle {
+  0%,
+  100% {
+    background-size: var(--sparkle) var(--sparkle), 0 0, 0 0, 0 0, 0 0;
+  }
+
+  20% {
+    background-size: 0 0, var(--sparkle) var(--sparkle), 0 0, 0 0, 0 0;
+  }
+
+  40% {
+    background-size: 0 0, 0 0, var(--sparkle) var(--sparkle), 0 0, 0 0;
+  }
+
+  60% {
+    background-size: 0 0, 0 0, 0 0, var(--sparkle) var(--sparkle), 0 0;
+  }
+
+  80% {
+    background-size: 0 0, 0 0, 0 0, 0 0, var(--sparkle) var(--sparkle);
+  }
+}
+
+@keyframes fish-card-legend-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(225, 182, 76, 0.35), 0 6px 16px rgba(201, 138, 18, 0.18);
+  }
+
+  50% {
+    box-shadow: 0 0 0 2px rgba(240, 200, 90, 0.7), 0 0 18px rgba(240, 190, 60, 0.55);
+  }
 }
 
 /* 垃圾：破破爛爛的背卡（邊緣撕破、污漬、膠帶） */
@@ -4253,7 +4338,10 @@ body,
 
 @media (prefers-reduced-motion: reduce) {
   .fish-detail-art::after,
+  .fish-detail-art::before,
   .fish-dex-item::after,
+  .fish-dex-item::before,
+  .fish-dex-item.fish-card--legendary,
   .fish-aura {
     animation: none !important;
   }
