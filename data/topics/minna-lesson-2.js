@@ -154,8 +154,8 @@ const minnaLessonTwoTopic = {
       items: [
         { japanese: '机', reading: 'つくえ', romaji: 'tsukue', meaning: '桌子', example: { japanese: 'その机は私のです。', romaji: 'Sono tsukue wa watashi no desu.', meaning: '那張桌子是我的。' } },
         { japanese: 'いす', reading: 'いす', romaji: 'isu', meaning: '椅子', example: { japanese: 'これは学校のいすです。', romaji: 'Kore wa gakkou no isu desu.', meaning: '這是學校的椅子。' } },
-        { japanese: '車', category: ['thing', 'vehicle'], sentenceZh: '車子', sentenceZhAction: '開車', reading: 'くるま', romaji: 'kuruma', meaning: '汽車、車子', example: { japanese: 'あれはだれの車ですか。', romaji: 'Are wa dare no kuruma desu ka.', meaning: '那是誰的車？' } },
-        { japanese: '自動車', category: ['thing', 'vehicle'], sentenceZhAction: '開車', reading: 'じどうしゃ', romaji: 'jidousha', meaning: '汽車（正式說法）', example: { japanese: 'これは日本の自動車です。', romaji: 'Kore wa Nihon no jidousha desu.', meaning: '這是日本的汽車。' } }
+        { japanese: '車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZh: '車子', sentenceZhAction: '開車', reading: 'くるま', romaji: 'kuruma', meaning: '汽車、車子', example: { japanese: 'あれはだれの車ですか。', romaji: 'Are wa dare no kuruma desu ka.', meaning: '那是誰的車？' } },
+        { japanese: '自動車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZhAction: '開車', reading: 'じどうしゃ', romaji: 'jidousha', meaning: '汽車（正式說法）', example: { japanese: 'これは日本の自動車です。', romaji: 'Kore wa Nihon no jidousha desu.', meaning: '這是日本的汽車。' } }
       ]
     },
     {
