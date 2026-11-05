@@ -1,6 +1,9 @@
 const minnaLessonFiveTopic = {
   id: 'minna-lesson-5',
   title: '第 5 課',
+  group: 'minna',
+  marker: '5',
+  summary: '去哪裡、怎麼去、和誰去',
   description: '補充生字：人際關係、假期與節日、社團與交通。文法：移動動詞與助詞「へ、で、と、に」。',
   lessons: [
     {

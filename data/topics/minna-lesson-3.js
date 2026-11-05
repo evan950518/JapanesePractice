@@ -1,6 +1,9 @@
 const minnaLessonThreeTopic = {
   id: 'minna-lesson-3',
   title: '第 3 課',
+  group: 'minna',
+  marker: '3',
+  summary: 'ここ／そこ／あそこ、樓層與購物',
   description: '場所指示詞「ここ／そこ／あそこ／どこ」「こちら／そちら／あちら／どちら」、建築物裡的場所與樓層、購物用語，以及金額的唸法。',
   lessons: [
     {

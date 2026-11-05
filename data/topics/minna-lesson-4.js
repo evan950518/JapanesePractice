@@ -1,6 +1,9 @@
 const minnaLessonFourTopic = {
   id: 'minna-lesson-4',
   title: '第 4 課',
+  group: 'minna',
+  marker: '4',
+  summary: '時間、動詞ます形與から／まで',
   description: '補充生字：課程、打工與會話用語。文法：動詞ます形與時態、時間的說法，以及助詞「から、まで、に、と」。',
   lessons: [
     {

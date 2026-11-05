@@ -1376,19 +1376,46 @@ button {
   color: var(--muted);
 }
 
+/* 主題目錄：依「基礎／大家的日本語」分組；卡片下方是熟悉度與考卷成績。 */
 .topic-directory {
+  display: grid;
+  gap: 26px;
+}
+
+.topic-directory-group {
+  display: grid;
+  gap: 12px;
+}
+
+.topic-directory-group-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.topic-directory-group-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.topic-directory-group-heading span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.topic-directory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 14px;
 }
 
-.topic-directory-card {
+.topic-directory-card,
+.topic-continue-card {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 22px;
   align-items: center;
   gap: 14px;
   min-width: 0;
-  min-height: 116px;
   padding: 16px;
   color: var(--text);
   text-align: left;
@@ -1397,13 +1424,19 @@ button {
   border-radius: 12px;
 }
 
-.topic-directory-card:hover {
+.topic-directory-card {
+  row-gap: 16px;
+}
+
+.topic-directory-card:hover,
+.topic-continue-card:hover {
   transform: translateY(-2px);
   border-color: var(--primary);
   box-shadow: var(--hover-shadow);
 }
 
 .topic-directory-card:focus-visible,
+.topic-continue-card:focus-visible,
 .topics-back-button:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
@@ -1417,39 +1450,125 @@ button {
   color: var(--primary);
   background: var(--speaker-bg);
   border-radius: 50%;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-.topic-directory-copy {
+.topic-directory-marker svg {
+  width: 21px;
+  height: 21px;
+}
+
+.topic-directory-copy,
+.topic-continue-copy {
   display: grid;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
-.topic-directory-copy strong {
+.topic-directory-copy strong,
+.topic-continue-copy strong {
   font-size: 1.1rem;
 }
 
-.topic-directory-copy > span {
+.topic-directory-summary {
+  overflow: hidden;
   color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.topic-directory-copy .topic-directory-count {
-  margin-top: 3px;
-  color: var(--primary);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.topic-directory-card > svg {
+.topic-directory-arrow {
   width: 21px;
   height: 21px;
   color: var(--muted);
+}
+
+.topic-directory-status {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 12px;
+}
+
+.topic-directory-track {
+  grid-column: 1 / -1;
+  height: 6px;
+}
+
+/* 未滿 5 題的「累積中」只是題數進度，顏色淡一點，和答對率區分。 */
+.topic-directory-track .stat-fill:not([class*="exam-level-"]) {
+  opacity: 0.45;
+}
+
+/* 熟悉度文字前的小圓點，顏色門檻同統計頁。 */
+.topic-directory-familiarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.topic-directory-familiarity::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  content: "";
+}
+
+.topic-directory-familiarity.is-pending::before {
+  background: var(--primary);
+}
+
+.topic-directory-familiarity.is-good::before {
+  background: var(--success);
+}
+
+.topic-directory-familiarity.is-ok::before {
+  background: var(--warning);
+}
+
+.topic-directory-familiarity.is-low::before {
+  background: var(--danger);
+}
+
+.topic-directory-meta {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.topic-directory-meta.has-exam {
+  padding: 2px 9px;
+  color: var(--primary);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* 繼續學習：最近打開的主題與單元。 */
+.topic-continue.hidden {
+  display: none;
+}
+
+.topic-continue-card {
+  width: 100%;
+  padding: 14px 18px;
+  border-left: 4px solid var(--primary);
+}
+
+.topic-continue-eyebrow {
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .number-topic-page {
@@ -2075,7 +2194,7 @@ rt {
     flex-direction: column;
   }
 
-  .topic-directory {
+  .topic-directory-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

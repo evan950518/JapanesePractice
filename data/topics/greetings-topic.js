@@ -1,6 +1,9 @@
 const greetingsTopic = {
   id: 'greetings',
   title: '招呼語',
+  group: 'basic',
+  icon: 'greeting',
+  summary: '見面道別、問候與感謝道歉',
   description: '一天的招呼、初次見面、感謝與道歉，以及數字 1～10。',
   // 招呼語多半是長句，考卷單字題不受「讀音 8 個字以內、不含標點」的限制。
   examAllowLongWords: true,

@@ -1,6 +1,9 @@
 const minnaLessonTwoTopic = {
   id: 'minna-lesson-2',
   title: '第 2 課',
+  group: 'minna',
+  marker: '2',
+  summary: 'これ／それ／あれ與身邊物品',
   description: '指示詞「これ／それ／あれ」「この／その／あの」、身邊物品、語言與會話用語，以及「の」的用法。',
   lessons: [
     {

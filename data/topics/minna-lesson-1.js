@@ -1,6 +1,9 @@
 const minnaLessonOneTopic = {
   id: 'minna-lesson-1',
   title: '第 1 課',
+  group: 'minna',
+  marker: '1',
+  summary: '自我介紹、國籍與職業',
   description: '人物稱呼、職業身分、國家與自我介紹。',
   lessons: [
     {

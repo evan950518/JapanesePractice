@@ -26,6 +26,9 @@ const numberTopic = {
   id: 'numbers',
   randomPractice: true,
   title: '數字',
+  group: 'basic',
+  icon: 'number',
+  summary: '0～99,999、歲數與日圓金額',
   description: '基本數字、歲數與日圓金額',
   lessons: [
     {
