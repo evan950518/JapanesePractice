@@ -182,7 +182,7 @@ function showDriftBottleLetter(letter, { fromBottle, firstTime, count }) {
   document.getElementById('bottleLetterTitle').textContent = letter.title;
   document.getElementById('bottleLetterBody').textContent = `「${letter.body}」`;
   document.getElementById('bottleLetterFooter').textContent = fromBottle
-    ? `第 ${count} 次撿到這封信・點一下收進水桶`
+    ? `第 ${count} 次撿到這封信`
     : `撿到 ${count} 次・第一次撿到：${formatFishingDate(loadDriftBottleRecords().letters[letter.id].firstFound)}`;
   dialog.showModal();
 }
