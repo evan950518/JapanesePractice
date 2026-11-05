@@ -13,10 +13,72 @@ const topicPracticeState = {
 };
 
 let activeTopic = numberTopic;
+let selectedTopicLessonId = null;
 
 function getSelectedTopicLesson() {
-  const selectedId = document.getElementById('numberLessonSelect').value;
-  return activeTopic.lessons.find((lesson) => lesson.id === selectedId) || activeTopic.lessons[0];
+  return activeTopic.lessons.find((lesson) => lesson.id === selectedTopicLessonId) || activeTopic.lessons[0];
+}
+
+// 單元分頁：取代早期的下拉選單；每顆膠囊帶一個熟悉度小圓點（顏色門檻同目錄）。
+function renderTopicLessonTabs() {
+  const tabs = document.getElementById('topicLessonTabs');
+  const history = loadPracticeHistory().filter((attempt) => attempt.topic === activeTopic.id);
+  const selected = getSelectedTopicLesson();
+  const locked = tabs.classList.contains('is-locked');
+  tabs.replaceChildren(...activeTopic.lessons.map((lesson) => {
+    const familiarity = getTopicFamiliarity(history.filter((attempt) => attempt.topicLesson === lesson.id));
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `topic-lesson-tab is-${familiarity.level}`;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', String(lesson === selected));
+    button.dataset.lessonId = lesson.id;
+    button.title = `${lesson.title}：${familiarity.label}`;
+    button.disabled = locked;
+    button.textContent = lesson.title;
+    button.addEventListener('click', () => {
+      if (selectedTopicLessonId === lesson.id) return;
+      selectedTopicLessonId = lesson.id;
+      tabs.querySelectorAll('.topic-lesson-tab').forEach((tab) => tab.setAttribute('aria-selected', String(tab === button)));
+      renderNumberLesson();
+    });
+    return button;
+  }));
+  scrollSelectedTopicTabIntoView();
+}
+
+// 手機版分頁橫向捲動，選中的單元在畫面外時捲到看得到的位置（只捲分頁列，不動整頁）。
+// 頁面隱藏時量不到位置，openTopic 顯示頁面後會再呼叫一次。
+function scrollSelectedTopicTabIntoView() {
+  const tabs = document.getElementById('topicLessonTabs');
+  const current = tabs.querySelector('[aria-selected="true"]');
+  if (current && tabs.scrollWidth > tabs.clientWidth) {
+    tabs.scrollLeft += current.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 16;
+  }
+}
+
+// 練習進行中鎖住單元分頁（原本是停用下拉選單）。
+function setTopicLessonTabsLocked(locked) {
+  const tabs = document.getElementById('topicLessonTabs');
+  tabs.classList.toggle('is-locked', locked);
+  tabs.querySelectorAll('.topic-lesson-tab').forEach((tab) => {
+    tab.disabled = locked;
+  });
+}
+
+function renderTopicOverviewFamiliarity() {
+  const attempts = loadPracticeHistory().filter((attempt) => attempt.topic === activeTopic.id);
+  const familiarity = getTopicFamiliarity(attempts);
+  const label = document.createElement('span');
+  label.className = `topic-directory-familiarity is-${familiarity.level}`;
+  label.textContent = familiarity.total >= 5 ? `${familiarity.label} · 共 ${familiarity.total} 題` : familiarity.label;
+  document.getElementById('topicOverviewFamiliarity').replaceChildren(createFamiliarityTrack(familiarity, activeTopic.title), label);
+}
+
+// 練習結束後更新總覽卡與單元分頁的熟悉度。
+function refreshTopicProgress() {
+  renderTopicOverviewFamiliarity();
+  renderTopicLessonTabs();
 }
 
 // 純數字詞條依「千、百、十、個位」分段標音，長數字（如 9,999）才能在卡片內換行，也看得出每段的音變。
@@ -47,8 +109,8 @@ function renderNumberLesson() {
   document.getElementById('numberLessonTitle').textContent = lesson.title;
   document.getElementById('numberLessonDescription').textContent = lesson.description;
   document.getElementById('topicPracticeDescription').textContent = activeTopic.randomPractice
-    ? '單元練習從單字卡出題；全課總練習會隨機產生數字、歲數與金額題，練習音變。'
-    : '每回合最多 10 題；全課總練習會從所有子單元隨機抽題。';
+    ? '每回合最多 10 題，從這個單元的單字卡出題。上方的全課總練習會隨機產生數字、歲數與金額題，練習音變。'
+    : '每回合最多 10 題，從這個單元出題；上方的全課總練習會從所有單元抽題。';
   document.getElementById('numberLessonNote').textContent = lesson.note || '';
   document.getElementById('numberLessonNote').classList.toggle('hidden', !lesson.note);
 
@@ -183,9 +245,6 @@ function setupTopics() {
     renderTopicSentence();
   });
   document.getElementById('topicSentenceReveal').addEventListener('click', revealTopicSentence);
-  const lessonSelect = document.getElementById('numberLessonSelect');
-  lessonSelect.addEventListener('change', renderNumberLesson);
-
   const exampleToggle = document.getElementById('showTopicExamples');
   const itemList = document.getElementById('numberLessonItems');
   try {
@@ -303,19 +362,16 @@ function openTopic(topic, lessonId) {
   topicPracticeState.topicId = topic.id;
   document.getElementById('numberTopicTitle').textContent = topic.title;
   document.getElementById('numberTopicDescription').textContent = topic.description;
-  const lessonSelect = document.getElementById('numberLessonSelect');
-  lessonSelect.replaceChildren(...topic.lessons.map((lesson) => {
-    const option = document.createElement('option');
-    option.value = lesson.id;
-    option.textContent = lesson.title;
-    return option;
-  }));
-  if (lessonId && topic.lessons.some((lesson) => lesson.id === lessonId)) lessonSelect.value = lessonId;
-  lessonSelect.disabled = false;
+  document.getElementById('topicOverviewMarker').replaceWith(Object.assign(createTopicMarker(topic), { id: 'topicOverviewMarker' }));
+  selectedTopicLessonId = topic.lessons.some((lesson) => lesson.id === lessonId) ? lessonId : topic.lessons[0].id;
+  setTopicLessonTabsLocked(false);
+  renderTopicLessonTabs();
+  renderTopicOverviewFamiliarity();
   document.getElementById('topicDirectionGroup').disabled = false;
   document.getElementById('topicPracticeCard').classList.add('hidden');
   document.getElementById('topicsLanding').classList.add('hidden');
   document.getElementById('numberTopicPage').classList.remove('hidden');
+  scrollSelectedTopicTabIntoView();
   renderNumberLesson();
   renderTopicSentence();
   renderTopicExamRecord();
@@ -509,7 +565,7 @@ function startTopicPractice(includeAllLessons = false) {
   topicPracticeState.answers = [];
   topicPracticeState.fastWrongStreak = 0;
   topicPracticeState.sessionStartedAt = Date.now();
-  document.getElementById('numberLessonSelect').disabled = true;
+  setTopicLessonTabsLocked(true);
   document.getElementById('topicDirectionGroup').disabled = true;
   document.getElementById('topicPracticeCard').classList.remove('hidden');
   renderTopicQuestion();
@@ -523,7 +579,8 @@ function renderTopicQuestion() {
 
   if (!question) {
     const correct = topicPracticeState.answers.filter((answer) => answer.correct).length;
-    document.getElementById('numberLessonSelect').disabled = false;
+    setTopicLessonTabsLocked(false);
+    refreshTopicProgress();
     document.getElementById('topicDirectionGroup').disabled = false;
     practiceContent.classList.add('hidden');
     summary.classList.remove('hidden');

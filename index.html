@@ -268,25 +268,41 @@
               </svg>
               <span>所有主題</span>
             </button>
-            <header class="number-topic-header">
-              <div>
-                <p class="topic-eyebrow">主題專區</p>
-                <h2 id="numberTopicTitle"></h2>
-                <p id="numberTopicDescription"></p>
+            <header class="topic-overview-card">
+              <div class="topic-overview-main">
+                <span id="topicOverviewMarker" class="topic-directory-marker" aria-hidden="true"></span>
+                <div class="topic-overview-copy">
+                  <p class="topic-eyebrow">主題專區</p>
+                  <h2 id="numberTopicTitle"></h2>
+                  <p id="numberTopicDescription"></p>
+                </div>
               </div>
-              <div class="topic-header-controls">
-                <label class="topic-lesson-picker">
-                  學習單元
-                  <select id="numberLessonSelect"></select>
-                </label>
-                <label class="check-item topic-example-toggle">
-                  <input type="checkbox" id="showFurigana" checked />
-                  顯示標音
-                </label>
-                <label class="check-item topic-example-toggle">
-                  <input type="checkbox" id="showTopicExamples" />
-                  顯示例句
-                </label>
+              <div class="topic-overview-stats">
+                <div class="topic-overview-stat">
+                  <span class="topic-overview-stat-label">整課熟悉度</span>
+                  <div id="topicOverviewFamiliarity" class="topic-overview-familiarity"></div>
+                </div>
+                <div class="topic-overview-stat">
+                  <span class="topic-overview-stat-label">考卷</span>
+                  <span id="topicExamRecord" class="topic-exam-record"></span>
+                  <span class="topic-overview-hint">單字中翻日 12 題、句子中翻日 3 題、聽力 2 題，滿分 100 分，用日語輸入法作答。</span>
+                </div>
+              </div>
+              <div class="topic-overview-actions">
+                <div class="topic-overview-buttons">
+                  <button id="startTopicWholePractice" class="topic-start-button" type="button">全課總練習</button>
+                  <button id="startTopicExam" class="topic-outline-button" type="button">開始考試</button>
+                </div>
+                <div class="topic-view-switches">
+                  <label class="topic-switch">
+                    <input type="checkbox" id="showFurigana" class="settings-switch" role="switch" checked />
+                    顯示標音
+                  </label>
+                  <label class="topic-switch">
+                    <input type="checkbox" id="showTopicExamples" class="settings-switch" role="switch" />
+                    顯示例句
+                  </label>
+                </div>
               </div>
             </header>
 
@@ -306,6 +322,8 @@
                 </div>
               </div>
             </section>
+
+            <div id="topicLessonTabs" class="topic-lesson-tabs" role="tablist" aria-label="學習單元"></div>
 
             <section class="number-lesson-overview" aria-labelledby="numberLessonTitle">
               <div>
@@ -346,7 +364,6 @@
               </fieldset>
               <div class="topic-practice-actions">
                 <button id="startTopicPractice" class="topic-start-button" type="button">開始練習</button>
-                <button id="startTopicWholePractice" class="secondary-button" type="button">全課總練習</button>
               </div>
 
               <div id="topicPracticeCard" class="topic-practice-card hidden">
@@ -412,18 +429,6 @@
               </div>
             </section>
 
-            <section class="topic-exam-section" aria-labelledby="topicExamTitle">
-              <div class="topic-section-heading">
-                <div>
-                  <h3 id="topicExamTitle">考卷</h3>
-                  <p>單字中翻日 12 題、句子中翻日 3 題、聽力 2 題，滿分 100 分。用日語輸入法作答。</p>
-                </div>
-              </div>
-              <div class="topic-practice-actions">
-                <button id="startTopicExam" class="topic-start-button" type="button">開始考試</button>
-                <span id="topicExamRecord" class="topic-exam-record"></span>
-              </div>
-            </section>
           </div>
         </section>
 
