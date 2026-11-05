@@ -209,9 +209,9 @@ const minnaLessonThreeTopic = {
         { japanese: 'イタリア', category: 'country', reading: 'イタリア', romaji: 'itaria', meaning: '義大利', example: { japanese: 'このかばんはイタリアのです。', romaji: 'Kono kaban wa Itaria no desu.', meaning: '這個包包是義大利的。' } },
         { japanese: 'スイス', category: 'country', reading: 'スイス', romaji: 'suisu', meaning: '瑞士', example: { japanese: 'これはスイスの時計です。', romaji: 'Kore wa Suisu no tokei desu.', meaning: '這是瑞士的錶。' } },
         { japanese: 'フランス', reading: 'フランス', romaji: 'furansu', meaning: '法國', example: { japanese: 'フランスのワインをください。', romaji: 'Furansu no wain o kudasai.', meaning: '請給我法國的葡萄酒。' } },
-        { japanese: 'ジャカルタ', category: 'city', reading: 'ジャカルタ', romaji: 'jakaruta', meaning: '雅加達', example: { japanese: 'カリナさんのうちはジャカルタです。', romaji: 'Karina-san no uchi wa Jakaruta desu.', meaning: '卡麗娜小姐的家在雅加達。' } },
-        { japanese: 'バンコク', category: 'city', reading: 'バンコク', romaji: 'bankoku', meaning: '曼谷', example: { japanese: 'タワポンさんはバンコクの人です。', romaji: 'Tawapon-san wa Bankoku no hito desu.', meaning: '塔瓦朋先生是曼谷人。' } },
-        { japanese: 'ベルリン', category: 'city', reading: 'ベルリン', romaji: 'berurin', meaning: '柏林', example: { japanese: '「ここはどこですか。」「ベルリンです。」', romaji: '"Koko wa doko desu ka." "Berurin desu."', meaning: '「這裡是哪裡？」「柏林。」' } },
+        { japanese: 'ジャカルタ', category: ['city', 'worldCity'], reading: 'ジャカルタ', romaji: 'jakaruta', meaning: '雅加達', example: { japanese: 'カリナさんのうちはジャカルタです。', romaji: 'Karina-san no uchi wa Jakaruta desu.', meaning: '卡麗娜小姐的家在雅加達。' } },
+        { japanese: 'バンコク', category: ['city', 'worldCity'], reading: 'バンコク', romaji: 'bankoku', meaning: '曼谷', example: { japanese: 'タワポンさんはバンコクの人です。', romaji: 'Tawapon-san wa Bankoku no hito desu.', meaning: '塔瓦朋先生是曼谷人。' } },
+        { japanese: 'ベルリン', category: ['city', 'worldCity'], reading: 'ベルリン', romaji: 'berurin', meaning: '柏林', example: { japanese: '「ここはどこですか。」「ベルリンです。」', romaji: '"Koko wa doko desu ka." "Berurin desu."', meaning: '「這裡是哪裡？」「柏林。」' } },
         { japanese: '新大阪', reading: 'しんおおさか', romaji: 'shin oosaka', meaning: '新大阪（大阪的車站名）', example: { japanese: 'ここは新大阪駅です。', romaji: 'Koko wa Shin-Oosaka eki desu.', meaning: '這裡是新大阪站。' } }
       ]
     },

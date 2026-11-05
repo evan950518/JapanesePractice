@@ -899,6 +899,13 @@ const sentenceBuiltInWords = {
   timeNight: [
     ['十時', 'じゅうじ', '10 點', 22], ['十一時', 'じゅういちじ', '11 點', 23], ['十二時', 'じゅうにじ', '12 點', 24]
   ].map(([japanese, reading, zh, value]) => ({ japanese, reading, zh, value })),
+  // 幾點幾分（第 4 課）。避開 8、10、20 分等有兩種念法的分鐘數，考卷只收一種讀音。
+  clock: [
+    ['六時十五分', 'ろくじじゅうごふん', '6 點 15 分'], ['七時五分', 'しちじごふん', '7 點 5 分'], ['八時二十五分', 'はちじにじゅうごふん', '8 點 25 分'],
+    ['九時三分', 'くじさんぷん', '9 點 3 分'], ['十時四十五分', 'じゅうじよんじゅうごふん', '10 點 45 分'], ['十一時五十五分', 'じゅういちじごじゅうごふん', '11 點 55 分'],
+    ['十二時三十五分', 'じゅうにじさんじゅうごふん', '12 點 35 分'], ['一時六分', 'いちじろっぷん', '1 點 6 分'], ['二時半', 'にじはん', '2 點半'],
+    ['三時四分', 'さんじよんぷん', '3 點 4 分'], ['四時十五分', 'よじじゅうごふん', '4 點 15 分'], ['五時九分', 'ごじきゅうふん', '5 點 9 分']
+  ].map(([japanese, reading, zh]) => ({ japanese, reading, zh })),
   floor: [
     ['一階', 'いっかい', '1 樓'], ['二階', 'にかい', '2 樓'], ['三階', 'さんがい', '3 樓'], ['四階', 'よんかい', '4 樓'],
     ['五階', 'ごかい', '5 樓'], ['六階', 'ろっかい', '6 樓'], ['七階', 'ななかい', '7 樓'], ['八階', 'はっかい', '8 樓'],
@@ -918,7 +925,9 @@ function getSentenceWordPool(topic) {
           japanese: item.japanese,
           reading: item.reading,
           zh: item.sentenceZh || item.meaning.split(/[、，（(]/)[0].trim(),
-          zhAction: item.sentenceZhAction
+          zhAction: item.sentenceZhAction,
+          // 用於 { category, after } 的先後比較，例如星期一＝1。
+          value: item.sentenceValue
         };
         [].concat(category).forEach((name) => {
           (pool[name] ||= []).push(word);
