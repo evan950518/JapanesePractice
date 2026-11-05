@@ -102,7 +102,7 @@ const minnaLessonFiveTopic = {
     { ja: 'いつ{dest}へ[行|い]きますか。', zh: '什麼時候要去{dest}？', slots: { dest: ['place', 'city', 'country'] } },
     { ja: '{p}さんはいつ[国|くに]へ[帰|かえ]りますか。', zh: '{p}什麼時候回國？', slots: { p: 'name' } },
     { ja: '{p}さんは[歩|ある]いて{place}へ[行|い]きました。', zh: '{p}走路去了{place}。', slots: { p: 'name', place: 'place' } },
-    { ja: 'あとで{place}へ[行|い]きます。', zh: '等一下要去{place}。', slots: { place: 'place' } },
+    { ja: 'あとで{place}へ[行|い]きます。', zh: '等一下要去{place}。', slots: { place: ['place', 'room'] } },
     { ja: '{p}さんは{t}にうちへ[帰|かえ]りました。', zh: '{p}{t}回家了。', slots: { p: 'name', t: 'timeNight' } },
     { ja: '{h}は[何|なに]もしませんでした。', zh: '{h}什麼都沒做。', slots: { h: 'holiday' } }
   ]

@@ -1024,7 +1024,12 @@ const sentenceBuiltInWords = {
   ].map(([japanese, reading, zh, value]) => ({ japanese, reading, zh, value })),
   timeNight: [
     ['十時', 'じゅうじ', '10 點', 22], ['十一時', 'じゅういちじ', '11 點', 23], ['十二時', 'じゅうにじ', '12 點', 24]
-  ].map(([japanese, reading, zh, value]) => ({ japanese, reading, zh, value }))
+  ].map(([japanese, reading, zh, value]) => ({ japanese, reading, zh, value })),
+  floor: [
+    ['一階', 'いっかい', '1 樓'], ['二階', 'にかい', '2 樓'], ['三階', 'さんがい', '3 樓'], ['四階', 'よんかい', '4 樓'],
+    ['五階', 'ごかい', '5 樓'], ['六階', 'ろっかい', '6 樓'], ['七階', 'ななかい', '7 樓'], ['八階', 'はっかい', '8 樓'],
+    ['九階', 'きゅうかい', '9 樓'], ['十階', 'じゅっかい', '10 樓'], ['地下一階', 'ちかいっかい', '地下 1 樓'], ['地下二階', 'ちかにかい', '地下 2 樓']
+  ].map(([japanese, reading, zh]) => ({ japanese, reading, zh }))
 };
 
 function getSentenceWordPool(topic) {
