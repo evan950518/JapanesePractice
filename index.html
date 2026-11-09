@@ -717,11 +717,11 @@
                 </svg>
                 <span class="tab-reminder-dot fortune-collection-button-dot hidden" aria-hidden="true"></span>
               </button>
-              <p class="fortune-eyebrow">每日抽籤</p>
+              <p class="fortune-eyebrow">隨手一抽</p>
               <h2 id="fortuneHeading">今日運勢</h2>
-              <p>今日運勢已經準備好了。</p>
+              <p id="fortuneSubtitle">今日運勢已經準備好了。</p>
             </header>
-            <div class="fortune-draw-area">
+            <div id="fortuneDrawArea" class="fortune-draw-area">
               <div id="fortuneDrawAnimation" class="fortune-draw-animation" aria-hidden="true">
                 <span class="fortune-draw-seal">籤</span>
               </div>
@@ -731,7 +731,6 @@
             <p id="fortuneError" class="fortune-error hidden" role="alert"></p>
             <div id="fortuneResult" class="fortune-result hidden" aria-live="polite">
               <section class="fortune-main-result" aria-label="今日運勢結果">
-                <p class="fortune-result-label">今日運勢</p>
                 <h3 id="fortuneLevel"></h3>
                 <p id="fortuneScore" class="fortune-score"></p>
               </section>
@@ -1009,7 +1008,7 @@
       <div class="fortune-collection-card">
         <header class="daily-word-header fortune-collection-header">
           <div class="collection-heading">
-            <p class="daily-word-eyebrow">每日抽籤</p>
+            <p class="daily-word-eyebrow">隨手一抽</p>
             <h2 id="fortuneCollectionTitle">運勢圖鑑</h2>
             <p id="fortuneCollectionProgress" class="daily-word-date"></p>
             <div id="fortuneCollectionProgressBar" class="collection-progress" role="progressbar" aria-label="運勢圖鑑收集進度" aria-valuemin="0" aria-valuemax="100"><span></span></div>

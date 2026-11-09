@@ -2986,6 +2986,9 @@ function setupDailyFortune() {
 
         result.classList.remove('hidden');
         status.textContent = '籤詩已揭曉，不要不相信。';
+        // 抽完後把抽籤區收成精簡列，讓結果留在同一個畫面內；再抽時維持精簡，版面不跳動。
+        document.getElementById('fortuneDrawArea').classList.add('is-compact');
+        document.getElementById('fortuneSubtitle').textContent = '不滿意的話，可以再抽一次。';
       } catch (drawError) {
         error.textContent = `抽籤資料有誤：${drawError.message}`;
         error.classList.remove('hidden');
