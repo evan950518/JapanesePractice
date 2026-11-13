@@ -3668,6 +3668,7 @@ function init() {
   setupUsageTracking();
   setupFishing();
   setupAchievements();
+  setupRouter();
 }
 
 init();

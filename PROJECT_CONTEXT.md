@@ -73,6 +73,7 @@
 | `js/pond-life.js` | 青蛙與鴨子：出現計時、像素圖與動畫、點擊後的叫聲對話框、成就數值。排在 `js/drift-bottle.js` 之後、`app.js` 之前載入。 |
 | `js/topic-page.js` | 主題頁：主題目錄（分組、熟悉度、繼續學習）、主題內頁（單元詞卡、常用說法與例句、隨機例句卡片）、單元練習。排在 `js/major-exam.js` 之後、`app.js` 之前載入。 |
 | `js/grammar-list.js` | 文法一覽：主題目錄入口卡、彙整各主題 `patterns`、課別／種類／關鍵字篩選。排在 `js/topic-page.js` 之後、`app.js` 之前載入（共用 `createPatternExampleList`、`openTopic`）。 |
+| `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/grammar-list.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
 | `js/daily-word.js` | 今日詞卡：詞卡池、隨機抽詞（數字詞約一週一次）、詞卡視窗。排在 `app.js` 之前載入（詞卡池等第一次抽詞時才用 `topicModules` 組）。 |
 | `data/daily-words.js` | 今日詞卡資料。 |
 | `data/announcement-messages.js` | 大喇叭公告訊息。 |
@@ -128,5 +129,6 @@
 | `### 漂流瓶` | 漂流瓶出現與漂流、信紙與飛進水桶動畫、讀信暫停釣魚、漂流瓶收藏、成就 |
 | `### 青蛙與鴨子` | 荷葉上的青蛙、鴨群、點擊後的動畫與叫聲對話框、可點物件一次一個、成就 |
 | `### 成就系統` | 成就定義、隱藏成就、數據來源、補發、通知、紅點、重置 |
+| `## 網址紀錄` | `#/…` 網址格式、寫入與讀取方式、對話框開著時的處理 |
 | `## 瀏覽器儲存（localStorage）` | 所有 localStorage 鍵名與內容 |
 
