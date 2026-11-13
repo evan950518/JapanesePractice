@@ -3,6 +3,7 @@
 // 排在 js/topic-page.js 之後、app.js 之前載入；頂層不呼叫其他檔案的函式（topicModules 在 app.js，init 時才用）。
 
 const grammarExamplesVisibleKey = 'kana-grammar-examples-visible-v1';
+const grammarToolbarPinnedKey = 'kana-grammar-toolbar-pinned-v1';
 const grammarListState = {
   entries: [],
   topicIds: new Set(),
@@ -303,6 +304,30 @@ function openGrammarList() {
   document.getElementById('grammarListTitle').focus();
 }
 
+// 搜尋區塊的釘選：開啟時捲動時固定在頂端。沒選過時桌面版預設固定，手機版（工具列較高）預設不固定；選過之後照使用者的選擇。
+function setupGrammarToolbarPin() {
+  const toolbar = document.getElementById('grammarToolbar');
+  const button = document.getElementById('grammarPinToggle');
+  let pinned = !window.matchMedia('(max-width: 600px)').matches;
+  try {
+    const saved = localStorage.getItem(grammarToolbarPinnedKey);
+    if (saved !== null) pinned = saved === 'true';
+  } catch {}
+  const apply = () => {
+    toolbar.classList.toggle('is-pinned', pinned);
+    button.setAttribute('aria-pressed', String(pinned));
+    button.title = pinned ? '取消固定（捲動時不跟著）' : '捲動時固定在頂端';
+  };
+  apply();
+  button.addEventListener('click', () => {
+    pinned = !pinned;
+    apply();
+    try {
+      localStorage.setItem(grammarToolbarPinnedKey, String(pinned));
+    } catch {}
+  });
+}
+
 function setupGrammarList() {
   grammarListState.entries = buildGrammarEntries();
   renderGrammarListEntry();
@@ -326,6 +351,8 @@ function setupGrammarList() {
       renderGrammarList();
     });
   });
+
+  setupGrammarToolbarPin();
 
   const exampleToggle = document.getElementById('grammarShowExamples');
   const list = document.getElementById('grammarList');

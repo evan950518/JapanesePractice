@@ -276,7 +276,8 @@
               <dl id="grammarListStats" class="grammar-hero-stats"></dl>
             </header>
 
-            <div class="grammar-toolbar" role="search" aria-label="篩選文法">
+            <div id="grammarToolbar" class="grammar-toolbar" role="search" aria-label="篩選文法">
+              <div class="grammar-search-row">
               <label class="grammar-search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
                   <circle cx="11" cy="11" r="6.5" />
@@ -285,6 +286,12 @@
                 <span class="visually-hidden">搜尋文法</span>
                 <input id="grammarSearch" type="search" placeholder="搜尋句型、意思、例句或課別" autocomplete="off" />
               </label>
+              <button id="grammarPinToggle" class="grammar-pin-button" type="button" aria-pressed="false" aria-label="捲動時固定在頂端">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
+                </svg>
+              </button>
+              </div>
               <div id="grammarTopicFilter" class="grammar-topic-filter" role="group" aria-label="依課別篩選"></div>
               <div class="grammar-toolbar-row">
                 <div id="grammarTypeFilter" class="grammar-type-filter" role="group" aria-label="種類">

@@ -1678,16 +1678,35 @@ button {
   position: relative;
   padding: 26px 28px;
   overflow: hidden;
-  background:
-    linear-gradient(90deg, transparent 54px, color-mix(in srgb, var(--danger) 35%, transparent) 54px 55px, transparent 55px),
-    linear-gradient(160deg, var(--page-top), var(--panel) 60%);
+  background: linear-gradient(160deg, var(--page-top), var(--panel) 60%);
   border: 1px solid var(--border);
   border-radius: 16px;
+  isolation: isolate;
+}
+
+/* 右側淡淡的「文」字浮水印，只是裝飾。 */
+.grammar-hero::after {
+  position: absolute;
+  right: 24px;
+  bottom: -38px;
+  z-index: -1;
+  color: var(--primary);
+  font-size: 11rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.08;
+  content: "文";
+  pointer-events: none;
+}
+
+/* 深色模式的主色和底色明暗接近，浮水印要更不透明才看得到。 */
+:root[data-theme="dark"] .grammar-hero::after {
+  opacity: 0.26;
 }
 
 .grammar-hero > * {
+  position: relative;
   margin: 0;
-  padding-left: 46px;
 }
 
 .grammar-hero-eyebrow {
@@ -1738,9 +1757,6 @@ button {
 }
 
 .grammar-toolbar {
-  position: sticky;
-  top: 10px;
-  z-index: 30;
   display: grid;
   gap: 12px;
   padding: 14px 16px;
@@ -1748,12 +1764,73 @@ button {
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: var(--hover-shadow);
+}
+
+/* 釘選按鈕開啟時，捲動時固定在頂端。 */
+.grammar-toolbar.is-pinned {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
   backdrop-filter: blur(8px);
 }
 
 /* 大喇叭固定在頂端時，工具列停在它下方。 */
-.announcement-sticky .grammar-toolbar {
+.announcement-sticky .grammar-toolbar.is-pinned {
   top: 86px;
+}
+
+.grammar-search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.grammar-search-row .grammar-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.grammar-pin-button {
+  display: grid;
+  flex: none;
+  width: 46px;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.grammar-pin-button svg {
+  width: 20px;
+  height: 20px;
+  transform: rotate(35deg);
+  transition: transform 160ms ease;
+}
+
+.grammar-pin-button:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.grammar-pin-button[aria-pressed="true"] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.grammar-pin-button[aria-pressed="true"]:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.grammar-pin-button[aria-pressed="true"] svg {
+  transform: none;
+}
+
+.grammar-pin-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .grammar-search {
@@ -2080,8 +2157,10 @@ button {
     background: linear-gradient(160deg, var(--page-top), var(--panel) 60%);
   }
 
-  .grammar-hero > * {
-    padding-left: 0;
+  .grammar-hero::after {
+    right: 12px;
+    bottom: -24px;
+    font-size: 7.5rem;
   }
 
   .grammar-hero h2 {
@@ -2097,11 +2176,8 @@ button {
   }
 
   /* 手機上工具列太高，不固定，課別膠囊改成橫向捲動。 */
-  .grammar-toolbar,
-  .announcement-sticky .grammar-toolbar {
-    position: static;
+  .grammar-toolbar {
     padding: 12px;
-    backdrop-filter: none;
   }
 
   .grammar-topic-filter {
