@@ -1813,7 +1813,7 @@ button {
   background: var(--danger);
 }
 
-.topic-lesson-tab:hover:not(:disabled) {
+.topic-lesson-tab:hover:not(:disabled):not([aria-selected="true"]) {
   color: var(--primary);
   border-color: var(--primary);
 }
@@ -1822,6 +1822,11 @@ button {
   color: var(--on-primary);
   background: var(--primary);
   border-color: var(--primary);
+}
+
+.topic-lesson-tab[aria-selected="true"]:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
 }
 
 .topic-lesson-tab[aria-selected="true"]::before {
