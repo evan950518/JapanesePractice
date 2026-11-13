@@ -759,32 +759,178 @@ select {
   padding: 14px 10px 28px;
 }
 
-/* 寬螢幕：側欄常駐在內容左邊，內容區維持 1100px（側欄 232px＋間距 24px，整組置中）。 */
+/* 寬螢幕：側欄常駐在內容左邊，內容區維持 1100px（側欄 232px＋間距 24px，整組置中）。
+   收合後縮成 56px 的圖示列，放在內容左邊的空白處，內容回到置中。
+   位置用百分比（fixed 相對視窗、.app-shell 相對 body，都不含捲軸），margin-left 才能平順過渡。 */
+.site-nav-rail-head,
+.site-nav-mini {
+  display: none;
+}
+
 @media (min-width: 1400px) {
   .site-nav-rail {
     position: fixed;
     top: 32px;
-    left: max(16px, calc((100vw - 1356px) / 2));
+    left: calc((100% - 1356px) / 2);
     z-index: 20;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     width: 232px;
     max-height: calc(100vh - 64px);
-    padding: 14px 10px;
+    padding: 0 10px 14px;
+    overflow-x: hidden;
     overflow-y: auto;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 16px;
     box-shadow: var(--hover-shadow);
     scrollbar-width: thin;
+    transition: width 280ms ease, left 280ms ease, padding 280ms ease;
+  }
+
+  .site-nav-rail-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -10px 8px;
+    padding: 10px 10px 8px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-nav-rail-title {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .site-nav-rail-toggle {
+    display: grid;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border-radius: 8px;
+  }
+
+  .site-nav-rail-toggle:hover {
+    color: var(--primary);
+    background: var(--card-bg);
+  }
+
+  .site-nav-rail-toggle:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -1px;
+  }
+
+  .site-nav-rail-toggle svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 280ms ease;
   }
 
   .app-shell {
     margin-right: auto;
-    margin-left: calc(max(16px, (100vw - 1356px) / 2) + 256px);
+    margin-left: calc((100% - 1356px) / 2 + 256px);
+    transition: margin-left 280ms ease;
   }
 
   .site-nav-button {
     display: none;
+  }
+
+  .site-nav-mini {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .site-nav-mini-link {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    color: var(--muted);
+    border-radius: 10px;
+  }
+
+  .site-nav-mini-link .site-nav-icon {
+    width: 20px;
+    height: 20px;
+    color: inherit;
+  }
+
+  .site-nav-mini-link:hover {
+    color: var(--text);
+    background: var(--card-bg);
+  }
+
+  .site-nav-mini-link.is-current {
+    color: var(--primary);
+    background: var(--speaker-bg);
+  }
+
+  .site-nav-mini-link:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -1px;
+  }
+
+  .tab-reminder-dot.site-nav-mini-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    box-shadow: 0 0 0 2px var(--panel);
+  }
+
+  /* 收合：圖示列靠在內容左邊（間距 24px），內容回到置中。 */
+  :root[data-site-nav-collapsed] .site-nav-rail {
+    left: calc((100% - 1100px) / 2 - 80px);
+    width: 56px;
+    padding: 0 7px 10px;
+  }
+
+  :root[data-site-nav-collapsed] .site-nav-rail-head {
+    justify-content: center;
+    margin: 0 -7px 8px;
+    padding: 10px 0 8px;
+  }
+
+  :root[data-site-nav-collapsed] .site-nav-rail-title,
+  :root[data-site-nav-collapsed] #siteNavRailList {
+    display: none;
+  }
+
+  :root[data-site-nav-collapsed] .site-nav-mini {
+    display: flex;
+  }
+
+  :root[data-site-nav-collapsed] .site-nav-rail-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  :root[data-site-nav-collapsed] .app-shell {
+    margin-left: calc((100% - 1100px) / 2);
+  }
+}
+
+@media (min-width: 1400px) and (prefers-reduced-motion: reduce) {
+  .site-nav-rail,
+  .app-shell,
+  .site-nav-rail-toggle svg {
+    transition: none;
   }
 }
 

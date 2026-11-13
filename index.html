@@ -13,12 +13,26 @@
         if (localStorage.getItem('kana-nav-collapsed-v1') === 'true') {
           document.documentElement.dataset.navCollapsed = '';
         }
+        if (localStorage.getItem('kana-site-nav-collapsed-v1') === 'true') {
+          document.documentElement.dataset.siteNavCollapsed = '';
+        }
       } catch {}
     </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <nav id="siteNavRail" class="site-nav site-nav-rail" aria-label="快速前往"></nav>
+    <aside id="siteNavRail" class="site-nav-rail" aria-label="快速前往">
+      <div class="site-nav-rail-head">
+        <span class="site-nav-rail-title">快速前往</span>
+        <button id="siteNavRailToggle" class="site-nav-rail-toggle" type="button" aria-expanded="true" aria-controls="siteNavRailList" aria-label="收合側欄" title="收合側欄">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+          </svg>
+        </button>
+      </div>
+      <nav id="siteNavRailList" class="site-nav" aria-label="快速前往"></nav>
+      <nav id="siteNavMini" class="site-nav-mini" aria-label="快速前往（精簡）"></nav>
+    </aside>
     <dialog id="siteNavDrawer" class="site-nav-drawer" aria-labelledby="siteNavDrawerTitle">
       <div class="site-nav-drawer-head">
         <h2 id="siteNavDrawerTitle">快速前往</h2>

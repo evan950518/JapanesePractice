@@ -138,14 +138,75 @@ function updateSiteNavCurrent() {
     topic.classList.toggle('is-current', current);
     if (current) topic.open = true;
   });
-  // 側欄自己會捲動，把目前位置捲到看得到的地方（只捲側欄）。
+  // 精簡圖示列：所在分頁反白；連結指向該分頁目前的子分頁（統計、其他記得上次看的小分頁）。
+  document.querySelectorAll('.site-nav-mini-link').forEach((link) => {
+    const current = link.dataset.tab === tab;
+    link.classList.toggle('is-current', current);
+    if (current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+    link.dataset.route = getSiteNavTabRoute(link.dataset.tab);
+    link.href = `#${link.dataset.route}`;
+  });
+  // 側欄自己會捲動，把目前位置捲到看得到的地方（只捲側欄）。側欄是 fixed，offsetParent 永遠是 null，要用 display 判斷。
   const rail = document.getElementById('siteNavRail');
-  const currentLink = rail.querySelector('[aria-current="page"]');
-  if (currentLink && rail.offsetParent) {
+  const currentLink = rail.querySelector('#siteNavRailList [aria-current="page"]');
+  if (currentLink && getComputedStyle(rail).display !== 'none' && !('siteNavCollapsed' in document.documentElement.dataset)) {
     const railBox = rail.getBoundingClientRect();
     const linkBox = currentLink.getBoundingClientRect();
     if (linkBox.top < railBox.top || linkBox.bottom > railBox.bottom) rail.scrollTop += linkBox.top - railBox.top - railBox.height / 3;
   }
+}
+
+// 分頁的預設目的地：主題回目錄，統計與其他回到上次看的小分頁。
+function getSiteNavTabRoute(tab) {
+  if (tab === 'stats') return `/stats/${state.statsSubtab}`;
+  if (tab === 'other') return `/other/${state.otherSubtab}`;
+  return `/${tab}`;
+}
+
+// 側欄收合後的精簡圖示列：每個分頁一顆圖示（附紅點），滑過顯示名稱。
+function renderSiteNavMini(container) {
+  container.replaceChildren(...getSiteNavGroups().map((group) => {
+    const link = document.createElement('a');
+    link.className = 'site-nav-mini-link';
+    link.dataset.tab = group.tab;
+    link.dataset.route = getSiteNavTabRoute(group.tab);
+    link.href = `#${link.dataset.route}`;
+    link.title = group.title;
+    link.setAttribute('aria-label', group.title);
+    const dot = document.createElement('span');
+    dot.className = 'tab-reminder-dot site-nav-dot site-nav-mini-dot hidden';
+    dot.dataset.dotSource = `.tab-button[data-tab="${group.tab}"] .tab-reminder-dot`;
+    dot.setAttribute('aria-hidden', 'true');
+    link.append(createSvgIcon(siteNavIcons[group.tab], 'site-nav-icon'), dot);
+    return link;
+  }));
+}
+
+// 側欄收合／展開：狀態記在 <html data-site-nav-collapsed>（<head> 裡預先套用，重新整理不會閃一下）。
+const siteNavCollapsedKey = 'kana-site-nav-collapsed-v1';
+
+function renderSiteNavRailToggle() {
+  const collapsed = 'siteNavCollapsed' in document.documentElement.dataset;
+  const button = document.getElementById('siteNavRailToggle');
+  const label = collapsed ? '展開側欄' : '收合側欄';
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  document.getElementById('siteNavRailList').inert = collapsed;
+  document.getElementById('siteNavMini').inert = !collapsed;
+}
+
+function toggleSiteNavRail() {
+  const root = document.documentElement;
+  const collapsed = !('siteNavCollapsed' in root.dataset);
+  if (collapsed) root.dataset.siteNavCollapsed = '';
+  else delete root.dataset.siteNavCollapsed;
+  try {
+    localStorage.setItem(siteNavCollapsedKey, String(collapsed));
+  } catch {}
+  renderSiteNavRailToggle();
+  if (!collapsed) updateSiteNavCurrent();
 }
 
 // 紅點和上方分頁、「其他」小分頁同步；任一紅點亮著時，「快速前往」按鈕也亮。
@@ -160,15 +221,16 @@ function updateSiteNavDots() {
 }
 
 function setupSiteNav() {
-  const rail = document.getElementById('siteNavRail');
   const drawer = document.getElementById('siteNavDrawer');
-  const drawerList = document.getElementById('siteNavDrawerList');
-  renderSiteNav(rail);
-  renderSiteNav(drawerList);
+  renderSiteNav(document.getElementById('siteNavRailList'));
+  renderSiteNav(document.getElementById('siteNavDrawerList'));
+  renderSiteNavMini(document.getElementById('siteNavMini'));
+  renderSiteNavRailToggle();
+  document.getElementById('siteNavRailToggle').addEventListener('click', toggleSiteNavRail);
 
   // 點連結：先關抽屜，再交給網址紀錄換網址並切換畫面。
   // 保留 href，按中鍵或「在新分頁開啟」仍可用。
-  document.querySelectorAll('.site-nav').forEach((nav) => {
+  document.querySelectorAll('.site-nav, .site-nav-mini').forEach((nav) => {
     nav.addEventListener('click', (event) => {
       const link = event.target.closest('a[data-route]');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
