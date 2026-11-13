@@ -79,10 +79,8 @@ function applyRoute(hash) {
   openTopic(topic, lesson.id);
 }
 
-// 把網址更新成目前畫面。同一主題內切換單元用「取代」，上一頁才會回到前一個頁面，而不是逐一倒退單元。
-function syncRoute() {
-  const route = getCurrentRoute();
-  document.title = getRouteTitle();
+// 換到另一個網址。同一主題內切換單元用「取代」，上一頁才會回到前一個頁面，而不是逐一倒退單元。
+function navigateToRoute(route) {
   const current = location.hash.replace(/^#/, '');
   if (current === route) return;
   const before = parseRoute(current);
@@ -90,6 +88,21 @@ function syncRoute() {
   const sameTopic = after.tab === 'topics' && before.tab === 'topics' && after.sub && after.sub === before.sub && after.sub !== 'grammar';
   if (sameTopic || !current) location.replace(`#${route}`);
   else location.hash = route;
+}
+
+// 由程式（例如快速前往的連結）直接前往某個網址：當下就切換畫面，不等 hashchange。
+// 理由：點擊後的 syncRoute 計時器可能比 hashchange 先跑，會把網址改回舊畫面。
+function goToRoute(route) {
+  navigateToRoute(route);
+  applyRoute(`#${route}`);
+  document.title = getRouteTitle();
+  window.scrollTo({ top: 0 });
+}
+
+// 把網址更新成目前畫面。
+function syncRoute() {
+  document.title = getRouteTitle();
+  navigateToRoute(getCurrentRoute());
 }
 
 function setupRouter() {

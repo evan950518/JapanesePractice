@@ -516,6 +516,319 @@ select {
   height: 21px;
 }
 
+/* ---- 快速前往：寬螢幕常駐側欄，較窄時是抽屜（js/site-nav.js） ---- */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-nav-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 13px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.site-nav-button svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.site-nav-button:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--hover-shadow);
+}
+
+.site-nav-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.site-nav {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.site-nav-group-title,
+.site-nav-group-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--text);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-nav-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.site-nav-group.is-current .site-nav-icon {
+  color: var(--primary);
+}
+
+.site-nav-items,
+.site-nav-topics,
+.site-nav-lessons {
+  display: grid;
+  gap: 2px;
+  margin-left: 18px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.site-nav-topics {
+  margin-top: 6px;
+}
+
+.site-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.site-nav-link > span:first-child,
+.site-nav-group-link > span:not(.site-nav-dot),
+.site-nav-group-title > span:not(.site-nav-dot) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-nav-link:hover,
+.site-nav-group-link:hover,
+.site-nav-topic > summary:hover {
+  color: var(--text);
+  background: var(--card-bg);
+}
+
+.site-nav-link[aria-current="page"],
+.site-nav-group-link[aria-current="page"] {
+  color: var(--primary);
+  background: var(--speaker-bg);
+  font-weight: 700;
+}
+
+.site-nav-link:focus-visible,
+.site-nav-group-link:focus-visible,
+.site-nav-topic > summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+
+/* 要蓋過 .tab-reminder-dot 的絕對定位（那條規則排在後面）。 */
+.tab-reminder-dot.site-nav-dot {
+  position: static;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  box-shadow: none;
+}
+
+.site-nav-topic > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.site-nav-topic > summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-nav-topic > summary::after {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.site-nav-topic[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.site-nav-topic.is-current > summary {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.topic-directory-marker.site-nav-topic-marker {
+  flex: none;
+  width: 22px;
+  font-size: 0.72rem;
+}
+
+.site-nav-topic-marker svg {
+  width: 13px;
+  height: 13px;
+}
+
+.site-nav-lessons {
+  margin: 2px 0 4px 20px;
+}
+
+.site-nav-rail {
+  display: none;
+}
+
+/* 抽屜：從左邊滑出。 */
+.site-nav-drawer {
+  inset: 0 auto 0 0;
+  width: min(320px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 0;
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.site-nav-drawer[open] {
+  animation: site-nav-slide-in 220ms ease-out;
+}
+
+.site-nav-drawer::backdrop {
+  background: rgba(15, 23, 32, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes site-nav-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.site-nav-drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-nav-drawer-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+#siteNavDrawerList {
+  padding: 14px 10px 28px;
+}
+
+/* 寬螢幕：側欄常駐在內容左邊，內容區維持 1100px（側欄 232px＋間距 24px，整組置中）。 */
+@media (min-width: 1400px) {
+  .site-nav-rail {
+    position: fixed;
+    top: 32px;
+    left: max(16px, calc((100vw - 1356px) / 2));
+    z-index: 20;
+    display: grid;
+    width: 232px;
+    max-height: calc(100vh - 64px);
+    padding: 14px 10px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--hover-shadow);
+    scrollbar-width: thin;
+  }
+
+  .app-shell {
+    margin-right: auto;
+    margin-left: calc(max(16px, (100vw - 1356px) / 2) + 256px);
+  }
+
+  .site-nav-button {
+    display: none;
+  }
+}
+
+/* 手機：第二列只放得下分頁膠囊，所以按鈕移到第一列最左邊（☰ 標題 🌙 💡 ⚙），標題字級縮小一點。
+   用 header.topbar 提高優先順序，蓋過後面手機版 .topbar 的欄位設定。 */
+@media (max-width: 600px) {
+  header.topbar {
+    grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+  }
+
+  .nav-row {
+    display: contents;
+  }
+
+  .site-nav-button {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  header.topbar h1 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+  }
+
+  .site-nav-button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-drawer[open] {
+    animation: none;
+  }
+}
+
 .daily-word-dialog {
   width: min(520px, calc(100vw - 28px));
   max-height: calc(100dvh - 28px);

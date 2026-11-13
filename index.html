@@ -18,10 +18,30 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <nav id="siteNavRail" class="site-nav site-nav-rail" aria-label="快速前往"></nav>
+    <dialog id="siteNavDrawer" class="site-nav-drawer" aria-labelledby="siteNavDrawerTitle">
+      <div class="site-nav-drawer-head">
+        <h2 id="siteNavDrawerTitle">快速前往</h2>
+        <button id="siteNavClose" class="daily-word-close" type="button" aria-label="關閉">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav id="siteNavDrawerList" class="site-nav" aria-label="快速前往"></nav>
+    </dialog>
     <div class="app-shell">
       <header class="topbar">
         <h1>日文練習小工具</h1>
         <div class="header-actions">
+          <div class="nav-row">
+          <button id="siteNavOpen" class="site-nav-button" type="button" aria-haspopup="dialog" aria-controls="siteNavDrawer" title="快速前往">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <span class="site-nav-button-label">快速前往</span>
+            <span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+          </button>
           <nav class="nav-tabs">
             <button id="navToggle" class="nav-toggle" type="button" aria-controls="navTabList" aria-expanded="true" aria-label="收合分頁" title="收合分頁">
               <svg class="nav-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -45,6 +65,7 @@
               </div>
             </div>
           </nav>
+          </div>
           <button id="themeToggle" class="theme-toggle" type="button" aria-label="切換至深色模式" aria-pressed="false" title="切換至深色模式">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
@@ -1396,6 +1417,7 @@
     <script src="js/topic-page.js"></script>
     <script src="js/grammar-list.js"></script>
     <script src="js/router.js"></script>
+    <script src="js/site-nav.js"></script>
     <script src="js/fishing.js"></script>
     <script src="js/drift-bottle.js"></script>
     <script src="js/pond-life.js"></script>

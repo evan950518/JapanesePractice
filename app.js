@@ -3669,6 +3669,7 @@ function init() {
   setupFishing();
   setupAchievements();
   setupRouter();
+  setupSiteNav();
 }
 
 init();
