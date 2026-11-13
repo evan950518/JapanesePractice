@@ -17,14 +17,22 @@ const minnaLessonFourTopic = {
           reading: '〜ます。／〜ません。',
           romaji: '~masu. / ~masen.',
           meaning: '（未來、習慣）做……。／不做……。',
-          note: '例如：今晩12時半に寝ます。明日6時に起きません。8時に起きます。'
+          note: '「ます」表示現在的習慣或未來要做的事，「ません」是否定。',
+          examples: [
+            { japanese: '今晩12時半に寝ます。', romaji: 'Konban juuniji han ni nemasu.', meaning: '今晚 12 點半睡覺。' },
+            { japanese: '明日6時に起きません。8時に起きます。', romaji: 'Ashita rokuji ni okimasen. Hachiji ni okimasu.', meaning: '明天不是 6 點起床，是 8 點起床。' }
+          ]
         },
         {
           japanese: '〜ました。／〜ませんでした。',
           reading: '〜ました。／〜ませんでした。',
           romaji: '~mashita. / ~masen deshita.',
           meaning: '（過去）做了……。／沒有做……。',
-          note: '例如：昨日の晩、8時から10時まで日本語を勉強しました。昨日働きませんでした。休みました。'
+          note: '「ました」表示過去做了，「ませんでした」表示過去沒有做。',
+          examples: [
+            { japanese: '昨日の晩、8時から10時まで日本語を勉強しました。', romaji: 'Kinou no ban, hachiji kara juuji made nihongo o benkyou shimashita.', meaning: '昨天晚上從 8 點到 10 點讀了日語。' },
+            { japanese: '昨日働きませんでした。休みました。', romaji: 'Kinou hatarakimasen deshita. Yasumimashita.', meaning: '昨天沒有工作，休息了。' }
+          ]
         }
       ],
       items: [
@@ -47,14 +55,22 @@ const minnaLessonFourTopic = {
           reading: 'いま 〜じ〜ふん です。',
           romaji: 'Ima ~ji ~fun desu.',
           meaning: '現在是……點……分。',
-          note: '例如：今何時ですか。―9時10分です。ニューヨークは今何時ですか。―午前4時です。'
+          note: '說現在的時間，問句用「今何時ですか」。',
+          examples: [
+            { japanese: '「今何時ですか。」「9時10分です。」', romaji: '"Ima nanji desu ka." "Kuji juppun desu."', meaning: '「現在幾點？」「9 點 10 分。」' },
+            { japanese: '今4時半です。', romaji: 'Ima yoji han desu.', meaning: '現在 4 點半。' }
+          ]
         },
         {
           japanese: '時間 に 動詞',
           reading: 'じかん に どうし',
           romaji: 'Jikan ni doushi',
           meaning: '在……（時間點）做……',
-          note: '「に」表示動作發生的時間點。例如：私は毎日、7時に起きます。「結束」等瞬間完成的動作也用「に」，例如：会議は3時半に終わりました。「今、きのう、毎朝」等不是具體時間點的詞不加「に」。'
+          note: '「に」表示動作發生的時間點，「結束」等瞬間完成的動作也用「に」。「今、きのう、毎朝」等不是具體時間點的詞不加「に」。',
+          examples: [
+            { japanese: '私は毎日、7時に起きます。', romaji: 'Watashi wa mainichi, shichiji ni okimasu.', meaning: '我每天 7 點起床。' },
+            { japanese: '会議は3時半に終わりました。', romaji: 'Kaigi wa sanji han ni owarimashita.', meaning: '會議在 3 點半結束了。' }
+          ]
         }
       ],
       items: [
@@ -109,7 +125,11 @@ const minnaLessonFourTopic = {
           reading: 'めいし は なんようび ですか。',
           romaji: 'Meishi wa nan\'youbi desu ka?',
           meaning: '……是星期幾？',
-          note: '例如：試験は何曜日ですか。―金曜日です。星期也可以加「に」表示時間點：日曜日に休みます。'
+          note: '詢問星期幾。星期也可以加「に」表示時間點。',
+          examples: [
+            { japanese: '「試験は何曜日ですか。」「金曜日です。」', romaji: '"Shiken wa nan\'youbi desu ka." "Kin\'youbi desu."', meaning: '「考試是星期幾？」「星期五。」' },
+            { japanese: '日曜日に休みます。', romaji: 'Nichiyoubi ni yasumimasu.', meaning: '星期天休息。' }
+          ]
         }
       ],
       items: [
@@ -134,7 +154,11 @@ const minnaLessonFourTopic = {
           reading: 'ばしょ は 〜から 〜まで です。',
           romaji: 'Basho wa ~ kara ~ made desu.',
           meaning: '……從……（營業）到……。',
-          note: '說營業時間時，「から」「まで」後面直接加「です」。例如：郵便局は9時から5時までです。'
+          note: '說營業時間時，「から」「まで」後面直接加「です」。',
+          examples: [
+            { japanese: '郵便局は9時から5時までです。', romaji: 'Yuubinkyoku wa kuji kara goji made desu.', meaning: '郵局從 9 點營業到 5 點。' },
+            { japanese: '銀行は何時から何時までですか。', romaji: 'Ginkou wa nanji kara nanji made desu ka.', meaning: '銀行從幾點營業到幾點？' }
+          ]
         }
       ],
       items: [
@@ -172,14 +196,22 @@ const minnaLessonFourTopic = {
           reading: 'めいし は 〜から 〜まで です。',
           romaji: 'Meishi wa ~ kara ~ made desu.',
           meaning: '……從……到……。',
-          note: '「から」表示時間或地點範圍的起點，「まで」表示終點，也可以只用其中一個。例如：授業は午前8時から午後4時までです。郵便局は6時までです。駅までお願いします。'
+          note: '「から」表示時間或地點範圍的起點，「まで」表示終點，也可以只用其中一個。',
+          examples: [
+            { japanese: '授業は午前8時から午後4時までです。', romaji: 'Jugyou wa gozen hachiji kara gogo yoji made desu.', meaning: '課從上午 8 點上到下午 4 點。' },
+            { japanese: '図書館は6時までです。', romaji: 'Toshokan wa rokuji made desu.', meaning: '圖書館開到 6 點。' }
+          ]
         },
         {
           japanese: '名詞₁ と 名詞₂',
           reading: 'めいし いち と めいし に',
           romaji: 'Meishi 1 to meishi 2',
           meaning: '……和……',
-          note: '「と」連接名詞，表示並列。例如：土曜日と日曜日は休みです。私と陳さんは友達です。'
+          note: '「と」連接名詞，表示並列。',
+          examples: [
+            { japanese: '土曜日と日曜日は休みです。', romaji: 'Doyoubi to nichiyoubi wa yasumi desu.', meaning: '星期六和星期天休息。' },
+            { japanese: 'ミラーさんと山田さんはIMCの社員です。', romaji: 'Miraa-san to Yamada-san wa IMC no shain desu.', meaning: '米勒先生和山田先生是 IMC 的員工。' }
+          ]
         }
       ],
       items: [
@@ -198,14 +230,22 @@ const minnaLessonFourTopic = {
           reading: 'めいし は なんばん ですか。',
           romaji: 'Meishi wa nanban desu ka?',
           meaning: '……是幾號？',
-          note: '詢問電話號碼等號碼。電話號碼一個數字一個數字唸，0 讀「ゼロ」或「れい」，中間的「-」讀「の」。'
+          note: '詢問電話號碼等號碼。電話號碼一個數字一個數字唸，0 讀「ゼロ」或「れい」，中間的「-」讀「の」。',
+          examples: [
+            { japanese: 'すみません、図書館の電話番号は何番ですか。', romaji: 'Sumimasen, toshokan no denwa bangou wa nanban desu ka.', meaning: '不好意思，圖書館的電話號碼是幾號？' },
+            { japanese: '「ミラーさんの部屋は何番ですか。」「305です。」', romaji: '"Miraa-san no heya wa nanban desu ka." "Sanbyaku go desu."', meaning: '「米勒先生的房間是幾號？」「305 號。」' }
+          ]
         },
         {
           japanese: '都市 は 今 〜時 です。',
           reading: 'とし は いま 〜じ です。',
           romaji: 'Toshi wa ima ~ji desu.',
           meaning: '（某城市）現在是……點。',
-          note: '例如：ニューヨークは今何時ですか。―午前4時です。'
+          note: '說明某個城市現在的時間，問句用「〜は今何時ですか」。',
+          examples: [
+            { japanese: '「ニューヨークは今何時ですか。」「午前4時です。」', romaji: '"Nyuuyooku wa ima nanji desu ka." "Gozen yoji desu."', meaning: '「紐約現在幾點？」「上午 4 點。」' },
+            { japanese: 'ロンドンは今午後3時です。', romaji: 'Rondon wa ima gogo sanji desu.', meaning: '倫敦現在是下午 3 點。' }
+          ]
         }
       ],
       items: [

@@ -258,7 +258,49 @@
             </header>
             <div id="topicContinue" class="topic-continue hidden"></div>
             <div id="majorExamDirectory" class="major-exam-directory"></div>
+            <div id="grammarListEntry" class="grammar-entry"></div>
             <div id="topicDirectory" class="topic-directory"></div>
+          </div>
+
+          <div id="grammarListPage" class="grammar-page hidden">
+            <button id="grammarBackButton" class="topics-back-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m15 18-6-6 6-6M9 12h11" />
+              </svg>
+              <span>所有主題</span>
+            </button>
+            <header class="grammar-hero">
+              <p class="grammar-hero-eyebrow">主題文法</p>
+              <h2 id="grammarListTitle" tabindex="-1">文法一覽</h2>
+              <p>整理各主題的「常用說法」。句型附例句，點「出自」可以回到那個單元。</p>
+              <dl id="grammarListStats" class="grammar-hero-stats"></dl>
+            </header>
+
+            <div class="grammar-toolbar" role="search" aria-label="篩選文法">
+              <label class="grammar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.5 4.5" />
+                </svg>
+                <span class="visually-hidden">搜尋文法</span>
+                <input id="grammarSearch" type="search" placeholder="搜尋句型、意思、例句或課別" autocomplete="off" />
+              </label>
+              <div id="grammarTopicFilter" class="grammar-topic-filter" role="group" aria-label="依課別篩選"></div>
+              <div class="grammar-toolbar-row">
+                <div id="grammarTypeFilter" class="grammar-type-filter" role="group" aria-label="種類">
+                  <button type="button" data-type="all" aria-pressed="true">全部</button>
+                  <button type="button" data-type="grammar" aria-pressed="false">句型</button>
+                  <button type="button" data-type="phrase" aria-pressed="false">固定說法</button>
+                </div>
+                <label class="topic-switch">
+                  <input type="checkbox" id="grammarShowExamples" class="settings-switch" role="switch" checked />
+                  顯示例句
+                </label>
+                <p id="grammarResultCount" class="grammar-result-count" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div id="grammarList" class="grammar-list"></div>
           </div>
 
           <div id="numberTopicPage" class="number-topic-page hidden">
@@ -1345,6 +1387,7 @@
     <script src="js/exam.js"></script>
     <script src="js/major-exam.js"></script>
     <script src="js/topic-page.js"></script>
+    <script src="js/grammar-list.js"></script>
     <script src="js/fishing.js"></script>
     <script src="js/drift-bottle.js"></script>
     <script src="js/pond-life.js"></script>

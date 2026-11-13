@@ -16,14 +16,22 @@ const minnaLessonFiveTopic = {
           reading: 'ばしょ へ いきます／きます／かえります。',
           romaji: 'Basho e ikimasu / kimasu / kaerimasu.',
           meaning: '去／來／回……。',
-          note: '使用移動動詞時，「へ」接在地點後面表示移動的方向，讀作「え」。例如：東京へ行きます。この電車は新宿へ行きますか。'
+          note: '使用移動動詞時，「へ」接在地點後面表示移動的方向，讀作「え」。',
+          examples: [
+            { japanese: '東京へ行きます。', romaji: 'Toukyou e ikimasu.', meaning: '去東京。' },
+            { japanese: 'この電車は新宿へ行きますか。', romaji: 'Kono densha wa Shinjuku e ikimasu ka.', meaning: '這班電車會到新宿嗎？' }
+          ]
         },
         {
           japanese: '疑問詞 ＋ も ＋ 否定',
           reading: 'ぎもんし ＋ も ＋ ひてい',
           romaji: 'Gimonshi + mo + hitei',
           meaning: '全部否定（哪裡都不……、什麼都不……）',
-          note: '例如：今日は疲れました。どこ［へ］も行きません。何も食べませんでした。「へ」可以省略，但「も」不能省略。'
+          note: '疑問詞後面加「も」再接否定，表示全部否定。「どこへも」的「へ」可以省略，但「も」不能省略。',
+          examples: [
+            { japanese: '「日曜日、どこへ行きましたか。」「どこへも行きませんでした。」', romaji: '"Nichiyoubi, doko e ikimashita ka." "Doko e mo ikimasen deshita."', meaning: '「星期天去了哪裡？」「哪裡都沒去。」' },
+            { japanese: '「昨日何を勉強しましたか。」「何も勉強しませんでした。」', romaji: '"Kinou nani o benkyou shimashita ka." "Nani mo benkyou shimasen deshita."', meaning: '「昨天讀了什麼？」「什麼都沒讀。」' }
+          ]
         }
       ],
       items: [
@@ -46,7 +54,11 @@ const minnaLessonFiveTopic = {
           reading: 'こうつうきかん で いきます。',
           romaji: 'Koutsuu kikan de ikimasu.',
           meaning: '搭／騎……去。',
-          note: '「で」表示手段、方法、工具。例如：なんで台中へ行きますか。―自転車で行きます。「歩いて」是動詞變化形，後面不加「で」。班次或日期要用「の」連接，例如：6時の電車で行きます。'
+          note: '「で」表示手段、方法、工具。「歩いて」是動詞變化形，後面不加「で」。班次要用「の」連接。',
+          examples: [
+            { japanese: '「何で台中へ行きますか。」「自転車で行きます。」', romaji: '"Nan de Taichuu e ikimasu ka." "Jitensha de ikimasu."', meaning: '「怎麼去台中？」「騎腳踏車去。」' },
+            { japanese: '6時の電車で行きます。', romaji: 'Rokuji no densha de ikimasu.', meaning: '搭 6 點的電車去。' }
+          ]
         }
       ],
       items: [
@@ -73,7 +85,11 @@ const minnaLessonFiveTopic = {
           reading: 'めいし は 〜ばんせん です。',
           romaji: 'Meishi wa ~bansen desu.',
           meaning: '……在第……號月台。',
-          note: '例如：甲子園へ行きますか。―いいえ、行きません。次の「普通」ですよ。急行は何番線ですか。―5番線です。'
+          note: '說明電車停在第幾號月台，問句用「何番線ですか」。',
+          examples: [
+            { japanese: '「急行は何番線ですか。」「5番線です。」', romaji: '"Kyuukou wa nanbansen desu ka." "Gobansen desu."', meaning: '「快車在第幾號月台？」「第 5 號月台。」' },
+            { japanese: '新幹線は14番線です。', romaji: 'Shinkansen wa juuyonbansen desu.', meaning: '新幹線在第 14 號月台。' }
+          ]
         }
       ],
       items: [
@@ -95,7 +111,11 @@ const minnaLessonFiveTopic = {
           reading: 'ひと と どうし',
           romaji: 'Hito to doushi',
           meaning: '和……一起做……',
-          note: '「と」接在人後面，表示和誰一起做。例如：だれとアメリカへ行きますか。―家族と行きます。自己一個人時說「一人で」，例如：私は一人で日本へ行きました。'
+          note: '「と」接在人後面，表示和誰一起做。自己一個人時說「一人で」。',
+          examples: [
+            { japanese: '「だれとアメリカへ行きますか。」「家族と行きます。」', romaji: '"Dare to Amerika e ikimasu ka." "Kazoku to ikimasu."', meaning: '「和誰去美國？」「和家人去。」' },
+            { japanese: '私は一人で日本へ行きました。', romaji: 'Watashi wa hitori de Nihon e ikimashita.', meaning: '我一個人去了日本。' }
+          ]
         }
       ],
       items: [
@@ -122,7 +142,12 @@ const minnaLessonFiveTopic = {
           reading: 'じかん に ばしょ へ いきます。',
           romaji: 'Jikan ni basho e ikimasu.',
           meaning: '在……（時間）去……。',
-          note: '「に」接在絕對時間（幾點、幾月幾日）後面，例如：9月15日に学校へ行きました。相對時間（来週、去年、きのう等）和時段不加「に」，例如：来週、うちへ帰ります。星期幾可加可不加；相對時間加上數字時要加「に」，例如：来月の6日に国へ帰ります。'
+          note: '「に」接在絕對時間（幾點、幾月幾日）後面；相對時間（来週、去年、きのう等）和時段不加「に」。星期幾可加可不加；相對時間加上數字時要加「に」。',
+          examples: [
+            { japanese: '9月15日に学校へ行きました。', romaji: 'Kugatsu juugonichi ni gakkou e ikimashita.', meaning: '9 月 15 日去了學校。' },
+            { japanese: '来週、うちへ帰ります。', romaji: 'Raishuu, uchi e kaerimasu.', meaning: '下星期回家。' },
+            { japanese: '来月の6日に国へ帰ります。', romaji: 'Raigetsu no muika ni kuni e kaerimasu.', meaning: '下個月 6 號回國。' }
+          ]
         }
       ],
       items: [
@@ -148,7 +173,11 @@ const minnaLessonFiveTopic = {
           reading: 'いつ 〜ますか。',
           romaji: 'Itsu ~masu ka?',
           meaning: '什麼時候……？',
-          note: '「いつ」後面不加「に」；「何月何日」則要加「に」。例如：いつ学校へ来ますか。去年の何月何日に日本へ行きましたか。'
+          note: '「いつ」後面不加「に」；「何月何日」則要加「に」。',
+          examples: [
+            { japanese: 'いつ学校へ来ますか。', romaji: 'Itsu gakkou e kimasu ka.', meaning: '什麼時候來學校？' },
+            { japanese: '去年の何月何日に日本へ行きましたか。', romaji: 'Kyonen no nangatsu nannichi ni Nihon e ikimashita ka.', meaning: '去年幾月幾號去了日本？' }
+          ]
         }
       ],
       items: [
@@ -171,7 +200,8 @@ const minnaLessonFiveTopic = {
           reading: 'なんがつ なんにち ですか。',
           romaji: 'Nangatsu nannichi desu ka?',
           meaning: '幾月幾號？',
-          note: '例如：誕生日は何月何日ですか。―6月13日です。日期後面加「に」表示動作的時間點：9月15日に学校へ行きました。'
+          note: '例如：誕生日は何月何日ですか。―6月13日です。日期後面加「に」表示動作的時間點：9月15日に学校へ行きました。',
+          type: 'phrase'
         }
       ],
       items: [

@@ -17,28 +17,44 @@ const minnaLessonThreeTopic = {
           reading: 'ここ／そこ／あそこ は ばしょ です。',
           romaji: 'Koko / soko / asoko wa basho desu.',
           meaning: '這裡／那裡是……。',
-          note: '多用於介紹地點。例如：ここはどこですか。―新竹です。あそこは教室です。'
+          note: '多用於介紹地點。',
+          examples: [
+            { japanese: '「ここはどこですか。」「新竹です。」', romaji: '"Koko wa doko desu ka." "Shinchiku desu."', meaning: '「這裡是哪裡？」「是新竹。」' },
+            { japanese: 'あそこは教室です。', romaji: 'Asoko wa kyoushitsu desu.', meaning: '那裡是教室。' }
+          ]
         },
         {
           japanese: '名詞 は どこですか。',
           reading: 'めいし は どこですか。',
           romaji: 'Meishi wa doko desu ka?',
           meaning: '……在哪裡？',
-          note: '用於找地方、人或物。例如：トイレはどこですか。―トイレはそこです。ATMはどこですか。―このビルの1階です。'
+          note: '用於找地方、人或物。',
+          examples: [
+            { japanese: '「トイレはどこですか。」「そこです。」', romaji: '"Toire wa doko desu ka." "Soko desu."', meaning: '「廁所在哪裡？」「在那裡。」' },
+            { japanese: '「ATMはどこですか。」「このビルの1階です。」', romaji: '"ATM wa doko desu ka." "Kono biru no ikkai desu."', meaning: '「ATM 在哪裡？」「在這棟大樓的 1 樓。」' }
+          ]
         },
         {
           japanese: '名詞 は ここ／そこ／あそこ です。',
           reading: 'めいし は ここ／そこ／あそこ です。',
           romaji: 'Meishi wa koko / soko / asoko desu.',
           meaning: '……在這裡／那裡。',
-          note: '把場所指示詞放在「は」後面，說明東西或人在哪裡。例如：電話はあそこです。'
+          note: '把場所指示詞放在「は」後面，說明東西或人在哪裡。',
+          examples: [
+            { japanese: '電話はあそこです。', romaji: 'Denwa wa asoko desu.', meaning: '電話在那裡。' },
+            { japanese: '受付はここです。', romaji: 'Uketsuke wa koko desu.', meaning: '櫃檯在這裡。' }
+          ]
         },
         {
           japanese: '名詞 は こちら／そちら／あちら です。',
           reading: 'めいし は こちら／そちら／あちら です。',
           romaji: 'Meishi wa kochira / sochira / achira desu.',
           meaning: '……在這邊／那邊。（禮貌說法）',
-          note: '店員或服務人員對客人說話時常用。例如：エレベーターはあちらです。問句用「どちらですか」。'
+          note: '店員或服務人員對客人說話時常用。問句用「どちらですか」。',
+          examples: [
+            { japanese: 'エレベーターはあちらです。', romaji: 'Erebeetaa wa achira desu.', meaning: '電梯在那邊。' },
+            { japanese: '「会議室はどちらですか。」「こちらです。」', romaji: '"Kaigishitsu wa dochira desu ka." "Kochira desu."', meaning: '「會議室在哪邊？」「在這邊。」' }
+          ]
         }
       ],
       items: [
@@ -63,7 +79,11 @@ const minnaLessonThreeTopic = {
           reading: 'ひと は ばしょ です。',
           romaji: 'Hito wa basho desu.',
           meaning: '（某人）在……。',
-          note: '「AはBです」也能表示人在哪裡。例如：山田さんは事務所です。（山田先生在辦事處。）'
+          note: '「AはBです」也能表示人在哪裡。',
+          examples: [
+            { japanese: 'ワットさんは教室です。', romaji: 'Watto-san wa kyoushitsu desu.', meaning: '華特先生在教室。' },
+            { japanese: '「ミラーさんはどこですか。」「会議室です。」', romaji: '"Miraa-san wa doko desu ka." "Kaigishitsu desu."', meaning: '「米勒先生在哪裡？」「在會議室。」' }
+          ]
         }
       ],
       items: [
@@ -90,7 +110,11 @@ const minnaLessonThreeTopic = {
           reading: 'めいし は なんがいですか。',
           romaji: 'Meishi wa nangai desu ka?',
           meaning: '……在幾樓？',
-          note: '例如：会議室は何階ですか。―五階です。'
+          note: '詢問樓層，回答時說「〜階です」。',
+          examples: [
+            { japanese: '「会議室は何階ですか。」「5階です。」', romaji: '"Kaigishitsu wa nangai desu ka." "Gokai desu."', meaning: '「會議室在幾樓？」「在 5 樓。」' },
+            { japanese: '「食堂は何階ですか。」「地下1階です。」', romaji: '"Shokudou wa nangai desu ka." "Chika ikkai desu."', meaning: '「餐廳在幾樓？」「在地下 1 樓。」' }
+          ]
         }
       ],
       items: [
@@ -115,7 +139,8 @@ const minnaLessonThreeTopic = {
           reading: 'おくに／かいしゃ／がっこう は どこですか。',
           romaji: 'Okuni / kaisha / gakkou wa doko desu ka?',
           meaning: '您是哪國人？／您在哪家公司？／您讀哪所學校？',
-          note: '問「お国／会社／学校はどこですか」時，通常是在問對方是哪國人，或公司、學校是哪一家。說「どちら」更有禮貌。'
+          note: '問「お国／会社／学校はどこですか」時，通常是在問對方是哪國人，或公司、學校是哪一家。說「どちら」更有禮貌。',
+          type: 'phrase'
         }
       ],
       items: [
@@ -140,14 +165,22 @@ const minnaLessonThreeTopic = {
           reading: 'どこの めいし ですか。',
           romaji: 'Doko no meishi desu ka?',
           meaning: '是哪裡（哪一家）的……？',
-          note: '詢問產地或廠牌。例如：これはどこの携帯電話ですか。―それは台湾のです。'
+          note: '詢問產地或廠牌。',
+          examples: [
+            { japanese: '「これはどこの携帯電話ですか。」「それは台湾のです。」', romaji: '"Kore wa doko no keitai denwa desu ka." "Sore wa Taiwan no desu."', meaning: '「這是哪裡的手機？」「那是台灣的。」' },
+            { japanese: '「これはどこのワインですか。」「イタリアのです。」', romaji: '"Kore wa doko no wain desu ka." "Itaria no desu."', meaning: '「這是哪裡的葡萄酒？」「是義大利的。」' }
+          ]
         },
         {
           japanese: '名詞 売り場 は どこですか。',
           reading: 'めいし うりば は どこですか。',
           romaji: 'Meishi uriba wa doko desu ka?',
           meaning: '……賣場在哪裡？',
-          note: '在百貨公司找賣場。例如：ネクタイ売り場は何階ですか。―二階です。'
+          note: '在百貨公司找賣場。',
+          examples: [
+            { japanese: '「ネクタイ売り場は何階ですか。」「2階です。」', romaji: '"Nekutai uriba wa nangai desu ka." "Nikai desu."', meaning: '「領帶賣場在幾樓？」「在 2 樓。」' },
+            { japanese: 'すみません、靴売り場はどこですか。', romaji: 'Sumimasen, kutsu uriba wa doko desu ka.', meaning: '不好意思，鞋子賣場在哪裡？' }
+          ]
         }
       ],
       items: [
@@ -168,7 +201,11 @@ const minnaLessonThreeTopic = {
           reading: 'めいし は いくらですか。',
           romaji: 'Meishi wa ikura desu ka?',
           meaning: '……多少錢？',
-          note: '金額唸法：百在 300 與「何百」讀「びゃく」，600、800 讀「ぴゃく」並有促音，其他讀「ひゃく」。100、1,000 前面沒有其他位數時不唸「いち」，例如 1,105 円讀「せんひゃくごえん」，11,105 円讀「いちまんいっせんひゃくごえん」。400 讀「よんひゃく」，700、7,000 讀「なな」，不用「しち」。其他請參考課本附錄。'
+          note: '金額唸法：百在 300 與「何百」讀「びゃく」，600、800 讀「ぴゃく」並有促音，其他讀「ひゃく」。100、1,000 前面沒有其他位數時不唸「いち」，例如 1,105 円讀「せんひゃくごえん」，11,105 円讀「いちまんいっせんひゃくごえん」。400 讀「よんひゃく」，700、7,000 讀「なな」，不用「しち」。其他請參考課本附錄。',
+          examples: [
+            { japanese: '「このネクタイはいくらですか。」「1,500円です。」', romaji: '"Kono nekutai wa ikura desu ka." "Sen gohyaku en desu."', meaning: '「這條領帶多少錢？」「1,500 日圓。」' },
+            { japanese: '「その靴はいくらですか。」「8,600円です。」', romaji: '"Sono kutsu wa ikura desu ka." "Hassen roppyaku en desu."', meaning: '「那雙鞋多少錢？」「8,600 日圓。」' }
+          ]
         }
       ],
       items: [
@@ -190,7 +227,11 @@ const minnaLessonThreeTopic = {
           reading: 'めいし の まえ／なか／ちかく です。',
           romaji: 'Meishi no mae / naka / chikaku desu.',
           meaning: '在……的前面／裡面／附近。',
-          note: '用「の」連接地點和位置詞。例如：コピー機は事務所の中です。'
+          note: '用「の」連接地點和位置詞。',
+          examples: [
+            { japanese: 'コピー機は事務所の中です。', romaji: 'Kopiiki wa jimusho no naka desu.', meaning: '影印機在辦事處裡面。' },
+            { japanese: 'トイレは食堂の近くです。', romaji: 'Toire wa shokudou no chikaku desu.', meaning: '廁所在餐廳附近。' }
+          ]
         }
       ],
       items: [
@@ -225,14 +266,22 @@ const minnaLessonThreeTopic = {
           reading: 'めいし を みせてください。',
           romaji: 'Meishi o misete kudasai.',
           meaning: '請讓我看一下……。',
-          note: '在商店請店員拿商品來看。例如：すみません、あの靴を見せてください。'
+          note: '在商店請店員拿商品來看。',
+          examples: [
+            { japanese: 'すみません、あの靴を見せてください。', romaji: 'Sumimasen, ano kutsu o misete kudasai.', meaning: '不好意思，請讓我看一下那雙鞋。' },
+            { japanese: 'その時計を見せてください。', romaji: 'Sono tokei o misete kudasai.', meaning: '請讓我看一下那支錶。' }
+          ]
         },
         {
           japanese: '名詞 を ください。',
           reading: 'めいし を ください。',
           romaji: 'Meishi o kudasai.',
           meaning: '請給我……。',
-          note: '購買或點餐時使用。決定要買時常說：じゃ、これをください。'
+          note: '購買或點餐時使用。',
+          examples: [
+            { japanese: 'じゃ、これをください。', romaji: 'Ja, kore o kudasai.', meaning: '那麼，請給我這個。' },
+            { japanese: 'そのネクタイをください。', romaji: 'Sono nekutai o kudasai.', meaning: '請給我那條領帶。' }
+          ]
         }
       ],
       items: [

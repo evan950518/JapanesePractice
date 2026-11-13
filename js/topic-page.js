@@ -187,8 +187,39 @@ function renderNumberLesson() {
       card.appendChild(note);
     }
     card.appendChild(createSpeakerButton('播放句型發音', pattern.reading || pattern.japanese));
+    // 有空格的句型才有例句，接在句型的播放鍵後面。
+    if (pattern.examples?.length) card.appendChild(createPatternExampleList(pattern.examples));
     patternList.appendChild(card);
   });
+}
+
+// 句型例句清單：主題內頁的句型卡與文法一覽共用。每句一行日文（附播放鍵）、拼音、中文。
+function createPatternExampleList(examples) {
+  const list = document.createElement('ul');
+  list.className = 'pattern-example-list';
+  list.setAttribute('aria-label', '例句');
+  examples.forEach((example) => {
+    const item = document.createElement('li');
+    item.className = 'pattern-example';
+    const line = document.createElement('div');
+    line.className = 'pattern-example-line';
+    const japanese = document.createElement('p');
+    japanese.className = 'pattern-example-japanese';
+    japanese.lang = 'ja';
+    japanese.textContent = example.japanese;
+    const speaker = createSpeakerButton('播放例句發音', example.japanese);
+    speaker.classList.add('pattern-example-play');
+    line.append(japanese, speaker);
+    const romaji = document.createElement('p');
+    romaji.className = 'pattern-example-romaji';
+    romaji.textContent = example.romaji;
+    const meaning = document.createElement('p');
+    meaning.className = 'pattern-example-meaning';
+    meaning.textContent = example.meaning;
+    item.append(line, romaji, meaning);
+    list.appendChild(item);
+  });
+  return list;
 }
 
 function renderTopicSentence() {
@@ -246,13 +277,15 @@ function setupTopics() {
   });
   document.getElementById('topicSentenceReveal').addEventListener('click', revealTopicSentence);
   const exampleToggle = document.getElementById('showTopicExamples');
-  const itemList = document.getElementById('numberLessonItems');
+  // 「顯示例句」同時管詞卡與句型卡的例句。
+  const exampleLists = [document.getElementById('numberLessonItems'), document.getElementById('numberPatternList')];
+  const applyExampleVisibility = () => exampleLists.forEach((list) => list.classList.toggle('hide-examples', !exampleToggle.checked));
   try {
     exampleToggle.checked = localStorage.getItem(topicExamplesVisibleKey) === 'true';
   } catch {}
-  itemList.classList.toggle('hide-examples', !exampleToggle.checked);
+  applyExampleVisibility();
   exampleToggle.addEventListener('change', () => {
-    itemList.classList.toggle('hide-examples', !exampleToggle.checked);
+    applyExampleVisibility();
     try {
       localStorage.setItem(topicExamplesVisibleKey, String(exampleToggle.checked));
     } catch {}

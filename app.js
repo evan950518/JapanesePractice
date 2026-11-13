@@ -3660,6 +3660,7 @@ function init() {
   setupDailyWord();
   setupKanaStrokeDialog();
   setupTopics();
+  setupGrammarList();
   setupTopicExam();
   setupMajorExam();
   setupPracticeControls();

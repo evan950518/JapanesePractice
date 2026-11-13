@@ -17,28 +17,38 @@ const minnaLessonTwoTopic = {
           reading: 'これ／それ／あれ は めいし です。',
           romaji: 'Kore / sore / are wa meishi desu.',
           meaning: '這個／那個是……。',
-          note: '「これ、それ、あれ」可單獨指稱物品。例如：これはなんですか。―それは辞書です。'
+          note: '「これ、それ、あれ」可單獨指稱物品。',
+          examples: [
+            { japanese: '「これは何ですか。」「それは辞書です。」', romaji: '"Kore wa nan desu ka." "Sore wa jisho desu."', meaning: '「這是什麼？」「那是字典。」' },
+            { japanese: 'あれはコンピューターです。', romaji: 'Are wa konpyuutaa desu.', meaning: '那是電腦。' }
+          ]
         },
         {
           japanese: 'この／その／あの 名詞',
           reading: 'この／その／あの めいし',
           romaji: 'Kono / sono / ano meishi',
           meaning: '這個／那個……。',
-          note: '「この、その、あの」後面要直接接名詞。例如：この本、その雑誌、あの人。'
+          note: '「この、その、あの」後面要直接接名詞。例如：この本、その雑誌、あの人。',
+          examples: [
+            { japanese: 'この本はワットさんのです。', romaji: 'Kono hon wa Watto-san no desu.', meaning: '這本書是華特先生的。' },
+            { japanese: 'あの車はサントスさんのです。', romaji: 'Ano kuruma wa Santosu-san no desu.', meaning: '那輛車是桑托斯先生的。' }
+          ]
         },
         {
           japanese: 'これは何ですか。',
           reading: 'これはなんですか。',
           romaji: 'Kore wa nan desu ka?',
           meaning: '這是什麼？',
-          note: '用「何」詢問物品名稱。'
+          note: '用「何」詢問物品名稱。',
+          type: 'phrase'
         },
         {
           japanese: 'そうです。／違います。',
           reading: 'そうです。／ちがいます。',
           romaji: 'Sou desu. / Chigaimasu.',
           meaning: '是的。／不是。',
-          note: '可用於確認或否定對方的猜測。'
+          note: '可用於確認或否定對方的猜測。',
+          type: 'phrase'
         }
       ],
       items: [
@@ -63,14 +73,22 @@ const minnaLessonTwoTopic = {
           reading: 'なんの めいし ですか。',
           romaji: 'Nan no meishi desu ka?',
           meaning: '是什麼（方面）的……？',
-          note: '「の」也可表示性質、內容。例如：それは何の雑誌ですか。―自動車の雑誌です。林先生は何の先生ですか。―日本語の先生です。'
+          note: '「の」也可表示性質、內容。',
+          examples: [
+            { japanese: '「これは何の本ですか。」「日本語の本です。」', romaji: '"Kore wa nan no hon desu ka." "Nihongo no hon desu."', meaning: '「這是什麼書？」「是日語書。」' },
+            { japanese: '「ワットさんは何の先生ですか。」「英語の先生です。」', romaji: '"Watto-san wa nan no sensei desu ka." "Eigo no sensei desu."', meaning: '「華特先生是什麼老師？」「是英語老師。」' }
+          ]
         },
         {
           japanese: '名詞₁ ですか、名詞₂ ですか。',
           reading: 'めいし いち ですか、めいし に ですか。',
           romaji: 'Meishi 1 desu ka, meishi 2 desu ka?',
           meaning: '是……還是……？',
-          note: '不確定是什麼東西時，可以連續舉例詢問。例如：それはノートですか、手帳ですか。（那是筆記本還是記事本？）'
+          note: '不確定是什麼東西時，可以連續舉例詢問。回答時不用「はい／いいえ」，直接說出答案。',
+          examples: [
+            { japanese: '「それはボールペンですか、シャープペンシルですか。」「シャープペンシルです。」', romaji: '"Sore wa boorupen desu ka, shaapupenshiru desu ka." "Shaapupenshiru desu."', meaning: '「那是原子筆還是自動鉛筆？」「是自動鉛筆。」' },
+            { japanese: '「これは英語の辞書ですか、日本語の辞書ですか。」「日本語の辞書です。」', romaji: '"Kore wa eigo no jisho desu ka, nihongo no jisho desu ka." "Nihongo no jisho desu."', meaning: '「這是英語字典還是日語字典？」「是日語字典。」' }
+          ]
         }
       ],
       items: [
@@ -101,21 +119,30 @@ const minnaLessonTwoTopic = {
           reading: 'これは めいし ですか。',
           romaji: 'Kore wa meishi desu ka?',
           meaning: '這是……嗎？',
-          note: '句尾加「か」構成疑問句。'
+          note: '句尾加「か」構成疑問句。',
+          examples: [
+            { japanese: '「これはかぎですか。」「はい、そうです。」', romaji: '"Kore wa kagi desu ka." "Hai, sou desu."', meaning: '「這是鑰匙嗎？」「是的。」' },
+            { japanese: '「これは学生証ですか。」「いいえ、違います。名刺です。」', romaji: '"Kore wa gakuseishou desu ka." "Iie, chigaimasu. Meishi desu."', meaning: '「這是學生證嗎？」「不，不是。是名片。」' }
+          ]
         },
         {
           japanese: '名詞₁ の 名詞₂',
           reading: 'めいし いち の めいし に',
           romaji: 'Meishi 1 no meishi 2',
           meaning: '……的……。',
-          note: '「の」可表示物品的所屬關係。'
+          note: '「の」可表示物品的所屬關係。',
+          examples: [
+            { japanese: 'これはミラーさんの傘です。', romaji: 'Kore wa Miraa-san no kasa desu.', meaning: '這是米勒先生的傘。' },
+            { japanese: '「それはだれのかばんですか。」「佐藤さんのかばんです。」', romaji: '"Sore wa dare no kaban desu ka." "Satou-san no kaban desu."', meaning: '「那是誰的包包？」「是佐藤小姐的包包。」' }
+          ]
         },
         {
           japanese: 'それは 私の です。',
           reading: 'それは わたしの です。',
           romaji: 'Sore wa watashi no desu.',
           meaning: '那是我的。',
-          note: '「の」表示所有。已知或重複的名詞可以省略，只留下「の」。例如：この辞書はだれの（辞書）ですか。'
+          note: '「の」表示所有。已知或重複的名詞可以省略，只留下「の」。例如：この辞書はだれの（辞書）ですか。',
+          type: 'phrase'
         }
       ],
       items: [

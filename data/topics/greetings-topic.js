@@ -19,14 +19,16 @@ const greetingsTopic = {
           reading: 'おはようございます。',
           romaji: 'Ohayou gozaimasu.',
           meaning: '早安。',
-          note: '早上見面時說；「ございます」讓語氣更禮貌，對熟人可以只說「おはよう」。'
+          note: '早上見面時說；「ございます」讓語氣更禮貌，對熟人可以只說「おはよう」。',
+          type: 'phrase'
         },
         {
           japanese: 'さようなら。／じゃ、また。',
           reading: 'さようなら。／じゃ、また。',
           romaji: 'Sayounara. / Ja, mata.',
           meaning: '再見。／下次見。',
-          note: '「さようなら」較正式，常用在放學或較久不會見面時；對朋友、同事多說「じゃ、また」。'
+          note: '「さようなら」較正式，常用在放學或較久不會見面時；對朋友、同事多說「じゃ、また」。',
+          type: 'phrase'
         }
       ],
       items: [
@@ -49,14 +51,18 @@ const greetingsTopic = {
           reading: 'はじめまして。〜です。どうぞよろしくおねがいします。',
           romaji: 'Hajimemashite. ~ desu. Douzo yoroshiku onegaishimasu.',
           meaning: '初次見面，我是……。請多指教。',
-          note: '初次見面時的自我介紹，依序是開場、報上名字、請對方多關照。'
+          note: '初次見面時的自我介紹，依序是開場、報上名字、請對方多關照。',
+          examples: [
+            { japanese: '初めまして。ミラーです。どうぞよろしくお願いします。', romaji: 'Hajimemashite. Miraa desu. Douzo yoroshiku onegaishimasu.', meaning: '初次見面，我是米勒。請多指教。' }
+          ]
         },
         {
           japanese: '「お元気ですか。」「はい、元気です。」',
           reading: '「おげんきですか。」「はい、げんきです。」',
           romaji: '"Ogenki desu ka." "Hai, genki desu."',
           meaning: '「你好嗎？」「是的，我很好。」',
-          note: '問候一段時間沒見的人；每天見面的人不太這樣問。'
+          note: '問候一段時間沒見的人；每天見面的人不太這樣問。',
+          type: 'phrase'
         }
       ],
       items: [
@@ -79,14 +85,16 @@ const greetingsTopic = {
           reading: '「どうぞ。」「どうも。」',
           romaji: '"Douzo." "Doumo."',
           meaning: '「請。」「謝謝。」',
-          note: '請對方收下或使用東西時說「どうぞ」；「どうも」是簡短的道謝，更禮貌時說「どうもありがとうございます」。'
+          note: '請對方收下或使用東西時說「どうぞ」；「どうも」是簡短的道謝，更禮貌時說「どうもありがとうございます」。',
+          type: 'phrase'
         },
         {
           japanese: 'いただきます。／ごちそうさまでした。',
           reading: 'いただきます。／ごちそうさまでした。',
           romaji: 'Itadakimasu. / Gochisousama deshita.',
           meaning: '我開動了。／謝謝招待、我吃飽了。',
-          note: '用餐前說「いただきます」，用餐後說「ごちそうさまでした」，自己一個人吃飯也會說。'
+          note: '用餐前說「いただきます」，用餐後說「ごちそうさまでした」，自己一個人吃飯也會說。',
+          type: 'phrase'
         }
       ],
       items: [

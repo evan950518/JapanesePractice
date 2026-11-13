@@ -128,8 +128,8 @@ const numberTopic = {
       description: '數字後面加「歳（さい）」表示年齡。',
       note: '1、8、10 歲有音變；20 歲通常特別讀作「はたち」。',
       patterns: [
-        { japanese: '何歳ですか。', reading: 'なんさいですか。', romaji: 'Nansai desu ka?', meaning: '幾歲？' },
-        { japanese: '私は二十歳です。', reading: 'わたしははたちです。', romaji: 'Watashi wa hatachi desu.', meaning: '我 20 歲。' }
+        { japanese: '何歳ですか。', reading: 'なんさいですか。', romaji: 'Nansai desu ka?', meaning: '幾歲？', type: 'phrase' },
+        { japanese: '私は二十歳です。', reading: 'わたしははたちです。', romaji: 'Watashi wa hatachi desu.', meaning: '我 20 歲。', type: 'phrase' }
       ],
       items: createNumberItems([
         ['1歲', '一歳', 'いっさい', 'issai', '1 歲', '一歳です。', 'Issai desu.', '1 歲。'],
@@ -152,8 +152,8 @@ const numberTopic = {
       description: '日圓單位「円」讀作「えん」，放在金額後面。',
       note: '300、600、800 日圓也有百位音變；1,000 日圓讀作「せんえん」。',
       patterns: [
-        { japanese: 'これはいくらですか。', reading: 'これはいくらですか。', romaji: 'Kore wa ikura desu ka?', meaning: '這個多少錢？' },
-        { japanese: 'これは三百円です。', reading: 'これはさんびゃくえんです。', romaji: 'Kore wa sanbyakuen desu.', meaning: '這個是 300 日圓。' }
+        { japanese: 'これはいくらですか。', reading: 'これはいくらですか。', romaji: 'Kore wa ikura desu ka?', meaning: '這個多少錢？', type: 'phrase' },
+        { japanese: 'これは三百円です。', reading: 'これはさんびゃくえんです。', romaji: 'Kore wa sanbyakuen desu.', meaning: '這個是 300 日圓。', type: 'phrase' }
       ],
       items: createNumberItems([
         ['50円', '五十円', 'ごじゅうえん', 'gojuuen', '50 日圓', 'これは五十円です。', 'Kore wa gojuuen desu.', '這是 50 日圓。'],

@@ -16,14 +16,22 @@ const minnaLessonOneTopic = {
           reading: 'めいし いち は めいし に です。',
           romaji: 'Meishi 1 wa meishi 2 desu.',
           meaning: '……是……。',
-          note: '「は」提示句子的主題，後面的名詞述語描述主題。例如：私は学生です。（我是學生。）'
+          note: '「は」提示句子的主題，後面的名詞述語描述主題。',
+          examples: [
+            { japanese: '私はミラーです。', romaji: 'Watashi wa Miraa desu.', meaning: '我是米勒。' },
+            { japanese: 'ワットさんは先生です。', romaji: 'Watto-san wa sensei desu.', meaning: '華特先生是老師。' }
+          ]
         },
         {
           japanese: '〜さん',
           reading: '〜さん',
           romaji: '~san',
           meaning: '先生、小姐、女士。',
-          note: '加在姓名後表示敬稱，不能用在自己的名字後。'
+          note: '加在姓名後表示敬稱，不能用在自己的名字後。',
+          examples: [
+            { japanese: 'あの人は木村さんです。', romaji: 'Ano hito wa Kimura-san desu.', meaning: '那個人是木村小姐。' },
+            { japanese: '「山田さんですか。」「はい、山田です。」', romaji: '"Yamada-san desu ka." "Hai, Yamada desu."', meaning: '「您是山田先生嗎？」「是的，我是山田。」' }
+          ]
         }
       ],
       items: [
@@ -50,21 +58,33 @@ const minnaLessonOneTopic = {
           reading: 'めいし いち は めいし に です。',
           romaji: 'Meishi 1 wa meishi 2 desu.',
           meaning: '……是……。',
-          note: '常用來介紹自己的職業與身分。'
+          note: '常用來介紹自己的職業與身分。',
+          examples: [
+            { japanese: '私はエンジニアです。', romaji: 'Watashi wa enjinia desu.', meaning: '我是工程師。' },
+            { japanese: '松本さんは銀行員です。', romaji: 'Matsumoto-san wa ginkouin desu.', meaning: '松本先生是銀行職員。' }
+          ]
         },
         {
           japanese: '名詞₁ は 名詞₂ じゃ ありません。',
           reading: 'めいし いち は めいし に じゃ ありません。',
           romaji: 'Meishi 1 wa meishi 2 ja arimasen.',
           meaning: '……不是……。',
-          note: '「ではありません」是禮貌的否定形式，口語常說「じゃありません」。例如：私は韓国人ではありません。（我不是韓國人。）'
+          note: '「ではありません」是禮貌的否定形式，口語常說「じゃありません」。',
+          examples: [
+            { japanese: 'サントスさんは学生じゃありません。', romaji: 'Santosu-san wa gakusei ja arimasen.', meaning: '桑托斯先生不是學生。' },
+            { japanese: '私は医者じゃありません。', romaji: 'Watashi wa isha ja arimasen.', meaning: '我不是醫生。' }
+          ]
         },
         {
           japanese: '名詞₁ も 名詞₂ です。',
           reading: 'めいし いち も めいし に です。',
           romaji: 'Meishi 1 mo meishi 2 desu.',
           meaning: '……也是……。',
-          note: '「も」取代「は」表示「也」。例如：私も学生です。（我也是學生。）否定句不用「も」，改回「は」：私は学生ではありません。'
+          note: '「も」取代「は」表示「也」。否定句不用「も」，改回「は」。',
+          examples: [
+            { japanese: 'ミラーさんは会社員です。グプタさんも会社員です。', romaji: 'Miraa-san wa kaishain desu. Guputa-san mo kaishain desu.', meaning: '米勒先生是公司職員，古普塔先生也是公司職員。' },
+            { japanese: '「あの方も先生ですか。」「はい、先生です。」', romaji: '"Ano kata mo sensei desu ka." "Hai, sensei desu."', meaning: '「那位也是老師嗎？」「是的，是老師。」' }
+          ]
         }
       ],
       items: [
@@ -94,14 +114,22 @@ const minnaLessonOneTopic = {
           reading: 'めいし いち の めいし に',
           romaji: 'Meishi 1 no meishi 2',
           meaning: '……的……。',
-          note: '「の」接在名詞後，連接另一個名詞，可表示所屬、所有或性質。例如：大学の学生（大學的學生）、私のカメラ（我的照相機）、日本語の先生（日文老師）。'
+          note: '「の」接在名詞後，連接另一個名詞，可表示所屬、所有或性質。例如：大学の学生（大學的學生）、日本語の先生（日文老師）。',
+          examples: [
+            { japanese: 'あの人はさくら大学の学生です。', romaji: 'Ano hito wa Sakura daigaku no gakusei desu.', meaning: '那個人是櫻花大學的學生。' },
+            { japanese: 'ワットさんはさくら大学の先生です。', romaji: 'Watto-san wa Sakura daigaku no sensei desu.', meaning: '華特先生是櫻花大學的老師。' }
+          ]
         },
         {
           japanese: '〜人',
           reading: '〜じん',
           romaji: '~jin',
           meaning: '……人、……國人。',
-          note: '加在國名後表示國籍或所屬民族。'
+          note: '加在國名後表示國籍或所屬民族。',
+          examples: [
+            { japanese: '私は台湾人です。', romaji: 'Watashi wa Taiwanjin desu.', meaning: '我是台灣人。' },
+            { japanese: '「カリナさんはインドネシア人ですか。」「はい、インドネシア人です。」', romaji: '"Karina-san wa Indoneshiajin desu ka." "Hai, Indoneshiajin desu."', meaning: '「卡莉娜小姐是印尼人嗎？」「是的，是印尼人。」' }
+          ]
         }
       ],
       items: [
@@ -130,21 +158,27 @@ const minnaLessonOneTopic = {
           reading: 'なんさいですか。',
           romaji: 'Nansai desu ka?',
           meaning: '幾歲？',
-          note: '用於直接詢問年齡，句尾加「か」變成疑問句。'
+          note: '用於直接詢問年齡，句尾加「か」變成疑問句。',
+          type: 'phrase'
         },
         {
           japanese: 'おいくつですか。',
           reading: 'おいくつですか。',
           romaji: 'Oikutsu desu ka?',
           meaning: '您多少歲？',
-          note: '這是更禮貌的說法。'
+          note: '這是更禮貌的說法。',
+          type: 'phrase'
         },
         {
           japanese: '名詞₁ は 何歳ですか。',
           reading: 'めいし いち は なんさいですか。',
           romaji: 'Meishi 1 wa nansai desu ka?',
           meaning: '……幾歲？',
-          note: '在「何歳ですか」前加上詢問對象。例如：陳さんは何歳ですか。（陳先生／小姐幾歲？）'
+          note: '在「何歳ですか」前加上詢問對象。',
+          examples: [
+            { japanese: '陳さんは何歳ですか。', romaji: 'Chin-san wa nansai desu ka.', meaning: '陳先生／小姐幾歲？' },
+            { japanese: '「テレーザさんは何歳ですか。」「9歳です。」', romaji: '"Tereeza-san wa nansai desu ka." "Kyuusai desu."', meaning: '「特蕾莎幾歲？」「9 歲。」' }
+          ]
         }
       ],
       items: [
@@ -165,7 +199,11 @@ const minnaLessonOneTopic = {
           reading: 'めいし いち の めいし に',
           romaji: 'Meishi 1 no meishi 2',
           meaning: '……的……。',
-          note: '在指稱場所、公司、機構時很常見。'
+          note: '在指稱場所、公司、機構時很常見。',
+          examples: [
+            { japanese: '私はIMCの社員です。', romaji: 'Watashi wa IMC no shain desu.', meaning: '我是 IMC 的員工。' },
+            { japanese: 'シュミットさんはパワー電気のエンジニアです。', romaji: 'Shumitto-san wa Pawaa denki no enjinia desu.', meaning: '施密特先生是 Power 電氣的工程師。' }
+          ]
         }
       ],
       items: [
@@ -188,14 +226,16 @@ const minnaLessonOneTopic = {
           reading: 'はい。',
           romaji: 'Hai.',
           meaning: '是、對。',
-          note: '對是非疑問句作肯定回答，也可以用完整句回答。例如：はい、私は学生です。（是的，我是學生。）'
+          note: '對是非疑問句作肯定回答，也可以用完整句回答。例如：はい、私は学生です。（是的，我是學生。）',
+          type: 'phrase'
         },
         {
           japanese: 'いいえ。',
           reading: 'いいえ。',
           romaji: 'Iie.',
           meaning: '不、不是。',
-          note: '對是非疑問句作否定回答，也可以用完整否定句回答。例如：いいえ、私は学生ではありません。（不，我不是學生。）'
+          note: '對是非疑問句作否定回答，也可以用完整否定句回答。例如：いいえ、私は学生ではありません。（不，我不是學生。）',
+          type: 'phrase'
         }
       ],
       items: [
@@ -213,35 +253,43 @@ const minnaLessonOneTopic = {
           reading: 'はじめまして。',
           romaji: 'Hajimemashite.',
           meaning: '初次見面。',
-          note: '第一次見面時的開場寒暄，帶有禮貌感。'
+          note: '第一次見面時的開場寒暄，帶有禮貌感。',
+          type: 'phrase'
         },
         {
           japanese: 'どうぞよろしくお願いします。',
           reading: 'どうぞよろしくおねがいします。',
           romaji: 'Douzo yoroshiku onegaishimasu.',
           meaning: '請多關照、請多指教。',
-          note: '常用於初次見面時的結尾招呼。'
+          note: '常用於初次見面時的結尾招呼。',
+          type: 'phrase'
         },
         {
           japanese: 'お名前は？',
           reading: 'おなまえは？',
           romaji: 'Onamae wa?',
           meaning: '您貴姓？您叫什麼名字？',
-          note: '用「は」提示主題，句尾加「？」構成疑問。'
+          note: '用「は」提示主題，句尾加「？」構成疑問。',
+          type: 'phrase'
         },
         {
           japanese: 'あの方はどなたですか。',
           reading: 'あのかたはどなたですか。',
           romaji: 'Ano kata wa donata desu ka?',
           meaning: '那位是誰？',
-          note: '使用「どなた」禮貌地詢問人物身分。這是疑問詞問句，不使用「はい／いいえ」回答；例如：あの方は先生です。（那位是老師。）'
+          note: '使用「どなた」禮貌地詢問人物身分。這是疑問詞問句，不使用「はい／いいえ」回答；例如：あの方は先生です。（那位是老師。）',
+          type: 'phrase'
         },
         {
           japanese: 'こちらは〜さんです。',
           reading: 'こちらは〜さんです。',
           romaji: 'Kochira wa ~san desu.',
           meaning: '這位是……。',
-          note: '用來介紹他人時，在「こちらは」後接人名或稱呼。'
+          note: '用來介紹他人時，在「こちらは」後接人名或稱呼。',
+          examples: [
+            { japanese: 'こちらはIMCのグプタさんです。', romaji: 'Kochira wa IMC no Guputa-san desu.', meaning: '這位是 IMC 的古普塔先生。' },
+            { japanese: 'こちらはさくら大学のワットさんです。', romaji: 'Kochira wa Sakura daigaku no Watto-san desu.', meaning: '這位是櫻花大學的華特先生。' }
+          ]
         }
       ],
       items: [
@@ -264,42 +312,66 @@ const minnaLessonOneTopic = {
           reading: 'めいし いち は めいし に です。',
           romaji: 'Meishi 1 wa meishi 2 desu.',
           meaning: '……是……。',
-          note: '「は」提示前面的名詞為全句主題。例如：私は学生です。（我是學生。）「です」接在名詞述語句句尾，表示禮貌語氣。'
+          note: '「は」提示前面的名詞為全句主題。「です」接在名詞述語句句尾，表示禮貌語氣。',
+          examples: [
+            { japanese: 'ミラーさんは会社員です。', romaji: 'Miraa-san wa kaishain desu.', meaning: '米勒先生是公司職員。' },
+            { japanese: 'あの方は松本さんです。', romaji: 'Ano kata wa Matsumoto-san desu.', meaning: '那位是松本先生。' }
+          ]
         },
         {
           japanese: '名詞₁ は 名詞₂ ではありません。',
           reading: 'めいし いち は めいし に ではありません。',
           romaji: 'Meishi 1 wa meishi 2 dewa arimasen.',
           meaning: '……不是……。',
-          note: '「ではありません」是「です」的否定形式，口語可說「じゃありません」。例如：私は韓国人ではありません。（我不是韓國人。）'
+          note: '「ではありません」是「です」的否定形式，口語可說「じゃありません」。',
+          examples: [
+            { japanese: '私は韓国人ではありません。', romaji: 'Watashi wa Kankokujin dewa arimasen.', meaning: '我不是韓國人。' },
+            { japanese: 'イーさんは医者ではありません。', romaji: 'Ii-san wa isha dewa arimasen.', meaning: '李小姐不是醫生。' }
+          ]
         },
         {
           japanese: '名詞₁ は 名詞₂ ですか。',
           reading: 'めいし いち は めいし に ですか。',
           romaji: 'Meishi 1 wa meishi 2 desu ka?',
           meaning: '……是……嗎？',
-          note: '句尾加「か」構成是非疑問句，句尾使用句號「。」而非問號。例如：陳さんは学生ですか。（陳先生／小姐是學生嗎？）'
+          note: '句尾加「か」構成是非疑問句，句尾使用句號「。」而非問號。',
+          examples: [
+            { japanese: '陳さんは学生ですか。', romaji: 'Chin-san wa gakusei desu ka.', meaning: '陳先生／小姐是學生嗎？' },
+            { japanese: 'あなたは銀行員ですか。', romaji: 'Anata wa ginkouin desu ka.', meaning: '你是銀行職員嗎？' }
+          ]
         },
         {
           japanese: 'はい、名詞₁ は 名詞₂ です。／いいえ、名詞₁ は 名詞₂ ではありません。',
           reading: 'はい、めいし いち は めいし に です。／いいえ、めいし いち は めいし に ではありません。',
           romaji: 'Hai, meishi 1 wa meishi 2 desu. / Iie, meishi 1 wa meishi 2 dewa arimasen.',
           meaning: '是的，……是……。／不，……不是……。',
-          note: '是非疑問句可以用「はい／いいえ」回答，並以完整肯定句或否定句說明。否定回答使用「は」，不用「も」。'
+          note: '是非疑問句可以用「はい／いいえ」回答，並以完整肯定句或否定句說明。否定回答使用「は」，不用「も」。',
+          examples: [
+            { japanese: '「あなたは会社員ですか。」「はい、私は会社員です。」', romaji: '"Anata wa kaishain desu ka." "Hai, watashi wa kaishain desu."', meaning: '「你是公司職員嗎？」「是的，我是公司職員。」' },
+            { japanese: '「カリナさんは先生ですか。」「いいえ、先生ではありません。学生です。」', romaji: '"Karina-san wa sensei desu ka." "Iie, sensei dewa arimasen. Gakusei desu."', meaning: '「卡莉娜小姐是老師嗎？」「不，不是老師，是學生。」' }
+          ]
         },
         {
           japanese: '名詞₁ も 名詞₂ です。',
           reading: 'めいし いち も めいし に です。',
           romaji: 'Meishi 1 mo meishi 2 desu.',
           meaning: '……也是……。',
-          note: '「も」表示「也」，取代原本提示主題的「は」。例如：私も学生です。（我也是學生。）否定時不用「も」，改用「は」。'
+          note: '「も」表示「也」，取代原本提示主題的「は」。否定時不用「も」，改用「は」。',
+          examples: [
+            { japanese: '私も学生です。', romaji: 'Watashi mo gakusei desu.', meaning: '我也是學生。' },
+            { japanese: 'テレーザさんもブラジル人です。', romaji: 'Tereeza-san mo Burajirujin desu.', meaning: '特蕾莎也是巴西人。' }
+          ]
         },
         {
           japanese: '名詞₁ の 名詞₂',
           reading: 'めいし いち の めいし に',
           romaji: 'Meishi 1 no meishi 2',
           meaning: '……的……。',
-          note: '「の」接在名詞後連接名詞，可表示所屬（大学の学生）、所有（私のカメラ）或性質（日本語の先生）。'
+          note: '「の」接在名詞後連接名詞，可表示所屬（大学の学生）、所有（私のカメラ）或性質（日本語の先生）。',
+          examples: [
+            { japanese: 'サントスさんはブラジルエアーの社員です。', romaji: 'Santosu-san wa Burajiru Eaa no shain desu.', meaning: '桑托斯先生是巴西航空的員工。' },
+            { japanese: 'イーさんはAKCの研究者です。', romaji: 'Ii-san wa AKC no kenkyuusha desu.', meaning: '李小姐是 AKC 的研究人員。' }
+          ]
         }
       ],
       items: [
