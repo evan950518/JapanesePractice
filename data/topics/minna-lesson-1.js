@@ -35,16 +35,16 @@ const minnaLessonOneTopic = {
         }
       ],
       items: [
-        { japanese: 'わたし', reading: 'わたし', romaji: 'watashi', meaning: '我', example: { japanese: 'わたしはマイク・ミラーです。', romaji: 'Watashi wa Maiku Miraa desu.', meaning: '我是麥克·米勒。' } },
-        { japanese: '私たち', reading: 'わたしたち', romaji: 'watashitachi', meaning: '我們', example: { japanese: '私たちは学生です。', romaji: 'Watashitachi wa gakusei desu.', meaning: '我們是學生。' } },
-        { japanese: 'あなた', reading: 'あなた', romaji: 'anata', meaning: '你、您', example: { japanese: 'あなたは学生ですか。', romaji: 'Anata wa gakusei desu ka.', meaning: '你是學生嗎？' } },
-        { japanese: 'あの人', reading: 'あのひと', romaji: 'ano hito', meaning: '他、她、那個人', example: { japanese: 'あの人は学生じゃありません。', romaji: 'Ano hito wa gakusei ja arimasen.', meaning: '那個人不是學生。' } },
-        { japanese: 'あの方', reading: 'あのかた', romaji: 'ano kata', meaning: '「あの人」的禮貌說法', example: { japanese: 'あの方は佐藤さんです。', romaji: 'Ano kata wa Satou-san desu.', meaning: '那位是佐藤小姐。' } },
+        { japanese: 'わたし', reading: 'わたし', accent: 0, romaji: 'watashi', meaning: '我', example: { japanese: 'わたしはマイク・ミラーです。', romaji: 'Watashi wa Maiku Miraa desu.', meaning: '我是麥克·米勒。' } },
+        { japanese: '私たち', reading: 'わたしたち', accent: 3, romaji: 'watashitachi', meaning: '我們', example: { japanese: '私たちは学生です。', romaji: 'Watashitachi wa gakusei desu.', meaning: '我們是學生。' } },
+        { japanese: 'あなた', reading: 'あなた', accent: 2, romaji: 'anata', meaning: '你、您', example: { japanese: 'あなたは学生ですか。', romaji: 'Anata wa gakusei desu ka.', meaning: '你是學生嗎？' } },
+        { japanese: 'あの人', reading: 'あのひと', accent: 2, romaji: 'ano hito', meaning: '他、她、那個人', example: { japanese: 'あの人は学生じゃありません。', romaji: 'Ano hito wa gakusei ja arimasen.', meaning: '那個人不是學生。' } },
+        { japanese: 'あの方', reading: 'あのかた', accent: 3, romaji: 'ano kata', meaning: '「あの人」的禮貌說法', example: { japanese: 'あの方は佐藤さんです。', romaji: 'Ano kata wa Satou-san desu.', meaning: '那位是佐藤小姐。' } },
         { japanese: '〜さん', reading: '〜さん', romaji: '~san', meaning: '接在人名後的稱呼，可譯為先生、小姐或女士', example: { japanese: '木村さんは日本人です。', romaji: 'Kimura-san wa Nihonjin desu.', meaning: '木村小姐是日本人。' } },
         { japanese: '〜ちゃん', reading: '〜ちゃん', romaji: '~chan', meaning: '接在小孩子名字後的親暱稱呼，可代替「〜さん」', example: { japanese: 'テレーザちゃんは九歳です。', romaji: 'Tereeza-chan wa kyuusai desu.', meaning: '小黛瑞莎 9 歲。' } },
-        { japanese: 'だれ', reading: 'だれ', romaji: 'dare', meaning: '誰、哪位', example: { japanese: 'あの人はだれですか。', romaji: 'Ano hito wa dare desu ka.', meaning: '那個人是誰？' } },
-        { japanese: 'どなた', reading: 'どなた', romaji: 'donata', meaning: '「だれ」的禮貌說法', example: { japanese: 'あの方はどなたですか。', romaji: 'Ano kata wa donata desu ka.', meaning: '那位是哪位？' } },
-        { japanese: '皆さん', reading: 'みなさん', romaji: 'minasan', meaning: '大家、各位', example: { japanese: '皆さん、おはようございます。', romaji: 'Minasan, ohayou gozaimasu.', meaning: '大家早安。' } }
+        { japanese: 'だれ', reading: 'だれ', accent: 1, romaji: 'dare', meaning: '誰、哪位', example: { japanese: 'あの人はだれですか。', romaji: 'Ano hito wa dare desu ka.', meaning: '那個人是誰？' } },
+        { japanese: 'どなた', reading: 'どなた', accent: 1, romaji: 'donata', meaning: '「だれ」的禮貌說法', example: { japanese: 'あの方はどなたですか。', romaji: 'Ano kata wa donata desu ka.', meaning: '那位是哪位？' } },
+        { japanese: '皆さん', reading: 'みなさん', accent: 2, romaji: 'minasan', meaning: '大家、各位', example: { japanese: '皆さん、おはようございます。', romaji: 'Minasan, ohayou gozaimasu.', meaning: '大家早安。' } }
       ]
     },
     {
@@ -88,19 +88,19 @@ const minnaLessonOneTopic = {
         }
       ],
       items: [
-        { japanese: '先生', reading: 'せんせい', romaji: 'sensei', meaning: '老師', example: { japanese: '山田先生は日本人です。', romaji: 'Yamada sensei wa Nihonjin desu.', meaning: '山田老師是日本人。' } },
-        { japanese: '教師', reading: 'きょうし', romaji: 'kyoushi', meaning: '教師', example: { japanese: 'わたしは日本語の教師です。', romaji: 'Watashi wa nihongo no kyoushi desu.', meaning: '我是日語教師。' } },
-        { japanese: '学生', reading: 'がくせい', romaji: 'gakusei', meaning: '學生', example: { japanese: 'カリナさんは富士大学の学生です。', romaji: 'Karina-san wa Fuji daigaku no gakusei desu.', meaning: '卡麗娜小姐是富士大學的學生。' } },
-        { japanese: '四年生', reading: 'よねんせい', romaji: 'yonensei', meaning: '四年級學生', example: { japanese: 'わたしは四年生です。', romaji: 'Watashi wa yonensei desu.', meaning: '我是四年級學生。' } },
-        { japanese: '会社員', reading: 'かいしゃいん', romaji: 'kaishain', meaning: '公司職員', example: { japanese: '父は会社員です。', romaji: 'Chichi wa kaishain desu.', meaning: '我爸爸是公司職員。' } },
-        { japanese: '社員', category: null, reading: 'しゃいん', romaji: 'shain', meaning: '公司職員（和公司名一起使用）', example: { japanese: 'ミラーさんはIMCの社員です。', romaji: 'Miraa-san wa IMC no shain desu.', meaning: '米勒先生是 IMC 公司的職員。' } },
-        { japanese: '銀行員', reading: 'ぎんこういん', romaji: 'ginkouin', meaning: '銀行行員', example: { japanese: '兄は銀行員です。', romaji: 'Ani wa ginkouin desu.', meaning: '我哥哥是銀行行員。' } },
-        { japanese: '公務員', reading: 'こうむいん', romaji: 'koumuin', meaning: '公務員', example: { japanese: '母は公務員です。', romaji: 'Haha wa koumuin desu.', meaning: '我媽媽是公務員。' } },
-        { japanese: '医者', reading: 'いしゃ', romaji: 'isha', meaning: '醫生', example: { japanese: 'わたしは医者じゃありません。', romaji: 'Watashi wa isha ja arimasen.', meaning: '我不是醫生。' } },
-        { japanese: '研究者', reading: 'けんきゅうしゃ', romaji: 'kenkyuusha', meaning: '研究人員', example: { japanese: 'イーさんは研究者です。', romaji: 'Ii-san wa kenkyuusha desu.', meaning: '李小姐是研究人員。' } },
-        { japanese: 'エンジニア', reading: 'エンジニア', romaji: 'enjinia', meaning: '工程師', example: { japanese: 'ラオさんはインドのエンジニアです。', romaji: 'Rao-san wa Indo no enjinia desu.', meaning: '拉奧先生是印度的工程師。' } },
-        { japanese: '専攻', category: null, reading: 'せんこう', romaji: 'senkou', meaning: '專攻、主修', example: { japanese: '専攻は日本語です。', romaji: 'Senkou wa nihongo desu.', meaning: '主修是日語。' } },
-        { japanese: 'お仕事', category: null, reading: 'おしごと', romaji: 'oshigoto', meaning: '工作、職業（禮貌說法）', example: { japanese: 'お仕事は何ですか。', romaji: 'Oshigoto wa nan desu ka.', meaning: '您的工作是什麼？' } }
+        { japanese: '先生', reading: 'せんせい', accent: 3, romaji: 'sensei', meaning: '老師', example: { japanese: '山田先生は日本人です。', romaji: 'Yamada sensei wa Nihonjin desu.', meaning: '山田老師是日本人。' } },
+        { japanese: '教師', reading: 'きょうし', accent: 1, romaji: 'kyoushi', meaning: '教師', example: { japanese: 'わたしは日本語の教師です。', romaji: 'Watashi wa nihongo no kyoushi desu.', meaning: '我是日語教師。' } },
+        { japanese: '学生', reading: 'がくせい', accent: 0, romaji: 'gakusei', meaning: '學生', example: { japanese: 'カリナさんは富士大学の学生です。', romaji: 'Karina-san wa Fuji daigaku no gakusei desu.', meaning: '卡麗娜小姐是富士大學的學生。' } },
+        { japanese: '四年生', reading: 'よねんせい', accent: 2, romaji: 'yonensei', meaning: '四年級學生', example: { japanese: 'わたしは四年生です。', romaji: 'Watashi wa yonensei desu.', meaning: '我是四年級學生。' } },
+        { japanese: '会社員', reading: 'かいしゃいん', accent: 3, romaji: 'kaishain', meaning: '公司職員', example: { japanese: '父は会社員です。', romaji: 'Chichi wa kaishain desu.', meaning: '我爸爸是公司職員。' } },
+        { japanese: '社員', category: null, reading: 'しゃいん', accent: 1, romaji: 'shain', meaning: '公司職員（和公司名一起使用）', example: { japanese: 'ミラーさんはIMCの社員です。', romaji: 'Miraa-san wa IMC no shain desu.', meaning: '米勒先生是 IMC 公司的職員。' } },
+        { japanese: '銀行員', reading: 'ぎんこういん', accent: 3, romaji: 'ginkouin', meaning: '銀行行員', example: { japanese: '兄は銀行員です。', romaji: 'Ani wa ginkouin desu.', meaning: '我哥哥是銀行行員。' } },
+        { japanese: '公務員', reading: 'こうむいん', accent: 3, romaji: 'koumuin', meaning: '公務員', example: { japanese: '母は公務員です。', romaji: 'Haha wa koumuin desu.', meaning: '我媽媽是公務員。' } },
+        { japanese: '医者', reading: 'いしゃ', accent: 0, romaji: 'isha', meaning: '醫生', example: { japanese: 'わたしは医者じゃありません。', romaji: 'Watashi wa isha ja arimasen.', meaning: '我不是醫生。' } },
+        { japanese: '研究者', reading: 'けんきゅうしゃ', accent: 3, romaji: 'kenkyuusha', meaning: '研究人員', example: { japanese: 'イーさんは研究者です。', romaji: 'Ii-san wa kenkyuusha desu.', meaning: '李小姐是研究人員。' } },
+        { japanese: 'エンジニア', reading: 'エンジニア', accent: 3, romaji: 'enjinia', meaning: '工程師', example: { japanese: 'ラオさんはインドのエンジニアです。', romaji: 'Rao-san wa Indo no enjinia desu.', meaning: '拉奧先生是印度的工程師。' } },
+        { japanese: '専攻', category: null, reading: 'せんこう', accent: 0, romaji: 'senkou', meaning: '專攻、主修', example: { japanese: '専攻は日本語です。', romaji: 'Senkou wa nihongo desu.', meaning: '主修是日語。' } },
+        { japanese: 'お仕事', category: null, reading: 'おしごと', accent: 0, romaji: 'oshigoto', meaning: '工作、職業（禮貌說法）', example: { japanese: 'お仕事は何ですか。', romaji: 'Oshigoto wa nan desu ka.', meaning: '您的工作是什麼？' } }
       ]
     },
     {
@@ -134,18 +134,18 @@ const minnaLessonOneTopic = {
       ],
       items: [
         { japanese: '〜人', category: null, reading: '〜じん', romaji: '~jin', meaning: '表示國籍的接尾詞', example: { japanese: 'わたしは台湾人です。', romaji: 'Watashi wa Taiwanjin desu.', meaning: '我是台灣人。' } },
-        { japanese: 'アメリカ', reading: 'アメリカ', romaji: 'amerika', meaning: '美國', example: { japanese: 'ミラーさんはアメリカ人です。', romaji: 'Miraa-san wa Amerikajin desu.', meaning: '米勒先生是美國人。' } },
-        { japanese: 'イギリス', reading: 'イギリス', romaji: 'igirisu', meaning: '英國', example: { japanese: 'ワット先生はイギリス人です。', romaji: 'Watto sensei wa Igirisujin desu.', meaning: '瓦特老師是英國人。' } },
-        { japanese: 'インド', reading: 'インド', romaji: 'indo', meaning: '印度', example: { japanese: 'インドのお茶です。', romaji: 'Indo no ocha desu.', meaning: '是印度的茶。' } },
-        { japanese: 'インドネシア', reading: 'インドネシア', romaji: 'indoneshia', meaning: '印度尼西亞、印尼', example: { japanese: 'カリナさんはインドネシアから来ました。', romaji: 'Karina-san wa Indoneshia kara kimashita.', meaning: '卡麗娜小姐從印尼來。' } },
-        { japanese: '韓国', reading: 'かんこく', romaji: 'kankoku', meaning: '韓國', example: { japanese: 'イーさんは韓国人です。', romaji: 'Ii-san wa Kankokujin desu.', meaning: '李小姐是韓國人。' } },
-        { japanese: 'タイ', reading: 'タイ', romaji: 'tai', meaning: '泰國', example: { japanese: 'タワポンさんはタイ人です。', romaji: 'Tawapon-san wa Taijin desu.', meaning: '塔瓦朋先生是泰國人。' } },
-        { japanese: '台湾', reading: 'たいわん', romaji: 'taiwan', meaning: '台灣', example: { japanese: 'これは台湾のお茶です。', romaji: 'Kore wa Taiwan no ocha desu.', meaning: '這是台灣的茶。' } },
-        { japanese: '中国', reading: 'ちゅうごく', romaji: 'chuugoku', meaning: '中國', example: { japanese: 'ワンさんは中国人です。', romaji: 'Wan-san wa Chuugokujin desu.', meaning: '王先生是中國人。' } },
-        { japanese: 'ドイツ', reading: 'ドイツ', romaji: 'doitsu', meaning: '德國', example: { japanese: 'シュミットさんはドイツ人です。', romaji: 'Shumitto-san wa Doitsujin desu.', meaning: '舒密特先生是德國人。' } },
-        { japanese: 'フランス', reading: 'フランス', romaji: 'furansu', meaning: '法國', example: { japanese: 'ジャンさんはフランス人です。', romaji: 'Jan-san wa Furansujin desu.', meaning: '尚先生是法國人。' } },
-        { japanese: '日本', reading: 'にほん', romaji: 'nihon', meaning: '日本', example: { japanese: '日本の会社です。', romaji: 'Nihon no kaisha desu.', meaning: '是日本的公司。' } },
-        { japanese: 'ブラジル', reading: 'ブラジル', romaji: 'burajiru', meaning: '巴西', example: { japanese: 'サントスさんはブラジル人です。', romaji: 'Santosu-san wa Burajirujin desu.', meaning: '桑托斯先生是巴西人。' } }
+        { japanese: 'アメリカ', reading: 'アメリカ', accent: 0, romaji: 'amerika', meaning: '美國', example: { japanese: 'ミラーさんはアメリカ人です。', romaji: 'Miraa-san wa Amerikajin desu.', meaning: '米勒先生是美國人。' } },
+        { japanese: 'イギリス', reading: 'イギリス', accent: 0, romaji: 'igirisu', meaning: '英國', example: { japanese: 'ワット先生はイギリス人です。', romaji: 'Watto sensei wa Igirisujin desu.', meaning: '瓦特老師是英國人。' } },
+        { japanese: 'インド', reading: 'インド', accent: 1, romaji: 'indo', meaning: '印度', example: { japanese: 'インドのお茶です。', romaji: 'Indo no ocha desu.', meaning: '是印度的茶。' } },
+        { japanese: 'インドネシア', reading: 'インドネシア', accent: 4, romaji: 'indoneshia', meaning: '印度尼西亞、印尼', example: { japanese: 'カリナさんはインドネシアから来ました。', romaji: 'Karina-san wa Indoneshia kara kimashita.', meaning: '卡麗娜小姐從印尼來。' } },
+        { japanese: '韓国', reading: 'かんこく', accent: 1, romaji: 'kankoku', meaning: '韓國', example: { japanese: 'イーさんは韓国人です。', romaji: 'Ii-san wa Kankokujin desu.', meaning: '李小姐是韓國人。' } },
+        { japanese: 'タイ', reading: 'タイ', accent: 1, romaji: 'tai', meaning: '泰國', example: { japanese: 'タワポンさんはタイ人です。', romaji: 'Tawapon-san wa Taijin desu.', meaning: '塔瓦朋先生是泰國人。' } },
+        { japanese: '台湾', reading: 'たいわん', accent: 3, romaji: 'taiwan', meaning: '台灣', example: { japanese: 'これは台湾のお茶です。', romaji: 'Kore wa Taiwan no ocha desu.', meaning: '這是台灣的茶。' } },
+        { japanese: '中国', reading: 'ちゅうごく', accent: 1, romaji: 'chuugoku', meaning: '中國', example: { japanese: 'ワンさんは中国人です。', romaji: 'Wan-san wa Chuugokujin desu.', meaning: '王先生是中國人。' } },
+        { japanese: 'ドイツ', reading: 'ドイツ', accent: 1, romaji: 'doitsu', meaning: '德國', example: { japanese: 'シュミットさんはドイツ人です。', romaji: 'Shumitto-san wa Doitsujin desu.', meaning: '舒密特先生是德國人。' } },
+        { japanese: 'フランス', reading: 'フランス', accent: 0, romaji: 'furansu', meaning: '法國', example: { japanese: 'ジャンさんはフランス人です。', romaji: 'Jan-san wa Furansujin desu.', meaning: '尚先生是法國人。' } },
+        { japanese: '日本', reading: 'にほん', accent: 2, romaji: 'nihon', meaning: '日本', example: { japanese: '日本の会社です。', romaji: 'Nihon no kaisha desu.', meaning: '是日本的公司。' } },
+        { japanese: 'ブラジル', reading: 'ブラジル', accent: 0, romaji: 'burajiru', meaning: '巴西', example: { japanese: 'サントスさんはブラジル人です。', romaji: 'Santosu-san wa Burajirujin desu.', meaning: '桑托斯先生是巴西人。' } }
       ]
     },
     {
@@ -183,10 +183,10 @@ const minnaLessonOneTopic = {
       ],
       items: [
         { japanese: '〜歳', reading: '〜さい', romaji: '~sai', meaning: '……歲', example: { japanese: 'わたしは二十二歳です。', romaji: 'Watashi wa nijuunisai desu.', meaning: '我 22 歲。' } },
-        { japanese: '何歳', reading: 'なんさい', romaji: 'nansai', meaning: '幾歲', example: { japanese: 'テレーザちゃんは何歳ですか。', romaji: 'Tereeza-chan wa nansai desu ka.', meaning: '小黛瑞莎幾歲？' } },
-        { japanese: '二十歳', category: 'age', reading: 'はたち', romaji: 'hatachi', meaning: '二十歲', example: { japanese: '姉は二十歳です。', romaji: 'Ane wa hatachi desu.', meaning: '我姊姊 20 歲。' } },
-        { japanese: 'おいくつ', reading: 'おいくつ', romaji: 'oikutsu', meaning: '「なんさい」的禮貌說法', example: { japanese: '失礼ですが、おいくつですか。', romaji: 'Shitsurei desu ga, oikutsu desu ka.', meaning: '不好意思，請問您幾歲？' } },
-        { japanese: '何', reading: 'なん', romaji: 'nan', meaning: '什麼', example: { japanese: '専攻は何ですか。', romaji: 'Senkou wa nan desu ka.', meaning: '你主修什麼？' } }
+        { japanese: '何歳', reading: 'なんさい', accent: 1, romaji: 'nansai', meaning: '幾歲', example: { japanese: 'テレーザちゃんは何歳ですか。', romaji: 'Tereeza-chan wa nansai desu ka.', meaning: '小黛瑞莎幾歲？' } },
+        { japanese: '二十歳', category: 'age', reading: 'はたち', accent: 1, romaji: 'hatachi', meaning: '二十歲', example: { japanese: '姉は二十歳です。', romaji: 'Ane wa hatachi desu.', meaning: '我姊姊 20 歲。' } },
+        { japanese: 'おいくつ', reading: 'おいくつ', accent: 0, romaji: 'oikutsu', meaning: '「なんさい」的禮貌說法', example: { japanese: '失礼ですが、おいくつですか。', romaji: 'Shitsurei desu ga, oikutsu desu ka.', meaning: '不好意思，請問您幾歲？' } },
+        { japanese: '何', reading: 'なん', accent: 1, romaji: 'nan', meaning: '什麼', example: { japanese: '専攻は何ですか。', romaji: 'Senkou wa nan desu ka.', meaning: '你主修什麼？' } }
       ]
     },
     {
@@ -207,8 +207,8 @@ const minnaLessonOneTopic = {
         }
       ],
       items: [
-        { japanese: '大学', category: 'organization', reading: 'だいがく', romaji: 'daigaku', meaning: '大學', example: { japanese: 'わたしは清華大学の学生です。', romaji: 'Watashi wa Seika daigaku no gakusei desu.', meaning: '我是清華大學的學生。' } },
-        { japanese: '病院', category: null, reading: 'びょういん', romaji: 'byouin', meaning: '醫院', example: { japanese: 'ワンさんは神戸病院の医者です。', romaji: 'Wan-san wa Koube byouin no isha desu.', meaning: '王先生是神戶醫院的醫生。' } },
+        { japanese: '大学', category: 'organization', reading: 'だいがく', accent: 0, romaji: 'daigaku', meaning: '大學', example: { japanese: 'わたしは清華大学の学生です。', romaji: 'Watashi wa Seika daigaku no gakusei desu.', meaning: '我是清華大學的學生。' } },
+        { japanese: '病院', category: null, reading: 'びょういん', accent: 0, romaji: 'byouin', meaning: '醫院', example: { japanese: 'ワンさんは神戸病院の医者です。', romaji: 'Wan-san wa Koube byouin no isha desu.', meaning: '王先生是神戶醫院的醫生。' } },
         { japanese: '新竹', category: 'city', reading: 'しんちく', romaji: 'shinchiku', meaning: '新竹', example: { japanese: 'わたしの大学は新竹です。', romaji: 'Watashi no daigaku wa Shinchiku desu.', meaning: '我的大學在新竹。' } },
         { japanese: '清華', category: 'organization', reading: 'せいか', romaji: 'seika', meaning: '清華', example: { japanese: '清華は新竹の大学です。', romaji: 'Seika wa Shinchiku no daigaku desu.', meaning: '清華是新竹的大學。' } },
         { japanese: 'タイペイ', category: 'city', reading: 'タイペイ', romaji: 'taipei', meaning: '台北', example: { japanese: 'タイペイは台湾の都市です。', romaji: 'Taipei wa Taiwan no toshi desu.', meaning: '台北是台灣的城市。' } },
@@ -239,8 +239,8 @@ const minnaLessonOneTopic = {
         }
       ],
       items: [
-        { japanese: 'はい', reading: 'はい', romaji: 'hai', meaning: '是、對', example: { japanese: '「学生ですか。」「はい、学生です。」', romaji: '"Gakusei desu ka." "Hai, gakusei desu."', meaning: '「你是學生嗎？」「是的，我是學生。」' } },
-        { japanese: 'いいえ', reading: 'いいえ', romaji: 'iie', meaning: '不、不是', example: { japanese: '「先生ですか。」「いいえ、先生じゃありません。」', romaji: '"Sensei desu ka." "Iie, sensei ja arimasen."', meaning: '「您是老師嗎？」「不，我不是老師。」' } }
+        { japanese: 'はい', reading: 'はい', accent: 1, romaji: 'hai', meaning: '是、對', example: { japanese: '「学生ですか。」「はい、学生です。」', romaji: '"Gakusei desu ka." "Hai, gakusei desu."', meaning: '「你是學生嗎？」「是的，我是學生。」' } },
+        { japanese: 'いいえ', reading: 'いいえ', accent: 3, romaji: 'iie', meaning: '不、不是', example: { japanese: '「先生ですか。」「いいえ、先生じゃありません。」', romaji: '"Sensei desu ka." "Iie, sensei ja arimasen."', meaning: '「您是老師嗎？」「不，我不是老師。」' } }
       ]
     },
     {

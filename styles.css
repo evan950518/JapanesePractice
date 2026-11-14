@@ -3146,6 +3146,30 @@ rt {
   color: var(--muted);
 }
 
+/* 高低音：高的拍上方畫線，下降處右側畫折角。關閉時不留空間。 */
+.show-pitch .pitch-reading {
+  padding-top: 3px;
+}
+
+.show-pitch .pitch-reading span {
+  display: inline-block;
+  padding: 1px 1px 0;
+  border-top: 1.5px solid transparent;
+  line-height: 1.3;
+}
+
+.show-pitch .pitch-reading .pitch-high {
+  border-top-color: var(--primary);
+}
+
+.show-pitch .pitch-reading .pitch-drop {
+  border-right: 1.5px solid var(--primary);
+}
+
+.show-pitch .pitch-reading .pitch-low + .pitch-high {
+  border-left: 1.5px solid var(--primary);
+}
+
 .number-term-romaji {
   color: var(--primary);
   font-size: 0.9rem;

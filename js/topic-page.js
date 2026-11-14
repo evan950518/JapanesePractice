@@ -81,6 +81,60 @@ function refreshTopicProgress() {
   renderTopicLessonTabs();
 }
 
+const pitchAccentVisibleKey = 'kana-pitch-accent-visible-v1';
+
+// 把讀音切成拍：小寫的ゃゅょ等併到前一拍，っ、ー、ん各算一拍。
+function splitIntoMorae(reading) {
+  const morae = [];
+  for (const char of reading) {
+    if (/[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]/.test(char) && morae.length) {
+      morae[morae.length - 1] += char;
+    } else {
+      morae.push(char);
+    }
+  }
+  return morae;
+}
+
+// accent 是東京音的下降位置（0 平板、1 頭高、n 第 n 拍後下降）。
+// 高的拍上方畫線，下降的那一拍右側畫折角；平板型最後一拍沒有折角，和尾高型區分。
+// 只有開啟「顯示高低音」（根元素有 show-pitch）時才看得到線，關閉時就是一般文字。
+function renderPitchAccentReading(element, reading, accent) {
+  if (!Number.isInteger(accent) || !reading || /[^ぁ-ゖァ-ヺー]/.test(reading)) {
+    element.textContent = reading || '';
+    return;
+  }
+  const morae = splitIntoMorae(reading);
+  const isHigh = (index) => {
+    if (accent === 0) return index > 0;
+    if (accent === 1) return index === 0;
+    return index > 0 && index < accent;
+  };
+  element.classList.add('pitch-reading');
+  element.replaceChildren(...morae.map((mora, index) => {
+    const span = document.createElement('span');
+    span.textContent = mora;
+    span.className = isHigh(index) ? 'pitch-high' : 'pitch-low';
+    if (accent > 0 && index === accent - 1) span.classList.add('pitch-drop');
+    return span;
+  }));
+}
+
+function setupPitchAccentToggle() {
+  const toggle = document.getElementById('showPitchAccent');
+  const apply = () => document.documentElement.classList.toggle('show-pitch', toggle.checked);
+  try {
+    toggle.checked = localStorage.getItem(pitchAccentVisibleKey) === 'true';
+  } catch {}
+  apply();
+  toggle.addEventListener('change', () => {
+    apply();
+    try {
+      localStorage.setItem(pitchAccentVisibleKey, String(toggle.checked));
+    } catch {}
+  });
+}
+
 // 純數字詞條依「千、百、十、個位」分段標音，長數字（如 9,999）才能在卡片內換行，也看得出每段的音變。
 function renderNumberFurigana(element, item) {
   const value = /^[\d,]+$/.test(item.value) ? Number(item.value.replace(/,/g, '')) : NaN;
@@ -130,7 +184,7 @@ function renderNumberLesson() {
     const reading = document.createElement('p');
     reading.className = 'number-term-reading';
     reading.lang = 'ja';
-    reading.textContent = item.reading;
+    renderPitchAccentReading(reading, item.reading, item.accent);
     const romaji = document.createElement('p');
     romaji.className = 'number-term-romaji';
     romaji.textContent = item.romaji;
@@ -290,6 +344,7 @@ function setupTopics() {
       localStorage.setItem(topicExamplesVisibleKey, String(exampleToggle.checked));
     } catch {}
   });
+  setupPitchAccentToggle();
 
   setupTopicDirectory();
   document.getElementById('startTopicPractice').addEventListener('click', () => startTopicPractice(false));
