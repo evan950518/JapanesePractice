@@ -58,14 +58,14 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: 'ここ', reading: 'ここ', romaji: 'koko', meaning: '這裡（離說話者近的場所）', example: { japanese: '「ここは食堂ですか。」「はい、そうです。」', romaji: '"Koko wa shokudou desu ka." "Hai, sou desu."', meaning: '「這裡是餐廳嗎？」「是的。」' } },
-        { japanese: 'そこ', reading: 'そこ', romaji: 'soko', meaning: '那裡（離聽者近的場所）', example: { japanese: 'そこは会議室です。', romaji: 'Soko wa kaigishitsu desu.', meaning: '那裡是會議室。' } },
-        { japanese: 'あそこ', reading: 'あそこ', romaji: 'asoko', meaning: '那裡（離說話者、聽者都遠的場所）', example: { japanese: '「事務所はどこですか。」「あそこです。」', romaji: '"Jimusho wa doko desu ka." "Asoko desu."', meaning: '「辦事處在哪裡？」「在那裡。」' } },
-        { japanese: 'どこ', reading: 'どこ', romaji: 'doko', meaning: '哪裡', example: { japanese: 'ミラーさんはどこですか。', romaji: 'Miraa-san wa doko desu ka.', meaning: '米勒先生在哪裡？' } },
-        { japanese: 'こちら', reading: 'こちら', romaji: 'kochira', meaning: '這邊（「ここ」的禮貌說法）', example: { japanese: '受付はこちらです。', romaji: 'Uketsuke wa kochira desu.', meaning: '服務台在這邊。' } },
-        { japanese: 'そちら', reading: 'そちら', romaji: 'sochira', meaning: '那邊（「そこ」的禮貌說法）', example: { japanese: 'ワイン売り場はそちらです。', romaji: 'Wain uriba wa sochira desu.', meaning: '葡萄酒賣場在那邊。' } },
-        { japanese: 'あちら', reading: 'あちら', romaji: 'achira', meaning: '那邊（「あそこ」的禮貌說法）', example: { japanese: 'お手洗いはあちらです。', romaji: 'Otearai wa achira desu.', meaning: '洗手間在那邊。' } },
-        { japanese: 'どちら', reading: 'どちら', romaji: 'dochira', meaning: '哪邊（「どこ」的禮貌說法）', example: { japanese: '「お国はどちらですか。」「アメリカです。」', romaji: '"Okuni wa dochira desu ka." "Amerika desu."', meaning: '「您是哪國人？」「美國。」' } }
+        { japanese: 'ここ', reading: 'ここ', accent: 0, romaji: 'koko', meaning: '這裡（離說話者近的場所）', example: { japanese: '「ここは食堂ですか。」「はい、そうです。」', romaji: '"Koko wa shokudou desu ka." "Hai, sou desu."', meaning: '「這裡是餐廳嗎？」「是的。」' } },
+        { japanese: 'そこ', reading: 'そこ', accent: 0, romaji: 'soko', meaning: '那裡（離聽者近的場所）', example: { japanese: 'そこは会議室です。', romaji: 'Soko wa kaigishitsu desu.', meaning: '那裡是會議室。' } },
+        { japanese: 'あそこ', reading: 'あそこ', accent: 0, romaji: 'asoko', meaning: '那裡（離說話者、聽者都遠的場所）', example: { japanese: '「事務所はどこですか。」「あそこです。」', romaji: '"Jimusho wa doko desu ka." "Asoko desu."', meaning: '「辦事處在哪裡？」「在那裡。」' } },
+        { japanese: 'どこ', reading: 'どこ', accent: 1, romaji: 'doko', meaning: '哪裡', example: { japanese: 'ミラーさんはどこですか。', romaji: 'Miraa-san wa doko desu ka.', meaning: '米勒先生在哪裡？' } },
+        { japanese: 'こちら', reading: 'こちら', accent: 0, romaji: 'kochira', meaning: '這邊（「ここ」的禮貌說法）', example: { japanese: '受付はこちらです。', romaji: 'Uketsuke wa kochira desu.', meaning: '服務台在這邊。' } },
+        { japanese: 'そちら', reading: 'そちら', accent: 0, romaji: 'sochira', meaning: '那邊（「そこ」的禮貌說法）', example: { japanese: 'ワイン売り場はそちらです。', romaji: 'Wain uriba wa sochira desu.', meaning: '葡萄酒賣場在那邊。' } },
+        { japanese: 'あちら', reading: 'あちら', accent: 0, romaji: 'achira', meaning: '那邊（「あそこ」的禮貌說法）', example: { japanese: 'お手洗いはあちらです。', romaji: 'Otearai wa achira desu.', meaning: '洗手間在那邊。' } },
+        { japanese: 'どちら', reading: 'どちら', accent: 1, romaji: 'dochira', meaning: '哪邊（「どこ」的禮貌說法）', example: { japanese: '「お国はどちらですか。」「アメリカです。」', romaji: '"Okuni wa dochira desu ka." "Amerika desu."', meaning: '「您是哪國人？」「美國。」' } }
       ]
     },
     {
@@ -87,15 +87,15 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: '教室', reading: 'きょうしつ', romaji: 'kyoushitsu', meaning: '教室', example: { japanese: 'ここは日本語の教室です。', romaji: 'Koko wa nihongo no kyoushitsu desu.', meaning: '這裡是日語教室。' } },
-        { japanese: '食堂', reading: 'しょくどう', romaji: 'shokudou', meaning: '食堂、餐廳', example: { japanese: '大学の食堂はあそこです。', romaji: 'Daigaku no shokudou wa asoko desu.', meaning: '大學的餐廳在那裡。' } },
-        { japanese: '事務所', reading: 'じむしょ', romaji: 'jimusho', meaning: '辦事處、事務所', example: { japanese: '山田さんは事務所です。', romaji: 'Yamada-san wa jimusho desu.', meaning: '山田先生在辦事處。' } },
-        { japanese: '会議室', reading: 'かいぎしつ', romaji: 'kaigishitsu', meaning: '會議室', example: { japanese: '会議室はエレベーターの前です。', romaji: 'Kaigishitsu wa erebeetaa no mae desu.', meaning: '會議室在電梯前面。' } },
-        { japanese: '受付', reading: 'うけつけ', romaji: 'uketsuke', meaning: '接待處、服務台', example: { japanese: '「すみません、受付はどこですか。」「あちらです。」', romaji: '"Sumimasen, uketsuke wa doko desu ka." "Achira desu."', meaning: '「不好意思，服務台在哪裡？」「在那邊。」' } },
-        { japanese: 'ロビー', reading: 'ロビー', romaji: 'robii', meaning: '大廳、休息室', example: { japanese: 'サントスさんはロビーです。', romaji: 'Santosu-san wa robii desu.', meaning: '桑托斯先生在大廳。' } },
-        { japanese: '部屋', reading: 'へや', romaji: 'heya', meaning: '房間', example: { japanese: 'わたしの部屋は三階です。', romaji: 'Watashi no heya wa sangai desu.', meaning: '我的房間在三樓。' } },
-        { japanese: 'トイレ', reading: 'トイレ', romaji: 'toire', meaning: '廁所', example: { japanese: 'トイレは階段のそばです。', romaji: 'Toire wa kaidan no soba desu.', meaning: '廁所在樓梯旁邊。' } },
-        { japanese: 'お手洗い', reading: 'おてあらい', romaji: 'otearai', meaning: '洗手間（「トイレ」的客氣說法）', example: { japanese: '「お手洗いはどちらですか。」「そちらです。」', romaji: '"Otearai wa dochira desu ka." "Sochira desu."', meaning: '「洗手間在哪邊？」「在那邊。」' } }
+        { japanese: '教室', reading: 'きょうしつ', accent: 0, romaji: 'kyoushitsu', meaning: '教室', example: { japanese: 'ここは日本語の教室です。', romaji: 'Koko wa nihongo no kyoushitsu desu.', meaning: '這裡是日語教室。' } },
+        { japanese: '食堂', reading: 'しょくどう', accent: 0, romaji: 'shokudou', meaning: '食堂、餐廳', example: { japanese: '大学の食堂はあそこです。', romaji: 'Daigaku no shokudou wa asoko desu.', meaning: '大學的餐廳在那裡。' } },
+        { japanese: '事務所', reading: 'じむしょ', accent: 2, romaji: 'jimusho', meaning: '辦事處、事務所', example: { japanese: '山田さんは事務所です。', romaji: 'Yamada-san wa jimusho desu.', meaning: '山田先生在辦事處。' } },
+        { japanese: '会議室', reading: 'かいぎしつ', accent: 3, romaji: 'kaigishitsu', meaning: '會議室', example: { japanese: '会議室はエレベーターの前です。', romaji: 'Kaigishitsu wa erebeetaa no mae desu.', meaning: '會議室在電梯前面。' } },
+        { japanese: '受付', reading: 'うけつけ', accent: 0, romaji: 'uketsuke', meaning: '接待處、服務台', example: { japanese: '「すみません、受付はどこですか。」「あちらです。」', romaji: '"Sumimasen, uketsuke wa doko desu ka." "Achira desu."', meaning: '「不好意思，服務台在哪裡？」「在那邊。」' } },
+        { japanese: 'ロビー', reading: 'ロビー', accent: 1, romaji: 'robii', meaning: '大廳、休息室', example: { japanese: 'サントスさんはロビーです。', romaji: 'Santosu-san wa robii desu.', meaning: '桑托斯先生在大廳。' } },
+        { japanese: '部屋', reading: 'へや', accent: 2, romaji: 'heya', meaning: '房間', example: { japanese: 'わたしの部屋は三階です。', romaji: 'Watashi no heya wa sangai desu.', meaning: '我的房間在三樓。' } },
+        { japanese: 'トイレ', reading: 'トイレ', accent: 1, romaji: 'toire', meaning: '廁所', example: { japanese: 'トイレは階段のそばです。', romaji: 'Toire wa kaidan no soba desu.', meaning: '廁所在樓梯旁邊。' } },
+        { japanese: 'お手洗い', reading: 'おてあらい', accent: 3, romaji: 'otearai', meaning: '洗手間（「トイレ」的客氣說法）', example: { japanese: '「お手洗いはどちらですか。」「そちらです。」', romaji: '"Otearai wa dochira desu ka." "Sochira desu."', meaning: '「洗手間在哪邊？」「在那邊。」' } }
       ]
     },
     {
@@ -118,14 +118,14 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: '階段', reading: 'かいだん', romaji: 'kaidan', meaning: '樓梯', example: { japanese: '階段はトイレの前です。', romaji: 'Kaidan wa toire no mae desu.', meaning: '樓梯在廁所前面。' } },
-        { japanese: 'エレベーター', reading: 'エレベーター', romaji: 'erebeetaa', meaning: '電梯', example: { japanese: 'エレベーターはどこですか。', romaji: 'Erebeetaa wa doko desu ka.', meaning: '電梯在哪裡？' } },
-        { japanese: 'エスカレーター', reading: 'エスカレーター', romaji: 'esukareetaa', meaning: '電扶梯', example: { japanese: 'エスカレーターはあそこです。', romaji: 'Esukareetaa wa asoko desu.', meaning: '電扶梯在那裡。' } },
-        { japanese: '自動販売機', reading: 'じどうはんばいき', romaji: 'jidouhanbaiki', meaning: '自動販賣機', example: { japanese: '自動販売機は駅の中です。', romaji: 'Jidouhanbaiki wa eki no naka desu.', meaning: '自動販賣機在車站裡面。' } },
-        { japanese: '電話', category: ['facility', 'thing'], reading: 'でんわ', romaji: 'denwa', meaning: '電話', example: { japanese: '電話はロビーです。', romaji: 'Denwa wa robii desu.', meaning: '電話在大廳。' } },
-        { japanese: '地下', category: null, reading: 'ちか', romaji: 'chika', meaning: '地下', example: { japanese: '食堂は地下です。', romaji: 'Shokudou wa chika desu.', meaning: '餐廳在地下樓層。' } },
+        { japanese: '階段', reading: 'かいだん', accent: 0, romaji: 'kaidan', meaning: '樓梯', example: { japanese: '階段はトイレの前です。', romaji: 'Kaidan wa toire no mae desu.', meaning: '樓梯在廁所前面。' } },
+        { japanese: 'エレベーター', reading: 'エレベーター', accent: 3, romaji: 'erebeetaa', meaning: '電梯', example: { japanese: 'エレベーターはどこですか。', romaji: 'Erebeetaa wa doko desu ka.', meaning: '電梯在哪裡？' } },
+        { japanese: 'エスカレーター', reading: 'エスカレーター', accent: 4, romaji: 'esukareetaa', meaning: '電扶梯', example: { japanese: 'エスカレーターはあそこです。', romaji: 'Esukareetaa wa asoko desu.', meaning: '電扶梯在那裡。' } },
+        { japanese: '自動販売機', reading: 'じどうはんばいき', accent: 6, romaji: 'jidouhanbaiki', meaning: '自動販賣機', example: { japanese: '自動販売機は駅の中です。', romaji: 'Jidouhanbaiki wa eki no naka desu.', meaning: '自動販賣機在車站裡面。' } },
+        { japanese: '電話', category: ['facility', 'thing'], reading: 'でんわ', accent: 0, romaji: 'denwa', meaning: '電話', example: { japanese: '電話はロビーです。', romaji: 'Denwa wa robii desu.', meaning: '電話在大廳。' } },
+        { japanese: '地下', category: null, reading: 'ちか', accent: 1, romaji: 'chika', meaning: '地下', example: { japanese: '食堂は地下です。', romaji: 'Shokudou wa chika desu.', meaning: '餐廳在地下樓層。' } },
         { japanese: '〜階', category: null, reading: '〜かい／〜がい', romaji: '~kai / ~gai', meaning: '……樓', example: { japanese: 'ワンさんの事務所は五階です。', romaji: 'Wan-san no jimusho wa gokai desu.', meaning: '王先生的辦事處在五樓。' } },
-        { japanese: '何階', category: null, reading: 'なんがい', romaji: 'nangai', meaning: '幾樓', example: { japanese: '「会議室は何階ですか。」「三階です。」', romaji: '"Kaigishitsu wa nangai desu ka." "Sangai desu."', meaning: '「會議室在幾樓？」「在三樓。」' } }
+        { japanese: '何階', category: null, reading: 'なんがい', accent: 0, romaji: 'nangai', meaning: '幾樓', example: { japanese: '「会議室は何階ですか。」「三階です。」', romaji: '"Kaigishitsu wa nangai desu ka." "Sangai desu."', meaning: '「會議室在幾樓？」「在三樓。」' } }
       ]
     },
     {
@@ -144,14 +144,14 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: 'ビル', reading: 'ビル', romaji: 'biru', meaning: '大樓', example: { japanese: 'あのビルは銀行です。', romaji: 'Ano biru wa ginkou desu.', meaning: '那棟大樓是銀行。' } },
-        { japanese: 'コンビニ', reading: 'コンビニ', romaji: 'konbini', meaning: '便利商店', example: { japanese: 'コンビニはあそこです。', romaji: 'Konbini wa asoko desu.', meaning: '便利商店在那裡。' } },
-        { japanese: 'スーパー', reading: 'スーパー', romaji: 'suupaa', meaning: '超市', example: { japanese: 'スーパーは駅の前です。', romaji: 'Suupaa wa eki no mae desu.', meaning: '超市在車站前面。' } },
-        { japanese: '駅', reading: 'えき', romaji: 'eki', meaning: '車站', example: { japanese: '駅はどこですか。', romaji: 'Eki wa doko desu ka.', meaning: '車站在哪裡？' } },
-        { japanese: '寮', reading: 'りょう', romaji: 'ryou', meaning: '宿舍', example: { japanese: '寮は大学の中です。', romaji: 'Ryou wa daigaku no naka desu.', meaning: '宿舍在大學裡面。' } },
-        { japanese: '会社', reading: 'かいしゃ', romaji: 'kaisha', meaning: '公司', example: { japanese: '「ミラーさんの会社はどちらですか。」「IMCです。」', romaji: '"Miraa-san no kaisha wa dochira desu ka." "IMC desu."', meaning: '「米勒先生在哪家公司？」「IMC。」' } },
-        { japanese: 'うち', reading: 'うち', romaji: 'uchi', meaning: '家', example: { japanese: 'ここはわたしのうちです。', romaji: 'Koko wa watashi no uchi desu.', meaning: '這裡是我家。' } },
-        { japanese: '売り場', category: null, reading: 'うりば', romaji: 'uriba', meaning: '賣場、專櫃', example: { japanese: '「靴売り場はどこですか。」「地下一階です。」', romaji: '"Kutsu uriba wa doko desu ka." "Chika ikkai desu."', meaning: '「鞋子賣場在哪裡？」「在地下一樓。」' } }
+        { japanese: 'ビル', reading: 'ビル', accent: 1, romaji: 'biru', meaning: '大樓', example: { japanese: 'あのビルは銀行です。', romaji: 'Ano biru wa ginkou desu.', meaning: '那棟大樓是銀行。' } },
+        { japanese: 'コンビニ', reading: 'コンビニ', accent: 0, romaji: 'konbini', meaning: '便利商店', example: { japanese: 'コンビニはあそこです。', romaji: 'Konbini wa asoko desu.', meaning: '便利商店在那裡。' } },
+        { japanese: 'スーパー', reading: 'スーパー', accent: 1, romaji: 'suupaa', meaning: '超市', example: { japanese: 'スーパーは駅の前です。', romaji: 'Suupaa wa eki no mae desu.', meaning: '超市在車站前面。' } },
+        { japanese: '駅', reading: 'えき', accent: 1, romaji: 'eki', meaning: '車站', example: { japanese: '駅はどこですか。', romaji: 'Eki wa doko desu ka.', meaning: '車站在哪裡？' } },
+        { japanese: '寮', reading: 'りょう', accent: 1, romaji: 'ryou', meaning: '宿舍', example: { japanese: '寮は大学の中です。', romaji: 'Ryou wa daigaku no naka desu.', meaning: '宿舍在大學裡面。' } },
+        { japanese: '会社', reading: 'かいしゃ', accent: 0, romaji: 'kaisha', meaning: '公司', example: { japanese: '「ミラーさんの会社はどちらですか。」「IMCです。」', romaji: '"Miraa-san no kaisha wa dochira desu ka." "IMC desu."', meaning: '「米勒先生在哪家公司？」「IMC。」' } },
+        { japanese: 'うち', reading: 'うち', accent: 0, romaji: 'uchi', meaning: '家', example: { japanese: 'ここはわたしのうちです。', romaji: 'Koko wa watashi no uchi desu.', meaning: '這裡是我家。' } },
+        { japanese: '売り場', category: null, reading: 'うりば', accent: 0, romaji: 'uriba', meaning: '賣場、專櫃', example: { japanese: '「靴売り場はどこですか。」「地下一階です。」', romaji: '"Kutsu uriba wa doko desu ka." "Chika ikkai desu."', meaning: '「鞋子賣場在哪裡？」「在地下一樓。」' } }
       ]
     },
     {
@@ -184,11 +184,11 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: '靴', reading: 'くつ', romaji: 'kutsu', meaning: '鞋子', example: { japanese: 'これはイタリアの靴です。', romaji: 'Kore wa Itaria no kutsu desu.', meaning: '這是義大利的鞋子。' } },
-        { japanese: 'ネクタイ', reading: 'ネクタイ', romaji: 'nekutai', meaning: '領帶', example: { japanese: 'そのネクタイを見せてください。', romaji: 'Sono nekutai o misete kudasai.', meaning: '請讓我看一下那條領帶。' } },
-        { japanese: 'ワイン', reading: 'ワイン', romaji: 'wain', meaning: '葡萄酒', example: { japanese: '「これはどこのワインですか。」「フランスのです。」', romaji: '"Kore wa doko no wain desu ka." "Furansu no desu."', meaning: '「這是哪裡的葡萄酒？」「法國的。」' } },
-        { japanese: '切符', reading: 'きっぷ', romaji: 'kippu', meaning: '車票', example: { japanese: 'この切符はいくらですか。', romaji: 'Kono kippu wa ikura desu ka.', meaning: '這張車票多少錢？' } },
-        { japanese: '服', reading: 'ふく', romaji: 'fuku', meaning: '衣服', example: { japanese: 'これはどこの服ですか。', romaji: 'Kore wa doko no fuku desu ka.', meaning: '這是哪裡的衣服？' } }
+        { japanese: '靴', reading: 'くつ', accent: 2, romaji: 'kutsu', meaning: '鞋子', example: { japanese: 'これはイタリアの靴です。', romaji: 'Kore wa Itaria no kutsu desu.', meaning: '這是義大利的鞋子。' } },
+        { japanese: 'ネクタイ', reading: 'ネクタイ', accent: 1, romaji: 'nekutai', meaning: '領帶', example: { japanese: 'そのネクタイを見せてください。', romaji: 'Sono nekutai o misete kudasai.', meaning: '請讓我看一下那條領帶。' } },
+        { japanese: 'ワイン', reading: 'ワイン', accent: 1, romaji: 'wain', meaning: '葡萄酒', example: { japanese: '「これはどこのワインですか。」「フランスのです。」', romaji: '"Kore wa doko no wain desu ka." "Furansu no desu."', meaning: '「這是哪裡的葡萄酒？」「法國的。」' } },
+        { japanese: '切符', reading: 'きっぷ', accent: 0, romaji: 'kippu', meaning: '車票', example: { japanese: 'この切符はいくらですか。', romaji: 'Kono kippu wa ikura desu ka.', meaning: '這張車票多少錢？' } },
+        { japanese: '服', reading: 'ふく', accent: 2, romaji: 'fuku', meaning: '衣服', example: { japanese: 'これはどこの服ですか。', romaji: 'Kore wa doko no fuku desu ka.', meaning: '這是哪裡的衣服？' } }
       ]
     },
     {
@@ -209,11 +209,11 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: 'いくら', reading: 'いくら', romaji: 'ikura', meaning: '多少錢', example: { japanese: '「このかばんはいくらですか。」「三千円です。」', romaji: '"Kono kaban wa ikura desu ka." "Sanzenen desu."', meaning: '「這個包包多少錢？」「3,000 日圓。」' } },
+        { japanese: 'いくら', reading: 'いくら', accent: 1, romaji: 'ikura', meaning: '多少錢', example: { japanese: '「このかばんはいくらですか。」「三千円です。」', romaji: '"Kono kaban wa ikura desu ka." "Sanzenen desu."', meaning: '「這個包包多少錢？」「3,000 日圓。」' } },
         { japanese: '〜円', reading: '〜えん', romaji: '~en', meaning: '……日圓', example: { japanese: 'このワインは二千円です。', romaji: 'Kono wain wa nisenen desu.', meaning: '這瓶葡萄酒 2,000 日圓。' } },
-        { japanese: '百', reading: 'ひゃく', romaji: 'hyaku', meaning: '百', example: { japanese: 'このボールペンは百円です。', romaji: 'Kono boorupen wa hyakuen desu.', meaning: '這枝原子筆 100 日圓。' } },
-        { japanese: '千', reading: 'せん', romaji: 'sen', meaning: '千', example: { japanese: 'この傘は千円です。', romaji: 'Kono kasa wa senen desu.', meaning: '這把傘 1,000 日圓。' } },
-        { japanese: '万', reading: 'まん', romaji: 'man', meaning: '萬', example: { japanese: 'この時計は一万円です。', romaji: 'Kono tokei wa ichimanen desu.', meaning: '這個錶 10,000 日圓。' } }
+        { japanese: '百', reading: 'ひゃく', accent: 2, romaji: 'hyaku', meaning: '百', example: { japanese: 'このボールペンは百円です。', romaji: 'Kono boorupen wa hyakuen desu.', meaning: '這枝原子筆 100 日圓。' } },
+        { japanese: '千', reading: 'せん', accent: 1, romaji: 'sen', meaning: '千', example: { japanese: 'この傘は千円です。', romaji: 'Kono kasa wa senen desu.', meaning: '這把傘 1,000 日圓。' } },
+        { japanese: '万', reading: 'まん', accent: 1, romaji: 'man', meaning: '萬', example: { japanese: 'この時計は一万円です。', romaji: 'Kono tokei wa ichimanen desu.', meaning: '這個錶 10,000 日圓。' } }
       ]
     },
     {
@@ -235,10 +235,10 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: '前', reading: 'まえ', romaji: 'mae', meaning: '前面', example: { japanese: '寮の前はコンビニです。', romaji: 'Ryou no mae wa konbini desu.', meaning: '宿舍前面是便利商店。' } },
-        { japanese: '中', reading: 'なか', romaji: 'naka', meaning: '裡面', example: { japanese: 'かばんの中は何ですか。', romaji: 'Kaban no naka wa nan desu ka.', meaning: '包包裡面是什麼？' } },
-        { japanese: '近く', reading: 'ちかく', romaji: 'chikaku', meaning: '附近', example: { japanese: 'わたしの寮は駅の近くです。', romaji: 'Watashi no ryou wa eki no chikaku desu.', meaning: '我的宿舍在車站附近。' } },
-        { japanese: '側', reading: 'そば', romaji: 'soba', meaning: '旁邊', example: { japanese: 'コンビニは大学のそばです。', romaji: 'Konbini wa daigaku no soba desu.', meaning: '便利商店在大學旁邊。' } }
+        { japanese: '前', reading: 'まえ', accent: 1, romaji: 'mae', meaning: '前面', example: { japanese: '寮の前はコンビニです。', romaji: 'Ryou no mae wa konbini desu.', meaning: '宿舍前面是便利商店。' } },
+        { japanese: '中', reading: 'なか', accent: 1, romaji: 'naka', meaning: '裡面', example: { japanese: 'かばんの中は何ですか。', romaji: 'Kaban no naka wa nan desu ka.', meaning: '包包裡面是什麼？' } },
+        { japanese: '近く', reading: 'ちかく', accent: 2, romaji: 'chikaku', meaning: '附近', example: { japanese: 'わたしの寮は駅の近くです。', romaji: 'Watashi no ryou wa eki no chikaku desu.', meaning: '我的宿舍在車站附近。' } },
+        { japanese: '側', reading: 'そば', accent: 1, romaji: 'soba', meaning: '旁邊', example: { japanese: 'コンビニは大学のそばです。', romaji: 'Konbini wa daigaku no soba desu.', meaning: '便利商店在大學旁邊。' } }
       ]
     },
     {
@@ -246,14 +246,14 @@ const minnaLessonThreeTopic = {
       title: '國家與城市',
       description: '義大利、瑞士、法國，以及雅加達、曼谷、柏林、新大阪。',
       items: [
-        { japanese: 'お国', reading: 'おくに', romaji: 'okuni', meaning: '國家、故鄉', example: { japanese: '「カリナさん、お国はどこですか。」「インドネシアです。」', romaji: '"Karina-san, okuni wa doko desu ka." "Indoneshia desu."', meaning: '「卡麗娜小姐，您是哪國人？」「印尼。」' } },
-        { japanese: 'イタリア', category: 'country', reading: 'イタリア', romaji: 'itaria', meaning: '義大利', example: { japanese: 'このかばんはイタリアのです。', romaji: 'Kono kaban wa Itaria no desu.', meaning: '這個包包是義大利的。' } },
-        { japanese: 'スイス', category: 'country', reading: 'スイス', romaji: 'suisu', meaning: '瑞士', example: { japanese: 'これはスイスの時計です。', romaji: 'Kore wa Suisu no tokei desu.', meaning: '這是瑞士的錶。' } },
-        { japanese: 'フランス', reading: 'フランス', romaji: 'furansu', meaning: '法國', example: { japanese: 'フランスのワインをください。', romaji: 'Furansu no wain o kudasai.', meaning: '請給我法國的葡萄酒。' } },
+        { japanese: 'お国', reading: 'おくに', accent: 0, romaji: 'okuni', meaning: '國家、故鄉', example: { japanese: '「カリナさん、お国はどこですか。」「インドネシアです。」', romaji: '"Karina-san, okuni wa doko desu ka." "Indoneshia desu."', meaning: '「卡麗娜小姐，您是哪國人？」「印尼。」' } },
+        { japanese: 'イタリア', category: 'country', reading: 'イタリア', accent: 0, romaji: 'itaria', meaning: '義大利', example: { japanese: 'このかばんはイタリアのです。', romaji: 'Kono kaban wa Itaria no desu.', meaning: '這個包包是義大利的。' } },
+        { japanese: 'スイス', category: 'country', reading: 'スイス', accent: 1, romaji: 'suisu', meaning: '瑞士', example: { japanese: 'これはスイスの時計です。', romaji: 'Kore wa Suisu no tokei desu.', meaning: '這是瑞士的錶。' } },
+        { japanese: 'フランス', reading: 'フランス', accent: 0, romaji: 'furansu', meaning: '法國', example: { japanese: 'フランスのワインをください。', romaji: 'Furansu no wain o kudasai.', meaning: '請給我法國的葡萄酒。' } },
         { japanese: 'ジャカルタ', category: ['city', 'worldCity'], reading: 'ジャカルタ', romaji: 'jakaruta', meaning: '雅加達', example: { japanese: 'カリナさんのうちはジャカルタです。', romaji: 'Karina-san no uchi wa Jakaruta desu.', meaning: '卡麗娜小姐的家在雅加達。' } },
         { japanese: 'バンコク', category: ['city', 'worldCity'], reading: 'バンコク', romaji: 'bankoku', meaning: '曼谷', example: { japanese: 'タワポンさんはバンコクの人です。', romaji: 'Tawapon-san wa Bankoku no hito desu.', meaning: '塔瓦朋先生是曼谷人。' } },
-        { japanese: 'ベルリン', category: ['city', 'worldCity'], reading: 'ベルリン', romaji: 'berurin', meaning: '柏林', example: { japanese: '「ここはどこですか。」「ベルリンです。」', romaji: '"Koko wa doko desu ka." "Berurin desu."', meaning: '「這裡是哪裡？」「柏林。」' } },
-        { japanese: '新大阪', reading: 'しんおおさか', romaji: 'shin oosaka', meaning: '新大阪（大阪的車站名）', example: { japanese: 'ここは新大阪駅です。', romaji: 'Koko wa Shin-Oosaka eki desu.', meaning: '這裡是新大阪站。' } }
+        { japanese: 'ベルリン', category: ['city', 'worldCity'], reading: 'ベルリン', accent: 0, romaji: 'berurin', meaning: '柏林', example: { japanese: '「ここはどこですか。」「ベルリンです。」', romaji: '"Koko wa doko desu ka." "Berurin desu."', meaning: '「這裡是哪裡？」「柏林。」' } },
+        { japanese: '新大阪', reading: 'しんおおさか', accent: 3, romaji: 'shin oosaka', meaning: '新大阪（大阪的車站名）', example: { japanese: 'ここは新大阪駅です。', romaji: 'Koko wa Shin-Oosaka eki desu.', meaning: '這裡是新大阪站。' } }
       ]
     },
     {

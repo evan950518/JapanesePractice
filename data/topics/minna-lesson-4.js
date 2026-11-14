@@ -36,12 +36,12 @@ const minnaLessonFourTopic = {
         }
       ],
       items: [
-        { japanese: '起きます', reading: 'おきます', romaji: 'okimasu', meaning: '起床', example: { japanese: 'ミラーさんは毎朝六時に起きます。', romaji: 'Miraa-san wa maiasa rokuji ni okimasu.', meaning: '米勒先生每天早上 6 點起床。' } },
-        { japanese: '寝ます', reading: 'ねます', romaji: 'nemasu', meaning: '睡覺', example: { japanese: 'わたしは毎晩十一時に寝ます。', romaji: 'Watashi wa maiban juuichiji ni nemasu.', meaning: '我每天晚上 11 點睡覺。' } },
-        { japanese: '働きます', reading: 'はたらきます', romaji: 'hatarakimasu', meaning: '工作', example: { japanese: '松本さんは九時から五時まで働きます。', romaji: 'Matsumoto-san wa kuji kara goji made hatarakimasu.', meaning: '松本先生從 9 點工作到 5 點。' } },
-        { japanese: '休みます', reading: 'やすみます', romaji: 'yasumimasu', meaning: '休息', example: { japanese: '日曜日は休みます。', romaji: 'Nichiyoubi wa yasumimasu.', meaning: '星期天休息。' } },
-        { japanese: '勉強します', reading: 'べんきょうします', romaji: 'benkyou shimasu', meaning: '念書', example: { japanese: '「きのう勉強しましたか。」「いいえ、勉強しませんでした。」', romaji: '"Kinou benkyou shimashita ka." "Iie, benkyou shimasen deshita."', meaning: '「昨天有念書嗎？」「不，沒有念書。」' } },
-        { japanese: '終わります', reading: 'おわります', romaji: 'owarimasu', meaning: '結束', example: { japanese: '授業は四時に終わります。', romaji: 'Jugyou wa yoji ni owarimasu.', meaning: '課 4 點結束。' } }
+        { japanese: '起きます', reading: 'おきます', accent: 3, romaji: 'okimasu', meaning: '起床', example: { japanese: 'ミラーさんは毎朝六時に起きます。', romaji: 'Miraa-san wa maiasa rokuji ni okimasu.', meaning: '米勒先生每天早上 6 點起床。' } },
+        { japanese: '寝ます', reading: 'ねます', accent: 2, romaji: 'nemasu', meaning: '睡覺', example: { japanese: 'わたしは毎晩十一時に寝ます。', romaji: 'Watashi wa maiban juuichiji ni nemasu.', meaning: '我每天晚上 11 點睡覺。' } },
+        { japanese: '働きます', reading: 'はたらきます', accent: 4, romaji: 'hatarakimasu', meaning: '工作', example: { japanese: '松本さんは九時から五時まで働きます。', romaji: 'Matsumoto-san wa kuji kara goji made hatarakimasu.', meaning: '松本先生從 9 點工作到 5 點。' } },
+        { japanese: '休みます', reading: 'やすみます', accent: 4, romaji: 'yasumimasu', meaning: '休息', example: { japanese: '日曜日は休みます。', romaji: 'Nichiyoubi wa yasumimasu.', meaning: '星期天休息。' } },
+        { japanese: '勉強します', reading: 'べんきょうします', accent: 6, romaji: 'benkyou shimasu', meaning: '念書', example: { japanese: '「きのう勉強しましたか。」「いいえ、勉強しませんでした。」', romaji: '"Kinou benkyou shimashita ka." "Iie, benkyou shimasen deshita."', meaning: '「昨天有念書嗎？」「不，沒有念書。」' } },
+        { japanese: '終わります', reading: 'おわります', accent: 4, romaji: 'owarimasu', meaning: '結束', example: { japanese: '授業は四時に終わります。', romaji: 'Jugyou wa yoji ni owarimasu.', meaning: '課 4 點結束。' } }
       ]
     },
     {
@@ -74,14 +74,14 @@ const minnaLessonFourTopic = {
         }
       ],
       items: [
-        { japanese: '今', reading: 'いま', romaji: 'ima', meaning: '現在', example: { japanese: '「今、何時ですか。」「九時十分です。」', romaji: '"Ima, nanji desu ka." "Kuji juppun desu."', meaning: '「現在幾點？」「9 點 10 分。」' } },
+        { japanese: '今', reading: 'いま', accent: 1, romaji: 'ima', meaning: '現在', example: { japanese: '「今、何時ですか。」「九時十分です。」', romaji: '"Ima, nanji desu ka." "Kuji juppun desu."', meaning: '「現在幾點？」「9 點 10 分。」' } },
         { japanese: '〜時', reading: '〜じ', romaji: '~ji', meaning: '……點', example: { japanese: 'わたしは七時に起きます。', romaji: 'Watashi wa shichiji ni okimasu.', meaning: '我 7 點起床。' } },
         { japanese: '〜分', reading: '〜ふん／〜ぷん', romaji: '~fun / ~pun', meaning: '……分', example: { japanese: '授業は八時十分からです。', romaji: 'Jugyou wa hachiji juppun kara desu.', meaning: '課從 8 點 10 分開始。' } },
-        { japanese: '半', reading: 'はん', romaji: 'han', meaning: '半', example: { japanese: '映画は六時半からです。', romaji: 'Eiga wa rokuji han kara desu.', meaning: '電影 6 點半開始。' } },
-        { japanese: '何時', reading: 'なんじ', romaji: 'nanji', meaning: '幾點', example: { japanese: '「毎朝何時に起きますか。」「六時に起きます。」', romaji: '"Maiasa nanji ni okimasu ka." "Rokuji ni okimasu."', meaning: '「每天早上幾點起床？」「6 點起床。」' } },
-        { japanese: '何分', reading: 'なんぷん', romaji: 'nanpun', meaning: '幾分', example: { japanese: '「今、何時何分ですか。」「三時二十分です。」', romaji: '"Ima, nanji nanpun desu ka." "Sanji nijuppun desu."', meaning: '「現在幾點幾分？」「3 點 20 分。」' } },
-        { japanese: '午前', reading: 'ごぜん', romaji: 'gozen', meaning: '上午', example: { japanese: '午前は授業です。', romaji: 'Gozen wa jugyou desu.', meaning: '上午有課。' } },
-        { japanese: '午後', reading: 'ごご', romaji: 'gogo', meaning: '下午', example: { japanese: '試験は午後一時からです。', romaji: 'Shiken wa gogo ichiji kara desu.', meaning: '考試下午 1 點開始。' } }
+        { japanese: '半', reading: 'はん', accent: 1, romaji: 'han', meaning: '半', example: { japanese: '映画は六時半からです。', romaji: 'Eiga wa rokuji han kara desu.', meaning: '電影 6 點半開始。' } },
+        { japanese: '何時', reading: 'なんじ', accent: 1, romaji: 'nanji', meaning: '幾點', example: { japanese: '「毎朝何時に起きますか。」「六時に起きます。」', romaji: '"Maiasa nanji ni okimasu ka." "Rokuji ni okimasu."', meaning: '「每天早上幾點起床？」「6 點起床。」' } },
+        { japanese: '何分', reading: 'なんぷん', accent: 1, romaji: 'nanpun', meaning: '幾分', example: { japanese: '「今、何時何分ですか。」「三時二十分です。」', romaji: '"Ima, nanji nanpun desu ka." "Sanji nijuppun desu."', meaning: '「現在幾點幾分？」「3 點 20 分。」' } },
+        { japanese: '午前', reading: 'ごぜん', accent: 1, romaji: 'gozen', meaning: '上午', example: { japanese: '午前は授業です。', romaji: 'Gozen wa jugyou desu.', meaning: '上午有課。' } },
+        { japanese: '午後', reading: 'ごご', accent: 1, romaji: 'gogo', meaning: '下午', example: { japanese: '試験は午後一時からです。', romaji: 'Shiken wa gogo ichiji kara desu.', meaning: '考試下午 1 點開始。' } }
       ]
     },
     {
@@ -89,16 +89,16 @@ const minnaLessonFourTopic = {
       title: '一天的時段',
       description: '早上、白天、晚上，以及今天早上、今晚、每天。',
       items: [
-        { japanese: '朝', reading: 'あさ', romaji: 'asa', meaning: '早上', example: { japanese: '土曜日の朝は休みます。', romaji: 'Doyoubi no asa wa yasumimasu.', meaning: '星期六早上休息。' } },
-        { japanese: '昼', reading: 'ひる', romaji: 'hiru', meaning: '白天', example: { japanese: '昼は働きます。晩は勉強します。', romaji: 'Hiru wa hatarakimasu. Ban wa benkyou shimasu.', meaning: '白天工作，晚上念書。' } },
-        { japanese: '晩', reading: 'ばん', romaji: 'ban', meaning: '晚上', example: { japanese: 'きのうの晩、八時から十時まで勉強しました。', romaji: 'Kinou no ban, hachiji kara juuji made benkyou shimashita.', meaning: '昨天晚上從 8 點念書念到 10 點。' } },
-        { japanese: '夜', reading: 'よる', romaji: 'yoru', meaning: '晚上、夜裡', example: { japanese: '夜は十一時に寝ます。', romaji: 'Yoru wa juuichiji ni nemasu.', meaning: '晚上 11 點睡覺。' } },
-        { japanese: 'けさ', reading: 'けさ', romaji: 'kesa', meaning: '今天早上', example: { japanese: 'けさは五時に起きました。', romaji: 'Kesa wa goji ni okimashita.', meaning: '今天早上 5 點就起床了。' } },
-        { japanese: '今晩', reading: 'こんばん', romaji: 'konban', meaning: '今晚', example: { japanese: '今晩は勉強します。', romaji: 'Konban wa benkyou shimasu.', meaning: '今晚要念書。' } },
-        { japanese: '夕べ', reading: 'ゆうべ', romaji: 'yuube', meaning: '昨晚', example: { japanese: '夕べは何時に寝ましたか。', romaji: 'Yuube wa nanji ni nemashita ka.', meaning: '昨晚幾點睡的？' } },
-        { japanese: '毎朝', reading: 'まいあさ', romaji: 'maiasa', meaning: '每天早上', example: { japanese: 'サントスさんは毎朝勉強します。', romaji: 'Santosu-san wa maiasa benkyou shimasu.', meaning: '桑托斯先生每天早上念書。' } },
-        { japanese: '毎晩', reading: 'まいばん', romaji: 'maiban', meaning: '每天晚上', example: { japanese: '毎晩、十時まで働きます。', romaji: 'Maiban, juuji made hatarakimasu.', meaning: '每天晚上工作到 10 點。' } },
-        { japanese: '毎日', reading: 'まいにち', romaji: 'mainichi', meaning: '每天', example: { japanese: '「毎日働きますか。」「いいえ、土曜日と日曜日は休みます。」', romaji: '"Mainichi hatarakimasu ka." "Iie, doyoubi to nichiyoubi wa yasumimasu."', meaning: '「每天都工作嗎？」「不，星期六和星期天休息。」' } }
+        { japanese: '朝', reading: 'あさ', accent: 1, romaji: 'asa', meaning: '早上', example: { japanese: '土曜日の朝は休みます。', romaji: 'Doyoubi no asa wa yasumimasu.', meaning: '星期六早上休息。' } },
+        { japanese: '昼', reading: 'ひる', accent: 2, romaji: 'hiru', meaning: '白天', example: { japanese: '昼は働きます。晩は勉強します。', romaji: 'Hiru wa hatarakimasu. Ban wa benkyou shimasu.', meaning: '白天工作，晚上念書。' } },
+        { japanese: '晩', reading: 'ばん', accent: 0, romaji: 'ban', meaning: '晚上', example: { japanese: 'きのうの晩、八時から十時まで勉強しました。', romaji: 'Kinou no ban, hachiji kara juuji made benkyou shimashita.', meaning: '昨天晚上從 8 點念書念到 10 點。' } },
+        { japanese: '夜', reading: 'よる', accent: 1, romaji: 'yoru', meaning: '晚上、夜裡', example: { japanese: '夜は十一時に寝ます。', romaji: 'Yoru wa juuichiji ni nemasu.', meaning: '晚上 11 點睡覺。' } },
+        { japanese: 'けさ', reading: 'けさ', accent: 1, romaji: 'kesa', meaning: '今天早上', example: { japanese: 'けさは五時に起きました。', romaji: 'Kesa wa goji ni okimashita.', meaning: '今天早上 5 點就起床了。' } },
+        { japanese: '今晩', reading: 'こんばん', accent: 1, romaji: 'konban', meaning: '今晚', example: { japanese: '今晩は勉強します。', romaji: 'Konban wa benkyou shimasu.', meaning: '今晚要念書。' } },
+        { japanese: '夕べ', reading: 'ゆうべ', accent: 3, romaji: 'yuube', meaning: '昨晚', example: { japanese: '夕べは何時に寝ましたか。', romaji: 'Yuube wa nanji ni nemashita ka.', meaning: '昨晚幾點睡的？' } },
+        { japanese: '毎朝', reading: 'まいあさ', accent: 1, romaji: 'maiasa', meaning: '每天早上', example: { japanese: 'サントスさんは毎朝勉強します。', romaji: 'Santosu-san wa maiasa benkyou shimasu.', meaning: '桑托斯先生每天早上念書。' } },
+        { japanese: '毎晩', reading: 'まいばん', accent: 1, romaji: 'maiban', meaning: '每天晚上', example: { japanese: '毎晩、十時まで働きます。', romaji: 'Maiban, juuji made hatarakimasu.', meaning: '每天晚上工作到 10 點。' } },
+        { japanese: '毎日', reading: 'まいにち', accent: 1, romaji: 'mainichi', meaning: '每天', example: { japanese: '「毎日働きますか。」「いいえ、土曜日と日曜日は休みます。」', romaji: '"Mainichi hatarakimasu ka." "Iie, doyoubi to nichiyoubi wa yasumimasu."', meaning: '「每天都工作嗎？」「不，星期六和星期天休息。」' } }
       ]
     },
     {
@@ -107,11 +107,11 @@ const minnaLessonFourTopic = {
       description: '前天、昨天、今天、明天、後天。',
       note: '這些詞後面不加「に」。講義只寫假名，卡片照講義寫；漢字寫法是 一昨日、昨日、今日、明日、明後日。',
       items: [
-        { japanese: 'おととい', category: 'pastDay', reading: 'おととい', romaji: 'ototoi', meaning: '前天', example: { japanese: 'おとといは働きませんでした。', romaji: 'Ototoi wa hatarakimasen deshita.', meaning: '前天沒有工作。' } },
-        { japanese: 'きのう', category: 'pastDay', reading: 'きのう', romaji: 'kinou', meaning: '昨天', example: { japanese: 'きのうは十二時に寝ました。', romaji: 'Kinou wa juuniji ni nemashita.', meaning: '昨天 12 點睡了。' } },
-        { japanese: 'きょう', reading: 'きょう', romaji: 'kyou', meaning: '今天', example: { japanese: 'きょうは何曜日ですか。', romaji: 'Kyou wa nan\'youbi desu ka.', meaning: '今天星期幾？' } },
-        { japanese: 'あした', category: 'futureDay', reading: 'あした', romaji: 'ashita', meaning: '明天', example: { japanese: 'あしたは六時に起きます。', romaji: 'Ashita wa rokuji ni okimasu.', meaning: '明天 6 點起床。' } },
-        { japanese: 'あさって', category: 'futureDay', reading: 'あさって', romaji: 'asatte', meaning: '後天', example: { japanese: 'あさっては試験です。', romaji: 'Asatte wa shiken desu.', meaning: '後天要考試。' } }
+        { japanese: 'おととい', category: 'pastDay', reading: 'おととい', accent: 3, romaji: 'ototoi', meaning: '前天', example: { japanese: 'おとといは働きませんでした。', romaji: 'Ototoi wa hatarakimasen deshita.', meaning: '前天沒有工作。' } },
+        { japanese: 'きのう', category: 'pastDay', reading: 'きのう', accent: 2, romaji: 'kinou', meaning: '昨天', example: { japanese: 'きのうは十二時に寝ました。', romaji: 'Kinou wa juuniji ni nemashita.', meaning: '昨天 12 點睡了。' } },
+        { japanese: 'きょう', reading: 'きょう', accent: 1, romaji: 'kyou', meaning: '今天', example: { japanese: 'きょうは何曜日ですか。', romaji: 'Kyou wa nan\'youbi desu ka.', meaning: '今天星期幾？' } },
+        { japanese: 'あした', category: 'futureDay', reading: 'あした', accent: 3, romaji: 'ashita', meaning: '明天', example: { japanese: 'あしたは六時に起きます。', romaji: 'Ashita wa rokuji ni okimasu.', meaning: '明天 6 點起床。' } },
+        { japanese: 'あさって', category: 'futureDay', reading: 'あさって', accent: 2, romaji: 'asatte', meaning: '後天', example: { japanese: 'あさっては試験です。', romaji: 'Asatte wa shiken desu.', meaning: '後天要考試。' } }
       ]
     },
     {
@@ -133,14 +133,14 @@ const minnaLessonFourTopic = {
         }
       ],
       items: [
-        { japanese: '月曜日', sentenceValue: 1, reading: 'げつようび', romaji: 'getsuyoubi', meaning: '星期一', example: { japanese: '月曜日から金曜日まで働きます。', romaji: 'Getsuyoubi kara kin\'youbi made hatarakimasu.', meaning: '從星期一工作到星期五。' } },
-        { japanese: '火曜日', sentenceValue: 2, reading: 'かようび', romaji: 'kayoubi', meaning: '星期二', example: { japanese: '日本語の授業は火曜日です。', romaji: 'Nihongo no jugyou wa kayoubi desu.', meaning: '日語課在星期二。' } },
-        { japanese: '水曜日', sentenceValue: 3, reading: 'すいようび', romaji: 'suiyoubi', meaning: '星期三', example: { japanese: '会議は水曜日の十時からです。', romaji: 'Kaigi wa suiyoubi no juuji kara desu.', meaning: '會議星期三 10 點開始。' } },
-        { japanese: '木曜日', sentenceValue: 4, reading: 'もくようび', romaji: 'mokuyoubi', meaning: '星期四', example: { japanese: '木曜日はアルバイトです。', romaji: 'Mokuyoubi wa arubaito desu.', meaning: '星期四要打工。' } },
-        { japanese: '金曜日', sentenceValue: 5, reading: 'きんようび', romaji: 'kin\'youbi', meaning: '星期五', example: { japanese: '試験は金曜日です。', romaji: 'Shiken wa kin\'youbi desu.', meaning: '考試在星期五。' } },
-        { japanese: '土曜日', sentenceValue: 6, reading: 'どようび', romaji: 'doyoubi', meaning: '星期六', example: { japanese: '土曜日は何時に起きますか。', romaji: 'Doyoubi wa nanji ni okimasu ka.', meaning: '星期六幾點起床？' } },
-        { japanese: '日曜日', sentenceValue: 7, reading: 'にちようび', romaji: 'nichiyoubi', meaning: '星期天', example: { japanese: 'デパートは日曜日も十時からです。', romaji: 'Depaato wa nichiyoubi mo juuji kara desu.', meaning: '百貨公司星期天也是 10 點開始營業。' } },
-        { japanese: '何曜日', category: null, reading: 'なんようび', romaji: 'nan\'youbi', meaning: '星期幾', example: { japanese: '「休みは何曜日ですか。」「水曜日です。」', romaji: '"Yasumi wa nan\'youbi desu ka." "Suiyoubi desu."', meaning: '「休假是星期幾？」「星期三。」' } }
+        { japanese: '月曜日', sentenceValue: 1, reading: 'げつようび', accent: 3, romaji: 'getsuyoubi', meaning: '星期一', example: { japanese: '月曜日から金曜日まで働きます。', romaji: 'Getsuyoubi kara kin\'youbi made hatarakimasu.', meaning: '從星期一工作到星期五。' } },
+        { japanese: '火曜日', sentenceValue: 2, reading: 'かようび', accent: 2, romaji: 'kayoubi', meaning: '星期二', example: { japanese: '日本語の授業は火曜日です。', romaji: 'Nihongo no jugyou wa kayoubi desu.', meaning: '日語課在星期二。' } },
+        { japanese: '水曜日', sentenceValue: 3, reading: 'すいようび', accent: 3, romaji: 'suiyoubi', meaning: '星期三', example: { japanese: '会議は水曜日の十時からです。', romaji: 'Kaigi wa suiyoubi no juuji kara desu.', meaning: '會議星期三 10 點開始。' } },
+        { japanese: '木曜日', sentenceValue: 4, reading: 'もくようび', accent: 3, romaji: 'mokuyoubi', meaning: '星期四', example: { japanese: '木曜日はアルバイトです。', romaji: 'Mokuyoubi wa arubaito desu.', meaning: '星期四要打工。' } },
+        { japanese: '金曜日', sentenceValue: 5, reading: 'きんようび', accent: 3, romaji: 'kin\'youbi', meaning: '星期五', example: { japanese: '試験は金曜日です。', romaji: 'Shiken wa kin\'youbi desu.', meaning: '考試在星期五。' } },
+        { japanese: '土曜日', sentenceValue: 6, reading: 'どようび', accent: 2, romaji: 'doyoubi', meaning: '星期六', example: { japanese: '土曜日は何時に起きますか。', romaji: 'Doyoubi wa nanji ni okimasu ka.', meaning: '星期六幾點起床？' } },
+        { japanese: '日曜日', sentenceValue: 7, reading: 'にちようび', accent: 3, romaji: 'nichiyoubi', meaning: '星期天', example: { japanese: 'デパートは日曜日も十時からです。', romaji: 'Depaato wa nichiyoubi mo juuji kara desu.', meaning: '百貨公司星期天也是 10 點開始營業。' } },
+        { japanese: '何曜日', category: null, reading: 'なんようび', accent: 3, romaji: 'nan\'youbi', meaning: '星期幾', example: { japanese: '「休みは何曜日ですか。」「水曜日です。」', romaji: '"Yasumi wa nan\'youbi desu ka." "Suiyoubi desu."', meaning: '「休假是星期幾？」「星期三。」' } }
       ]
     },
     {
@@ -162,11 +162,11 @@ const minnaLessonFourTopic = {
         }
       ],
       items: [
-        { japanese: 'デパート', reading: 'デパート', romaji: 'depaato', meaning: '百貨公司', example: { japanese: 'デパートは十時から八時までです。', romaji: 'Depaato wa juuji kara hachiji made desu.', meaning: '百貨公司從 10 點營業到 8 點。' } },
-        { japanese: '銀行', reading: 'ぎんこう', romaji: 'ginkou', meaning: '銀行', example: { japanese: '銀行は午前九時から午後三時までです。', romaji: 'Ginkou wa gozen kuji kara gogo sanji made desu.', meaning: '銀行從上午 9 點營業到下午 3 點。' } },
-        { japanese: '郵便局', reading: 'ゆうびんきょく', romaji: 'yuubinkyoku', meaning: '郵局', example: { japanese: '郵便局は何時までですか。', romaji: 'Yuubinkyoku wa nanji made desu ka.', meaning: '郵局營業到幾點？' } },
-        { japanese: '図書館', reading: 'としょかん', romaji: 'toshokan', meaning: '圖書館', example: { japanese: '図書館の休みは月曜日です。', romaji: 'Toshokan no yasumi wa getsuyoubi desu.', meaning: '圖書館星期一休館。' } },
-        { japanese: '美術館', reading: 'びじゅつかん', romaji: 'bijutsukan', meaning: '美術館', example: { japanese: 'あの美術館は夜八時までです。', romaji: 'Ano bijutsukan wa yoru hachiji made desu.', meaning: '那間美術館開到晚上 8 點。' } }
+        { japanese: 'デパート', reading: 'デパート', accent: 2, romaji: 'depaato', meaning: '百貨公司', example: { japanese: 'デパートは十時から八時までです。', romaji: 'Depaato wa juuji kara hachiji made desu.', meaning: '百貨公司從 10 點營業到 8 點。' } },
+        { japanese: '銀行', reading: 'ぎんこう', accent: 0, romaji: 'ginkou', meaning: '銀行', example: { japanese: '銀行は午前九時から午後三時までです。', romaji: 'Ginkou wa gozen kuji kara gogo sanji made desu.', meaning: '銀行從上午 9 點營業到下午 3 點。' } },
+        { japanese: '郵便局', reading: 'ゆうびんきょく', accent: 3, romaji: 'yuubinkyoku', meaning: '郵局', example: { japanese: '郵便局は何時までですか。', romaji: 'Yuubinkyoku wa nanji made desu ka.', meaning: '郵局營業到幾點？' } },
+        { japanese: '図書館', reading: 'としょかん', accent: 2, romaji: 'toshokan', meaning: '圖書館', example: { japanese: '図書館の休みは月曜日です。', romaji: 'Toshokan no yasumi wa getsuyoubi desu.', meaning: '圖書館星期一休館。' } },
+        { japanese: '美術館', reading: 'びじゅつかん', accent: 3, romaji: 'bijutsukan', meaning: '美術館', example: { japanese: 'あの美術館は夜八時までです。', romaji: 'Ano bijutsukan wa yoru hachiji made desu.', meaning: '那間美術館開到晚上 8 點。' } }
       ]
     },
     {
@@ -175,15 +175,15 @@ const minnaLessonFourTopic = {
       title: '課程、工作與活動',
       description: '上課、打工、參觀、休假、午休、考試、會議與電影。',
       items: [
-        { japanese: '授業', reading: 'じゅぎょう', romaji: 'jugyou', meaning: '課、上課', example: { japanese: '授業は午前八時から午後四時までです。', romaji: 'Jugyou wa gozen hachiji kara gogo yoji made desu.', meaning: '課從上午 8 點上到下午 4 點。' } },
-        { japanese: '講義', reading: 'こうぎ', romaji: 'kougi', meaning: '課（講課）', example: { japanese: '講義は十時半からです。', romaji: 'Kougi wa juuji han kara desu.', meaning: '講課從 10 點半開始。' } },
-        { japanese: 'アルバイト', reading: 'アルバイト', romaji: 'arubaito', meaning: '打工', example: { japanese: 'アルバイトは何時までですか。', romaji: 'Arubaito wa nanji made desu ka.', meaning: '打工到幾點？' } },
-        { japanese: '見学', reading: 'けんがく', romaji: 'kengaku', meaning: '參觀', example: { japanese: '見学は二時からです。', romaji: 'Kengaku wa niji kara desu.', meaning: '參觀從 2 點開始。' } },
-        { japanese: '休み', category: null, reading: 'やすみ', romaji: 'yasumi', meaning: '休息、休假', example: { japanese: 'あしたは休みです。', romaji: 'Ashita wa yasumi desu.', meaning: '明天放假。' } },
-        { japanese: '昼休み', reading: 'ひるやすみ', romaji: 'hiruyasumi', meaning: '午休', example: { japanese: '昼休みは十二時から一時までです。', romaji: 'Hiruyasumi wa juuniji kara ichiji made desu.', meaning: '午休從 12 點到 1 點。' } },
-        { japanese: '試験', reading: 'しけん', romaji: 'shiken', meaning: '考試', example: { japanese: '試験は何時からですか。', romaji: 'Shiken wa nanji kara desu ka.', meaning: '考試幾點開始？' } },
-        { japanese: '会議', reading: 'かいぎ', romaji: 'kaigi', meaning: '會議', example: { japanese: '会議は三時に終わりました。', romaji: 'Kaigi wa sanji ni owarimashita.', meaning: '會議 3 點結束了。' } },
-        { japanese: '映画', reading: 'えいが', romaji: 'eiga', meaning: '電影', example: { japanese: '映画は何時に終わりますか。', romaji: 'Eiga wa nanji ni owarimasu ka.', meaning: '電影幾點結束？' } }
+        { japanese: '授業', reading: 'じゅぎょう', accent: 1, romaji: 'jugyou', meaning: '課、上課', example: { japanese: '授業は午前八時から午後四時までです。', romaji: 'Jugyou wa gozen hachiji kara gogo yoji made desu.', meaning: '課從上午 8 點上到下午 4 點。' } },
+        { japanese: '講義', reading: 'こうぎ', accent: 3, romaji: 'kougi', meaning: '課（講課）', example: { japanese: '講義は十時半からです。', romaji: 'Kougi wa juuji han kara desu.', meaning: '講課從 10 點半開始。' } },
+        { japanese: 'アルバイト', reading: 'アルバイト', accent: 3, romaji: 'arubaito', meaning: '打工', example: { japanese: 'アルバイトは何時までですか。', romaji: 'Arubaito wa nanji made desu ka.', meaning: '打工到幾點？' } },
+        { japanese: '見学', reading: 'けんがく', accent: 0, romaji: 'kengaku', meaning: '參觀', example: { japanese: '見学は二時からです。', romaji: 'Kengaku wa niji kara desu.', meaning: '參觀從 2 點開始。' } },
+        { japanese: '休み', category: null, reading: 'やすみ', accent: 3, romaji: 'yasumi', meaning: '休息、休假', example: { japanese: 'あしたは休みです。', romaji: 'Ashita wa yasumi desu.', meaning: '明天放假。' } },
+        { japanese: '昼休み', reading: 'ひるやすみ', accent: 3, romaji: 'hiruyasumi', meaning: '午休', example: { japanese: '昼休みは十二時から一時までです。', romaji: 'Hiruyasumi wa juuniji kara ichiji made desu.', meaning: '午休從 12 點到 1 點。' } },
+        { japanese: '試験', reading: 'しけん', accent: 2, romaji: 'shiken', meaning: '考試', example: { japanese: '試験は何時からですか。', romaji: 'Shiken wa nanji kara desu ka.', meaning: '考試幾點開始？' } },
+        { japanese: '会議', reading: 'かいぎ', accent: 1, romaji: 'kaigi', meaning: '會議', example: { japanese: '会議は三時に終わりました。', romaji: 'Kaigi wa sanji ni owarimashita.', meaning: '會議 3 點結束了。' } },
+        { japanese: '映画', reading: 'えいが', accent: 1, romaji: 'eiga', meaning: '電影', example: { japanese: '映画は何時に終わりますか。', romaji: 'Eiga wa nanji ni owarimasu ka.', meaning: '電影幾點結束？' } }
       ]
     },
     {
@@ -249,13 +249,13 @@ const minnaLessonFourTopic = {
         }
       ],
       items: [
-        { japanese: '番号', reading: 'ばんごう', romaji: 'bangou', meaning: '號碼', example: { japanese: 'これはわたしの電話番号です。', romaji: 'Kore wa watashi no denwa bangou desu.', meaning: '這是我的電話號碼。' } },
-        { japanese: '何番', reading: 'なんばん', romaji: 'nanban', meaning: '幾號', example: { japanese: '大学の電話番号は何番ですか。', romaji: 'Daigaku no denwa bangou wa nanban desu ka.', meaning: '大學的電話號碼是幾號？' } },
-        { japanese: 'そちら', reading: 'そちら', romaji: 'sochira', meaning: '那邊、您那邊（電話中指對方）', example: { japanese: '「そちらは何時から何時までですか。」「九時から五時までです。」', romaji: '"Sochira wa nanji kara nanji made desu ka." "Kuji kara goji made desu."', meaning: '「你們那邊從幾點開到幾點？」「從 9 點到 5 點。」' } },
-        { japanese: 'ニューヨーク', category: ['city', 'worldCity'], reading: 'ニューヨーク', romaji: 'nyuuyooku', meaning: '紐約', example: { japanese: '「ニューヨークは今何時ですか。」「午前四時です。」', romaji: '"Nyuuyooku wa ima nanji desu ka." "Gozen yoji desu."', meaning: '「紐約現在幾點？」「上午 4 點。」' } },
-        { japanese: 'ペキン', category: ['city', 'worldCity'], reading: 'ペキン', romaji: 'pekin', meaning: '北京', example: { japanese: 'ペキンは今午後三時です。', romaji: 'Pekin wa ima gogo sanji desu.', meaning: '北京現在是下午 3 點。' } },
-        { japanese: 'ロサンゼルス', category: ['city', 'worldCity'], reading: 'ロサンゼルス', romaji: 'rosanzerusu', meaning: '洛杉磯', example: { japanese: 'ロサンゼルスの銀行は九時からです。', romaji: 'Rosanzerusu no ginkou wa kuji kara desu.', meaning: '洛杉磯的銀行 9 點開始營業。' } },
-        { japanese: 'ロンドン', category: ['city', 'worldCity'], reading: 'ロンドン', romaji: 'rondon', meaning: '倫敦', example: { japanese: 'ワット先生はロンドンの人です。', romaji: 'Watto sensei wa Rondon no hito desu.', meaning: '瓦特老師是倫敦人。' } }
+        { japanese: '番号', reading: 'ばんごう', accent: 3, romaji: 'bangou', meaning: '號碼', example: { japanese: 'これはわたしの電話番号です。', romaji: 'Kore wa watashi no denwa bangou desu.', meaning: '這是我的電話號碼。' } },
+        { japanese: '何番', reading: 'なんばん', accent: 1, romaji: 'nanban', meaning: '幾號', example: { japanese: '大学の電話番号は何番ですか。', romaji: 'Daigaku no denwa bangou wa nanban desu ka.', meaning: '大學的電話號碼是幾號？' } },
+        { japanese: 'そちら', reading: 'そちら', accent: 0, romaji: 'sochira', meaning: '那邊、您那邊（電話中指對方）', example: { japanese: '「そちらは何時から何時までですか。」「九時から五時までです。」', romaji: '"Sochira wa nanji kara nanji made desu ka." "Kuji kara goji made desu."', meaning: '「你們那邊從幾點開到幾點？」「從 9 點到 5 點。」' } },
+        { japanese: 'ニューヨーク', category: ['city', 'worldCity'], reading: 'ニューヨーク', accent: 3, romaji: 'nyuuyooku', meaning: '紐約', example: { japanese: '「ニューヨークは今何時ですか。」「午前四時です。」', romaji: '"Nyuuyooku wa ima nanji desu ka." "Gozen yoji desu."', meaning: '「紐約現在幾點？」「上午 4 點。」' } },
+        { japanese: 'ペキン', category: ['city', 'worldCity'], reading: 'ペキン', accent: 1, romaji: 'pekin', meaning: '北京', example: { japanese: 'ペキンは今午後三時です。', romaji: 'Pekin wa ima gogo sanji desu.', meaning: '北京現在是下午 3 點。' } },
+        { japanese: 'ロサンゼルス', category: ['city', 'worldCity'], reading: 'ロサンゼルス', accent: 4, romaji: 'rosanzerusu', meaning: '洛杉磯', example: { japanese: 'ロサンゼルスの銀行は九時からです。', romaji: 'Rosanzerusu no ginkou wa kuji kara desu.', meaning: '洛杉磯的銀行 9 點開始營業。' } },
+        { japanese: 'ロンドン', category: ['city', 'worldCity'], reading: 'ロンドン', accent: 1, romaji: 'rondon', meaning: '倫敦', example: { japanese: 'ワット先生はロンドンの人です。', romaji: 'Watto sensei wa Rondon no hito desu.', meaning: '瓦特老師是倫敦人。' } }
       ]
     },
     {
@@ -264,8 +264,8 @@ const minnaLessonFourTopic = {
       description: '下一個、知道了、但是、真是辛苦啊。',
       items: [
         { japanese: '次の〜', reading: 'つぎの〜', romaji: 'tsugi no ~', meaning: '下一個……', example: { japanese: '次の授業は何時からですか。', romaji: 'Tsugi no jugyou wa nanji kara desu ka.', meaning: '下一堂課幾點開始？' } },
-        { japanese: '分かりました', reading: 'わかりました', romaji: 'wakarimashita', meaning: '知道了、明白了', example: { japanese: '「あしたは九時からです。」「分かりました。」', romaji: '"Ashita wa kuji kara desu." "Wakarimashita."', meaning: '「明天從 9 點開始。」「知道了。」' } },
-        { japanese: 'でも', reading: 'でも', romaji: 'demo', meaning: '但是', example: { japanese: 'きょうは休みです。でも、あしたは働きます。', romaji: 'Kyou wa yasumi desu. Demo, ashita wa hatarakimasu.', meaning: '今天休息。但是明天要工作。' } },
+        { japanese: '分かりました', reading: 'わかりました', accent: 4, romaji: 'wakarimashita', meaning: '知道了、明白了', example: { japanese: '「あしたは九時からです。」「分かりました。」', romaji: '"Ashita wa kuji kara desu." "Wakarimashita."', meaning: '「明天從 9 點開始。」「知道了。」' } },
+        { japanese: 'でも', reading: 'でも', accent: 1, romaji: 'demo', meaning: '但是', example: { japanese: 'きょうは休みです。でも、あしたは働きます。', romaji: 'Kyou wa yasumi desu. Demo, ashita wa hatarakimasu.', meaning: '今天休息。但是明天要工作。' } },
         { japanese: '大変ですね。', reading: 'たいへんですね。', romaji: 'taihen desu ne.', meaning: '真是辛苦啊。', example: { japanese: '「毎晩十二時まで働きます。」「大変ですね。」', romaji: '"Maiban juuniji made hatarakimasu." "Taihen desu ne."', meaning: '「我每天晚上工作到 12 點。」「真是辛苦啊。」' } }
       ]
     }

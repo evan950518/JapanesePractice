@@ -116,16 +116,16 @@ const greetingsTopic = {
       // 和數字主題的卡片重複，今日詞卡不重複收（數字詞由數字主題約一週出現一次）。
       excludeFromDailyWord: true,
       items: [
-        { japanese: '一', reading: 'いち', romaji: 'ichi', meaning: '1', example: { japanese: '一ページです。', romaji: 'Ichi peeji desu.', meaning: '是第 1 頁。' } },
-        { japanese: '二', reading: 'に', romaji: 'ni', meaning: '2', example: { japanese: '二番です。', romaji: 'Niban desu.', meaning: '是 2 號。' } },
-        { japanese: '三', reading: 'さん', romaji: 'san', meaning: '3', example: { japanese: '三月です。', romaji: 'Sangatsu desu.', meaning: '是三月。' } },
-        { japanese: '四', reading: 'よん', romaji: 'yon', meaning: '4', example: { japanese: '四月です。', romaji: 'Shigatsu desu.', meaning: '是四月。' } },
-        { japanese: '五', reading: 'ご', romaji: 'go', meaning: '5', example: { japanese: '五番です。', romaji: 'Goban desu.', meaning: '是 5 號。' } },
-        { japanese: '六', reading: 'ろく', romaji: 'roku', meaning: '6', example: { japanese: '六月です。', romaji: 'Rokugatsu desu.', meaning: '是六月。' } },
-        { japanese: '七', reading: 'なな', romaji: 'nana', meaning: '7', example: { japanese: '七月です。', romaji: 'Shichigatsu desu.', meaning: '是七月。' } },
-        { japanese: '八', reading: 'はち', romaji: 'hachi', meaning: '8', example: { japanese: '八ページです。', romaji: 'Hachi peeji desu.', meaning: '是第 8 頁。' } },
-        { japanese: '九', reading: 'きゅう', romaji: 'kyuu', meaning: '9', example: { japanese: '九月です。', romaji: 'Kugatsu desu.', meaning: '是九月。' } },
-        { japanese: '十', reading: 'じゅう', romaji: 'juu', meaning: '10', example: { japanese: '十月です。', romaji: 'Juugatsu desu.', meaning: '是十月。' } }
+        { japanese: '一', reading: 'いち', accent: 2, romaji: 'ichi', meaning: '1', example: { japanese: '一ページです。', romaji: 'Ichi peeji desu.', meaning: '是第 1 頁。' } },
+        { japanese: '二', reading: 'に', accent: 1, romaji: 'ni', meaning: '2', example: { japanese: '二番です。', romaji: 'Niban desu.', meaning: '是 2 號。' } },
+        { japanese: '三', reading: 'さん', accent: 0, romaji: 'san', meaning: '3', example: { japanese: '三月です。', romaji: 'Sangatsu desu.', meaning: '是三月。' } },
+        { japanese: '四', reading: 'よん', accent: 1, romaji: 'yon', meaning: '4', example: { japanese: '四月です。', romaji: 'Shigatsu desu.', meaning: '是四月。' } },
+        { japanese: '五', reading: 'ご', accent: 1, romaji: 'go', meaning: '5', example: { japanese: '五番です。', romaji: 'Goban desu.', meaning: '是 5 號。' } },
+        { japanese: '六', reading: 'ろく', accent: 2, romaji: 'roku', meaning: '6', example: { japanese: '六月です。', romaji: 'Rokugatsu desu.', meaning: '是六月。' } },
+        { japanese: '七', reading: 'なな', accent: 1, romaji: 'nana', meaning: '7', example: { japanese: '七月です。', romaji: 'Shichigatsu desu.', meaning: '是七月。' } },
+        { japanese: '八', reading: 'はち', accent: 2, romaji: 'hachi', meaning: '8', example: { japanese: '八ページです。', romaji: 'Hachi peeji desu.', meaning: '是第 8 頁。' } },
+        { japanese: '九', reading: 'きゅう', accent: 1, romaji: 'kyuu', meaning: '9', example: { japanese: '九月です。', romaji: 'Kugatsu desu.', meaning: '是九月。' } },
+        { japanese: '十', reading: 'じゅう', accent: 1, romaji: 'juu', meaning: '10', example: { japanese: '十月です。', romaji: 'Juugatsu desu.', meaning: '是十月。' } }
       ]
     }
   ],

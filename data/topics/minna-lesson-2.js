@@ -52,14 +52,14 @@ const minnaLessonTwoTopic = {
         }
       ],
       items: [
-        { japanese: 'これ', reading: 'これ', romaji: 'kore', meaning: '這（離說話者近的東西）', example: { japanese: 'これは本です。', romaji: 'Kore wa hon desu.', meaning: '這是書。' } },
-        { japanese: 'それ', reading: 'それ', romaji: 'sore', meaning: '那（離聽者近的東西）', example: { japanese: 'それは辞書ですか。', romaji: 'Sore wa jisho desu ka.', meaning: '那是字典嗎？' } },
-        { japanese: 'あれ', reading: 'あれ', romaji: 'are', meaning: '那（離說話者、聽者都遠的東西）', example: { japanese: 'あれはテレビです。', romaji: 'Are wa terebi desu.', meaning: '那是電視。' } },
+        { japanese: 'これ', reading: 'これ', accent: 0, romaji: 'kore', meaning: '這（離說話者近的東西）', example: { japanese: 'これは本です。', romaji: 'Kore wa hon desu.', meaning: '這是書。' } },
+        { japanese: 'それ', reading: 'それ', accent: 0, romaji: 'sore', meaning: '那（離聽者近的東西）', example: { japanese: 'それは辞書ですか。', romaji: 'Sore wa jisho desu ka.', meaning: '那是字典嗎？' } },
+        { japanese: 'あれ', reading: 'あれ', accent: 0, romaji: 'are', meaning: '那（離說話者、聽者都遠的東西）', example: { japanese: 'あれはテレビです。', romaji: 'Are wa terebi desu.', meaning: '那是電視。' } },
         { japanese: 'この〜', reading: 'この〜', romaji: 'kono ~', meaning: '這個～', example: { japanese: 'この鉛筆はだれのですか。', romaji: 'Kono enpitsu wa dare no desu ka.', meaning: '這枝鉛筆是誰的？' } },
         { japanese: 'その〜', reading: 'その〜', romaji: 'sono ~', meaning: '那個～（離聽者近）', example: { japanese: 'その雑誌は先生のです。', romaji: 'Sono zasshi wa sensei no desu.', meaning: '那本雜誌是老師的。' } },
         { japanese: 'あの〜', reading: 'あの〜', romaji: 'ano ~', meaning: '那個～（離雙方都遠）', example: { japanese: 'あのかばんはだれのですか。', romaji: 'Ano kaban wa dare no desu ka.', meaning: '那個包包是誰的？' } },
-        { japanese: '何', reading: 'なん', romaji: 'nan', meaning: '什麼', example: { japanese: '「これは何ですか。」「名刺です。」', romaji: '"Kore wa nan desu ka." "Meishi desu."', meaning: '「這是什麼？」「是名片。」' } },
-        { japanese: 'そう', reading: 'そう', romaji: 'sou', meaning: '是的', example: { japanese: '「それはカメラですか。」「はい、そうです。」', romaji: '"Sore wa kamera desu ka." "Hai, sou desu."', meaning: '「那是相機嗎？」「是的。」' } }
+        { japanese: '何', reading: 'なん', accent: 1, romaji: 'nan', meaning: '什麼', example: { japanese: '「これは何ですか。」「名刺です。」', romaji: '"Kore wa nan desu ka." "Meishi desu."', meaning: '「這是什麼？」「是名片。」' } },
+        { japanese: 'そう', reading: 'そう', accent: 1, romaji: 'sou', meaning: '是的', example: { japanese: '「それはカメラですか。」「はい、そうです。」', romaji: '"Sore wa kamera desu ka." "Hai, sou desu."', meaning: '「那是相機嗎？」「是的。」' } }
       ]
     },
     {
@@ -92,19 +92,19 @@ const minnaLessonTwoTopic = {
         }
       ],
       items: [
-        { japanese: '本', category: ['thing', 'smallThing', 'media'], reading: 'ほん', romaji: 'hon', meaning: '書', example: { japanese: 'それは私の本です。', romaji: 'Sore wa watashi no hon desu.', meaning: '那是我的書。' } },
-        { japanese: '辞書', category: ['thing', 'smallThing', 'media'], reading: 'じしょ', romaji: 'jisho', meaning: '字典', example: { japanese: 'この辞書はだれのですか。', romaji: 'Kono jisho wa dare no desu ka.', meaning: '這本字典是誰的？' } },
-        { japanese: '雑誌', category: ['thing', 'smallThing', 'media'], reading: 'ざっし', romaji: 'zasshi', meaning: '雜誌', example: { japanese: 'それは何の雑誌ですか。', romaji: 'Sore wa nan no zasshi desu ka.', meaning: '那是什麼雜誌？' } },
-        { japanese: '新聞', category: ['thing', 'smallThing', 'media'], reading: 'しんぶん', romaji: 'shinbun', meaning: '報紙', example: { japanese: 'あれは日本の新聞です。', romaji: 'Are wa Nihon no shinbun desu.', meaning: '那是日本的報紙。' } },
-        { japanese: 'ノート', reading: 'ノート', romaji: 'nooto', meaning: '筆記本', example: { japanese: 'それはノートですか、手帳ですか。', romaji: 'Sore wa nooto desu ka, techou desu ka.', meaning: '那是筆記本還是記事本？' } },
-        { japanese: '手帳', reading: 'てちょう', romaji: 'techou', meaning: '記事本', example: { japanese: 'この手帳は私のではありません。', romaji: 'Kono techou wa watashi no dewa arimasen.', meaning: '這本記事本不是我的。' } },
-        { japanese: '名刺', reading: 'めいし', romaji: 'meishi', meaning: '名片', example: { japanese: 'これは私の名刺です。', romaji: 'Kore wa watashi no meishi desu.', meaning: '這是我的名片。' } },
-        { japanese: 'カード', reading: 'カード', romaji: 'kaado', meaning: '卡片', example: { japanese: 'これは銀行のカードです。', romaji: 'Kore wa ginkou no kaado desu.', meaning: '這是銀行的卡片。' } },
-        { japanese: '鉛筆', reading: 'えんぴつ', romaji: 'enpitsu', meaning: '鉛筆', example: { japanese: '「これは鉛筆ですか。」「いいえ、ボールペンです。」', romaji: '"Kore wa enpitsu desu ka." "Iie, boorupen desu."', meaning: '「這是鉛筆嗎？」「不，是原子筆。」' } },
-        { japanese: 'ボールペン', reading: 'ボールペン', romaji: 'boorupen', meaning: '原子筆', example: { japanese: 'このボールペンは日本のです。', romaji: 'Kono boorupen wa Nihon no desu.', meaning: '這枝原子筆是日本的。' } },
-        { japanese: 'シャープペンシル', reading: 'シャープペンシル', romaji: 'shaapupenshiru', meaning: '自動鉛筆', example: { japanese: 'あれはだれのシャープペンシルですか。', romaji: 'Are wa dare no shaapupenshiru desu ka.', meaning: '那是誰的自動鉛筆？' } },
-        { japanese: '英語', category: 'language', reading: 'えいご', romaji: 'eigo', meaning: '英語', example: { japanese: 'これは英語の新聞です。', romaji: 'Kore wa eigo no shinbun desu.', meaning: '這是英文報紙。' } },
-        { japanese: '日本語', category: 'language', sentenceZh: '日語', reading: 'にほんご', romaji: 'nihongo', meaning: '日語', example: { japanese: '「林さんは何の先生ですか。」「日本語の先生です。」', romaji: '"Rin-san wa nan no sensei desu ka." "Nihongo no sensei desu."', meaning: '「林老師是什麼老師？」「是日語老師。」' } },
+        { japanese: '本', category: ['thing', 'smallThing', 'media'], reading: 'ほん', accent: 1, romaji: 'hon', meaning: '書', example: { japanese: 'それは私の本です。', romaji: 'Sore wa watashi no hon desu.', meaning: '那是我的書。' } },
+        { japanese: '辞書', category: ['thing', 'smallThing', 'media'], reading: 'じしょ', accent: 1, romaji: 'jisho', meaning: '字典', example: { japanese: 'この辞書はだれのですか。', romaji: 'Kono jisho wa dare no desu ka.', meaning: '這本字典是誰的？' } },
+        { japanese: '雑誌', category: ['thing', 'smallThing', 'media'], reading: 'ざっし', accent: 0, romaji: 'zasshi', meaning: '雜誌', example: { japanese: 'それは何の雑誌ですか。', romaji: 'Sore wa nan no zasshi desu ka.', meaning: '那是什麼雜誌？' } },
+        { japanese: '新聞', category: ['thing', 'smallThing', 'media'], reading: 'しんぶん', accent: 0, romaji: 'shinbun', meaning: '報紙', example: { japanese: 'あれは日本の新聞です。', romaji: 'Are wa Nihon no shinbun desu.', meaning: '那是日本的報紙。' } },
+        { japanese: 'ノート', reading: 'ノート', accent: 1, romaji: 'nooto', meaning: '筆記本', example: { japanese: 'それはノートですか、手帳ですか。', romaji: 'Sore wa nooto desu ka, techou desu ka.', meaning: '那是筆記本還是記事本？' } },
+        { japanese: '手帳', reading: 'てちょう', accent: 0, romaji: 'techou', meaning: '記事本', example: { japanese: 'この手帳は私のではありません。', romaji: 'Kono techou wa watashi no dewa arimasen.', meaning: '這本記事本不是我的。' } },
+        { japanese: '名刺', reading: 'めいし', accent: 0, romaji: 'meishi', meaning: '名片', example: { japanese: 'これは私の名刺です。', romaji: 'Kore wa watashi no meishi desu.', meaning: '這是我的名片。' } },
+        { japanese: 'カード', reading: 'カード', accent: 1, romaji: 'kaado', meaning: '卡片', example: { japanese: 'これは銀行のカードです。', romaji: 'Kore wa ginkou no kaado desu.', meaning: '這是銀行的卡片。' } },
+        { japanese: '鉛筆', reading: 'えんぴつ', accent: 0, romaji: 'enpitsu', meaning: '鉛筆', example: { japanese: '「これは鉛筆ですか。」「いいえ、ボールペンです。」', romaji: '"Kore wa enpitsu desu ka." "Iie, boorupen desu."', meaning: '「這是鉛筆嗎？」「不，是原子筆。」' } },
+        { japanese: 'ボールペン', reading: 'ボールペン', accent: 0, romaji: 'boorupen', meaning: '原子筆', example: { japanese: 'このボールペンは日本のです。', romaji: 'Kono boorupen wa Nihon no desu.', meaning: '這枝原子筆是日本的。' } },
+        { japanese: 'シャープペンシル', reading: 'シャープペンシル', accent: 4, romaji: 'shaapupenshiru', meaning: '自動鉛筆', example: { japanese: 'あれはだれのシャープペンシルですか。', romaji: 'Are wa dare no shaapupenshiru desu ka.', meaning: '那是誰的自動鉛筆？' } },
+        { japanese: '英語', category: 'language', reading: 'えいご', accent: 0, romaji: 'eigo', meaning: '英語', example: { japanese: 'これは英語の新聞です。', romaji: 'Kore wa eigo no shinbun desu.', meaning: '這是英文報紙。' } },
+        { japanese: '日本語', category: 'language', sentenceZh: '日語', reading: 'にほんご', accent: 0, romaji: 'nihongo', meaning: '日語', example: { japanese: '「林さんは何の先生ですか。」「日本語の先生です。」', romaji: '"Rin-san wa nan no sensei desu ka." "Nihongo no sensei desu."', meaning: '「林老師是什麼老師？」「是日語老師。」' } },
         { japanese: '〜語', category: null, reading: '〜ご', romaji: '~go', meaning: '～語', example: { japanese: 'これは何語の本ですか。', romaji: 'Kore wa nanigo no hon desu ka.', meaning: '這是哪種語言的書？' } }
       ]
     },
@@ -146,14 +146,14 @@ const minnaLessonTwoTopic = {
         }
       ],
       items: [
-        { japanese: 'かぎ', category: ['thing', 'smallThing'], reading: 'かぎ', romaji: 'kagi', meaning: '鑰匙', example: { japanese: 'これは車のかぎです。', romaji: 'Kore wa kuruma no kagi desu.', meaning: '這是車子的鑰匙。' } },
-        { japanese: '時計', reading: 'とけい', romaji: 'tokei', meaning: '鐘錶', example: { japanese: 'それは日本の時計ですか。', romaji: 'Sore wa Nihon no tokei desu ka.', meaning: '那是日本的鐘錶嗎？' } },
-        { japanese: '傘', category: ['thing', 'smallThing'], reading: 'かさ', romaji: 'kasa', meaning: '傘', example: { japanese: 'この傘は私のです。', romaji: 'Kono kasa wa watashi no desu.', meaning: '這把傘是我的。' } },
-        { japanese: 'かばん', category: ['thing', 'smallThing'], reading: 'かばん', romaji: 'kaban', meaning: '皮包、提包', example: { japanese: 'そのかばんは私のではありません。', romaji: 'Sono kaban wa watashi no dewa arimasen.', meaning: '那個包包不是我的。' } },
-        { japanese: '腕時計', reading: 'うでどけい', romaji: 'udedokei', meaning: '手錶', example: { japanese: 'あれはだれの腕時計ですか。', romaji: 'Are wa dare no udedokei desu ka.', meaning: '那是誰的手錶？' } },
-        { japanese: '学生証', reading: 'がくせいしょう', romaji: 'gakuseishou', meaning: '學生證', example: { japanese: 'これはわたしの学生証です。', romaji: 'Kore wa watashi no gakuseishou desu.', meaning: '這是我的學生證。' } },
-        { japanese: '眼鏡', category: ['thing', 'smallThing'], reading: 'めがね', romaji: 'megane', meaning: '眼鏡', example: { japanese: 'この眼鏡は先生のです。', romaji: 'Kono megane wa sensei no desu.', meaning: '這副眼鏡是老師的。' } },
-        { japanese: '帽子', category: ['thing', 'smallThing'], reading: 'ぼうし', romaji: 'boushi', meaning: '帽子', example: { japanese: 'その帽子はわたしのじゃありません。', romaji: 'Sono boushi wa watashi no ja arimasen.', meaning: '那頂帽子不是我的。' } }
+        { japanese: 'かぎ', category: ['thing', 'smallThing'], reading: 'かぎ', accent: 2, romaji: 'kagi', meaning: '鑰匙', example: { japanese: 'これは車のかぎです。', romaji: 'Kore wa kuruma no kagi desu.', meaning: '這是車子的鑰匙。' } },
+        { japanese: '時計', reading: 'とけい', accent: 0, romaji: 'tokei', meaning: '鐘錶', example: { japanese: 'それは日本の時計ですか。', romaji: 'Sore wa Nihon no tokei desu ka.', meaning: '那是日本的鐘錶嗎？' } },
+        { japanese: '傘', category: ['thing', 'smallThing'], reading: 'かさ', accent: 1, romaji: 'kasa', meaning: '傘', example: { japanese: 'この傘は私のです。', romaji: 'Kono kasa wa watashi no desu.', meaning: '這把傘是我的。' } },
+        { japanese: 'かばん', category: ['thing', 'smallThing'], reading: 'かばん', accent: 0, romaji: 'kaban', meaning: '皮包、提包', example: { japanese: 'そのかばんは私のではありません。', romaji: 'Sono kaban wa watashi no dewa arimasen.', meaning: '那個包包不是我的。' } },
+        { japanese: '腕時計', reading: 'うでどけい', accent: 3, romaji: 'udedokei', meaning: '手錶', example: { japanese: 'あれはだれの腕時計ですか。', romaji: 'Are wa dare no udedokei desu ka.', meaning: '那是誰的手錶？' } },
+        { japanese: '学生証', reading: 'がくせいしょう', accent: 0, romaji: 'gakuseishou', meaning: '學生證', example: { japanese: 'これはわたしの学生証です。', romaji: 'Kore wa watashi no gakuseishou desu.', meaning: '這是我的學生證。' } },
+        { japanese: '眼鏡', category: ['thing', 'smallThing'], reading: 'めがね', accent: 1, romaji: 'megane', meaning: '眼鏡', example: { japanese: 'この眼鏡は先生のです。', romaji: 'Kono megane wa sensei no desu.', meaning: '這副眼鏡是老師的。' } },
+        { japanese: '帽子', category: ['thing', 'smallThing'], reading: 'ぼうし', accent: 0, romaji: 'boushi', meaning: '帽子', example: { japanese: 'その帽子はわたしのじゃありません。', romaji: 'Sono boushi wa watashi no ja arimasen.', meaning: '那頂帽子不是我的。' } }
       ]
     },
     {
@@ -162,15 +162,15 @@ const minnaLessonTwoTopic = {
       title: '電器與電子用品',
       description: 'CD、電視、收音機、相機、電腦與手機等。',
       items: [
-        { japanese: 'CD', category: ['thing', 'smallThing', 'media'], reading: 'シーディー', romaji: 'shiidii', meaning: 'CD、光碟', example: { japanese: '「これは何のCDですか。」「日本語のCDです。」', romaji: '"Kore wa nan no shiidii desu ka." "Nihongo no shiidii desu."', meaning: '「這是什麼 CD？」「是日語 CD。」' } },
-        { japanese: 'テレビ', reading: 'テレビ', romaji: 'terebi', meaning: '電視', example: { japanese: '「あれはテレビですか。」「いいえ、ラジオです。」', romaji: '"Are wa terebi desu ka." "Iie, rajio desu."', meaning: '「那是電視嗎？」「不，是收音機。」' } },
-        { japanese: 'ラジオ', reading: 'ラジオ', romaji: 'rajio', meaning: '收音機', example: { japanese: 'これは日本のラジオです。', romaji: 'Kore wa Nihon no rajio desu.', meaning: '這是日本的收音機。' } },
-        { japanese: 'カメラ', reading: 'カメラ', romaji: 'kamera', meaning: '照相機', example: { japanese: 'このカメラは山田さんのです。', romaji: 'Kono kamera wa Yamada-san no desu.', meaning: '這台相機是山田的。' } },
-        { japanese: 'コンピューター', reading: 'コンピューター', romaji: 'konpyuutaa', meaning: '電腦', example: { japanese: 'あのコンピューターは先生のです。', romaji: 'Ano konpyuutaa wa sensei no desu.', meaning: '那台電腦是老師的。' } },
-        { japanese: '携帯電話', reading: 'けいたいでんわ', romaji: 'keitai denwa', meaning: '手機', example: { japanese: 'あれは先生の携帯電話です。', romaji: 'Are wa sensei no keitai denwa desu.', meaning: '那是老師的手機。' } },
-        { japanese: 'スマートフォン', reading: 'スマートフォン', romaji: 'sumaato fon', meaning: '智慧型手機', example: { japanese: 'このスマートフォンはだれのですか。', romaji: 'Kono sumaatofon wa dare no desu ka.', meaning: '這支智慧型手機是誰的？' } },
-        { japanese: 'テープ', category: ['thing', 'smallThing'], sentenceZh: '錄音帶', reading: 'テープ', romaji: 'teepu', meaning: '帶子、錄音帶', example: { japanese: 'それは日本語のテープです。', romaji: 'Sore wa nihongo no teepu desu.', meaning: '那是日語的錄音帶。' } },
-        { japanese: 'タブレット', reading: 'タブレット', romaji: 'taburetto', meaning: '平板電腦', example: { japanese: 'そのタブレットはあなたのですか。', romaji: 'Sono taburetto wa anata no desu ka.', meaning: '那台平板是你的嗎？' } }
+        { japanese: 'CD', category: ['thing', 'smallThing', 'media'], reading: 'シーディー', accent: 3, romaji: 'shiidii', meaning: 'CD、光碟', example: { japanese: '「これは何のCDですか。」「日本語のCDです。」', romaji: '"Kore wa nan no shiidii desu ka." "Nihongo no shiidii desu."', meaning: '「這是什麼 CD？」「是日語 CD。」' } },
+        { japanese: 'テレビ', reading: 'テレビ', accent: 1, romaji: 'terebi', meaning: '電視', example: { japanese: '「あれはテレビですか。」「いいえ、ラジオです。」', romaji: '"Are wa terebi desu ka." "Iie, rajio desu."', meaning: '「那是電視嗎？」「不，是收音機。」' } },
+        { japanese: 'ラジオ', reading: 'ラジオ', accent: 1, romaji: 'rajio', meaning: '收音機', example: { japanese: 'これは日本のラジオです。', romaji: 'Kore wa Nihon no rajio desu.', meaning: '這是日本的收音機。' } },
+        { japanese: 'カメラ', reading: 'カメラ', accent: 1, romaji: 'kamera', meaning: '照相機', example: { japanese: 'このカメラは山田さんのです。', romaji: 'Kono kamera wa Yamada-san no desu.', meaning: '這台相機是山田的。' } },
+        { japanese: 'コンピューター', reading: 'コンピューター', accent: 3, romaji: 'konpyuutaa', meaning: '電腦', example: { japanese: 'あのコンピューターは先生のです。', romaji: 'Ano konpyuutaa wa sensei no desu.', meaning: '那台電腦是老師的。' } },
+        { japanese: '携帯電話', reading: 'けいたいでんわ', accent: 5, romaji: 'keitai denwa', meaning: '手機', example: { japanese: 'あれは先生の携帯電話です。', romaji: 'Are wa sensei no keitai denwa desu.', meaning: '那是老師的手機。' } },
+        { japanese: 'スマートフォン', reading: 'スマートフォン', accent: 4, romaji: 'sumaato fon', meaning: '智慧型手機', example: { japanese: 'このスマートフォンはだれのですか。', romaji: 'Kono sumaatofon wa dare no desu ka.', meaning: '這支智慧型手機是誰的？' } },
+        { japanese: 'テープ', category: ['thing', 'smallThing'], sentenceZh: '錄音帶', reading: 'テープ', accent: 1, romaji: 'teepu', meaning: '帶子、錄音帶', example: { japanese: 'それは日本語のテープです。', romaji: 'Sore wa nihongo no teepu desu.', meaning: '那是日語的錄音帶。' } },
+        { japanese: 'タブレット', reading: 'タブレット', accent: 1, romaji: 'taburetto', meaning: '平板電腦', example: { japanese: 'そのタブレットはあなたのですか。', romaji: 'Sono taburetto wa anata no desu ka.', meaning: '那台平板是你的嗎？' } }
       ]
     },
     {
@@ -179,10 +179,10 @@ const minnaLessonTwoTopic = {
       title: '家具與汽車',
       description: '桌子、椅子與汽車。',
       items: [
-        { japanese: '机', reading: 'つくえ', romaji: 'tsukue', meaning: '桌子', example: { japanese: 'その机は私のです。', romaji: 'Sono tsukue wa watashi no desu.', meaning: '那張桌子是我的。' } },
-        { japanese: 'いす', reading: 'いす', romaji: 'isu', meaning: '椅子', example: { japanese: 'これは学校のいすです。', romaji: 'Kore wa gakkou no isu desu.', meaning: '這是學校的椅子。' } },
-        { japanese: '車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZh: '車子', sentenceZhAction: '開車', reading: 'くるま', romaji: 'kuruma', meaning: '汽車、車子', example: { japanese: 'あれはだれの車ですか。', romaji: 'Are wa dare no kuruma desu ka.', meaning: '那是誰的車？' } },
-        { japanese: '自動車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZhAction: '開車', reading: 'じどうしゃ', romaji: 'jidousha', meaning: '汽車（正式說法）', example: { japanese: 'これは日本の自動車です。', romaji: 'Kore wa Nihon no jidousha desu.', meaning: '這是日本的汽車。' } }
+        { japanese: '机', reading: 'つくえ', accent: 0, romaji: 'tsukue', meaning: '桌子', example: { japanese: 'その机は私のです。', romaji: 'Sono tsukue wa watashi no desu.', meaning: '那張桌子是我的。' } },
+        { japanese: 'いす', reading: 'いす', accent: 0, romaji: 'isu', meaning: '椅子', example: { japanese: 'これは学校のいすです。', romaji: 'Kore wa gakkou no isu desu.', meaning: '這是學校的椅子。' } },
+        { japanese: '車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZh: '車子', sentenceZhAction: '開車', reading: 'くるま', accent: 0, romaji: 'kuruma', meaning: '汽車、車子', example: { japanese: 'あれはだれの車ですか。', romaji: 'Are wa dare no kuruma desu ka.', meaning: '那是誰的車？' } },
+        { japanese: '自動車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZhAction: '開車', reading: 'じどうしゃ', accent: 2, romaji: 'jidousha', meaning: '汽車（正式說法）', example: { japanese: 'これは日本の自動車です。', romaji: 'Kore wa Nihon no jidousha desu.', meaning: '這是日本的汽車。' } }
       ]
     },
     {
@@ -190,11 +190,11 @@ const minnaLessonTwoTopic = {
       title: '伴手禮與金錢',
       description: '巧克力、咖啡、伴手禮，以及日圓與元。',
       items: [
-        { japanese: 'チョコレート', category: ['thing', 'smallThing', 'gift'], reading: 'チョコレート', romaji: 'chokoreeto', meaning: '巧克力', example: { japanese: 'これはおみやげのチョコレートです。', romaji: 'Kore wa omiyage no chokoreeto desu.', meaning: '這是當伴手禮的巧克力。' } },
-        { japanese: 'コーヒー', category: ['thing', 'smallThing', 'gift'], reading: 'コーヒー', romaji: 'koohii', meaning: '咖啡', example: { japanese: 'これはブラジルのコーヒーです。', romaji: 'Kore wa Burajiru no koohii desu.', meaning: '這是巴西的咖啡。' } },
-        { japanese: 'おみやげ', category: ['thing', 'smallThing', 'gift'], reading: 'おみやげ', romaji: 'omiyage', meaning: '伴手禮、土產', example: { japanese: 'これは台湾のおみやげです。', romaji: 'Kore wa Taiwan no omiyage desu.', meaning: '這是台灣的伴手禮。' } },
-        { japanese: '円', reading: 'えん', romaji: 'en', meaning: '日圓', example: { japanese: '日本のお金は円です。', romaji: 'Nihon no okane wa en desu.', meaning: '日本的錢是日圓。' } },
-        { japanese: '元', reading: 'げん', romaji: 'gen', meaning: '元', example: { japanese: '台湾のお金は元です。', romaji: 'Taiwan no okane wa gen desu.', meaning: '台灣的錢是元。' } }
+        { japanese: 'チョコレート', category: ['thing', 'smallThing', 'gift'], reading: 'チョコレート', accent: 3, romaji: 'chokoreeto', meaning: '巧克力', example: { japanese: 'これはおみやげのチョコレートです。', romaji: 'Kore wa omiyage no chokoreeto desu.', meaning: '這是當伴手禮的巧克力。' } },
+        { japanese: 'コーヒー', category: ['thing', 'smallThing', 'gift'], reading: 'コーヒー', accent: 3, romaji: 'koohii', meaning: '咖啡', example: { japanese: 'これはブラジルのコーヒーです。', romaji: 'Kore wa Burajiru no koohii desu.', meaning: '這是巴西的咖啡。' } },
+        { japanese: 'おみやげ', category: ['thing', 'smallThing', 'gift'], reading: 'おみやげ', accent: 0, romaji: 'omiyage', meaning: '伴手禮、土產', example: { japanese: 'これは台湾のおみやげです。', romaji: 'Kore wa Taiwan no omiyage desu.', meaning: '這是台灣的伴手禮。' } },
+        { japanese: '円', reading: 'えん', accent: 1, romaji: 'en', meaning: '日圓', example: { japanese: '日本のお金は円です。', romaji: 'Nihon no okane wa en desu.', meaning: '日本的錢是日圓。' } },
+        { japanese: '元', reading: 'げん', accent: 1, romaji: 'gen', meaning: '元', example: { japanese: '台湾のお金は元です。', romaji: 'Taiwan no okane wa gen desu.', meaning: '台灣的錢是元。' } }
       ]
     },
     {
