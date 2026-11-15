@@ -30,7 +30,7 @@ function getSiteNavGroups() {
       items: [
         { title: '練習統計', route: '/stats/practice' },
         { title: '考卷', route: '/stats/exam' },
-        { title: '使用時間', route: '/stats/usage' }
+        { title: '使用時間', route: '/stats/usage', dotSource: '#statsTabUsage .tab-reminder-dot' }
       ]
     },
     {

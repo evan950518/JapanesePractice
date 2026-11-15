@@ -77,6 +77,7 @@
 | `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/grammar-list.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
 | `js/site-nav.js` | 快速前往：寬螢幕常駐側欄、較窄時的抽屜、目的地清單、目前位置與紅點同步。排在 `js/router.js` 之後、`app.js` 之前載入；`setupSiteNav` 在 `init` 的 `setupRouter` 之後呼叫。 |
 | `js/daily-word.js` | 今日詞卡：詞卡池、隨機抽詞（數字詞約一週一次）、詞卡視窗。排在 `app.js` 之前載入（詞卡池等第一次抽詞時才用 `topicModules` 組）。 |
+| `js/usage-time.js` | 使用時間：計時、觀察筆記與特殊背卡（故障／火焰／深夜）與紅點、使用時間頁的圖表與明細。排在 `js/daily-word.js` 之後、`app.js` 之前載入（`setupUsageTracking` 在 `init` 呼叫）。 |
 | `data/daily-words.js` | 今日詞卡資料。 |
 | `data/announcement-messages.js` | 大喇叭公告訊息。 |
 | `data/fortune-data.js` | 今日運勢：類別、詞條星級、今日忠告、彩蛋、等級分數對照。 |
@@ -85,7 +86,7 @@
 | `data/katakana-special.js` | 片假名特殊音（ファ、ティ…）與例詞，五十音表、練習與大考共用。排在 `app.js` 之前載入（`app.js` 載入時就用它組 `specialKana`）。 |
 | `data/fish-data.js` | 釣魚的稀有度與魚種（名稱、說明、像素圖）。 |
 | `data/bottle-letters.js` | 漂流瓶的信件類型與信件（標題、內文）。 |
-| `data/usage-comments.js` | 使用時間的趣味說明：各組句子與判斷門檻。 |
+| `data/usage-comments.js` | 使用時間的趣味說明：各組句子、特殊背卡句子與判斷門檻。 |
 | `data/kana-strokes.js` | 平、片假名清音的筆順資料（KanjiVG）。 |
 | `data/topics/number-topic.js` | 數字主題。 |
 | `data/topics/greetings-topic.js` | 招呼語主題（排在數字與第 1 課之間）。 |
@@ -125,7 +126,7 @@
 | `## 大喇叭系統`、`### 系統公告` | 公告跑馬燈、插播、今日一詞；其他系統觸發的公告與各自的底色特效 |
 | `## 統計系統` | 主題熟悉度、新主題紅點、練習答對率、統計小分頁 |
 | `### 考卷統計` | `renderExamStatistics`：總覽、各主題、各部分得分率、最近紀錄 |
-| `### 使用時間` | `recordUsageTick` 計時規則、每日長條圖、歷史推估、趣味說明 |
+| `### 使用時間` | `recordUsageTick` 計時規則、每日長條圖、歷史推估、趣味說明、特殊背卡與紅點 |
 | `## 「其他」分頁` | 小分頁結構、每日紅點、收集進度條 |
 | `### 今日運勢` | 抽籤、類別與等級、彩蛋、運勢圖鑑 |
 | `### 釣魚` | 像素場景、月相、天氣（定位＋Open-Meteo）、環境小變化、拋竿流程、稀有度與反應時間、魚種、魚類圖鑑 |

@@ -14,6 +14,13 @@
     lateNightRatio     深夜 0–4 點佔前景時間的比例達多少 → lateNight
     visitStreakDays    連續開網站達幾天（含今天） → streak
   （看今天時，「平均每天」就是今天的使用時間。）
+  特殊背卡（events）：符合條件時改用特殊背卡，句子從 events 對應的那組抽，優先順序 fire > night > glitch。
+    glitch  久違回來：今天之前已連續 absentDays 天沒開網站（故障風格）
+    fire    今天使用達 fireMinutes 分鐘（火焰風格）
+    night   今天深夜 0–4 點使用達 nightMinutes 分鐘（深夜風格）
+  句子裡可以用 {days}（沒開網站的天數）、{time}（今天的使用時間）、{night}（今天深夜的使用時間）。
+  觸發新的特殊背卡時，「統計」分頁與「使用時間」小分頁會亮紅點，看過就消失。
+
   idle、favorite、lateNight 要判斷範圍內至少用滿 minMinutesForRatio 分鐘才判斷，避免資料太少時亂跳。
 */
 window.usageComments = {
@@ -25,7 +32,34 @@ window.usageComments = {
     favoriteTabRatio: 0.5,
     lateNightRatio: 0.3,
     visitStreakDays: 5,
-    minMinutesForRatio: 3
+    minMinutesForRatio: 3,
+    absentDays: 3,
+    fireMinutes: 90,
+    nightMinutes: 20
+  },
+  events: {
+    glitch: [
+      '網…站：你@&還記…得^%我嗎？',
+      '偵測到使用者…＃％失蹤 {days} 天…重新連線中▒▒▒',
+      '五十音表…已…#$積灰 {days} 天…咳…咳咳',
+      'ㄋㄧˇ ㄓㄨㄥ…於ㄏㄨㄟˊ來ㄌㄜ˙…&%',
+      '系統…重新開機……歡迎回%&來…（大概）',
+      '我還以為…你*%被片假名…綁架了…'
+    ],
+    fire: [
+      '今天已經用了 {time}，鍵盤快要起火了',
+      '燒起來了！但記得眨眼睛',
+      '這熱度，ミラーさん看了都想去倒杯水',
+      '今天的努力，足夠把五十音表烤成仙貝',
+      '網站的散熱風扇正在哀嚎'
+    ],
+    night: [
+      '深夜的假名特別安靜，只剩你和它們',
+      '月亮都在打哈欠了，你還在背單字',
+      '深夜已經學了 {night}，貓頭鷹表示敬佩',
+      'おやすみなさい 是現在最該練的一句',
+      '星星替你保密，今晚熬夜的事'
+    ]
   },
   groups: {
     low: [

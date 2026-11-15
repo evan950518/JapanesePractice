@@ -6415,6 +6415,193 @@ body,
   line-height: 1.6;
 }
 
+/* 觀察筆記的特殊背卡（js/usage-time.js 的 getUsageEvent）：故障、火焰、深夜 */
+.usage-comment--glitch,
+.usage-comment--fire,
+.usage-comment--night {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-left-width: 1px;
+  border-style: solid;
+}
+
+.usage-comment--glitch > p,
+.usage-comment--fire > p,
+.usage-comment--night > p {
+  position: relative;
+  z-index: 1;
+}
+
+.usage-comment--glitch::before,
+.usage-comment--glitch::after,
+.usage-comment--fire::before,
+.usage-comment--fire::after,
+.usage-comment--night::before,
+.usage-comment--night::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+/* 故障：沿用？？運的掃描線、抖動與色偏 */
+.usage-comment--glitch {
+  border-color: #8173ad;
+  background:
+    repeating-linear-gradient(0deg, rgba(144, 128, 190, 0.08) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #24202f, #35263b);
+  box-shadow: 0 8px 22px rgba(71, 46, 99, 0.28);
+  animation: fortune-glitch-jitter 4s steps(1, end) infinite;
+}
+
+.usage-comment--glitch::before {
+  z-index: 0;
+  background: linear-gradient(transparent 48%, rgba(216, 196, 255, 0.12) 50%, transparent 52%);
+  background-size: 100% 9px;
+  opacity: 0.3;
+}
+
+.usage-comment--glitch::after {
+  z-index: 2;
+  border: 1px solid rgba(227, 95, 155, 0.6);
+  clip-path: inset(30% 0 45% 0);
+  animation: fortune-glitch-slice 4s steps(1, end) infinite;
+}
+
+.usage-comment--glitch .usage-comment-label {
+  color: #c9b8ec;
+}
+
+.usage-comment--glitch .usage-comment-text {
+  color: #f1e9ff;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  text-shadow: 2px 0 #e35f9b, -2px 0 #68e4dc;
+}
+
+/* 火焰：底部往上燒的漸層與晃動的火光 */
+.usage-comment--fire {
+  border-color: #c4572c;
+  background: linear-gradient(0deg, #8a2a12 0%, #4a1a12 55%, #2c1210 100%);
+  box-shadow: 0 8px 24px rgba(196, 87, 44, 0.32), inset 0 -10px 24px rgba(255, 138, 51, 0.25);
+}
+
+.usage-comment--fire::before {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 18% 70% at 12% 110%, rgba(255, 196, 77, 0.75), transparent 70%),
+    radial-gradient(ellipse 22% 85% at 38% 115%, rgba(255, 120, 40, 0.7), transparent 70%),
+    radial-gradient(ellipse 16% 65% at 63% 110%, rgba(255, 210, 90, 0.7), transparent 70%),
+    radial-gradient(ellipse 24% 90% at 88% 115%, rgba(255, 110, 35, 0.7), transparent 70%);
+  transform-origin: 50% 100%;
+  animation: usage-fire-flicker 1.6s ease-in-out infinite alternate;
+}
+
+.usage-comment--fire::after {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 20% 80%, #ffd36b 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 55% 70%, #ffb347 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 80% 85%, #ffe08a 0 1px, transparent 2px),
+    radial-gradient(circle at 35% 90%, #ff9b3d 0 1px, transparent 2px);
+  animation: usage-fire-sparks 2.4s linear infinite;
+}
+
+.usage-comment--fire .usage-comment-label {
+  color: #ffc38a;
+}
+
+.usage-comment--fire .usage-comment-text {
+  color: #fff3e0;
+  font-weight: 600;
+  text-shadow: 0 0 10px rgba(255, 150, 60, 0.8), 0 0 2px rgba(255, 90, 30, 0.9);
+}
+
+/* 深夜：深藍夜空、閃爍的星星與月亮 */
+.usage-comment--night {
+  border-color: #3b4f86;
+  background: linear-gradient(160deg, #0f1733, #1b2550 60%, #2a2f5e);
+  box-shadow: 0 8px 22px rgba(20, 30, 70, 0.35);
+}
+
+.usage-comment--night::before {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 8% 25%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 22% 70%, #dfe7ff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 41% 18%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 57% 78%, #cfd9ff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 35%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 80% 72%, #e8eeff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 33% 45%, #fff 0 0.8px, transparent 1.4px);
+  animation: usage-night-twinkle 3.2s ease-in-out infinite alternate;
+}
+
+/* 月牙：亮圓蓋上一個同底色的圓 */
+.usage-comment--night::after {
+  z-index: 0;
+  inset: 12px 18px auto auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset -7px 3px 0 0 #f6e7a8;
+  filter: drop-shadow(0 0 6px rgba(246, 231, 168, 0.55));
+  transform: rotate(-20deg);
+}
+
+.usage-comment--night .usage-comment-label {
+  color: #aebbe6;
+  padding-right: 36px;
+}
+
+.usage-comment--night .usage-comment-text {
+  color: #eef2ff;
+  padding-right: 36px;
+}
+
+.usage-comment--glitch .usage-comment-label span,
+.usage-comment--fire .usage-comment-label span,
+.usage-comment--night .usage-comment-label span {
+  font-weight: 600;
+}
+
+/* 背卡本身已是深色，深色模式只把火光與星光再收斂一點 */
+:root[data-theme="dark"] .usage-comment--fire::before {
+  opacity: 0.8;
+}
+
+:root[data-theme="dark"] .usage-comment--night::before {
+  opacity: 0.8;
+}
+
+@keyframes usage-fire-flicker {
+  0% { transform: scaleY(1) translateX(0); opacity: 0.85; }
+  35% { transform: scaleY(1.12) translateX(-2px); opacity: 1; }
+  70% { transform: scaleY(0.94) translateX(2px); opacity: 0.8; }
+  100% { transform: scaleY(1.08) translateX(-1px); opacity: 0.95; }
+}
+
+@keyframes usage-fire-sparks {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-60%); opacity: 0; }
+}
+
+@keyframes usage-night-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usage-comment--glitch,
+  .usage-comment--glitch::after,
+  .usage-comment--fire::before,
+  .usage-comment--fire::after,
+  .usage-comment--night::before {
+    animation: none;
+  }
+}
+
 #resetUsage {
   flex: none;
   white-space: nowrap;
