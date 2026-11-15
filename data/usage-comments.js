@@ -1,20 +1,24 @@
 /*
   使用時間的趣味說明
   ------------------------------------------------------------
-  每天 10:00、22:00 各換一則，依「近 7 天」的使用紀錄判斷符合哪些組別：
+  今天已經用滿 todayMinMinutes 分鐘時，依「今天」的使用紀錄判斷；還不到就依「近 7 天」。
   先從符合的組別中隨機選一組，再從那組隨機抽一句；都不符合時用 normal。
+  每天 10:00、22:00 各換一則；同一時段內符合的組別變了（或從近 7 天切換成今天）也會重抽。
 
   thresholds 是各組的門檻，可以直接改數字：
+    todayMinMinutes    今天用滿幾分鐘就改看今天的紀錄（否則看近 7 天）
     lowDailyMinutes    平均每天使用少於幾分鐘 → low
     highDailyMinutes   平均每天使用達幾分鐘 → high
     idleRatio          閒置佔前景時間的比例達多少 → idle
     favoriteTabRatio   單一分頁佔使用時間（不含閒置）的比例達多少 → favorite（依分頁挑句子）
     lateNightRatio     深夜 0–4 點佔前景時間的比例達多少 → lateNight
     visitStreakDays    連續開網站達幾天（含今天） → streak
-  idle、favorite、lateNight 要近 7 天至少用滿 minMinutesForRatio 分鐘才判斷，避免資料太少時亂跳。
+  （看今天時，「平均每天」就是今天的使用時間。）
+  idle、favorite、lateNight 要判斷範圍內至少用滿 minMinutesForRatio 分鐘才判斷，避免資料太少時亂跳。
 */
 window.usageComments = {
   thresholds: {
+    todayMinMinutes: 3,
     lowDailyMinutes: 5,
     highDailyMinutes: 60,
     idleRatio: 0.4,

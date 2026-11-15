@@ -3184,13 +3184,18 @@ function getCurrentVisitStreak(record) {
   return streak;
 }
 
-function pickUsageComment(record) {
+// 判斷觀察筆記符合哪些組別：今天已用滿 todayMinMinutes 分鐘就看今天，否則看近 7 天
+function getUsageCommentMatch(record) {
   const data = window.usageComments || {};
   const groups = data.groups || {};
   const limits = data.thresholds || {};
-  const pickRandom = (items) => items[Math.floor(Math.random() * items.length)];
+  const todayKey = getLocalDateKey(new Date());
+  const todayMinutes = getUsageTotalSeconds(record.days[todayKey]) / 60;
+  const scope = todayMinutes >= (limits.todayMinMinutes ?? 3) ? 'today' : 'week';
   const firstKey = Object.keys(record.days).sort()[0];
-  const recentKeys = getRecentDateKeys(7).filter((key) => firstKey && key >= firstKey);
+  const recentKeys = scope === 'today'
+    ? [todayKey]
+    : getRecentDateKeys(7).filter((key) => firstKey && key >= firstKey);
   const dayCount = Math.max(1, recentKeys.length);
 
   let active = 0;
@@ -3211,23 +3216,30 @@ function pickUsageComment(record) {
   const averageMinutes = total / 60 / dayCount;
 
   const matched = [];
-  if (averageMinutes < (limits.lowDailyMinutes ?? 5)) matched.push(groups.low);
-  if (averageMinutes >= (limits.highDailyMinutes ?? 60)) matched.push(groups.high);
+  if (averageMinutes < (limits.lowDailyMinutes ?? 5)) matched.push('low');
+  if (averageMinutes >= (limits.highDailyMinutes ?? 60)) matched.push('high');
   if (total / 60 >= (limits.minMinutesForRatio ?? 3)) {
-    if (idle / total >= (limits.idleRatio ?? 0.4)) matched.push(groups.idle);
-    if (lateNight / total >= (limits.lateNightRatio ?? 0.3)) matched.push(groups.lateNight);
+    if (idle / total >= (limits.idleRatio ?? 0.4)) matched.push('idle');
+    if (lateNight / total >= (limits.lateNightRatio ?? 0.3)) matched.push('lateNight');
     const favorite = usageTabs.find((tab) => active && (tabSeconds[tab.id] || 0) / active >= (limits.favoriteTabRatio ?? 0.5));
-    if (favorite) matched.push(groups.favorite?.[favorite.id]);
+    if (favorite) matched.push(`favorite.${favorite.id}`);
   }
-  if (getCurrentVisitStreak(record) >= (limits.visitStreakDays ?? 5)) matched.push(groups.streak);
+  if (getCurrentVisitStreak(record) >= (limits.visitStreakDays ?? 5)) matched.push('streak');
 
-  const candidates = matched.filter((list) => Array.isArray(list) && list.length);
-  const list = candidates.length ? pickRandom(candidates) : groups.normal;
+  const getList = (name) => (name.startsWith('favorite.') ? groups.favorite?.[name.slice(9)] : groups[name]);
+  const names = matched.filter((name) => Array.isArray(getList(name)) && getList(name).length);
+  return { scope, names, getList, normal: groups.normal };
+}
+
+function pickUsageComment(match) {
+  const pickRandom = (items) => items[Math.floor(Math.random() * items.length)];
+  const list = match.names.length ? match.getList(pickRandom(match.names)) : match.normal;
   return Array.isArray(list) && list.length ? pickRandom(list) : '';
 }
 
 function getUsageComment(record) {
-  // 每天 10:00 與 22:00 換一則；0–10 點仍沿用前一天 22:00 那則
+  // 每天 10:00 與 22:00 換一則；0–10 點仍沿用前一天 22:00 那則。
+  // 同一時段內，若判斷範圍（今天／近 7 天）或符合的組別變了，也會重抽。
   const now = new Date();
   let slot;
   if (now.getHours() >= 22) {
@@ -3239,11 +3251,15 @@ function getUsageComment(record) {
     yesterday.setDate(yesterday.getDate() - 1);
     slot = `${getLocalDateKey(yesterday)}-night`;
   }
+  const match = getUsageCommentMatch(record);
+  const signature = `${match.scope}:${match.names.join(',')}`;
   const stored = loadJsonObject(usageCommentKey);
-  if (stored?.slot === slot && typeof stored.text === 'string' && stored.text) return stored.text;
-  const text = pickUsageComment(record);
-  saveJsonObject(usageCommentKey, { slot, text });
-  return text;
+  if (stored?.slot === slot && stored.signature === signature && typeof stored.text === 'string' && stored.text) {
+    return { text: stored.text, scope: match.scope };
+  }
+  const text = pickUsageComment(match);
+  saveJsonObject(usageCommentKey, { slot, signature, text });
+  return { text, scope: match.scope };
 }
 
 function renderUsageBars(container, rows, emptyMessage) {
@@ -3532,7 +3548,9 @@ function renderUsageStatistics() {
   const today = record.days[getLocalDateKey(new Date())];
   const todayTotal = getUsageTotalSeconds(today);
   const allTotal = Object.values(record.days).reduce((total, day) => total + getUsageTotalSeconds(day), 0);
-  document.getElementById('usageComment').textContent = getUsageComment(record);
+  const comment = getUsageComment(record);
+  document.getElementById('usageComment').textContent = comment.text;
+  document.getElementById('usageCommentScope').textContent = comment.scope === 'today' ? '依今天的紀錄' : '依近 7 天紀錄';
   document.getElementById('usageToday').textContent = formatUsageDuration(todayTotal);
   document.getElementById('usageFirstOpen').textContent = formatUsageClock(today?.firstOpen);
   document.getElementById('usageIdleRatio').textContent = todayTotal ? `${Math.round(((today.idle || 0) / todayTotal) * 100)}%` : '—';
