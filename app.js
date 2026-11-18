@@ -879,6 +879,12 @@ const sentenceGeneratedWords = {
   price: () => {
     const yen = getYenNumber(getRandomYenAmount());
     return { japanese: yen.kanji, reading: yen.kana, zh: yen.meaning };
+  },
+  // 五位數金額（10,000～99,999 円），供考卷指定題使用（examRequiredSentences）；一半整到百位，一半任意。
+  fiveDigitPrice: () => {
+    const amount = Math.random() < 0.5 ? randomInteger(100, 999) * 100 : randomInteger(10000, 99999);
+    const yen = getYenNumber(amount);
+    return { japanese: yen.kanji, reading: yen.kana, zh: yen.meaning };
   }
 };
 
@@ -958,7 +964,9 @@ function fillSentencePattern(pattern, pool) {
   for (const [key, definition] of Object.entries(pattern.slots)) {
     const rule = typeof definition === 'object' && !Array.isArray(definition) ? definition : { category: definition };
     const generator = [].concat(rule.category).map((category) => sentenceGeneratedWords[category]).find(Boolean);
-    if (generator && Math.random() < 0.75) {
+    // 只能用產生器的類別（詞庫沒有這類詞）一律用產生器。
+    const hasPoolWords = [].concat(rule.category).some((category) => (pool[category] || []).length);
+    if (generator && (Math.random() < 0.75 || !hasPoolWords)) {
       const word = generator();
       if (!used.has(word.japanese)) {
         values[key] = word;

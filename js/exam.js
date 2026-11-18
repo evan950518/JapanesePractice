@@ -374,10 +374,32 @@ function buildExamChineseChoices(topic, sentence) {
   return shuffleArray([...choices]);
 }
 
+// 主題的 examRequiredSentences：每份考卷的句子題必出的題目。
+// 每項 { slot, category }：從含有 slot 這個欄位的樣板中挑一個，該欄位改用 category 的詞（例如五位數金額）。
+function pickExamRequiredSentences(topic) {
+  const pool = getSentenceWordPool(topic);
+  return (topic.examRequiredSentences || []).map((requirement) => {
+    for (const pattern of shuffleArray((topic.sentencePatterns || []).filter((item) => item.slots[requirement.slot]))) {
+      const override = { ...pattern, slots: { ...pattern.slots, [requirement.slot]: requirement.category } };
+      const values = fillSentencePattern(override, pool);
+      if (values) return { pattern, values, zh: renderSentenceChinese(pattern.zh, values) };
+    }
+    return null;
+  }).filter(Boolean).slice(0, examTranslateCount);
+}
+
 // 回傳固定題目（單字＋句子）、聽力題，以及不考聽力時取代聽力的句子題。
 function buildTopicExam(topic) {
-  const allTranslations = pickExamSentences(topic, examTranslateCount + examNoListeningTranslateCount, () => true);
-  const translations = allTranslations.slice(0, examTranslateCount);
+  const required = pickExamRequiredSentences(topic);
+  const others = pickExamSentences(
+    topic,
+    examTranslateCount - required.length + examNoListeningTranslateCount,
+    () => true,
+    new Set(required.map((sentence) => sentence.pattern))
+  );
+  // 必出題混在一般句子題中，位置隨機。
+  const translations = shuffleArray([...required, ...others.slice(0, examTranslateCount - required.length)]);
+  const allTranslations = [...translations, ...others.slice(examTranslateCount - required.length)];
   const listenings = pickExamSentences(
     topic,
     examListeningCount,

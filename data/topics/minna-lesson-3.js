@@ -294,6 +294,8 @@ const minnaLessonThreeTopic = {
       ]
     }
   ],
+  // 考卷第二大題每次必有一題含五位數金額（使用者決定，2026-11-16）。
+  examRequiredSentences: [{ slot: 'price', category: 'fiveDigitPrice' }],
   sentencePatterns: [
     { ja: '{place}はどこですか。', zh: '{place}在哪裡？', slots: { place: ['place', 'room', 'facility'] } },
     { ja: '{place}はあそこです。', zh: '{place}在那裡。', slots: { place: ['place', 'room', 'facility'] } },
@@ -307,8 +309,8 @@ const minnaLessonThreeTopic = {
     { ja: '「{p}さんはどこですか。」「{room}です。」', zh: '「{p}在哪裡？」「在{room}。」', slots: { p: 'name', room: 'room' } },
     { ja: '「{place}は[何階|なんがい]ですか。」「{floor}です。」', zh: '「{place}在幾樓？」「在{floor}。」', slots: { place: ['room', 'facility'], floor: 'floor' } },
     { ja: '{p}さんの[部屋|へや]は{floor}です。', zh: '{p}的房間在{floor}。', slots: { p: 'name', floor: 'floor' } },
-    { ja: '{goods}[売|う]り[場|ば]は{floor}です。', zh: '{goods}賣場在{floor}。', slots: { goods: 'goods', floor: 'floor' } },
-    { ja: '「すみません、{goods}[売|う]り[場|ば]はどこですか。」「{floor}です。」「どうも。」', zh: '「不好意思，{goods}賣場在哪裡？」「在{floor}。」「謝謝。」', slots: { goods: 'goods', floor: 'floor' } },
+    { ja: '{goods}(の)[売|う]り[場|ば]は{floor}です。', zh: '{goods}賣場在{floor}。', slots: { goods: 'goods', floor: 'floor' } },
+    { ja: '「すみません、{goods}(の)[売|う]り[場|ば]はどこですか。」「{floor}です。」「どうも。」', zh: '「不好意思，{goods}賣場在哪裡？」「在{floor}。」「謝謝。」', slots: { goods: 'goods', floor: 'floor' } },
     { ja: '{p}さんの[会社|かいしゃ]はどこですか。', zh: '{p}的公司在哪裡？', slots: { p: 'name' } },
     { ja: '{p}さんのうちは{city}です。', zh: '{p}的家在{city}。', slots: { p: 'name', city: 'city' } },
     { ja: '「お[国|くに]はどこですか。」「{country}です。」', zh: '「您是哪國人？」「我是{country}人。」', slots: { country: 'country' } },
@@ -316,7 +318,7 @@ const minnaLessonThreeTopic = {
     { ja: 'この{thing}はいくらですか。', zh: '這個{thing}多少錢？', slots: { thing: 'thing' } },
     { ja: 'この{thing}は{price}です。', zh: '這個{thing}是{price}。', slots: { thing: 'smallThing', price: 'price' } },
     { ja: 'これはどこの{thing}ですか。', zh: '這是哪裡的{thing}？', slots: { thing: 'thing' } },
-    { ja: '「これはどこの{goods}ですか。」「{country}の{goods}です。」', zh: '「這是哪裡的{goods}？」「是{country}的{goods}。」', slots: { goods: 'goods', country: 'country' } },
+    { ja: '「これはどこの{goods}ですか。」「{country}の({goods})です。」', zh: '「這是哪裡的{goods}？」「是{country}的{goods}。」', slots: { goods: 'goods', country: 'country' } },
     { ja: '「いらっしゃいませ。」「すみません、その{goods}を[見|み]せてください。」', zh: '「歡迎光臨。」「不好意思，請讓我看一下那個{goods}。」', slots: { goods: 'goods' } },
     { ja: '「この{goods}は{price}です。」「じゃ、これをください。」', zh: '「這個{goods}是{price}。」「那麼，請給我這個。」', slots: { goods: 'goods', price: 'price' } },
     { ja: '{country}のワインをください。', zh: '請給我{country}的葡萄酒。', slots: { country: 'country' } },
