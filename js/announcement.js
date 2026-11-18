@@ -65,14 +65,58 @@ function setupAnnouncementTicker() {
     return pool[Math.floor(Math.random() * pool.length)];
   };
 
-  // replay：視窗縮放時重播同一則，不消耗插播佇列。
-  const playAnnouncement = ({ replay = false } = {}) => {
-    animation?.cancel();
-    if (!replay || !current) current = announcementPriorityQueue.shift() || { text: chooseRandomMessage(), tone: '' };
+  const takeNextMessage = () => announcementPriorityQueue.shift() || { text: chooseRandomMessage(), tone: '' };
+  const showCurrentMessage = () => {
     previousMessage = current.text;
     ticker.textContent = current.text;
     if (current.tone) marquee.dataset.tone = current.tone;
     else delete marquee.dataset.tone;
+  };
+
+  // 翻頁模式（設定可開，預設關閉）：訊息停在框內，換下一則時像翻頁一樣往上翻過去。
+  // 停留時間依字數計算，跑馬燈速度設定用 playbackRate 調整停留時間。
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const flipOutFrames = () => reduceMotion.matches
+    ? [{ opacity: 1 }, { opacity: 0 }]
+    : [{ transform: 'rotateX(0deg)', opacity: 1 }, { transform: 'rotateX(90deg)', opacity: 0.3 }];
+  const flipInFrames = () => reduceMotion.matches
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ transform: 'rotateX(-90deg)', opacity: 0.3 }, { transform: 'rotateX(0deg)', opacity: 1 }];
+  const getFlipHoldTime = (text) => Math.max(4000, 2500 + [...text].length * 180);
+
+  // replay：直接翻入目前這則（切換模式時），不消耗插播佇列。
+  const playFlip = ({ replay = false } = {}) => {
+    animation?.cancel();
+    const flipIn = () => {
+      // 翻出動畫用 fill 停在翻過去的樣子，要先取消，不然翻入結束後文字又會被藏起來。
+      animation?.cancel();
+      showCurrentMessage();
+      animation = ticker.animate(flipInFrames(), { duration: 360, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+      animation.onfinish = () => {
+        animation = ticker.animate([{ opacity: 1 }, { opacity: 1 }], { duration: getFlipHoldTime(current.text) });
+        animation.playbackRate = siteSettings.announcementSpeed;
+        animation.onfinish = () => playFlip();
+      };
+    };
+    if ((replay && current) || !ticker.textContent) {
+      current = current || takeNextMessage();
+      flipIn();
+      return;
+    }
+    current = takeNextMessage();
+    animation = ticker.animate(flipOutFrames(), { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    animation.onfinish = flipIn;
+  };
+
+  // replay：視窗縮放時重播同一則，不消耗插播佇列。
+  const playAnnouncement = ({ replay = false } = {}) => {
+    if (siteSettings.announcementFlip) {
+      playFlip({ replay });
+      return;
+    }
+    animation?.cancel();
+    if (!replay || !current) current = takeNextMessage();
+    showCurrentMessage();
 
     const startX = marquee.clientWidth;
     const endX = -ticker.getBoundingClientRect().width;
@@ -142,14 +186,23 @@ function setupAnnouncementTicker() {
   let resizeTimeout;
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimeout);
+    // 翻頁模式的文字會自動換行，縮放時不必重播。
+    if (siteSettings.announcementFlip) return;
     resizeTimeout = window.setTimeout(() => playAnnouncement({ replay: true }), 100);
   });
+  const applyFlipMode = () => document.documentElement.classList.toggle('announcement-flip', siteSettings.announcementFlip);
+  applyFlipMode();
   // 捲動時固定在頁面頂端（設定可關）：用 <html> 上的 class 切換 CSS 的 position: sticky。
   const applySticky = () => document.documentElement.classList.toggle('announcement-sticky', siteSettings.announcementSticky);
   applySticky();
   document.addEventListener('settingschange', (event) => {
     if (event.detail.key === 'announcementSpeed') animation?.updatePlaybackRate(siteSettings.announcementSpeed);
     if (event.detail.key === 'announcementSticky') applySticky();
+    // 切換模式時用新模式重播目前這則。
+    if (event.detail.key === 'announcementFlip') {
+      applyFlipMode();
+      playAnnouncement({ replay: true });
+    }
   });
   playAnnouncement();
 }

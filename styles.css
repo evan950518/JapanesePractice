@@ -203,6 +203,22 @@ select {
   will-change: transform;
 }
 
+/* 翻頁模式（設定可開）：文字不移動、過長時換行，換下一則時以 rotateX 往上翻頁。 */
+.announcement-flip .announcement-marquee {
+  perspective: 600px;
+}
+
+.announcement-flip .announcement-marquee__content {
+  width: auto;
+  padding: 10px 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
 /* 系統公告的底色與特效（js/announcement.js 依 tone 設定 data-tone） */
 .announcement-marquee {
   transition: background 400ms ease, box-shadow 400ms ease;
