@@ -1,5 +1,6 @@
+// 時間頁：分成「時鐘」與「星期與日子」（js/time-days.js）兩個分頁。
 // 時鐘：拖指針或拉時間軸，顯示該時刻的漢字、假名、羅馬拼音與中文，並標出音變；附時鐘練習。
-// 入口是主題目錄文法一覽旁的卡片，網址 #/topics/time；第 4 課「時刻」「一天的時段」單元也有捷徑。
+// 入口是主題目錄文法一覽旁的卡片，網址 #/topics/time（時鐘）、#/topics/time/days；第 4 課相關單元有捷徑（子單元資料的 timeTool）。
 // 念法由 getClockReading 產生（之後隨機例句、考卷也可以共用）。
 // 練習紀錄記在第 4 課「時刻」子單元（topic: minna-lesson-4、topicLesson: clock-time），熟悉度一起算。
 // 排在 js/grammar-list.js 之後、js/router.js 之前載入；頂層不呼叫其他檔案的函式（setupTimeTool 在 init 呼叫）。
@@ -8,7 +9,21 @@ const timeToolSettingsKey = 'kana-time-tool-v1';
 const timeToolPracticeTopic = { topicId: 'minna-lesson-4', lessonId: 'clock-time' };
 const timeToolPracticeLength = 10;
 
+const timeToolTabs = {
+  clock: {
+    description: '拖動指針或時間軸，看看那個時刻怎麼念；音變的部分會標上顏色。',
+    lessonId: 'clock-time',
+    lessonLabel: '第 4 課 · 時刻'
+  },
+  days: {
+    description: '星期幾、前天到後天，以及「けさ、今晩、夕べ、毎朝」這些要另外記的說法。',
+    lessonId: 'days',
+    lessonLabel: '第 4 課 · 前天到後天'
+  }
+};
+
 const timeToolState = {
+  tab: 'clock',
   hour: 9, // 0～23
   minute: 0,
   step: 5, // 拖曳與 −/+ 的分鐘間隔：1 或 5
@@ -772,37 +787,55 @@ function renderTimeToolEntry() {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'grammar-entry-card time-entry-card';
-  button.setAttribute('aria-label', '開啟時鐘');
+  button.setAttribute('aria-label', '開啟時間（時鐘、星期與日子）');
   const icon = document.createElement('span');
   icon.className = 'grammar-entry-icon';
   icon.appendChild(createSvgIcon(timeToolIconPath));
   const copy = document.createElement('span');
   copy.className = 'grammar-entry-copy';
   const title = document.createElement('strong');
-  title.textContent = '時鐘';
+  title.textContent = '時間';
   const summary = document.createElement('span');
-  summary.textContent = '撥指針看幾點幾分怎麼念，附音變說明與練習';
+  summary.textContent = '時鐘、星期與前天到後天，附念法說明與練習';
   copy.append(title, summary);
   const meta = document.createElement('span');
   meta.className = 'grammar-entry-meta';
   meta.textContent = '第 4 課起';
   button.append(icon, copy, meta, createSvgIcon('M5 12h14m-6-6 6 6-6 6', 'topic-directory-arrow'));
-  button.addEventListener('click', openTimeTool);
+  button.addEventListener('click', () => openTimeTool());
   container.replaceChildren(button);
 }
 
-function openTimeTool() {
+// 切換分頁；離開的分頁若有練習進行中就結束。
+function showTimeToolTab(tab) {
+  if (!timeToolTabs[tab]) tab = 'clock';
+  if (tab !== 'clock' && timeToolState.practice) endClockPractice();
+  if (tab !== 'days' && timeDaysState.practice) endTimeDaysPractice();
+  timeToolState.tab = tab;
+  document.querySelectorAll('#timeToolTabs [data-time-tab]').forEach((button) => {
+    button.setAttribute('aria-selected', String(button.dataset.timeTab === tab));
+  });
+  document.getElementById('timeClockPanel').classList.toggle('hidden', tab !== 'clock');
+  document.getElementById('timeDaysPanel').classList.toggle('hidden', tab !== 'days');
+  document.getElementById('timeToolDescription').textContent = timeToolTabs[tab].description;
+  document.getElementById('timeLessonLink').textContent = timeToolTabs[tab].lessonLabel;
+  if (tab === 'clock') renderTimeTool();
+  else renderTimeDays();
+}
+
+function openTimeTool(tab = timeToolState.tab) {
   document.getElementById('topicsLanding').classList.add('hidden');
   document.getElementById('numberTopicPage').classList.add('hidden');
   document.getElementById('grammarListPage').classList.add('hidden');
   document.getElementById('timeToolPage').classList.remove('hidden');
-  renderTimeTool();
+  showTimeToolTab(tab);
   window.scrollTo({ top: 0 });
   document.getElementById('timeToolTitle').focus();
 }
 
 function closeTimeTool() {
   if (timeToolState.practice) endClockPractice();
+  if (timeDaysState.practice) endTimeDaysPractice();
   document.getElementById('timeToolPage').classList.add('hidden');
 }
 
@@ -825,9 +858,15 @@ function setupTimeTool() {
   document.getElementById('timeLessonLink').addEventListener('click', () => {
     closeTimeTool();
     const topic = topicModules.find((item) => item.id === timeToolPracticeTopic.topicId);
-    if (topic) openTopic(topic, timeToolPracticeTopic.lessonId);
+    if (topic) openTopic(topic, timeToolTabs[timeToolState.tab].lessonId);
   });
-  document.getElementById('numberLessonTimeTool').addEventListener('click', openTimeTool);
+  document.getElementById('numberLessonTimeTool').addEventListener('click', (event) => {
+    openTimeTool(event.currentTarget.dataset.tab);
+  });
+  document.querySelectorAll('#timeToolTabs [data-time-tab]').forEach((button) => {
+    button.addEventListener('click', () => showTimeToolTab(button.dataset.timeTab));
+  });
+  setupTimeDays();
 
   const slider = document.getElementById('timeDaySlider');
   slider.addEventListener('input', () => {

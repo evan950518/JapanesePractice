@@ -21,7 +21,7 @@ function getSiteNavGroups() {
       items: [
         { title: '主題目錄', route: '/topics' },
         { title: '文法一覽', route: '/topics/grammar' },
-        { title: '時鐘', route: '/topics/time' }
+        { title: '時間', route: '/topics/time' }
       ],
       withTopics: true
     },

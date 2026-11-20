@@ -8469,3 +8469,487 @@ body,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- 時間頁：分頁 ---------- */
+.time-tabs {
+  display: flex;
+  gap: 6px;
+  justify-self: start;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.time-tabs button {
+  padding: 7px 18px;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.time-tabs button:hover {
+  color: var(--primary);
+}
+
+.time-tabs button[aria-selected="true"] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.time-tabs button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.time-practice-start {
+  flex: none;
+  justify-self: start;
+  color: var(--on-primary);
+  background: var(--primary);
+  font-weight: 600;
+}
+
+.time-practice-start:hover {
+  background: var(--primary-dark);
+}
+
+/* ---------- 星期與日子 ---------- */
+.time-days {
+  display: grid;
+  gap: 20px;
+}
+
+.time-days-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.time-days-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.time-days-card-head h3,
+.time-days-card-head p {
+  margin: 0;
+}
+
+.time-days-card-head p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.time-days-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.time-today-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.time-today-headline rt,
+.time-day-detail-japanese rt,
+.time-weekday-kanji rt,
+.time-cell-table rt,
+.time-cell-detail rt {
+  color: var(--muted);
+  font-size: 0.5em;
+  font-weight: 500;
+}
+
+.time-today-headline .daily-word-play,
+.time-day-detail-japanese .daily-word-play,
+.time-weekday-item .daily-word-play,
+.time-cell-detail-head .daily-word-play,
+.time-days .time-sentence .daily-word-play,
+#timeDaysPracticeFeedback .daily-word-play {
+  width: 32px;
+  height: 32px;
+}
+
+.time-today-headline .speaker-icon,
+.time-day-detail-japanese .speaker-icon,
+.time-weekday-item .speaker-icon,
+.time-cell-detail-head .speaker-icon,
+.time-days .time-sentence .speaker-icon,
+#timeDaysPracticeFeedback .speaker-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.time-today-zh {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.time-day-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.time-day-card {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 12px 6px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.time-day-card:hover {
+  border-color: var(--primary);
+}
+
+.time-day-card.is-today {
+  border-width: 2px;
+  border-color: var(--primary);
+}
+
+.time-day-card[aria-pressed="true"] {
+  background: var(--speaker-bg);
+  box-shadow: var(--selected-shadow);
+}
+
+.time-day-relative {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.time-day-relative-zh,
+.time-day-date {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.time-day-weekday {
+  margin-top: 4px;
+  color: var(--primary);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.time-day-detail {
+  display: grid;
+  gap: 2px;
+}
+
+.time-day-detail p {
+  margin: 0;
+}
+
+.time-day-detail-japanese {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  line-height: 2;
+}
+
+.time-weekday-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-weekday-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.time-weekday-item.is-today {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.time-weekday-kanji {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.time-weekday-item .daily-word-play {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+}
+
+.time-weekday-zh {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.time-weekday-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.time-cell-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.time-cell-table-wrap {
+  overflow-x: auto;
+}
+
+.time-cell-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+.time-cell-table th {
+  padding: 4px 6px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.9;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.time-cell-table th span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.time-cell-table tbody th {
+  text-align: right;
+}
+
+.time-cell-table td {
+  padding: 0;
+}
+
+.time-cell-button {
+  width: 100%;
+  padding: 8px 6px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  line-height: 1.9;
+  white-space: nowrap;
+}
+
+.time-cell-button:hover {
+  border-color: var(--primary);
+}
+
+.time-cell-button.is-fixed {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 2px solid var(--danger);
+  font-weight: 700;
+}
+
+.time-cell-button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  border-color: var(--primary);
+}
+
+.time-cell-button.is-fixed[aria-pressed="true"] {
+  border-color: var(--danger);
+}
+
+.time-fixed-legend {
+  padding: 0 4px;
+  color: var(--danger);
+  border: 2px solid var(--danger);
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.time-cell-column-note {
+  margin: 8px 6px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.time-cell-detail {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.time-cell-detail p,
+.time-cell-detail h3 {
+  margin: 0;
+}
+
+.time-cell-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.time-cell-detail-word {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.time-cell-fixed-badge {
+  padding: 2px 10px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.time-cell-detail-kana {
+  font-size: 1.1rem;
+}
+
+.time-cell-detail-alt {
+  margin-top: 6px !important;
+  line-height: 2;
+}
+
+.time-cell-detail-note {
+  margin-top: 6px !important;
+  padding-left: 12px;
+  border-left: 3px solid var(--warning);
+  line-height: 1.6;
+}
+
+.time-cell-tense-note {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.time-practice-choices.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.time-days-answer {
+  font-weight: 700;
+}
+
+#timeDaysPracticeFeedback .time-sentence-japanese {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .time-weekday-list {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .time-cell-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .time-days-card {
+    padding: 16px;
+  }
+
+  .time-day-strip {
+    gap: 6px;
+  }
+
+  .time-day-card {
+    padding: 10px 2px;
+  }
+
+  .time-day-relative {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .time-day-date {
+    white-space: nowrap;
+  }
+
+  .time-day-date.has-date .time-day-date-weekday {
+    display: none;
+  }
+
+  .time-day-weekday {
+    font-size: 1.3rem;
+  }
+
+  .time-day-date {
+    font-size: 0.7rem;
+  }
+
+  .time-today-headline {
+    font-size: 1.2rem;
+  }
+
+  .time-cell-table {
+    border-spacing: 4px;
+  }
+
+  /* 手機上一格放不下「おとといの朝」，允許換行，表格才不會被切掉。 */
+  .time-cell-table {
+    table-layout: fixed;
+    border-spacing: 3px;
+  }
+
+  .time-cell-table thead td {
+    width: 52px;
+  }
+
+  .time-cell-button {
+    padding: 4px 2px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    white-space: normal;
+  }
+
+  .time-cell-table th {
+    padding: 2px;
+    font-size: 0.82rem;
+  }
+
+  .time-practice-choices.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

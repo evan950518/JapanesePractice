@@ -1,7 +1,7 @@
 // 網址紀錄：每個畫面對應一個網址（#/分頁/…），上一頁、下一頁、重新整理與書籤都會回到同一個畫面。
 // 寫入：每次點擊後從畫面狀態算出目前網址，不同就更新；不必修改各系統的按鈕程式。
 // 讀取：網址改變時「按」現有的按鈕或呼叫現有函式切換，成就、紅點等副作用照常發生。
-// 排在 js/time-tool.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
+// 排在 js/time-days.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
 
 const routerTabs = ['chart', 'practice', 'topics', 'stats', 'other'];
 const routerStatsSubtabs = ['practice', 'exam', 'usage'];
@@ -19,7 +19,7 @@ function getCurrentRoute() {
   if (tab === 'other') return `/other/${state.otherSubtab}`;
   if (tab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) return '/topics/grammar';
-    if (isRouterElementVisible('timeToolPage')) return '/topics/time';
+    if (isRouterElementVisible('timeToolPage')) return timeToolState.tab === 'days' ? '/topics/time/days' : '/topics/time';
     if (isRouterElementVisible('numberTopicPage')) return `/topics/${activeTopic.id}/${getSelectedTopicLesson().id}`;
     return '/topics';
   }
@@ -37,7 +37,7 @@ function getRouteTitle() {
   let page = tabName;
   if (state.currentTab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) page = '文法一覽';
-    else if (isRouterElementVisible('timeToolPage')) page = '時鐘';
+    else if (isRouterElementVisible('timeToolPage')) page = `時間 · ${timeToolState.tab === 'days' ? '星期與日子' : '時鐘'}`;
     else if (isRouterElementVisible('numberTopicPage')) page = `${activeTopic.title} · ${getSelectedTopicLesson().title}`;
   } else if (state.currentTab === 'stats' || state.currentTab === 'other') {
     const selector = state.currentTab === 'stats' ? '.stats-subtab.active' : '#other .other-subtab.active';
@@ -74,7 +74,9 @@ function applyRoute(hash) {
     return;
   }
   if (sub === 'time') {
-    if (!isRouterElementVisible('timeToolPage')) openTimeTool();
+    const tab = detail === 'days' ? 'days' : 'clock';
+    if (!isRouterElementVisible('timeToolPage')) openTimeTool(tab);
+    else if (timeToolState.tab !== tab) showTimeToolTab(tab);
     return;
   }
   const topic = topicModules.find((item) => item.id === sub);

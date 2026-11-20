@@ -167,7 +167,12 @@ function renderNumberLesson() {
     : '每回合最多 10 題，從這個單元出題；上方的全課總練習會從所有單元抽題。';
   document.getElementById('numberLessonNote').textContent = lesson.note || '';
   document.getElementById('numberLessonNote').classList.toggle('hidden', !lesson.note);
-  document.getElementById('numberLessonTimeTool').classList.toggle('hidden', !lesson.timeTool);
+  const timeToolButton = document.getElementById('numberLessonTimeTool');
+  timeToolButton.classList.toggle('hidden', !lesson.timeTool);
+  if (lesson.timeTool) {
+    timeToolButton.dataset.tab = lesson.timeTool;
+    timeToolButton.querySelector('span').textContent = lesson.timeTool === 'days' ? '打開星期與日子' : '打開時鐘';
+  }
 
   const itemList = document.getElementById('numberLessonItems');
   itemList.innerHTML = '';

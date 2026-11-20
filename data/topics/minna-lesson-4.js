@@ -46,7 +46,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'clock-time',
-      timeTool: true,
+      timeTool: 'clock',
       title: '時刻',
       description: '現在、幾點幾分、半，以及上午與下午。',
       note: '時間唸法：4 時讀「よじ」、7 時讀「しちじ」、9 時讀「くじ」。「分」依前面的數字讀「ふん」或「ぷん」：1、3、4、6、8、10 分讀「ぷん」（いっぷん、さんぷん、よんぷん、ろっぷん、はっぷん、じゅっぷん），其他讀「ふん」（にふん、ごふん、ななふん、きゅうふん）。',
@@ -87,7 +87,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'times-of-day',
-      timeTool: true,
+      timeTool: 'days',
       title: '一天的時段',
       description: '早上、白天、晚上，以及今天早上、今晚、每天。',
       items: [
@@ -105,6 +105,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'days',
+      timeTool: 'days',
       title: '前天到後天',
       description: '前天、昨天、今天、明天、後天。',
       note: '這些詞後面不加「に」。講義只寫假名，卡片照講義寫；漢字寫法是 一昨日、昨日、今日、明日、明後日。',
@@ -118,6 +119,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'weekdays',
+      timeTool: 'days',
       category: 'weekday',
       title: '星期',
       description: '星期一到星期天，以及星期幾。',

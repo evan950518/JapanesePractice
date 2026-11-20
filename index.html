@@ -356,13 +356,98 @@
               <span>所有主題</span>
             </button>
             <header class="grammar-hero time-hero">
-              <p class="grammar-hero-eyebrow">時間</p>
-              <h2 id="timeToolTitle" tabindex="-1">時鐘</h2>
-              <p>拖動指針或時間軸，看看那個時刻怎麼念；音變的部分會標上顏色。</p>
+              <p class="grammar-hero-eyebrow">第 4 課起</p>
+              <h2 id="timeToolTitle" tabindex="-1">時間</h2>
+              <p id="timeToolDescription">拖動指針或時間軸，看看那個時刻怎麼念；音變的部分會標上顏色。</p>
               <button id="timeLessonLink" class="time-lesson-link" type="button">第 4 課 · 時刻</button>
             </header>
 
-            <div class="time-workspace">
+            <div id="timeToolTabs" class="time-tabs" role="tablist" aria-label="時間">
+              <button type="button" role="tab" data-time-tab="clock" aria-selected="true">時鐘</button>
+              <button type="button" role="tab" data-time-tab="days" aria-selected="false">星期與日子</button>
+            </div>
+
+            <div id="timeDaysPanel" class="time-days hidden" role="tabpanel" aria-label="星期與日子">
+              <section class="time-days-card" aria-labelledby="timeTodayTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeTodayTitle">今天與前後幾天</h3>
+                  <div class="time-days-actions">
+                    <button id="timeDaysRandomShift" class="time-now-button" type="button">隨機換一天</button>
+                    <button id="timeDaysResetShift" class="time-now-button hidden" type="button">回到今天</button>
+                  </div>
+                </div>
+                <p id="timeTodayHeadline" class="time-today-headline"></p>
+                <div id="timeDayStrip" class="time-day-strip"></div>
+                <div id="timeDayDetail" class="time-day-detail"></div>
+              </section>
+
+              <section class="time-days-card" aria-labelledby="timeWeekdayTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeWeekdayTitle">星期一覽</h3>
+                  <p>曜日的第一個字是月、火、水、木、金、土、日，記住字的意思比較好背。</p>
+                </div>
+                <ul id="timeWeekdayList" class="time-weekday-list"></ul>
+              </section>
+
+              <section class="time-days-card" aria-labelledby="timeCellTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeCellTitle">日子 × 時段</h3>
+                  <p>大多是「〜の朝」這樣組合；<span class="time-fixed-legend">紅框</span>是要另外記的固定說法。點一格看說明與例句。</p>
+                </div>
+                <div class="time-cell-layout">
+                  <div class="time-cell-table-wrap">
+                    <table id="timeCellTable" class="time-cell-table"></table>
+                    <p id="timePeriodColumnNote" class="time-cell-column-note"></p>
+                  </div>
+                  <div id="timeCellDetail" class="time-cell-detail" aria-live="polite"></div>
+                </div>
+              </section>
+
+              <section id="timeDaysPracticeCard" class="time-practice-card" aria-labelledby="timeDaysPracticeTitle">
+                <div id="timeDaysPracticeIntro" class="time-practice-intro">
+                  <div>
+                    <h3 id="timeDaysPracticeTitle">星期與日子練習</h3>
+                    <p>每回合 10 題：星期推算、選說法、選時態、要不要加に、聽星期。紀錄算進第 4 課對應單元的熟悉度。</p>
+                  </div>
+                  <button id="timeDaysPracticeStart" class="time-practice-start" type="button">開始練習</button>
+                </div>
+
+                <div id="timeDaysPracticeQuestion" class="time-practice-question hidden">
+                  <div class="time-practice-head">
+                    <span id="timeDaysPracticeProgress" class="time-practice-progress"></span>
+                    <span id="timeDaysPracticeType" class="time-practice-type"></span>
+                    <button id="timeDaysPracticeQuit" class="time-practice-quit" type="button">結束練習</button>
+                  </div>
+                  <p id="timeDaysPracticePrompt" class="time-practice-prompt"></p>
+                  <p id="timeDaysPracticePromptJapanese" class="time-practice-prompt-reading hidden" lang="ja"></p>
+                  <button id="timeDaysPracticeReplay" class="time-practice-replay hidden" type="button">再聽一次</button>
+                  <div id="timeDaysPracticeChoices" class="time-practice-choices"></div>
+                  <div id="timeDaysPracticeFeedback" class="time-practice-feedback hidden" aria-live="polite"></div>
+                  <button id="timeDaysPracticeNext" class="time-practice-next hidden" type="button">下一題</button>
+                </div>
+
+                <div id="timeDaysPracticeSummary" class="time-practice-summary hidden">
+                  <h3 id="timeDaysPracticeScore"></h3>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">題型</th>
+                          <th scope="col">題目</th>
+                          <th scope="col">正確答案</th>
+                          <th scope="col">你的作答</th>
+                          <th scope="col">結果</th>
+                        </tr>
+                      </thead>
+                      <tbody id="timeDaysPracticeSummaryRows"></tbody>
+                    </table>
+                  </div>
+                  <button id="timeDaysPracticeRestart" class="time-practice-start" type="button">再練一組</button>
+                </div>
+              </section>
+            </div>
+
+            <div id="timeClockPanel" class="time-workspace" role="tabpanel" aria-label="時鐘">
               <section class="time-clock-panel" aria-label="時鐘">
                 <div class="time-clock-wrap">
                   <svg id="timeClockFace" class="time-clock-face" viewBox="0 0 200 200" role="img" aria-label="時鐘，可以拖動指針"></svg>
@@ -1589,6 +1674,7 @@
     <script src="js/topic-page.js"></script>
     <script src="js/grammar-list.js"></script>
     <script src="js/time-tool.js"></script>
+    <script src="js/time-days.js"></script>
     <script src="js/router.js"></script>
     <script src="js/site-nav.js"></script>
     <script src="js/fishing.js"></script>
