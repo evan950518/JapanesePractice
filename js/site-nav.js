@@ -20,7 +20,8 @@ function getSiteNavGroups() {
       title: '主題',
       items: [
         { title: '主題目錄', route: '/topics' },
-        { title: '文法一覽', route: '/topics/grammar' }
+        { title: '文法一覽', route: '/topics/grammar' },
+        { title: '時鐘', route: '/topics/time' }
       ],
       withTopics: true
     },

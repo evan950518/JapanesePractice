@@ -1,7 +1,7 @@
 // 網址紀錄：每個畫面對應一個網址（#/分頁/…），上一頁、下一頁、重新整理與書籤都會回到同一個畫面。
 // 寫入：每次點擊後從畫面狀態算出目前網址，不同就更新；不必修改各系統的按鈕程式。
 // 讀取：網址改變時「按」現有的按鈕或呼叫現有函式切換，成就、紅點等副作用照常發生。
-// 排在 js/grammar-list.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
+// 排在 js/time-tool.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
 
 const routerTabs = ['chart', 'practice', 'topics', 'stats', 'other'];
 const routerStatsSubtabs = ['practice', 'exam', 'usage'];
@@ -19,6 +19,7 @@ function getCurrentRoute() {
   if (tab === 'other') return `/other/${state.otherSubtab}`;
   if (tab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) return '/topics/grammar';
+    if (isRouterElementVisible('timeToolPage')) return '/topics/time';
     if (isRouterElementVisible('numberTopicPage')) return `/topics/${activeTopic.id}/${getSelectedTopicLesson().id}`;
     return '/topics';
   }
@@ -36,6 +37,7 @@ function getRouteTitle() {
   let page = tabName;
   if (state.currentTab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) page = '文法一覽';
+    else if (isRouterElementVisible('timeToolPage')) page = '時鐘';
     else if (isRouterElementVisible('numberTopicPage')) page = `${activeTopic.title} · ${getSelectedTopicLesson().title}`;
   } else if (state.currentTab === 'stats' || state.currentTab === 'other') {
     const selector = state.currentTab === 'stats' ? '.stats-subtab.active' : '#other .other-subtab.active';
@@ -47,6 +49,7 @@ function getRouteTitle() {
 function showTopicsLanding() {
   if (isRouterElementVisible('numberTopicPage')) document.getElementById('topicsBackButton').click();
   if (isRouterElementVisible('grammarListPage')) document.getElementById('grammarBackButton').click();
+  if (isRouterElementVisible('timeToolPage')) document.getElementById('timeBackButton').click();
 }
 
 // 依網址切換畫面；網址不合法的部分就略過，最後再用 syncRoute 把網址改回實際畫面。
@@ -64,7 +67,14 @@ function applyRoute(hash) {
     return;
   }
   if (sub === 'grammar') {
-    if (!isRouterElementVisible('grammarListPage')) openGrammarList();
+    if (!isRouterElementVisible('grammarListPage')) {
+      closeTimeTool();
+      openGrammarList();
+    }
+    return;
+  }
+  if (sub === 'time') {
+    if (!isRouterElementVisible('timeToolPage')) openTimeTool();
     return;
   }
   const topic = topicModules.find((item) => item.id === sub);
@@ -76,6 +86,7 @@ function applyRoute(hash) {
     return;
   }
   document.getElementById('grammarListPage').classList.add('hidden');
+  closeTimeTool();
   openTopic(topic, lesson.id);
 }
 
@@ -85,7 +96,7 @@ function navigateToRoute(route) {
   if (current === route) return;
   const before = parseRoute(current);
   const after = parseRoute(route);
-  const sameTopic = after.tab === 'topics' && before.tab === 'topics' && after.sub && after.sub === before.sub && after.sub !== 'grammar';
+  const sameTopic = after.tab === 'topics' && before.tab === 'topics' && after.sub && after.sub === before.sub && !['grammar', 'time'].includes(after.sub);
   if (sameTopic || !current) location.replace(`#${route}`);
   else location.hash = route;
 }

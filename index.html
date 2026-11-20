@@ -293,7 +293,10 @@
             </header>
             <div id="topicContinue" class="topic-continue hidden"></div>
             <div id="majorExamDirectory" class="major-exam-directory"></div>
-            <div id="grammarListEntry" class="grammar-entry"></div>
+            <div class="topic-tool-entries">
+              <div id="grammarListEntry" class="grammar-entry"></div>
+              <div id="timeToolEntry" class="grammar-entry"></div>
+            </div>
             <div id="topicDirectory" class="topic-directory"></div>
           </div>
 
@@ -343,6 +346,144 @@
             </div>
 
             <div id="grammarList" class="grammar-list"></div>
+          </div>
+
+          <div id="timeToolPage" class="time-page hidden">
+            <button id="timeBackButton" class="topics-back-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m15 18-6-6 6-6M9 12h11" />
+              </svg>
+              <span>所有主題</span>
+            </button>
+            <header class="grammar-hero time-hero">
+              <p class="grammar-hero-eyebrow">時間</p>
+              <h2 id="timeToolTitle" tabindex="-1">時鐘</h2>
+              <p>拖動指針或時間軸，看看那個時刻怎麼念；音變的部分會標上顏色。</p>
+              <button id="timeLessonLink" class="time-lesson-link" type="button">第 4 課 · 時刻</button>
+            </header>
+
+            <div class="time-workspace">
+              <section class="time-clock-panel" aria-label="時鐘">
+                <div class="time-clock-wrap">
+                  <svg id="timeClockFace" class="time-clock-face" viewBox="0 0 200 200" role="img" aria-label="時鐘，可以拖動指針"></svg>
+                  <p class="time-listen-cover" aria-hidden="true">聽語音作答</p>
+                </div>
+                <p id="timeDigital" class="time-digital"></p>
+                <div id="timeClockControls" class="time-clock-controls">
+                  <div class="time-stepper-row">
+                    <div class="time-stepper" role="group" aria-label="時">
+                      <button id="timeHourDown" type="button" aria-label="減 1 小時">−</button>
+                      <span>時</span>
+                      <button id="timeHourUp" type="button" aria-label="加 1 小時">＋</button>
+                    </div>
+                    <div class="time-stepper" role="group" aria-label="分">
+                      <button id="timeMinuteDown" type="button" aria-label="減少分鐘">−</button>
+                      <span>分</span>
+                      <button id="timeMinuteUp" type="button" aria-label="增加分鐘">＋</button>
+                    </div>
+                    <div id="timePeriodToggle" class="time-segmented" role="group" aria-label="午前或午後">
+                      <button type="button" data-period="am" aria-pressed="true" lang="ja">午前</button>
+                      <button type="button" data-period="pm" aria-pressed="false" lang="ja">午後</button>
+                    </div>
+                  </div>
+                  <label class="time-day-slider">
+                    <span class="visually-hidden">一天中的時間</span>
+                    <input id="timeDaySlider" type="range" min="0" max="1439" step="5" value="540" />
+                    <span class="time-day-scale" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></span>
+                  </label>
+                  <div class="time-option-row">
+                    <button id="timeNowButton" class="time-now-button" type="button">現在時刻</button>
+                    <div id="timeStepToggle" class="time-segmented" role="group" aria-label="拖曳間隔">
+                      <button type="button" data-step="1" aria-pressed="false">每 1 分</button>
+                      <button type="button" data-step="5" aria-pressed="true">每 5 分</button>
+                    </div>
+                    <div id="timeHourModeToggle" class="time-segmented" role="group" aria-label="時制">
+                      <button type="button" data-mode="12" aria-pressed="true">午前／午後</button>
+                      <button type="button" data-mode="24" aria-pressed="false">24 小時</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="time-reading-panel" aria-label="念法">
+                <div class="time-reading-head">
+                  <span id="timeOfDayTag" class="time-of-day-tag"></span>
+                  <button id="timeReadingPlay" class="daily-word-play time-reading-play" type="button" aria-label="播放念法" title="播放念法">
+                    <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" /><path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" /></svg>
+                  </button>
+                </div>
+                <p id="timeReadingKanji" class="time-reading-kanji" lang="ja"></p>
+                <p id="timeReadingKana" class="time-reading-kana" lang="ja"></p>
+                <p id="timeReadingRomaji" class="time-reading-romaji"></p>
+                <p id="timeReadingMeaning" class="time-reading-meaning"></p>
+
+                <div id="timeReadingAlternateSection" class="time-reading-section hidden">
+                  <h3>也可以念</h3>
+                  <ul id="timeReadingAlternates" class="time-reading-alternates"></ul>
+                </div>
+                <div id="timeReadingNoteSection" class="time-reading-section hidden">
+                  <h3>念法說明</h3>
+                  <ul id="timeReadingNotes" class="time-reading-notes"></ul>
+                </div>
+                <div class="time-reading-section">
+                  <h3>套進句子</h3>
+                  <div class="time-sentence">
+                    <div>
+                      <p id="timeReadingSentence" class="time-sentence-japanese" lang="ja"></p>
+                      <p id="timeSentenceRomaji" class="time-reading-romaji"></p>
+                      <p id="timeSentenceMeaning" class="time-sentence-meaning"></p>
+                    </div>
+                    <button id="timeSentencePlay" class="daily-word-play" type="button" aria-label="播放例句" title="播放例句">
+                      <svg class="speaker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z" /><path class="speaker-wave" d="M16 9.5a4 4 0 0 1 0 5m2.5-7.5a7.5 7.5 0 0 1 0 10" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section id="timePracticeCard" class="time-practice-card" aria-labelledby="timePracticeTitle">
+                <div id="timePracticeIntro" class="time-practice-intro">
+                  <div>
+                    <h3 id="timePracticeTitle">時鐘練習</h3>
+                    <p>每回合 10 題：看時鐘選念法、看念法撥時鐘、聽語音選時間。紀錄算進第 4 課「時刻」的熟悉度。</p>
+                  </div>
+                  <button id="timePracticeStart" type="button">開始練習</button>
+                </div>
+
+                <div id="timePracticeQuestion" class="time-practice-question hidden">
+                  <div class="time-practice-head">
+                    <span id="timePracticeProgress" class="time-practice-progress"></span>
+                    <span id="timePracticeType" class="time-practice-type"></span>
+                    <button id="timePracticeQuit" class="time-practice-quit" type="button">結束練習</button>
+                  </div>
+                  <p id="timePracticePrompt" class="time-practice-prompt"></p>
+                  <p id="timePracticePromptReading" class="time-practice-prompt-reading hidden"></p>
+                  <button id="timePracticeReplay" class="time-practice-replay hidden" type="button">再聽一次</button>
+                  <div id="timePracticeChoices" class="time-practice-choices"></div>
+                  <button id="timePracticeConfirm" class="time-practice-confirm hidden" type="button">確認</button>
+                  <div id="timePracticeFeedback" class="time-practice-feedback hidden" aria-live="polite"></div>
+                  <button id="timePracticeNext" class="time-practice-next hidden" type="button">下一題</button>
+                </div>
+
+                <div id="timePracticeSummary" class="time-practice-summary hidden">
+                  <h3 id="timePracticeScore"></h3>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">題型</th>
+                          <th scope="col">時間</th>
+                          <th scope="col">中文</th>
+                          <th scope="col">你的作答</th>
+                          <th scope="col">結果</th>
+                        </tr>
+                      </thead>
+                      <tbody id="timePracticeSummaryRows"></tbody>
+                    </table>
+                  </div>
+                  <button id="timePracticeRestart" type="button">再練一組</button>
+                </div>
+              </section>
+            </div>
           </div>
 
           <div id="numberTopicPage" class="number-topic-page hidden">
@@ -417,6 +558,12 @@
               <div>
                 <h3 id="numberLessonTitle" tabindex="-1"></h3>
                 <p id="numberLessonDescription"></p>
+                <button id="numberLessonTimeTool" class="lesson-tool-link hidden" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
+                  </svg>
+                  <span>打開時鐘</span>
+                </button>
               </div>
               <p id="numberLessonNote" class="number-lesson-note"></p>
             </section>
@@ -1441,6 +1588,7 @@
     <script src="js/major-exam.js"></script>
     <script src="js/topic-page.js"></script>
     <script src="js/grammar-list.js"></script>
+    <script src="js/time-tool.js"></script>
     <script src="js/router.js"></script>
     <script src="js/site-nav.js"></script>
     <script src="js/fishing.js"></script>

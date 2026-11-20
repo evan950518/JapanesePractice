@@ -7689,3 +7689,783 @@ body,
     font-size: 0.82rem;
   }
 }
+
+/* ---------- 主題目錄：文法一覽與時鐘入口並排 ---------- */
+.topic-tool-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .topic-tool-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 主題內頁：單元說明下的「打開時鐘」捷徑。 */
+.lesson-tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  color: var(--primary);
+  background: var(--speaker-bg);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.lesson-tool-link.hidden {
+  display: none;
+}
+
+.lesson-tool-link:hover {
+  border-color: var(--primary);
+}
+
+.lesson-tool-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- 時鐘頁 ---------- */
+.time-page {
+  display: grid;
+  gap: 20px;
+}
+
+.time-page.hidden {
+  display: none;
+}
+
+.time-hero::after {
+  content: "時";
+}
+
+.time-lesson-link {
+  justify-self: start;
+  margin-top: 14px !important;
+  padding: 4px 12px;
+  color: var(--primary);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.time-lesson-link:hover {
+  border-color: var(--primary);
+}
+
+.time-workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.time-clock-panel,
+.time-reading-panel,
+.time-practice-card {
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.time-clock-panel {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.time-clock-wrap {
+  position: relative;
+  width: min(100%, 300px);
+}
+
+.time-clock-face {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.time-clock-face.is-dragging {
+  cursor: grabbing;
+}
+
+.time-clock-face.is-locked {
+  cursor: default;
+}
+
+.time-clock-rim {
+  fill: var(--card-bg);
+  stroke: var(--border);
+  stroke-width: 3;
+}
+
+.time-clock-tick {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.time-clock-tick.is-major {
+  stroke: var(--text);
+  stroke-width: 2.4;
+  opacity: 0.8;
+}
+
+.time-clock-number {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-clock-period {
+  fill: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--card-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.time-clock-hand-hit {
+  stroke: transparent;
+  stroke-width: 22;
+  stroke-linecap: round;
+}
+
+.time-clock-hand-line {
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.time-clock-hand.is-hour .time-clock-hand-line {
+  stroke: var(--text);
+  stroke-width: 6;
+}
+
+.time-clock-hand.is-minute .time-clock-hand-line {
+  stroke: var(--primary);
+  stroke-width: 3.5;
+}
+
+.time-clock-center {
+  fill: var(--primary);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+/* 練習「聽語音」時遮住時鐘。 */
+.time-listen-cover {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  border-radius: 50%;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.time-page.is-listening .time-listen-cover {
+  display: grid;
+}
+
+.time-digital {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--text);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.time-digital.is-masked {
+  color: transparent;
+  background: var(--card-bg);
+  border-radius: 8px;
+  text-shadow: 0 0 14px var(--muted);
+  user-select: none;
+}
+
+.time-clock-controls {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.time-stepper-row,
+.time-option-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.time-stepper,
+.time-segmented {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.time-segmented.hidden {
+  display: none;
+}
+
+.time-stepper span {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.time-stepper button,
+.time-segmented button {
+  padding: 6px 12px;
+  color: var(--text);
+  background: transparent;
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.time-stepper button {
+  min-width: 36px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.time-stepper button:hover:not(:disabled),
+.time-segmented button:hover:not(:disabled) {
+  color: var(--primary);
+}
+
+.time-segmented button[aria-pressed="true"],
+.time-segmented button[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.time-clock-controls button:disabled,
+.time-clock-controls input:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.time-now-button {
+  padding: 6px 14px;
+  color: var(--primary);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* 時間軸：底色大約標出深夜、早上、白天、晚上（0–5、5–11、11–17、17–24 點）。 */
+.time-day-slider {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.time-day-slider input {
+  width: 100%;
+  height: 10px;
+  margin: 6px 0 0;
+  background: linear-gradient(90deg,
+    #2c3e66 0%, #2c3e66 20.8%,
+    #f3c46b 20.8%, #f3c46b 45.8%,
+    #8fc6f2 45.8%, #8fc6f2 70.8%,
+    #6c5aa6 70.8%, #6c5aa6 100%);
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.time-day-slider input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  background: var(--panel);
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: var(--hover-shadow);
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+.time-day-slider input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--panel);
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.time-day-slider input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.time-day-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 念法 */
+.time-reading-panel {
+  display: grid;
+  gap: 6px;
+}
+
+.time-page.is-practicing .time-reading-panel {
+  display: none;
+}
+
+.time-reading-panel p,
+.time-reading-panel h3 {
+  margin: 0;
+}
+
+.time-reading-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.time-of-day-tag {
+  padding: 3px 12px;
+  color: var(--muted);
+  background: var(--card-bg);
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.time-reading-panel .time-reading-kanji {
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.time-reading-kanji ruby + ruby,
+.time-practice-answer ruby + ruby {
+  margin-left: 0.15em;
+}
+
+.time-reading-kanji rt {
+  color: var(--muted);
+  font-size: 0.42em;
+  font-weight: 500;
+}
+
+.time-reading-kana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text);
+  font-size: 1.35rem;
+}
+
+.time-reading-kana mark,
+.time-practice-answer-kana mark {
+  padding: 0 2px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.time-practice-answer-kana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.time-reading-romaji {
+  color: var(--muted);
+}
+
+.time-reading-meaning {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.time-reading-section {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.time-reading-section.hidden {
+  display: none;
+}
+
+.time-reading-section h3 {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.time-reading-alternates,
+.time-reading-notes,
+.time-practice-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-reading-alternates li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+}
+
+.time-reading-alt-romaji {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.time-reading-alternates .daily-word-play,
+.time-practice-answer .daily-word-play,
+.time-practice-prompt-reading .daily-word-play {
+  width: 32px;
+  height: 32px;
+}
+
+.time-reading-alternates .speaker-icon,
+.time-practice-answer .speaker-icon,
+.time-practice-prompt-reading .speaker-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.time-reading-notes li,
+.time-practice-notes li {
+  padding-left: 12px;
+  color: var(--text);
+  border-left: 3px solid var(--warning);
+  line-height: 1.6;
+}
+
+.time-sentence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.time-sentence-japanese {
+  font-size: 1.2rem;
+  line-height: 2;
+}
+
+.time-sentence-japanese rt {
+  color: var(--muted);
+  font-size: 0.5em;
+}
+
+.time-sentence-meaning {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* 練習：沒在練習時排在最下面；練習中取代念法欄。 */
+.time-practice-card {
+  grid-column: 1 / -1;
+}
+
+.time-page.is-practicing .time-practice-card {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.time-page.is-practicing #timeStepToggle,
+.time-page.is-practicing #timeHourModeToggle,
+.time-page.is-practicing.is-controls-locked .time-clock-controls {
+  display: none;
+}
+
+.time-practice-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.time-practice-intro h3,
+.time-practice-intro p,
+.time-practice-summary h3 {
+  margin: 0;
+}
+
+.time-practice-intro p {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+#timePracticeStart,
+#timePracticeRestart,
+.time-practice-confirm,
+.time-practice-next {
+  flex: none;
+  justify-self: start;
+  color: var(--on-primary);
+  background: var(--primary);
+  font-weight: 600;
+}
+
+#timePracticeStart:hover,
+#timePracticeRestart:hover,
+.time-practice-confirm:hover,
+.time-practice-next:hover {
+  background: var(--primary-dark);
+}
+
+.time-practice-question,
+.time-practice-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.time-practice-card .hidden {
+  display: none;
+}
+
+.time-practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.time-practice-progress {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.time-practice-type {
+  padding: 2px 10px;
+  color: var(--primary);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.time-practice-quit {
+  margin-left: auto;
+  padding: 4px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.time-practice-prompt {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.time-practice-prompt-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.time-practice-replay {
+  justify-self: start;
+  color: var(--primary);
+  background: var(--speaker-bg);
+  font-weight: 600;
+}
+
+.time-practice-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.time-practice-choices:empty {
+  display: none;
+}
+
+.time-practice-choice {
+  padding: 12px 14px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.time-practice-choice:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--hover-shadow);
+}
+
+.time-practice-choice:disabled {
+  cursor: default;
+}
+
+.time-practice-choice.is-correct {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: var(--success);
+  font-weight: 700;
+}
+
+.time-practice-choice.is-wrong {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.time-practice-feedback {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.time-practice-feedback.is-correct {
+  background: var(--success-bg);
+}
+
+.time-practice-feedback.is-wrong {
+  background: var(--danger-bg);
+}
+
+.time-practice-feedback p {
+  margin: 0;
+}
+
+.time-practice-feedback.is-correct > strong {
+  color: var(--success);
+}
+
+.time-practice-feedback.is-wrong > strong {
+  color: var(--danger);
+}
+
+.time-practice-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.time-practice-answer rt {
+  color: var(--muted);
+  font-size: 0.45em;
+  font-weight: 500;
+}
+
+.time-practice-answer .daily-word-play {
+  margin-left: 8px;
+}
+
+.time-practice-answer-detail {
+  color: var(--muted);
+}
+
+.time-practice-summary .summary-table td.is-correct {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.time-practice-summary .summary-table td.is-wrong {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.time-practice-summary .summary-table rt {
+  color: var(--muted);
+  font-size: 0.55em;
+}
+
+@media (max-width: 860px) {
+  .time-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .time-page.is-practicing .time-practice-card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* 單欄時聽力題用不到時鐘，直接收起，題目才不會被擠到下面。 */
+  .time-page.is-listening .time-clock-panel {
+    display: none;
+  }
+
+  .time-page.is-practicing .time-clock-wrap {
+    width: min(100%, 230px);
+  }
+}
+
+@media (max-width: 600px) {
+  .time-clock-panel,
+  .time-reading-panel,
+  .time-practice-card {
+    padding: 16px;
+  }
+
+  .time-reading-panel .time-reading-kanji {
+    font-size: 1.8rem;
+  }
+
+  .time-practice-intro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .time-practice-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

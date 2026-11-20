@@ -46,6 +46,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'clock-time',
+      timeTool: true,
       title: '時刻',
       description: '現在、幾點幾分、半，以及上午與下午。',
       note: '時間唸法：4 時讀「よじ」、7 時讀「しちじ」、9 時讀「くじ」。「分」依前面的數字讀「ふん」或「ぷん」：1、3、4、6、8、10 分讀「ぷん」（いっぷん、さんぷん、よんぷん、ろっぷん、はっぷん、じゅっぷん），其他讀「ふん」（にふん、ごふん、ななふん、きゅうふん）。',
@@ -86,6 +87,7 @@ const minnaLessonFourTopic = {
     },
     {
       id: 'times-of-day',
+      timeTool: true,
       title: '一天的時段',
       description: '早上、白天、晚上，以及今天早上、今晚、每天。',
       items: [

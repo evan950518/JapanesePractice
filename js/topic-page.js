@@ -167,6 +167,7 @@ function renderNumberLesson() {
     : '每回合最多 10 題，從這個單元出題；上方的全課總練習會從所有單元抽題。';
   document.getElementById('numberLessonNote').textContent = lesson.note || '';
   document.getElementById('numberLessonNote').classList.toggle('hidden', !lesson.note);
+  document.getElementById('numberLessonTimeTool').classList.toggle('hidden', !lesson.timeTool);
 
   const itemList = document.getElementById('numberLessonItems');
   itemList.innerHTML = '';
