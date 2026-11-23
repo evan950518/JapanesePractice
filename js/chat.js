@@ -1,9 +1,11 @@
 // 聊天：網站裡的角色每天傳來一段對話，使用者從 2～4 個日文選項中回覆，角色依選項接話（劇本式）。
 // 角色與劇本在 data/chat/；頭像在 assets/avatars/。
 // 排在 js/usage-time.js 之後、app.js 之前載入；setupChat 由 app.js 的 init 呼叫。
-// 入口有兩個：「其他」分頁的「聊天」小分頁，以及右上角的聊天按鈕（跳到同一個小分頁）。
+// 入口：右上角的聊天按鈕，打開手機樣式的對話框（#chatDialog）。
 
-const chatStateKey = 'kana-chat-state-v1';
+// v1 是測試期的紀錄，2026-11-23 依使用者要求重置：改用 v2，載入時刪掉 v1。
+const chatStateKey = 'kana-chat-state-v2';
+const chatLegacyStateKeys = ['kana-chat-state-v1'];
 const chatPrefsKey = 'kana-chat-prefs-v1';
 
 // 外觀選項（存在 chatPrefsKey；只影響聊天畫面）。
@@ -145,7 +147,7 @@ function ensureTodayChat() {
   state.lastPickDate = today;
   state.lastCharacterId = character.id;
   saveChatState(state);
-  broadcastAnnouncement(`💬 ${character.name}傳來一則訊息，到「其他 › 聊天」看看吧！`);
+  broadcastAnnouncement(`💬 ${character.name}傳來一則訊息，點右上角的聊天按鈕看看吧！`);
   return state;
 }
 
@@ -316,8 +318,34 @@ function createChatDivider(text) {
 // ---- 渲染 ----
 
 function isChatPanelVisible() {
-  const panel = document.getElementById('otherChatPanel');
-  return Boolean(panel && !panel.classList.contains('hidden') && state.currentTab === 'other');
+  return Boolean(document.getElementById('chatDialog')?.open);
+}
+
+function updateChatPhoneClock() {
+  const clock = document.getElementById('chatPhoneClock');
+  if (clock) clock.textContent = formatChatTime(Date.now());
+}
+
+let chatClockTimer = 0;
+
+function openChat() {
+  const dialog = document.getElementById('chatDialog');
+  if (dialog.open) return;
+  ensureTodayChat();
+  dialog.showModal();
+  updateChatPhoneClock();
+  chatClockTimer = window.setInterval(updateChatPhoneClock, 10 * 1000);
+  renderChat();
+}
+
+// 關掉時讓進行中的打字動畫作廢；那段話還沒送完的話，下次打開會重播。
+function handleChatClosed() {
+  chatView.token += 1;
+  chatView.busy = false;
+  window.clearInterval(chatClockTimer);
+  document.getElementById('chatAppearance').classList.add('hidden');
+  document.getElementById('chatAppearanceToggle').setAttribute('aria-expanded', 'false');
+  updateChatReminders();
 }
 
 function applyChatPrefs() {
@@ -671,7 +699,6 @@ async function sendChatChoice(conversation, character, choice, row) {
 
 function updateChatReminders() {
   const unread = hasUnreadChat();
-  document.querySelector('#otherTabChat .tab-reminder-dot')?.classList.toggle('hidden', !unread);
   const headerButton = document.getElementById('chatToggle');
   if (headerButton) {
     headerButton.querySelector('.tab-reminder-dot')?.classList.toggle('hidden', !unread);
@@ -679,7 +706,6 @@ function updateChatReminders() {
     headerButton.setAttribute('aria-label', label);
     headerButton.title = label;
   }
-  if (typeof updateOtherTabReminder === 'function') updateOtherTabReminder();
 }
 
 function setupChatAppearance() {
@@ -743,10 +769,21 @@ function setupChatAppearance() {
 }
 
 function setupChat() {
-  if (!document.getElementById('chatApp')) return;
+  const dialog = document.getElementById('chatDialog');
+  if (!dialog) return;
+  chatLegacyStateKeys.forEach((key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  });
   setupChatAppearance();
   applyChatPrefs();
-  document.getElementById('chatToggle')?.addEventListener('click', () => goToRoute('/other/chat'));
+  document.getElementById('chatToggle').addEventListener('click', openChat);
+  document.getElementById('chatClose').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', handleChatClosed);
   ensureTodayChat();
   updateChatReminders();
   // 跨日時（網頁一直開著）重新檢查今天的訊息。

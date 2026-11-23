@@ -1894,11 +1894,10 @@ function updateOtherTabReminder() {
     console.error('無法讀取「其他」分頁的每日提醒狀態。', error);
   }
   const hasNewAchievement = hasUnseenAchievements();
-  const hasNewChat = hasUnreadChat();
-  reminderDot.classList.toggle('hidden', visitedToday && !hasNewAchievement && !hasNewChat);
+  reminderDot.classList.toggle('hidden', visitedToday && !hasNewAchievement);
   otherTabButton.setAttribute(
     'aria-label',
-    hasNewAchievement ? '其他（有新成就）' : hasNewChat ? '其他（有新訊息）' : visitedToday ? '其他' : '其他（今天尚未查看）'
+    hasNewAchievement ? '其他（有新成就）' : visitedToday ? '其他' : '其他（今天尚未查看）'
   );
 }
 
@@ -1941,7 +1940,6 @@ function setupTabs() {
         }
         updateOtherTabReminder();
         if (state.otherSubtab === 'achievements') renderAchievementGallery();
-        if (state.otherSubtab === 'chat') renderChat();
       }
 
       document.querySelectorAll('.tab-button').forEach((item) => item.classList.toggle('active', item === button));
@@ -2785,11 +2783,9 @@ function showOtherSubtab(name) {
   });
   document.getElementById('otherFortunePanel').classList.toggle('hidden', name !== 'fortune');
   document.getElementById('otherFishingPanel').classList.toggle('hidden', name !== 'fishing');
-  document.getElementById('otherChatPanel').classList.toggle('hidden', name !== 'chat');
   document.getElementById('otherAchievementsPanel').classList.toggle('hidden', name !== 'achievements');
   if (name === 'achievements') renderAchievementGallery();
   if (name === 'fishing') startFishingScene();
-  if (name === 'chat') renderChat();
 }
 
 function setupAchievements() {

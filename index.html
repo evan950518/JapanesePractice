@@ -1085,9 +1085,6 @@
           <div class="other-subtabs" role="tablist" aria-label="其他功能">
             <button id="otherTabFortune" class="other-subtab active" type="button" role="tab" aria-selected="true" aria-controls="otherFortunePanel" data-subtab="fortune">今日運勢</button>
             <button id="otherTabFishing" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherFishingPanel" data-subtab="fishing">釣魚</button>
-            <button id="otherTabChat" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherChatPanel" data-subtab="chat">
-              聊天<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
-            </button>
             <button id="otherTabAchievements" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherAchievementsPanel" data-subtab="achievements">
               成就<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
             </button>
@@ -1127,46 +1124,6 @@
               </section>
             </div>
           </section>
-          </div>
-
-          <div id="otherChatPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabChat">
-            <section class="fortune-panel chat-panel" aria-labelledby="chatHeading">
-              <header class="fortune-header">
-                <p class="fortune-eyebrow">每天一則</p>
-                <h2 id="chatHeading">聊天</h2>
-                <p>湖邊的朋友們偶爾會傳訊息給你，選一句日文回覆看看。</p>
-              </header>
-              <div id="chatApp" class="chat-app" data-layout="messenger" data-font="default">
-                <div id="chatContacts" class="chat-contacts" aria-label="聊天對象"></div>
-                <div class="chat-window">
-                  <div id="chatHead" class="chat-head">
-                    <span id="chatHeadAvatar" class="chat-avatar chat-head-avatar"></span>
-                    <div class="chat-head-text">
-                      <strong id="chatHeadName"></strong>
-                      <span><span id="chatHeadJapanese" lang="ja"></span><span id="chatHeadStatus" class="chat-head-status"></span></span>
-                    </div>
-                    <button id="chatAppearanceToggle" class="chat-appearance-toggle" type="button" aria-expanded="false" aria-controls="chatAppearance" title="聊天外觀">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                        <path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
-                      </svg>
-                      <span>外觀</span>
-                    </button>
-                  </div>
-                  <div id="chatAppearance" class="chat-appearance hidden">
-                    <div class="chat-appearance-row"><span>版面</span><div id="chatLayoutOptions" class="chat-options"></div></div>
-                    <div class="chat-appearance-row"><span>字型</span><div id="chatFontOptions" class="chat-options"></div></div>
-                    <div class="chat-appearance-row"><span>打字速度</span><div id="chatSpeedOptions" class="chat-options"></div></div>
-                    <div class="chat-appearance-row chat-appearance-switches">
-                      <label class="chat-switch"><input id="chatPrefTranslation" type="checkbox" /> 一律顯示翻譯</label>
-                      <label class="chat-switch"><input id="chatPrefFurigana" type="checkbox" /> 顯示標音</label>
-                      <button id="chatReset" class="chat-reset" type="button">清除聊天紀錄</button>
-                    </div>
-                  </div>
-                  <div id="chatLog" class="chat-log" aria-live="polite"></div>
-                  <div id="chatChoices" class="chat-choices"></div>
-                </div>
-              </div>
-            </section>
           </div>
 
           <div id="otherFishingPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabFishing">
@@ -1653,6 +1610,51 @@
         <div class="announcement-dialog-actions">
           <button id="cancelUsageReset" class="secondary-button" type="button">取消</button>
           <button id="confirmUsageReset" class="fortune-reset-confirm" type="button">確定重置</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="chatDialog" class="chat-dialog" aria-label="聊天">
+      <div class="chat-phone">
+        <div id="chatApp" class="chat-app" data-layout="messenger" data-font="default">
+          <div class="chat-phone-status" aria-hidden="true">
+            <span id="chatPhoneClock" class="chat-phone-clock"></span>
+            <span class="chat-phone-island"></span>
+            <span class="chat-phone-icons">
+              <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="0.8" /><rect x="5" y="5.5" width="3" height="6.5" rx="0.8" /><rect x="10" y="3" width="3" height="9" rx="0.8" /><rect x="15" y="0" width="3" height="12" rx="0.8" /></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0L8 11.5ZM3.5 6.8a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0L3.5 6.8ZM1.3 4.6a9.5 9.5 0 0 1 13.4 0l-1.4 1.4a7.5 7.5 0 0 0-10.6 0L1.3 4.6Z" /></svg>
+              <span class="chat-phone-battery"><span></span></span>
+            </span>
+          </div>
+          <div id="chatHead" class="chat-head">
+            <button id="chatClose" class="chat-close" type="button" aria-label="關閉聊天" title="關閉">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14.5 6-6 6 6 6" /></svg>
+            </button>
+            <span id="chatHeadAvatar" class="chat-avatar chat-head-avatar"></span>
+            <div class="chat-head-text">
+              <strong id="chatHeadName"></strong>
+              <span><span id="chatHeadJapanese" lang="ja"></span><span id="chatHeadStatus" class="chat-head-status"></span></span>
+            </div>
+            <button id="chatAppearanceToggle" class="chat-appearance-toggle" type="button" aria-expanded="false" aria-controls="chatAppearance" aria-label="聊天外觀" title="聊天外觀">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
+              </svg>
+            </button>
+          </div>
+          <div id="chatAppearance" class="chat-appearance hidden">
+            <div class="chat-appearance-row"><span>版面</span><div id="chatLayoutOptions" class="chat-options"></div></div>
+            <div class="chat-appearance-row"><span>字型</span><div id="chatFontOptions" class="chat-options"></div></div>
+            <div class="chat-appearance-row"><span>打字速度</span><div id="chatSpeedOptions" class="chat-options"></div></div>
+            <div class="chat-appearance-row chat-appearance-switches">
+              <label class="chat-switch"><input id="chatPrefTranslation" type="checkbox" /> 一律顯示翻譯</label>
+              <label class="chat-switch"><input id="chatPrefFurigana" type="checkbox" /> 顯示標音</label>
+              <button id="chatReset" class="chat-reset" type="button">清除聊天紀錄</button>
+            </div>
+          </div>
+          <div id="chatContacts" class="chat-contacts" aria-label="聊天對象"></div>
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+          <div id="chatChoices" class="chat-choices"></div>
+          <span class="chat-phone-home" aria-hidden="true"></span>
         </div>
       </div>
     </dialog>

@@ -480,8 +480,8 @@
 
 ## 「其他」分頁
 
-- 頁面頂端有「今日運勢／釣魚／聊天／成就」小分頁（`.other-subtab`）；之後新增功能區塊時，照這個方式加小分頁（`app.js` 的 `showOtherSubtab` 切換面板）。
-- 分頁按鈕有每日提醒紅點，當天進入後收起（依瀏覽器本地日期），也和成就的新成就紅點、聊天的新訊息紅點共用。
+- 頁面頂端有「今日運勢／釣魚／成就」小分頁（`.other-subtab`）；之後新增功能區塊時，照這個方式加小分頁（`app.js` 的 `showOtherSubtab` 切換面板）。
+- 分頁按鈕有每日提醒紅點，當天進入後收起（依瀏覽器本地日期），也和成就的新成就紅點共用。
 - 運勢圖鑑、魚類圖鑑、成就的標題下方都有收集進度條（`app.js` 的 `renderCollectionProgressBar`，`.collection-progress`），收集完成時變成金色。
 
 ### 今日運勢
@@ -594,15 +594,16 @@
 
 ### 聊天
 2026-11-23 新增，程式在 `js/chat.js`（排在 `js/usage-time.js` 之後、`app.js` 之前，`init` 呼叫 `setupChat`）。角色與劇本在 `data/chat/`，頭像在 `assets/avatars/`。網站裡的角色傳訊息來，使用者從日文選項中挑一句回覆，角色依選項接話，照劇本進行。
-- **入口**（使用者決定兩邊都放）：「其他」的「聊天」小分頁（`#/other/chat`），以及右上角今日詞卡與設定之間的聊天按鈕（對話泡泡圖示，點了用 `goToRoute` 跳到同一個小分頁）。快速前往也有「聊天」。
+- **入口**：只有右上角今日詞卡與設定之間的聊天按鈕（對話泡泡圖示），點了打開手機樣式的對話框（`#chatDialog`，`openChat`）。原本也放在「其他」的小分頁，使用者改成只用按鈕＋跳出視窗（2026-11-23）。沒有自己的網址，快速前往也不列。
+- **手機外框**（使用者要求看起來像手機）：寬螢幕時是 390×800 的機身（深色邊框、動態島、狀態列的時間／訊號／Wi-Fi／電池、底部橫條），置中、背景模糊；≤480px 時直接佔滿畫面，不畫機身與狀態列。狀態列時間每 10 秒更新。左上「‹」、Esc、點背景都可關閉；關閉時進行中的打字動畫作廢，那段話下次打開會重播。
 - **每天一位**（使用者決定）：`ensureTodayChat` 在載入、進入聊天、角色解鎖時檢查。
   - 還有沒聊完的對話就繼續那段，不再派新的；**不累積**（使用者決定），漏掉的日子不會補訊息。
   - 今天還沒派過時，從「已解鎖、且還有沒聊過的劇本」的角色中隨機挑一位，送出他的下一話（依 `order`）。盡量不和上一位重複；還沒聊過的角色權重加倍。
   - 沒有可聊的角色時不記下今天，所以當天稍晚解鎖（例如剛釣到墨鏡魚）就會收到訊息。網頁一直開著時每分鐘檢查跨日。
-  - 派出新對話時大喇叭插播「💬 ○○傳來一則訊息」。
+  - 派出新對話時大喇叭插播「💬 ○○傳來一則訊息，點右上角的聊天按鈕看看吧！」。
 - **解鎖**（使用者決定要滿足特定條件）：角色的 `unlock` 目前支援 `{ fish: '魚 id' }`（釣到過那種魚）；釣到新魚時 `js/fishing.js` 會呼叫 `refreshChatAvailability`。未解鎖的角色在聯絡人列顯示「？？？」與 `lockedHint` 提示。
 - **選擇的影響**：只決定當下接哪句話；結局代號 `ending` 會記下來，之後的劇本或成就可以用。好感度先不做（使用者決定）。
-- **版面**：聯絡人列（頭像、名稱、最新狀態、新訊息紅點）→ 標題列（頭像、名稱、日文名、線上／輸入中…、「外觀」按鈕）→ 對話紀錄 → 回覆選項。手機版泡泡較寬，頭像縮小。
+- **版面**（手機螢幕內）：狀態列 → 標題列（‹ 關閉、頭像、名稱、日文名、線上／輸入中…、外觀按鈕）→ 外觀面板（展開時）→ 聯絡人列（頭像、名稱、最新狀態、新訊息紅點）→ 對話紀錄（可捲動）→ 回覆選項。
   - 每段對話前有「日期 · 劇本標題」分隔，聊完顯示「對話結束」。聊過的內容都保留，可以回頭看。
   - 每個泡泡有 🔊 播放（`speakJapanese`，去掉標音記號）、翻譯開關與時間；使用者的泡泡另有「已讀」。
   - 選項用日文（使用者決定），每個選項右邊有翻譯按鈕；日文超過課程程度也可以（使用者決定），漢字都附標音。
@@ -614,9 +615,10 @@
   - 字型：預設、教科書（UD デジタル教科書体／中文配標楷體）、明朝（Yu Mincho／新細明體）、UD 黑體（BIZ UDPGothic／微軟正黑體）。日文與中文分別指定字型，避免同一句混到兩種字形；只用裝置內建字型（網站不連網），沒有的裝置會退回相近字型。
   - 打字速度：一般、快（0.4 倍）、立即（不顯示輸入中）。
   - 開關：一律顯示翻譯、顯示標音（和主題頁的「顯示標音」分開）。
-  - 「清除聊天紀錄」：確認對話框後刪除 `kana-chat-state-v1`，角色從第一次見面重新開始，外觀設定保留。
+  - 「清除聊天紀錄」：確認對話框後刪除 `kana-chat-state-v2`，角色從第一次見面重新開始，外觀設定保留。
+- **紀錄重置**：測試期的紀錄存在 `kana-chat-state-v1`，使用者要求重置，改用 `kana-chat-state-v2`，載入時刪掉 v1（`chatLegacyStateKeys`）。之後要再整批重置也照這個做法換鍵名。
 - **進度保存**：對話存成 `{ cursor, delivered, log }`。角色那段話全部送出後才記為已送達；中途離開或重畫，下次會重播那一段。使用者的選擇在點下時就存。
-- **紅點**：有還沒送達的訊息時，右上角聊天按鈕、「聊天」小分頁、「其他」分頁、快速前往都亮；看到訊息後熄滅。
+- **紅點**：有還沒送達的訊息時，右上角聊天按鈕亮紅點；看到訊息後熄滅。
 - **劇本寫法**（`data/chat/`，檔案開頭有註解）：
   - `chat-characters.js`：角色清單（`id`、`name`、`japanese`、`avatar`、`tagline`、`unlock`、`lockedHint`）與 `registerChatScript`。
   - 每個角色一個劇本檔（例如 `sunglasses-fish.js`），用 `registerChatScript({ id, characterId, title, order, start, nodes })` 登記，並在 `index.html` 的 `chat-characters.js` 之後載入。
@@ -661,9 +663,9 @@
     - 側欄與內容位置用百分比（fixed 相對視窗、`.app-shell` 相對 body，都不含捲軸），不用 `margin: auto`，`margin-left` 才能過渡。
   - **601～1399px**：頂端分頁膠囊左邊有「☰ 快速前往」按鈕（圖示＋文字，使用者希望明顯），點了從左邊滑出抽屜（`<dialog>`，Esc 或點背景關閉）。
   - **≤600px**：按鈕只剩圖示，放在第一列最左邊（☰ 標題 🌙 💡 💬 ⚙），標題字級縮小；≤420px 時圓形按鈕縮成 38px、間距縮小，360px 寬仍排得下一列。理由：第二列放了按鈕之後，分頁膠囊會放不下「其他」。
-- **內容**（側欄與抽屜共用 `getSiteNavGroups`）：五十音表、練習；主題（主題目錄、文法一覽、單字索引、時間、各課，可展開到子單元）；統計（三個小分頁）；其他（今日運勢、釣魚、聊天、成就）。各課與子單元自動從 `topicModules` 列出；新增分頁、子分頁或主題頁面時在 `getSiteNavGroups` 加一行，並在 `js/router.js` 加上對應的網址。
+- **內容**（側欄與抽屜共用 `getSiteNavGroups`）：五十音表、練習；主題（主題目錄、文法一覽、單字索引、時間、各課，可展開到子單元）；統計（三個小分頁）；其他（今日運勢、釣魚、成就）。各課與子單元自動從 `topicModules` 列出；新增分頁、子分頁或主題頁面時在 `getSiteNavGroups` 加一行，並在 `js/router.js` 加上對應的網址。
 - **目前位置**：連結加 `aria-current="page"` 並反白，所在分頁的圖示變主色，所在的課自動展開；側欄會捲到看得到目前位置。
-- **紅點**：和上方分頁（主題、統計、其他）與「成就」「聊天」小分頁的紅點同步（`MutationObserver`）；任一亮著時「快速前往」按鈕也亮。
+- **紅點**：和上方分頁（主題、統計、其他）與「成就」小分頁的紅點同步（`MutationObserver`）；任一亮著時「快速前往」按鈕也亮。
 - 點連結時先關抽屜，再用 `goToRoute` 換網址並切換畫面；保留 `href`，按中鍵仍可在新分頁開啟。
 
 ## 網址紀錄
@@ -673,7 +675,7 @@
 - **網址格式**：
   - `#/chart`、`#/practice`
   - `#/topics`（目錄）、`#/topics/grammar`（文法一覽）、`#/topics/vocab`（單字索引）、`#/topics/time`（時鐘）、`#/topics/time/days`（星期與日子）、`#/topics/<主題 id>/<子單元 id>`
-  - `#/stats/practice|exam|usage`、`#/other/fortune|fishing|chat|achievements`
+  - `#/stats/practice|exam|usage`、`#/other/fortune|fishing|achievements`
 - **寫入**：每次點擊後（`setTimeout` 等處理器跑完）用 `getCurrentRoute` 從畫面狀態算出網址，不同就更新。各系統的按鈕不用為此修改；新增畫面時只要在 `getCurrentRoute`／`applyRoute` 加上對應。
   - 同一主題內切換子單元用 `location.replace`，不新增紀錄，上一頁才會回到前一個頁面而不是逐一倒退單元。其他切換（分頁、子分頁、主題、文法一覽、單字索引、時間）都新增紀錄。
 - **讀取**：網址改變（上一頁、手動改網址、開啟書籤）時，`applyRoute` 按現有的分頁按鈕或呼叫 `showStatsSubtab`、`showOtherSubtab`、`openTopic`、`openGrammarList`，讓成就、紅點等副作用照常發生；之後把網址改成實際畫面（不合法的網址、不存在的子單元會被修正）。
@@ -725,6 +727,6 @@
 | `kana-fishing-records-v1` | 釣魚紀錄：各魚種次數與第一次／最近釣到日期、拋竿與空竿次數（鍵名在 `js/fishing.js`） |
 | `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種 |
 | `kana-drift-bottles-v1` | 漂流瓶紀錄：`{ found, letters: { 信件 id: { count, firstFound } } }`（鍵名在 `js/drift-bottle.js`） |
-| `kana-chat-state-v1` | 聊天紀錄：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
+| `kana-chat-state-v2` | 聊天紀錄（v1 是測試期紀錄，載入時刪除）：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
 | `kana-chat-prefs-v1` | 聊天外觀：`{ layout, font, speed, translation, furigana }` |
 | `kana-pond-life-v1` | 青蛙與鴨子紀錄：`{ frogs, ducks }`，嚇跑的次數（鍵名在 `js/pond-life.js`） |

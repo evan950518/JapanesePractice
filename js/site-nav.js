@@ -41,7 +41,6 @@ function getSiteNavGroups() {
       items: [
         { title: '今日運勢', route: '/other/fortune' },
         { title: '釣魚', route: '/other/fishing' },
-        { title: '聊天', route: '/other/chat', dotSource: '#otherTabChat .tab-reminder-dot' },
         { title: '成就', route: '/other/achievements', dotSource: '#otherTabAchievements .tab-reminder-dot' }
       ]
     }
@@ -261,7 +260,7 @@ function setupSiteNav() {
   updateSiteNavCurrent();
 
   const observer = new MutationObserver(updateSiteNavDots);
-  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements'), document.getElementById('otherTabChat')].forEach((element) => {
+  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements')].forEach((element) => {
     observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   updateSiteNavDots();
