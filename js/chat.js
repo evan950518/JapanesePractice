@@ -102,6 +102,21 @@ function isChatCharacterUnlocked(character) {
   return false;
 }
 
+// 「認識了」＝ 對方至少有一段話完整送達（第一話開頭就是自我介紹）。之前一律以「？？？」表示。
+function isChatCharacterKnown(character, state = loadChatState()) {
+  return Object.values(state.conversations).some((conversation) => conversation.characterId === character.id && conversation.log.some((entry) => entry.type === 'in'));
+}
+
+// locked：還沒達成條件；ready：條件達成、還沒傳訊息或訊息還沒看；known：已經認識。
+function getChatCharacterStatus(character, state = loadChatState()) {
+  if (isChatCharacterKnown(character, state)) return 'known';
+  return isChatCharacterUnlocked(character) ? 'ready' : 'locked';
+}
+
+function getChatDisplayName(character, state) {
+  return getChatCharacterStatus(character, state) === 'known' ? character.name : '？？？';
+}
+
 function getChatConversationsOf(state, characterId) {
   return Object.entries(state.conversations)
     .filter(([, conversation]) => conversation.characterId === characterId)
@@ -156,7 +171,9 @@ function ensureTodayChat() {
   state.lastPickDate = today;
   state.lastCharacterId = character.id;
   saveChatState(state);
-  broadcastAnnouncement(`💬 ${character.name}傳來一則訊息，點右上角的聊天按鈕看看吧！`);
+  broadcastAnnouncement(isChatCharacterKnown(character, state)
+    ? `💬 ${character.name}傳來一則訊息，點右上角的聊天按鈕看看吧！`
+    : '💬 有個陌生人傳來一則訊息……點右上角的聊天按鈕看看吧！');
   return state;
 }
 
@@ -232,8 +249,10 @@ function createChatAvatar(character, className = '') {
   const avatar = document.createElement('span');
   avatar.className = `chat-avatar ${className}`.trim();
   const fishAvatar = character && !character.avatar && character.avatarFish ? getChatFishAvatar(character.avatarFish) : '';
-  if (character && !isChatCharacterUnlocked(character)) {
-    avatar.classList.add('is-locked');
+  const status = character ? getChatCharacterStatus(character) : 'locked';
+  if (status !== 'known') {
+    // 還沒認識：一律是「？」；條件已達成的（ready）亮一點、帶小光點。
+    avatar.classList.add(status === 'ready' ? 'is-ready' : 'is-locked');
     avatar.textContent = '?';
   } else if (character?.avatar || fishAvatar) {
     const image = document.createElement('img');
@@ -337,7 +356,7 @@ function createChatGroup(direction, character) {
   if (direction === 'in') {
     const name = document.createElement('span');
     name.className = 'chat-sender';
-    name.textContent = character?.name || '';
+    name.textContent = character ? getChatDisplayName(character) : '';
     stack.appendChild(name);
   }
   group.appendChild(stack);
@@ -347,7 +366,7 @@ function createChatGroup(direction, character) {
 function createChatTyping(character) {
   const bubble = document.createElement('div');
   bubble.className = 'chat-bubble chat-bubble--in chat-typing';
-  bubble.setAttribute('aria-label', `${character.name}輸入中`);
+  bubble.setAttribute('aria-label', `${getChatDisplayName(character)}輸入中`);
   for (let index = 0; index < 3; index += 1) bubble.appendChild(document.createElement('span'));
   return bubble;
 }
@@ -413,24 +432,25 @@ function renderChatContacts(state) {
   const list = document.getElementById('chatContacts');
   list.replaceChildren();
   getChatCharacters().forEach((character) => {
-    const unlocked = isChatCharacterUnlocked(character);
+    const status = getChatCharacterStatus(character, state);
     const conversations = getChatConversationsOf(state, character.id);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chat-contact';
     button.classList.toggle('active', character.id === chatView.characterId);
-    button.classList.toggle('is-locked', !unlocked);
+    button.classList.toggle('is-locked', status === 'locked');
     button.setAttribute('aria-pressed', String(character.id === chatView.characterId));
     button.appendChild(createChatAvatar(character));
 
     const label = document.createElement('span');
     label.className = 'chat-contact-label';
     const name = document.createElement('strong');
-    name.textContent = unlocked ? character.name : '？？？';
+    name.textContent = status === 'known' ? character.name : '？？？';
     const preview = document.createElement('span');
     const latest = conversations[conversations.length - 1];
-    if (!unlocked) preview.textContent = '尚未認識';
+    if (status === 'locked') preview.textContent = '尚未認識';
     else if (isChatConversationUnread(latest)) preview.textContent = '傳來一則新訊息';
+    else if (status === 'ready') preview.textContent = '好像有人想找你聊天';
     else if (latest && !latest.done) preview.textContent = '等你回覆中…';
     else if (latest) preview.textContent = getChatScript(latest.scriptId)?.title || '聊過了';
     else preview.textContent = character.tagline || '';
@@ -499,6 +519,28 @@ function renderChatTranscript(log, character, conversations) {
   });
 }
 
+function setChatHeadNames(character, known) {
+  document.getElementById('chatHeadName').textContent = known ? character.name : '？？？';
+  document.getElementById('chatHeadJapanese').textContent = known ? character.japanese || '' : '';
+}
+
+// 第一段話送完：頭像翻面、名字揭曉（標題列、對話裡的頭像與名稱、聯絡人列）。
+function revealChatCharacter(character) {
+  const fresh = createChatAvatar(character, 'chat-head-avatar is-revealing');
+  fresh.id = 'chatHeadAvatar';
+  document.getElementById('chatHeadAvatar').replaceWith(fresh);
+  setChatHeadNames(character, true);
+  const headText = document.querySelector('.chat-head-text');
+  headText.classList.remove('is-revealing');
+  void headText.offsetWidth; // 重新觸發動畫
+  headText.classList.add('is-revealing');
+  document.querySelectorAll('#chatLog .chat-group--in').forEach((group) => {
+    group.querySelector('.chat-group-avatar')?.replaceWith(createChatAvatar(character, 'chat-group-avatar is-revealing'));
+    const sender = group.querySelector('.chat-sender');
+    if (sender) sender.textContent = character.name;
+  });
+}
+
 function setChatStatus(text, typing = false) {
   const status = document.getElementById('chatHeadStatus');
   status.textContent = text;
@@ -529,10 +571,11 @@ function renderChat() {
   const state = loadChatState();
   applyChatPrefs();
 
-  // 預設顯示有新訊息或正在聊的角色，其次是第一位已解鎖的角色。
+  // 預設顯示有新訊息或正在聊的角色，其次是第一位認識的、再其次是條件已達成的角色。
   const open = getOpenChatConversation(state);
   if (!getChatCharacter(chatView.characterId)) {
     chatView.characterId = open?.characterId
+      || getChatCharacters().find((item) => isChatCharacterKnown(item, state))?.id
       || getChatCharacters().find(isChatCharacterUnlocked)?.id
       || getChatCharacters()[0]?.id
       || null;
@@ -552,34 +595,31 @@ function renderChat() {
   head.classList.remove('hidden');
   headAvatar.replaceWith(Object.assign(createChatAvatar(character, 'chat-head-avatar'), { id: 'chatHeadAvatar' }));
 
-  const unlocked = isChatCharacterUnlocked(character);
-  document.getElementById('chatHeadName').textContent = unlocked ? character.name : '？？？';
-  document.getElementById('chatHeadJapanese').textContent = unlocked ? character.japanese || '' : '';
+  const status = getChatCharacterStatus(character, state);
+  document.querySelector('.chat-head-text').classList.remove('is-revealing');
+  setChatHeadNames(character, status === 'known');
+  const conversations = getChatConversationsOf(state, character.id);
 
-  if (!unlocked) {
+  // 還沒認識、也還沒有訊息：顯示提示（未達成條件給解鎖提示；已達成只說有人想聊，不說是誰）。
+  if (status !== 'known' && !conversations.length) {
     log.replaceChildren();
     const empty = document.createElement('div');
     empty.className = 'chat-empty';
-    empty.append(createChatAvatar(null, 'chat-empty-avatar'));
+    empty.append(createChatAvatar(character, 'chat-empty-avatar'));
     const hint = document.createElement('p');
-    hint.textContent = character.lockedHint || '還沒認識這位朋友。';
+    hint.textContent = status === 'locked'
+      ? character.lockedHint || '還沒認識這位朋友。'
+      : '好像有人想找你聊天……再等等，也許哪天就會傳訊息來。';
     empty.appendChild(hint);
     log.appendChild(empty);
-    setChatStatus('尚未認識');
+    setChatStatus(status === 'locked' ? '尚未認識' : '');
     setChatFooterNote('');
     return;
   }
 
-  const conversations = getChatConversationsOf(state, character.id);
   renderChatTranscript(log, character, conversations);
   const current = conversations.find((conversation) => !conversation.done);
 
-  if (!conversations.length) {
-    log.appendChild(createChatDivider('還沒有聊過天'));
-    setChatStatus('線上');
-    setChatFooterNote(`${character.name}還沒傳訊息來，也許改天吧。`);
-    return;
-  }
   if (!current) {
     setChatStatus('線上');
     const hasMore = Boolean(getNextChatScript(character.id, state));
@@ -661,6 +701,7 @@ async function deliverChatNode(conversation, character) {
     return; // 畫面重畫了，這段動畫作廢
   }
 
+  const wasKnown = isChatCharacterKnown(character);
   const saved = updateChatConversation(conversation.scriptId, (item) => {
     item.log.push({ type: 'in', node: item.cursor, at });
     item.delivered = true;
@@ -671,6 +712,7 @@ async function deliverChatNode(conversation, character) {
     }
   });
   chatView.busy = false;
+  if (!wasKnown) revealChatCharacter(character);
   updateChatReminders();
   renderChatContacts(loadChatState());
   if (node.end) {

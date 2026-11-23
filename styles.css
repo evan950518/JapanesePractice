@@ -9729,6 +9729,51 @@ body,
   font-size: 1.45rem;
 }
 
+/* 條件已達成、還沒認識：亮一點的「？」，右上角有小光點。 */
+.chat-avatar.is-ready {
+  position: relative;
+  overflow: visible;
+  background: radial-gradient(circle at 50% 38%, #fffbe6, #ffe08f 70%, #f4c35a);
+  color: #a86d0c;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(244, 195, 90, 0.55);
+}
+
+.chat-avatar.is-ready::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  background: #fff6c2;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: chat-sparkle 1.8s ease-in-out infinite;
+}
+
+.chat-contact .chat-avatar.is-ready {
+  box-shadow: 0 0 0 2px var(--chat-head-bg), 0 0 10px 2px rgba(244, 195, 90, 0.55);
+}
+
+.chat-contact.active .chat-avatar.is-ready {
+  box-shadow: 0 0 0 2px var(--chat-head-bg), 0 0 0 4px var(--chat-accent);
+}
+
+:root[data-theme="dark"] .chat-avatar.is-ready {
+  background: radial-gradient(circle at 50% 38%, #fff1bd, #e7b54a 70%, #b9852a);
+  color: #5a3a05;
+}
+
+/* 揭曉：頭像翻面、名字淡入 */
+.chat-avatar.is-revealing {
+  animation: chat-avatar-reveal 620ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.chat-head-text.is-revealing strong,
+.chat-head-text.is-revealing #chatHeadJapanese {
+  animation: chat-fade-in 500ms ease 250ms both;
+}
+
 .chat-avatar.is-locked {
   background: repeating-linear-gradient(45deg, var(--card-bg) 0 6px, var(--border) 6px 12px);
   color: var(--muted);
@@ -10227,6 +10272,17 @@ body,
   to { opacity: 1; transform: none; }
 }
 
+@keyframes chat-avatar-reveal {
+  0% { transform: rotateY(90deg) scale(0.85); }
+  60% { transform: rotateY(-12deg) scale(1.08); }
+  100% { transform: none; }
+}
+
+@keyframes chat-sparkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+
 @keyframes chat-avatar-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
@@ -10273,6 +10329,10 @@ body,
 
 @media (prefers-reduced-motion: reduce) {
   .chat-dialog[open] .chat-phone,
+  .chat-avatar.is-revealing,
+  .chat-avatar.is-ready::after,
+  .chat-head-text.is-revealing strong,
+  .chat-head-text.is-revealing #chatHeadJapanese,
   .chat-bubble.is-new,
   .chat-choice-row,
   .chat-appearance,
