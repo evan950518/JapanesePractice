@@ -665,6 +665,35 @@ select {
   outline-offset: -1px;
 }
 
+/* 工具（右上角按鈕的捷徑）：是 <button>，外觀和連結一樣。 */
+.site-nav-tool {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.site-nav-tool .site-nav-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.site-nav-tool > .site-nav-tool-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-nav-tools {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 /* 要蓋過 .tab-reminder-dot 的絕對定位（那條規則排在後面）。 */
 .tab-reminder-dot.site-nav-dot {
   position: static;
@@ -877,6 +906,20 @@ select {
     flex-direction: column;
     align-items: center;
     gap: 6px;
+  }
+
+  .site-nav-mini-separator {
+    width: 24px;
+    height: 1px;
+    margin: 4px 0;
+    background: var(--border);
+  }
+
+  .site-nav-mini-tool {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
 
   .site-nav-mini-link {

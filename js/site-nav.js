@@ -7,8 +7,99 @@ const siteNavIcons = {
   practice: 'M9 11.5 11 13.5 15.5 9M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
   topics: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.5 1.5 0 0 0-1.5-1.5h-5A1.5 1.5 0 0 1 4 16V5.5ZM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 0 20 16V5.5Z',
   stats: 'M4 20V10m6 10V4m6 16v-7m4 7H3',
-  other: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3Z'
+  other: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3Z',
+  tools: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'
 };
+
+// 工具：右上角那排按鈕（打開對話框或切換設定，不是網址）。點了就「按」對應的按鈕，行為完全一樣；
+// 圖示直接複製那顆按鈕的 SVG。新增右上角按鈕時在這裡加一行。
+const siteNavTools = [
+  { title: '今日詞卡', target: 'dailyWordToggle' },
+  { title: '聊天', target: 'chatToggle', dotSource: '#chatToggle .tab-reminder-dot' },
+  { title: '深色模式', target: 'themeToggle' },
+  { title: '設定', target: 'settingsToggle' }
+];
+
+function getSiteNavToolTitle(tool) {
+  if (tool.target === 'themeToggle') return document.documentElement.dataset.theme === 'dark' ? '淺色模式' : '深色模式';
+  return tool.title;
+}
+
+// 複製右上角按鈕的圖示（深色模式那顆有月亮、太陽兩個，靠 CSS 依目前模式顯示其中一個）。
+function cloneSiteNavToolIcons(tool) {
+  return [...document.querySelectorAll(`#${tool.target} > svg`)].map((svg) => {
+    const icon = svg.cloneNode(true);
+    icon.classList.remove('theme-icon');
+    icon.classList.add('site-nav-icon');
+    return icon;
+  });
+}
+
+function createSiteNavToolDot(tool, className) {
+  const dot = document.createElement('span');
+  dot.className = `tab-reminder-dot site-nav-dot ${className}`.trim();
+  dot.dataset.dotSource = tool.dotSource;
+  dot.setAttribute('aria-hidden', 'true');
+  return dot;
+}
+
+function createSiteNavTools() {
+  const section = document.createElement('section');
+  section.className = 'site-nav-group site-nav-tools';
+  section.dataset.tab = 'tools';
+  const heading = document.createElement('p');
+  heading.className = 'site-nav-group-title';
+  const label = document.createElement('span');
+  label.textContent = '工具';
+  heading.append(createSvgIcon(siteNavIcons.tools, 'site-nav-icon'), label);
+  const list = document.createElement('div');
+  list.className = 'site-nav-items';
+  list.append(...siteNavTools.map((tool) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'site-nav-link site-nav-tool';
+    button.dataset.siteNavTool = tool.target;
+    const text = document.createElement('span');
+    text.className = 'site-nav-tool-label';
+    text.textContent = getSiteNavToolTitle(tool);
+    button.append(...cloneSiteNavToolIcons(tool), text);
+    if (tool.dotSource) button.appendChild(createSiteNavToolDot(tool, ''));
+    return button;
+  }));
+  section.append(heading, list);
+  return section;
+}
+
+function createSiteNavMiniTools() {
+  const separator = document.createElement('span');
+  separator.className = 'site-nav-mini-separator';
+  separator.setAttribute('aria-hidden', 'true');
+  return [separator, ...siteNavTools.map((tool) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'site-nav-mini-link site-nav-mini-tool';
+    button.dataset.siteNavTool = tool.target;
+    button.title = getSiteNavToolTitle(tool);
+    button.setAttribute('aria-label', button.title);
+    button.append(...cloneSiteNavToolIcons(tool));
+    if (tool.dotSource) button.appendChild(createSiteNavToolDot(tool, 'site-nav-mini-dot'));
+    return button;
+  })];
+}
+
+// 深色模式切換後，工具的名稱跟著變（「深色模式」↔「淺色模式」）。
+function updateSiteNavToolTitles() {
+  document.querySelectorAll('[data-site-nav-tool]').forEach((button) => {
+    const tool = siteNavTools.find((item) => item.target === button.dataset.siteNavTool);
+    const title = getSiteNavToolTitle(tool);
+    const label = button.querySelector('.site-nav-tool-label');
+    if (label) label.textContent = title;
+    else {
+      button.title = title;
+      button.setAttribute('aria-label', title);
+    }
+  });
+}
 
 // 目的地清單。新增分頁、子分頁或主題頁面時在這裡加一行（主題與子單元會自動從 topicModules 列出）。
 function getSiteNavGroups() {
@@ -123,7 +214,7 @@ function renderSiteNav(container) {
       section.appendChild(topics);
     }
     return section;
-  }));
+  }), createSiteNavTools());
 }
 
 // 標示目前位置：連結加 aria-current，所在分頁與所在的課也加上標記；所在的課自動展開。
@@ -182,7 +273,7 @@ function renderSiteNavMini(container) {
     dot.setAttribute('aria-hidden', 'true');
     link.append(createSvgIcon(siteNavIcons[group.tab], 'site-nav-icon'), dot);
     return link;
-  }));
+  }), ...createSiteNavMiniTools());
 }
 
 // 側欄收合／展開：狀態記在 <html data-site-nav-collapsed>（<head> 裡預先套用，重新整理不會閃一下）。
@@ -242,6 +333,15 @@ function setupSiteNav() {
     });
   });
 
+  // 工具：先關抽屜，再按右上角對應的按鈕。
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-site-nav-tool]');
+    if (!button) return;
+    if (drawer.open) drawer.close();
+    document.getElementById(button.dataset.siteNavTool).click();
+  });
+  new MutationObserver(updateSiteNavToolTitles).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   document.getElementById('siteNavOpen').addEventListener('click', () => {
     updateSiteNavCurrent();
     drawer.showModal();
@@ -260,7 +360,7 @@ function setupSiteNav() {
   updateSiteNavCurrent();
 
   const observer = new MutationObserver(updateSiteNavDots);
-  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements')].forEach((element) => {
+  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements'), document.getElementById('chatToggle')].forEach((element) => {
     observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   updateSiteNavDots();
