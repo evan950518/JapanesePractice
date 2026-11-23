@@ -13,7 +13,7 @@
 - [設定](#設定)
 - [大喇叭系統](#大喇叭系統)
 - [統計系統](#統計系統)（[考卷統計](#考卷統計)、[使用時間](#使用時間)）
-- [「其他」分頁](#其他分頁)（[今日運勢](#今日運勢)、[釣魚](#釣魚)、[成就系統](#成就系統)）
+- [「其他」分頁](#其他分頁)（[今日運勢](#今日運勢)、[釣魚](#釣魚)、[聊天](#聊天)、[成就系統](#成就系統)）
 - [快速前往](#快速前往)
 - [網址紀錄](#網址紀錄)
 - [瀏覽器儲存（localStorage）](#瀏覽器儲存localstorage)
@@ -416,6 +416,7 @@
 | 釣到超稀有 | `js/fishing.js` 收竿 | `fish-superRare` | 水藍 |
 | 釣到傳說 | 同上 | `fish-legendary` | 彩虹流動＋星芒＋光暈 |
 | 考卷 100 分 | `js/exam.js` 的 `submitTopicExam` | `exam-perfect` | 綠＋金色星芒 |
+| 聊天角色傳來新對話 | `js/chat.js` 的 `ensureTodayChat` | （無） | 一般 |
 | 大考 100 分 | `js/major-exam.js` 的 `submitMajorExam` | `major-exam-perfect` | 靛紫金流動漸層＋星芒＋光暈 |
 
 - 成就補發（`backfill`）不廣播；改判後才變成 100 分也不廣播（使用者決定）。成就公告和右下角通知卡片並存。
@@ -479,8 +480,8 @@
 
 ## 「其他」分頁
 
-- 頁面頂端有「今日運勢／釣魚／成就」小分頁（`.other-subtab`）；之後新增功能區塊時，照這個方式加小分頁（`app.js` 的 `showOtherSubtab` 切換面板）。
-- 分頁按鈕有每日提醒紅點，當天進入後收起（依瀏覽器本地日期），也和成就的新成就紅點共用。
+- 頁面頂端有「今日運勢／釣魚／聊天／成就」小分頁（`.other-subtab`）；之後新增功能區塊時，照這個方式加小分頁（`app.js` 的 `showOtherSubtab` 切換面板）。
+- 分頁按鈕有每日提醒紅點，當天進入後收起（依瀏覽器本地日期），也和成就的新成就紅點、聊天的新訊息紅點共用。
 - 運勢圖鑑、魚類圖鑑、成就的標題下方都有收集進度條（`app.js` 的 `renderCollectionProgressBar`，`.collection-progress`），收集完成時變成金色。
 
 ### 今日運勢
@@ -591,6 +592,40 @@
 - **點擊**：沿用漂流瓶的透明場景按鈕（`#pondCritterButton`），大小依圖的範圍設定（鴨群越長按鈕越寬）；點過之後就不能再點。
 - **成就**（釣魚分類，公開；使用者說公開或隱藏都可以）：撲通一聲（讓青蛙跳進水裡）、驚弓之鴨（嚇跑鴨子）、湖畔小霸王（兩者合計 20 次）。數值 `frogsScared`、`ducksScared`、`pondCrittersScared` 由 `getPondLifeAchievementValues` 計算，併進 `getFishingAchievementValues`。
 
+### 聊天
+2026-11-23 新增，程式在 `js/chat.js`（排在 `js/usage-time.js` 之後、`app.js` 之前，`init` 呼叫 `setupChat`）。角色與劇本在 `data/chat/`，頭像在 `assets/avatars/`。網站裡的角色傳訊息來，使用者從日文選項中挑一句回覆，角色依選項接話，照劇本進行。
+- **入口**（使用者決定兩邊都放）：「其他」的「聊天」小分頁（`#/other/chat`），以及右上角今日詞卡與設定之間的聊天按鈕（對話泡泡圖示，點了用 `goToRoute` 跳到同一個小分頁）。快速前往也有「聊天」。
+- **每天一位**（使用者決定）：`ensureTodayChat` 在載入、進入聊天、角色解鎖時檢查。
+  - 還有沒聊完的對話就繼續那段，不再派新的；**不累積**（使用者決定），漏掉的日子不會補訊息。
+  - 今天還沒派過時，從「已解鎖、且還有沒聊過的劇本」的角色中隨機挑一位，送出他的下一話（依 `order`）。盡量不和上一位重複；還沒聊過的角色權重加倍。
+  - 沒有可聊的角色時不記下今天，所以當天稍晚解鎖（例如剛釣到墨鏡魚）就會收到訊息。網頁一直開著時每分鐘檢查跨日。
+  - 派出新對話時大喇叭插播「💬 ○○傳來一則訊息」。
+- **解鎖**（使用者決定要滿足特定條件）：角色的 `unlock` 目前支援 `{ fish: '魚 id' }`（釣到過那種魚）；釣到新魚時 `js/fishing.js` 會呼叫 `refreshChatAvailability`。未解鎖的角色在聯絡人列顯示「？？？」與 `lockedHint` 提示。
+- **選擇的影響**：只決定當下接哪句話；結局代號 `ending` 會記下來，之後的劇本或成就可以用。好感度先不做（使用者決定）。
+- **版面**：聯絡人列（頭像、名稱、最新狀態、新訊息紅點）→ 標題列（頭像、名稱、日文名、線上／輸入中…、「外觀」按鈕）→ 對話紀錄 → 回覆選項。手機版泡泡較寬，頭像縮小。
+  - 每段對話前有「日期 · 劇本標題」分隔，聊完顯示「對話結束」。聊過的內容都保留，可以回頭看。
+  - 每個泡泡有 🔊 播放（`speakJapanese`，去掉標音記號）、翻譯開關與時間；使用者的泡泡另有「已讀」。
+  - 選項用日文（使用者決定），每個選項右邊有翻譯按鈕；日文超過課程程度也可以（使用者決定），漢字都附標音。
+- **動態效果**（使用者要求）：角色訊息前顯示「…」三點跳動的輸入中泡泡（放在同一組裡，換成訊息時版面不跳動），標題列狀態變「輸入中…」、頭像輕輕上下晃；訊息彈出；送出時其他選項淡出、送出的泡泡從下方滑上，稍後出現「已讀」；選項依序浮現；外觀面板滑下。系統設定減少動態效果時關閉動畫。
+  - 輸入中的時間依句子長度（基本 650ms＋每字 45ms，最多 2.3 秒），一句一個泡泡（`ja`／`zh` 用 `
+` 分段）。
+- **外觀**（使用者要求可選字型與版面樣式；存在 `kana-chat-prefs-v1`，只影響聊天畫面）：
+  - 版面：通訊（預設，跟網站配色）、湖畔（水藍漸層，配合釣魚）、信紙（橫線紙、虛線框）、像素（方格底、粗框、硬陰影）。每種都有深色模式配色。
+  - 字型：預設、教科書（UD デジタル教科書体／中文配標楷體）、明朝（Yu Mincho／新細明體）、UD 黑體（BIZ UDPGothic／微軟正黑體）。日文與中文分別指定字型，避免同一句混到兩種字形；只用裝置內建字型（網站不連網），沒有的裝置會退回相近字型。
+  - 打字速度：一般、快（0.4 倍）、立即（不顯示輸入中）。
+  - 開關：一律顯示翻譯、顯示標音（和主題頁的「顯示標音」分開）。
+  - 「清除聊天紀錄」：確認對話框後刪除 `kana-chat-state-v1`，角色從第一次見面重新開始，外觀設定保留。
+- **進度保存**：對話存成 `{ cursor, delivered, log }`。角色那段話全部送出後才記為已送達；中途離開或重畫，下次會重播那一段。使用者的選擇在點下時就存。
+- **紅點**：有還沒送達的訊息時，右上角聊天按鈕、「聊天」小分頁、「其他」分頁、快速前往都亮；看到訊息後熄滅。
+- **劇本寫法**（`data/chat/`，檔案開頭有註解）：
+  - `chat-characters.js`：角色清單（`id`、`name`、`japanese`、`avatar`、`tagline`、`unlock`、`lockedHint`）與 `registerChatScript`。
+  - 每個角色一個劇本檔（例如 `sunglasses-fish.js`），用 `registerChatScript({ id, characterId, title, order, start, nodes })` 登記，並在 `index.html` 的 `chat-characters.js` 之後載入。
+  - 節點：`{ ja, zh, choices: [{ id, ja, zh, next }] }`，結尾節點 `{ ja, zh, end: true, ending }`。標音寫成 `漢字[よみ]`。
+  - 用 JS 而不用 JSON：網站直接用 `file://` 開，瀏覽器不允許讀取 JSON 檔。
+- **角色**：
+  - 墨鏡魚（`sunglasses_fish`，自稱サングラスフィッシュ）：釣到墨鏡魚後解鎖。第一話「湖中第一帥」由使用者撰寫（4 個開頭選項、27 個節點、15 種結局），助理轉成 JS 並補上標音。頭像由使用者提供，助理置中並調成像素銳利邊緣。
+  - 候選（使用者提出，尚未製作）：AI 魚、鹹魚、湖邊釣客、湖之精靈、漂流瓶幽靈、日文常見姓氏人物與《大家的日本語》人物（兩者並存，使用者決定）。
+
 ### 成就系統
 - **定義**集中在 `data/achievements.js`（名稱、說明、分類、圖示、條件）。檔案開頭註解列出所有可用的 `value`（數值，達到 `target` 解鎖，未解鎖時顯示進度條）和 `flag`（特定事件）。
   - **新增成就時，在 `achievements` 陣列加一筆即可**；需要新的數值或事件時，才要改 `app.js`（`computeAchievementValues`、`setAchievementFlag` 與各 `record…` 函式）。
@@ -625,10 +660,10 @@
     - 狀態記在 `kana-site-nav-collapsed-v1`，`<head>` 的小段程式預先套用 `<html data-site-nav-collapsed>`，重新整理不會先展開再收起。
     - 側欄與內容位置用百分比（fixed 相對視窗、`.app-shell` 相對 body，都不含捲軸），不用 `margin: auto`，`margin-left` 才能過渡。
   - **601～1399px**：頂端分頁膠囊左邊有「☰ 快速前往」按鈕（圖示＋文字，使用者希望明顯），點了從左邊滑出抽屜（`<dialog>`，Esc 或點背景關閉）。
-  - **≤600px**：按鈕只剩圖示，放在第一列最左邊（☰ 標題 🌙 💡 ⚙），標題字級縮小。理由：第二列放了按鈕之後，分頁膠囊會放不下「其他」。
-- **內容**（側欄與抽屜共用 `getSiteNavGroups`）：五十音表、練習；主題（主題目錄、文法一覽、單字索引、時間、各課，可展開到子單元）；統計（三個小分頁）；其他（今日運勢、釣魚、成就）。各課與子單元自動從 `topicModules` 列出；新增分頁、子分頁或主題頁面時在 `getSiteNavGroups` 加一行，並在 `js/router.js` 加上對應的網址。
+  - **≤600px**：按鈕只剩圖示，放在第一列最左邊（☰ 標題 🌙 💡 💬 ⚙），標題字級縮小；≤420px 時圓形按鈕縮成 38px、間距縮小，360px 寬仍排得下一列。理由：第二列放了按鈕之後，分頁膠囊會放不下「其他」。
+- **內容**（側欄與抽屜共用 `getSiteNavGroups`）：五十音表、練習；主題（主題目錄、文法一覽、單字索引、時間、各課，可展開到子單元）；統計（三個小分頁）；其他（今日運勢、釣魚、聊天、成就）。各課與子單元自動從 `topicModules` 列出；新增分頁、子分頁或主題頁面時在 `getSiteNavGroups` 加一行，並在 `js/router.js` 加上對應的網址。
 - **目前位置**：連結加 `aria-current="page"` 並反白，所在分頁的圖示變主色，所在的課自動展開；側欄會捲到看得到目前位置。
-- **紅點**：和上方分頁（主題、統計、其他）與「成就」小分頁的紅點同步（`MutationObserver`）；任一亮著時「快速前往」按鈕也亮。
+- **紅點**：和上方分頁（主題、統計、其他）與「成就」「聊天」小分頁的紅點同步（`MutationObserver`）；任一亮著時「快速前往」按鈕也亮。
 - 點連結時先關抽屜，再用 `goToRoute` 換網址並切換畫面；保留 `href`，按中鍵仍可在新分頁開啟。
 
 ## 網址紀錄
@@ -638,7 +673,7 @@
 - **網址格式**：
   - `#/chart`、`#/practice`
   - `#/topics`（目錄）、`#/topics/grammar`（文法一覽）、`#/topics/vocab`（單字索引）、`#/topics/time`（時鐘）、`#/topics/time/days`（星期與日子）、`#/topics/<主題 id>/<子單元 id>`
-  - `#/stats/practice|exam|usage`、`#/other/fortune|fishing|achievements`
+  - `#/stats/practice|exam|usage`、`#/other/fortune|fishing|chat|achievements`
 - **寫入**：每次點擊後（`setTimeout` 等處理器跑完）用 `getCurrentRoute` 從畫面狀態算出網址，不同就更新。各系統的按鈕不用為此修改；新增畫面時只要在 `getCurrentRoute`／`applyRoute` 加上對應。
   - 同一主題內切換子單元用 `location.replace`，不新增紀錄，上一頁才會回到前一個頁面而不是逐一倒退單元。其他切換（分頁、子分頁、主題、文法一覽、單字索引、時間）都新增紀錄。
 - **讀取**：網址改變（上一頁、手動改網址、開啟書籤）時，`applyRoute` 按現有的分頁按鈕或呼叫 `showStatsSubtab`、`showOtherSubtab`、`openTopic`、`openGrammarList`，讓成就、紅點等副作用照常發生；之後把網址改成實際畫面（不合法的網址、不存在的子單元會被修正）。
@@ -690,4 +725,6 @@
 | `kana-fishing-records-v1` | 釣魚紀錄：各魚種次數與第一次／最近釣到日期、拋竿與空竿次數（鍵名在 `js/fishing.js`） |
 | `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種 |
 | `kana-drift-bottles-v1` | 漂流瓶紀錄：`{ found, letters: { 信件 id: { count, firstFound } } }`（鍵名在 `js/drift-bottle.js`） |
+| `kana-chat-state-v1` | 聊天紀錄：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
+| `kana-chat-prefs-v1` | 聊天外觀：`{ layout, font, speed, translation, furigana }` |
 | `kana-pond-life-v1` | 青蛙與鴨子紀錄：`{ frogs, ducks }`，嚇跑的次數（鍵名在 `js/pond-life.js`） |

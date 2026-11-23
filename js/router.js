@@ -5,7 +5,7 @@
 
 const routerTabs = ['chart', 'practice', 'topics', 'stats', 'other'];
 const routerStatsSubtabs = ['practice', 'exam', 'usage'];
-const routerOtherSubtabs = ['fortune', 'fishing', 'achievements'];
+const routerOtherSubtabs = ['fortune', 'fishing', 'chat', 'achievements'];
 let routerBaseTitle = '';
 
 function isRouterElementVisible(id) {

@@ -95,6 +95,13 @@
               <path d="M12 3v1m7.1 2.9-.7.7M5.6 6.9l-.7-.7" />
             </svg>
           </button>
+          <button id="chatToggle" class="theme-toggle chat-toggle" type="button" aria-label="聊天" title="聊天">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M20 11.5c0 4.1-3.6 7.5-8 7.5-1.2 0-2.3-.2-3.3-.7L4 19.5l1.3-3.6A7.2 7.2 0 0 1 4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5Z" />
+              <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" />
+            </svg>
+            <span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+          </button>
           <button id="settingsToggle" class="theme-toggle" type="button" aria-label="開啟設定" title="設定">
             <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="3" />
@@ -1078,6 +1085,9 @@
           <div class="other-subtabs" role="tablist" aria-label="其他功能">
             <button id="otherTabFortune" class="other-subtab active" type="button" role="tab" aria-selected="true" aria-controls="otherFortunePanel" data-subtab="fortune">今日運勢</button>
             <button id="otherTabFishing" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherFishingPanel" data-subtab="fishing">釣魚</button>
+            <button id="otherTabChat" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherChatPanel" data-subtab="chat">
+              聊天<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
+            </button>
             <button id="otherTabAchievements" class="other-subtab" type="button" role="tab" aria-selected="false" aria-controls="otherAchievementsPanel" data-subtab="achievements">
               成就<span class="tab-reminder-dot hidden" aria-hidden="true"></span>
             </button>
@@ -1117,6 +1127,46 @@
               </section>
             </div>
           </section>
+          </div>
+
+          <div id="otherChatPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabChat">
+            <section class="fortune-panel chat-panel" aria-labelledby="chatHeading">
+              <header class="fortune-header">
+                <p class="fortune-eyebrow">每天一則</p>
+                <h2 id="chatHeading">聊天</h2>
+                <p>湖邊的朋友們偶爾會傳訊息給你，選一句日文回覆看看。</p>
+              </header>
+              <div id="chatApp" class="chat-app" data-layout="messenger" data-font="default">
+                <div id="chatContacts" class="chat-contacts" aria-label="聊天對象"></div>
+                <div class="chat-window">
+                  <div id="chatHead" class="chat-head">
+                    <span id="chatHeadAvatar" class="chat-avatar chat-head-avatar"></span>
+                    <div class="chat-head-text">
+                      <strong id="chatHeadName"></strong>
+                      <span><span id="chatHeadJapanese" lang="ja"></span><span id="chatHeadStatus" class="chat-head-status"></span></span>
+                    </div>
+                    <button id="chatAppearanceToggle" class="chat-appearance-toggle" type="button" aria-expanded="false" aria-controls="chatAppearance" title="聊天外觀">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
+                      </svg>
+                      <span>外觀</span>
+                    </button>
+                  </div>
+                  <div id="chatAppearance" class="chat-appearance hidden">
+                    <div class="chat-appearance-row"><span>版面</span><div id="chatLayoutOptions" class="chat-options"></div></div>
+                    <div class="chat-appearance-row"><span>字型</span><div id="chatFontOptions" class="chat-options"></div></div>
+                    <div class="chat-appearance-row"><span>打字速度</span><div id="chatSpeedOptions" class="chat-options"></div></div>
+                    <div class="chat-appearance-row chat-appearance-switches">
+                      <label class="chat-switch"><input id="chatPrefTranslation" type="checkbox" /> 一律顯示翻譯</label>
+                      <label class="chat-switch"><input id="chatPrefFurigana" type="checkbox" /> 顯示標音</label>
+                      <button id="chatReset" class="chat-reset" type="button">清除聊天紀錄</button>
+                    </div>
+                  </div>
+                  <div id="chatLog" class="chat-log" aria-live="polite"></div>
+                  <div id="chatChoices" class="chat-choices"></div>
+                </div>
+              </div>
+            </section>
           </div>
 
           <div id="otherFishingPanel" class="hidden" role="tabpanel" aria-labelledby="otherTabFishing">
@@ -1607,6 +1657,22 @@
       </div>
     </dialog>
 
+    <dialog id="chatResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="chatResetTitle">
+      <div class="announcement-form">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">聊天</p>
+            <h2 id="chatResetTitle">確定要清除聊天紀錄嗎？</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">所有對話紀錄都會清除，角色會從第一次見面重新開始；外觀設定會保留。這個動作無法復原。</p>
+        <div class="announcement-dialog-actions">
+          <button id="cancelChatReset" class="secondary-button" type="button">取消</button>
+          <button id="confirmChatReset" class="fortune-reset-confirm" type="button">確定清除</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog id="achievementResetDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="achievementResetTitle">
       <div class="announcement-form">
         <header class="announcement-dialog-header">
@@ -1722,6 +1788,8 @@
     <script src="data/kana-strokes.js"></script>
     <script src="data/fish-data.js"></script>
     <script src="data/bottle-letters.js"></script>
+    <script src="data/chat/chat-characters.js"></script>
+    <script src="data/chat/sunglasses-fish.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/announcement.js"></script>
     <script src="js/exam.js"></script>
@@ -1738,6 +1806,7 @@
     <script src="js/pond-life.js"></script>
     <script src="js/daily-word.js"></script>
     <script src="js/usage-time.js"></script>
+    <script src="js/chat.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

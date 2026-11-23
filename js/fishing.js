@@ -1597,6 +1597,7 @@ function handleFishingAction() {
         localStorage.setItem(fishingUnseenKey, JSON.stringify([...unseen]));
       } catch {}
       updateFishDexReminder();
+      refreshChatAvailability(); // 釣到新魚可能讓聊天角色解鎖（js/chat.js）
     }
     fishingState.shadows = fishingState.shadows.filter((shadow) => shadow !== fishingState.hookedShadow);
     fishingState.shadows.push(createFishingShadow(true));
