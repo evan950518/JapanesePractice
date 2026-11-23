@@ -19,7 +19,8 @@ const chatFonts = [
   { id: 'default', label: '預設' },
   { id: 'textbook', label: '教科書' },
   { id: 'mincho', label: '明朝' },
-  { id: 'gothic', label: 'UD 黑體' }
+  { id: 'gothic', label: 'UD 黑體' },
+  { id: 'rounded', label: '圓體' } // 專案內附的字型檔（assets/fonts/），不靠裝置內建
 ];
 const chatSpeeds = [
   { id: 'normal', label: '一般' },
@@ -747,6 +748,8 @@ function setupChatAppearance() {
   const toggle = document.getElementById('chatAppearanceToggle');
   const panel = document.getElementById('chatAppearance');
   toggle.addEventListener('click', () => {
+    const head = document.getElementById('chatHead');
+    panel.style.top = `${head.offsetTop + head.offsetHeight}px`;
     const open = panel.classList.toggle('hidden') === false;
     toggle.setAttribute('aria-expanded', String(open));
   });

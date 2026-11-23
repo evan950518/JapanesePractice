@@ -9264,6 +9264,19 @@ body,
 
 /* ---- 聊天（js/chat.js） ---- */
 
+/* 聊天的「圓體」：專案內附的免費字型（SIL OFL，授權檔在 assets/fonts/），選到時才會載入。 */
+@font-face {
+  font-family: "Chat Mochiy Pop One";
+  src: url("assets/fonts/MochiyPopOne-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chat jf open huninn";
+  src: url("assets/fonts/jf-openhuninn-2.1.ttf") format("truetype");
+  font-display: swap;
+}
+
 .chat-toggle {
   position: relative;
 }
@@ -9578,6 +9591,11 @@ body,
   --chat-zh-font: "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 
+.chat-app[data-font="rounded"] {
+  --chat-ja-font: "Chat Mochiy Pop One", "Chat jf open huninn", sans-serif;
+  --chat-zh-font: "Chat jf open huninn", sans-serif;
+}
+
 .chat-log,
 .chat-choices {
   font-family: var(--chat-zh-font);
@@ -9589,6 +9607,7 @@ body,
 
 .chat-option--font-textbook .chat-option-sample { font-family: "UD Digi Kyokasho NP-R", "UD Digi Kyokasho NP", "UD Digi Kyokasho N-R", "UD Digi Kyokasho N", "Klee", serif; }
 .chat-option--font-mincho .chat-option-sample { font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif; }
+.chat-option--font-rounded .chat-option-sample { font-family: "Chat Mochiy Pop One", sans-serif; }
 .chat-option--font-gothic .chat-option-sample { font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif; }
 
 /* 聯絡人 */
@@ -9747,12 +9766,17 @@ body,
 }
 
 /* 外觀設定 */
+/* 外觀面板蓋在對話上（從標題列下方展開），不擠壓對話紀錄。 */
 .chat-appearance {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 3;
   display: grid;
-  flex: none;
   gap: 10px;
-  max-height: 45%;
+  max-height: 62%;
   overflow-y: auto;
+  box-shadow: 0 14px 28px rgba(15, 22, 32, 0.2);
   padding: 12px 14px;
   border-bottom: 1px solid var(--chat-line);
   background: var(--card-bg);
