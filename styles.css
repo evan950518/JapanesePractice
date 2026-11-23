@@ -7766,6 +7766,17 @@ body,
   outline-offset: 2px;
 }
 
+.vocab-view-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* 顯示標音時單字上方多一行，行高放大才不會擠到上一行。 */
+.show-furigana .vocab-entry-japanese {
+  line-height: 2;
+}
+
 .vocab-row-section {
   display: grid;
   gap: 8px;

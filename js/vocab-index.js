@@ -136,14 +136,13 @@ function getVocabMatchRanges(text) {
   return ranges;
 }
 
-function appendVocabHighlighted(element, text) {
-  const ranges = getVocabMatchRanges(text);
-  if (!ranges.length) {
-    element.textContent = text;
-    return;
-  }
+// 把 text 加進 element，落在 ranges 內的部分包成 <mark>；offset 是 text 在整段文字中的起點（標音時逐段處理用）。
+function appendVocabRanges(element, text, ranges, offset = 0) {
   let index = 0;
-  ranges.forEach(([start, end]) => {
+  ranges.forEach(([from, to]) => {
+    const start = Math.max(from - offset, index);
+    const end = Math.min(to - offset, text.length);
+    if (end <= start) return;
     if (start > index) element.append(text.slice(index, start));
     const mark = document.createElement('mark');
     mark.textContent = text.slice(start, end);
@@ -151,6 +150,27 @@ function appendVocabHighlighted(element, text) {
     index = end;
   });
   if (index < text.length) element.append(text.slice(index));
+}
+
+function appendVocabHighlighted(element, text) {
+  appendVocabRanges(element, text, getVocabMatchRanges(text));
+}
+
+// 單字加上標音（<ruby>，關閉「顯示標音」時隱藏）；搜尋標示跨過標音的分段也對得上。
+function renderVocabFurigana(element, text, reading) {
+  const ranges = getVocabMatchRanges(text);
+  let offset = 0;
+  getFuriganaSegments(text, reading).forEach((segment) => {
+    const target = segment.reading ? document.createElement('ruby') : element;
+    appendVocabRanges(target, segment.text, ranges, offset);
+    offset += segment.text.length;
+    if (segment.reading) {
+      const annotation = document.createElement('rt');
+      annotation.textContent = segment.reading;
+      target.appendChild(annotation);
+      element.appendChild(target);
+    }
+  });
 }
 
 // 讀音加上高低線（開啟「顯示高低音」時才看得到），符合關鍵字的拍再包成 <mark>。
@@ -277,7 +297,8 @@ function createVocabEntry(entry) {
   // 寫法就是讀音（全假名）時，高低線直接畫在單字上，下面只留拼音。
   const sameAsJapanese = entry.reading === entry.japanese;
   if (sameAsJapanese) renderVocabReading(japanese, entry.japanese, entry.accent);
-  else appendVocabHighlighted(japanese, entry.japanese);
+  // 有兩種念法（〜かい／〜がい）時標音只用第一種，另一種看下面的讀音行。
+  else renderVocabFurigana(japanese, entry.japanese, (entry.reading || '').split('／')[0]);
   const speaker = createSpeakerButton(`播放${entry.japanese}的發音`, (entry.reading || entry.japanese).split('／')[0]);
   speaker.classList.add('grammar-entry-play', 'vocab-entry-play');
   wordLine.append(japanese, speaker);
@@ -453,6 +474,7 @@ function openVocabIndex() {
   document.getElementById('grammarListPage').classList.add('hidden');
   closeTimeTool();
   document.getElementById('vocabIndexPage').classList.remove('hidden');
+  syncVocabViewSwitches();
   renderVocabIndex();
   window.scrollTo({ top: 0 });
   document.getElementById('vocabIndexTitle').focus();
@@ -486,6 +508,26 @@ function setupVocabToolbarPin() {
   });
 }
 
+// 「顯示標音」「顯示高低音」和主題內頁的開關是同一個設定：改這裡就是改主題內頁的開關（由它負責套用與保存），開頁時再同步回來。
+const vocabViewSwitches = [['vocabShowFurigana', 'showFurigana'], ['vocabShowPitch', 'showPitchAccent']];
+
+function syncVocabViewSwitches() {
+  vocabViewSwitches.forEach(([id, sourceId]) => {
+    document.getElementById(id).checked = document.getElementById(sourceId).checked;
+  });
+}
+
+function setupVocabViewSwitches() {
+  syncVocabViewSwitches();
+  vocabViewSwitches.forEach(([id, sourceId]) => {
+    document.getElementById(id).addEventListener('change', (event) => {
+      const source = document.getElementById(sourceId);
+      source.checked = event.target.checked;
+      source.dispatchEvent(new Event('change'));
+    });
+  });
+}
+
 function setupVocabIndex() {
   vocabIndexState.entries = buildVocabEntries();
   renderVocabIndexEntry();
@@ -504,6 +546,8 @@ function setupVocabIndex() {
   });
 
   setupVocabToolbarPin();
+
+  setupVocabViewSwitches();
 
   // 單字索引重在快速查找，例句預設收起。
   const exampleToggle = document.getElementById('vocabShowExamples');
