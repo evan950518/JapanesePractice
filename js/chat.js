@@ -451,6 +451,16 @@ function renderChatContacts(state) {
     });
     list.appendChild(button);
   });
+  list.querySelector('.chat-contact.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  updateChatContactsFade();
+}
+
+// 左右還有沒顯示的聯絡人時，邊緣淡出提示可以捲動。
+function updateChatContactsFade() {
+  const list = document.getElementById('chatContacts');
+  const max = list.scrollWidth - list.clientWidth;
+  list.classList.toggle('fade-start', list.scrollLeft > 2);
+  list.classList.toggle('fade-end', max - list.scrollLeft > 2);
 }
 
 // 依紀錄重畫整段聊天（不播動畫）。
@@ -826,6 +836,14 @@ function setupChat() {
   });
   setupChatAppearance();
   applyChatPrefs();
+  const contacts = document.getElementById('chatContacts');
+  contacts.addEventListener('scroll', updateChatContactsFade, { passive: true });
+  // 滑鼠滾輪（上下）在聯絡人列上改成左右捲動。
+  contacts.addEventListener('wheel', (event) => {
+    if (contacts.scrollWidth <= contacts.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    contacts.scrollLeft += event.deltaY;
+  }, { passive: false });
   document.getElementById('chatToggle').addEventListener('click', openChat);
   document.getElementById('chatClose').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => {

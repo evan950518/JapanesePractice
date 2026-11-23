@@ -9609,13 +9609,15 @@ body,
 .chat-option--font-rounded .chat-option-sample { font-family: "Chat Mochiy Pop One", sans-serif; }
 .chat-option--font-gothic .chat-option-sample { font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif; }
 
-/* 聯絡人：像手機的限時動態列，頭像＋名稱；狀態放在提示文字（title）。 */
+/* 聯絡人：像手機的限時動態列，頭像＋名稱；狀態放在提示文字（title）。
+   角色會越來越多，不硬塞進一列：自然間距、可橫向捲動（隱藏捲軸，滑鼠滾輪也能左右捲），還有沒顯示的人時邊緣淡出。 */
 .chat-contacts {
   display: flex;
   flex: none;
-  gap: 3px;
-  padding: 8px 10px 6px;
+  gap: 8px;
+  padding: 8px 12px 6px;
   overflow-x: auto;
+  scroll-padding-inline: 12px;
   border-bottom: 1px solid var(--chat-line);
   background: var(--chat-head-bg);
   scrollbar-width: none;
@@ -9625,13 +9627,25 @@ body,
   display: none;
 }
 
+.chat-contacts.fade-end {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+
+.chat-contacts.fade-start {
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+
+.chat-contacts.fade-start.fade-end {
+  mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
 .chat-contact {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 3px;
   flex: none;
-  width: 52px;
+  width: 60px;
   padding: 2px 0;
   border: 0;
   border-radius: 12px;
