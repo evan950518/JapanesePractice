@@ -3,9 +3,16 @@
 //   id          角色代號（劇本的 characterId 用它對應）
 //   name        中文名稱；japanese 是角色自稱的日文名
 //   avatar      頭像圖檔（正方形 PNG／SVG，顯示時裁成圓形；縮到約 256px 即可，畫面最大只顯示 72px）
+//               還沒有圖檔時的暫代頭像（有 avatar 就用 avatar）：
+//                 avatarFish: '魚的 id'          用釣魚圖鑑的像素圖
+//                 avatarEmoji + avatarColor    emoji 放在單色圓底上
 //   tagline     聯絡人清單上的一句介紹
 //   unlock      解鎖條件；省略表示一開始就能聊天。目前支援：
 //                 { fish: '魚的 id' }   在釣魚釣到過這種魚（id 見 data/fish-data.js）
+//                 { casts: 次數 }        釣魚累計拋竿次數
+//                 { bottles: 個數 }      累計撿到的漂流瓶
+//                 { fullMoon: true }     今天是農曆 13～17 日（同滿月魚的出沒日）
+//               聊過一次之後就一直算解鎖（例如滿月過了也還能看紀錄、收後續劇情）。
 //   lockedHint  還沒解鎖時顯示的提示
 // 每天最多一位角色傳來一段對話，從「已解鎖、且還有沒聊過的劇本」的角色中隨機挑選（js/chat.js）。
 
@@ -19,6 +26,54 @@ window.chatData = {
       tagline: '自稱湖裡最帥的魚',
       unlock: { fish: 'sunglasses' },
       lockedHint: '湖裡好像有一隻戴墨鏡的魚……先把牠釣上來看看？'
+    },
+    {
+      id: 'ai_fish',
+      name: 'AI 魚',
+      japanese: 'AIフィッシュ',
+      avatarFish: 'ai',
+      tagline: '這座湖的 AI，正在登記資料',
+      unlock: { fish: 'ai' },
+      lockedHint: '湖底好像有什麼在發出規律的訊號……也許要先釣到那隻超稀有的 AI 魚。'
+    },
+    {
+      id: 'lazy_fish',
+      name: '鹹魚',
+      japanese: 'シオ',
+      avatarFish: 'salted',
+      tagline: '想開勿擾模式，結果按成群發',
+      unlock: { fish: 'salted' },
+      lockedHint: '有一條肚子朝上的魚，好像連傳訊息都懶……先把牠釣上來吧。'
+    },
+    {
+      id: 'lakeside_fisher',
+      name: '湖邊釣客',
+      japanese: '釣り人',
+      avatarEmoji: '🎣',
+      avatarColor: '#f3d9a6',
+      tagline: '常在湖邊釣魚的陌生人',
+      unlock: { casts: 10 },
+      lockedHint: '多在湖邊拋幾次竿，也許會遇到另一位常客。'
+    },
+    {
+      id: 'lake_spirit',
+      name: '湖之精靈',
+      japanese: '湖の精霊',
+      avatarEmoji: '🌙',
+      avatarColor: '#c9def7',
+      tagline: '好久沒和人類說話了',
+      unlock: { fullMoon: true },
+      lockedHint: '聽說滿月前後，湖面會傳來很輕的聲音……'
+    },
+    {
+      id: 'bottle_ghost',
+      name: '漂流瓶幽靈',
+      japanese: '瓶の幽霊',
+      avatarEmoji: '👻',
+      avatarColor: '#dcd6f0',
+      tagline: '忘了信要寄給誰',
+      unlock: { bottles: 1 },
+      lockedHint: '湖面上偶爾會漂來瓶子，撿一個起來看看？'
     }
   ],
   scripts: []

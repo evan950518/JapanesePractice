@@ -1574,6 +1574,7 @@ function handleFishingAction() {
     updateFishingRecords((records) => {
       records.casts += 1;
     });
+    refreshChatAvailability(); // 拋竿次數可能讓聊天角色解鎖（js/chat.js）
     setFishingPhase('casting', now);
     setFishingStatus('拋竿！');
     return;

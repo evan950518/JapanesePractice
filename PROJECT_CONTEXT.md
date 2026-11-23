@@ -92,7 +92,7 @@
 | `data/bottle-letters.js` | 漂流瓶的信件類型與信件（標題、內文）。 |
 | `data/usage-comments.js` | 使用時間的趣味說明：各組句子、特殊背卡句子與判斷門檻。 |
 | `data/chat/chat-characters.js` | 聊天角色（名稱、頭像、解鎖條件）與 `registerChatScript`；排在 `js/settings.js` 之前。 |
-| `data/chat/sunglasses-fish.js` | 墨鏡魚的聊天劇本。之後每個角色一個劇本檔，排在 `chat-characters.js` 之後。 |
+| `data/chat/sunglasses-fish.js` 等 | 各角色的聊天劇本，一個角色一個檔（墨鏡魚、`ai-fish`、`lazy-fish`、`lakeside-fisher`、`lake-spirit`、`bottle-ghost`），排在 `chat-characters.js` 之後。 |
 | `data/kana-strokes.js` | 平、片假名清音的筆順資料（KanjiVG）。 |
 | `data/topics/number-topic.js` | 數字主題。 |
 | `data/topics/greetings-topic.js` | 招呼語主題（排在數字與第 1 課之間）。 |

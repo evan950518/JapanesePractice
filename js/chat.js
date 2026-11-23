@@ -87,10 +87,18 @@ function saveChatPrefs(prefs) {
   saveJsonObject(chatPrefsKey, prefs);
 }
 
+// 解鎖條件寫在 data/chat/chat-characters.js；聊過一次就一直算解鎖（滿月過了也能看紀錄）。
 function isChatCharacterUnlocked(character) {
   const unlock = character.unlock;
   if (!unlock) return true;
+  if (Object.values(loadChatState().conversations).some((conversation) => conversation.characterId === character.id)) return true;
   if (unlock.fish) return (loadFishingRecords().fish[unlock.fish]?.count || 0) > 0;
+  if (unlock.casts) return loadFishingRecords().casts >= unlock.casts;
+  if (unlock.bottles) return loadDriftBottleRecords().found >= unlock.bottles;
+  if (unlock.fullMoon) {
+    const lunarDay = getFishingLunarDay(new Date());
+    return lunarDay >= 13 && lunarDay <= 17;
+  }
   return false;
 }
 
@@ -223,16 +231,51 @@ function createChatIcon(path) {
 function createChatAvatar(character, className = '') {
   const avatar = document.createElement('span');
   avatar.className = `chat-avatar ${className}`.trim();
-  if (character && isChatCharacterUnlocked(character)) {
+  const fishAvatar = character && !character.avatar && character.avatarFish ? getChatFishAvatar(character.avatarFish) : '';
+  if (character && !isChatCharacterUnlocked(character)) {
+    avatar.classList.add('is-locked');
+    avatar.textContent = '?';
+  } else if (character?.avatar || fishAvatar) {
     const image = document.createElement('img');
-    image.src = character.avatar;
+    image.src = character.avatar || fishAvatar;
     image.alt = '';
     avatar.appendChild(image);
+  } else if (character?.avatarEmoji) {
+    // 還沒有頭像圖檔：emoji 放在單色圓底上
+    avatar.classList.add('is-emoji');
+    avatar.style.background = character.avatarColor || '';
+    avatar.textContent = character.avatarEmoji;
   } else {
     avatar.classList.add('is-locked');
     avatar.textContent = '?';
   }
   return avatar;
+}
+
+// 暫代頭像：把釣魚圖鑑的像素圖畫在淺色圓底上，轉成圖片網址（每種魚只畫一次）。
+const chatFishAvatarCache = new Map();
+
+function getChatFishAvatar(fishId) {
+  if (chatFishAvatarCache.has(fishId)) return chatFishAvatarCache.get(fishId);
+  const fish = (window.fishData?.fish || []).find((item) => item.id === fishId);
+  if (!fish) return '';
+  const sprite = getFishingSpriteCanvas(fish.sprite);
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, '#eef8ff');
+  gradient.addColorStop(1, '#b9dff0');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  const scale = Math.floor((size * 0.78) / Math.max(sprite.width, sprite.height)) || 1;
+  context.imageSmoothingEnabled = false;
+  context.drawImage(sprite, (size - sprite.width * scale) / 2, (size - sprite.height * scale) / 2, sprite.width * scale, sprite.height * scale);
+  const url = canvas.toDataURL('image/png');
+  chatFishAvatarCache.set(fishId, url);
+  return url;
 }
 
 function createChatToolButton(kind, label, onClick) {
@@ -393,6 +436,8 @@ function renderChatContacts(state) {
     else preview.textContent = character.tagline || '';
     label.append(name, preview);
     button.appendChild(label);
+    button.title = `${name.textContent}：${preview.textContent}`;
+    button.setAttribute('aria-label', button.title);
 
     if (isChatConversationUnread(latest)) {
       const dot = document.createElement('span');

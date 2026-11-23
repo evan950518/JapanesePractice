@@ -9537,7 +9537,6 @@ body,
 
 .chat-app[data-layout="pixel"] .chat-bubble,
 .chat-app[data-layout="pixel"] .chat-choice,
-.chat-app[data-layout="pixel"] .chat-contact,
 .chat-app[data-layout="pixel"] .chat-option {
   border-width: 2px;
   border-radius: 0;
@@ -9610,67 +9609,82 @@ body,
 .chat-option--font-rounded .chat-option-sample { font-family: "Chat Mochiy Pop One", sans-serif; }
 .chat-option--font-gothic .chat-option-sample { font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif; }
 
-/* 聯絡人 */
+/* 聯絡人：像手機的限時動態列，頭像＋名稱；狀態放在提示文字（title）。 */
 .chat-contacts {
   display: flex;
   flex: none;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 3px;
+  padding: 8px 10px 6px;
   overflow-x: auto;
   border-bottom: 1px solid var(--chat-line);
   background: var(--chat-head-bg);
+  scrollbar-width: none;
+}
+
+.chat-contacts::-webkit-scrollbar {
+  display: none;
 }
 
 .chat-contact {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
   flex: none;
-  padding: 4px 14px 4px 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text);
-  text-align: left;
-  transition: transform 150ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  width: 52px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chat-in-text);
+  transition: transform 150ms ease;
 }
 
 .chat-contact:hover {
   transform: translateY(-1px);
-  box-shadow: var(--hover-shadow);
 }
 
-.chat-contact.active {
-  border-color: var(--chat-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--chat-accent) 25%, transparent);
+.chat-contact .chat-avatar {
+  width: 42px;
+  height: 42px;
+  box-shadow: 0 0 0 2px var(--chat-head-bg), 0 0 0 3px transparent;
+  transition: box-shadow 200ms ease;
+}
+
+.chat-contact.active .chat-avatar {
+  box-shadow: 0 0 0 2px var(--chat-head-bg), 0 0 0 4px var(--chat-accent);
+}
+
+.chat-app[data-layout="pixel"] .chat-contact.active .chat-avatar {
+  box-shadow: 0 0 0 3px var(--chat-accent);
 }
 
 .chat-contact.is-locked {
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .chat-contact .tab-reminder-dot {
-  top: 2px;
-  right: 2px;
+  top: 0;
+  right: 6px;
 }
 
 .chat-contact-label {
-  display: grid;
-  line-height: 1.25;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .chat-contact-label strong {
-  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .chat-contact-label span {
-  max-width: 13em;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: none;
 }
 
 /* 頭像 */
@@ -9690,6 +9704,15 @@ body,
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.chat-avatar.is-emoji {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.chat-head-avatar.is-emoji {
+  font-size: 1.45rem;
 }
 
 .chat-avatar.is-locked {

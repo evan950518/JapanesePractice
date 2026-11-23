@@ -202,6 +202,7 @@ function openDriftBottle() {
     saved.found += 1;
   });
   driftBottleRecordsCache = null;
+  refreshChatAvailability(); // 撿到漂流瓶可能讓聊天角色解鎖（js/chat.js）
   // 讀信時釣魚的計時暫停，關掉後再繼續，不會因為讀信讓魚溜走（使用者決定）。
   pauseFishingPhase();
   showDriftBottleLetter(letter, { fromBottle: true, firstTime, count: records.letters[letter.id].count });
