@@ -1,8 +1,8 @@
 :root {
-  --bg: #f5f7fb;
-  --page-top: #edf4ff;
+  --bg: #f4f7fc;
+  --page-top: #e9f1ff;
   --panel: #ffffff;
-  --card-bg: #f8faff;
+  --card-bg: #f7f9fe;
   --control-bg: #f9fbff;
   --speaker-bg: #eaf1ff;
   --primary: #2f6fed;
@@ -10,15 +10,15 @@
   --on-primary: #ffffff;
   --text: #1b2430;
   --muted: #627084;
-  --border: #dfe7f5;
+  --border: #dce5f3;
   --success: #2ca26b;
   --success-bg: rgba(44, 162, 107, 0.12);
   --danger: #d94c4c;
   --danger-bg: rgba(217, 76, 76, 0.09);
   --warning: #efb23c;
   --warning-bg: rgba(239, 178, 60, 0.16);
-  --shadow: 0 10px 28px rgba(36, 63, 103, 0.12);
-  --hover-shadow: 0 8px 18px rgba(47, 111, 237, 0.12);
+  --shadow: 0 12px 32px rgba(36, 63, 103, 0.09);
+  --hover-shadow: 0 10px 24px rgba(47, 89, 156, 0.14);
   --selected-shadow: 0 5px 14px rgba(47, 111, 237, 0.2);
   --focus-ring: rgba(47, 111, 237, 0.3);
   --usage-chart: #2f6fed;
@@ -36,9 +36,9 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #171d20;
-  --page-top: #263437;
-  --panel: #232d30;
-  --card-bg: #2b3739;
+  --page-top: #233238;
+  --panel: #222d30;
+  --card-bg: #29383a;
   --control-bg: #293538;
   --speaker-bg: #344443;
   --primary: #4c927e;
@@ -46,15 +46,15 @@
   --on-primary: #f5fffa;
   --text: #edf3ef;
   --muted: #aab9b3;
-  --border: #465650;
+  --border: #40534f;
   --success: #6acb98;
   --success-bg: rgba(106, 203, 152, 0.14);
   --danger: #f08078;
   --danger-bg: rgba(240, 128, 120, 0.13);
   --warning: #e9bd67;
   --warning-bg: rgba(233, 189, 103, 0.15);
-  --shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-  --hover-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
   --selected-shadow: 0 5px 14px rgba(55, 126, 105, 0.25);
   --focus-ring: rgba(113, 195, 164, 0.36);
   --usage-chart: #6b9bf0;
@@ -98,11 +98,17 @@ body::after {
 }
 
 body::before {
-  background: linear-gradient(180deg, #edf4ff 0%, #f5f7fb 100%);
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(195, 218, 255, 0.42), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(221, 232, 255, 0.36), transparent 30rem),
+    linear-gradient(180deg, #edf4ff 0%, #f4f7fc 48%, #f6f8fc 100%);
 }
 
 body::after {
-  background: linear-gradient(180deg, #263437 0%, #171d20 100%);
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(48, 91, 83, 0.3), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(47, 67, 79, 0.28), transparent 30rem),
+    linear-gradient(180deg, #233238 0%, #171d20 56%, #171d20 100%);
   opacity: 0;
 }
 
@@ -1548,6 +1554,7 @@ button {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(36, 83, 156, 0.2);
 }
 
 .tab-button .tab-reminder-dot,
@@ -1574,7 +1581,7 @@ button {
 .stats-panel {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: var(--shadow);
 }
 
@@ -1843,7 +1850,8 @@ button {
 }
 
 .topics-overview-header h2 {
-  font-size: 1.8rem;
+  font-size: clamp(1.8rem, 3vw, 2.1rem);
+  letter-spacing: -0.025em;
 }
 
 .topics-overview-header > p:last-child {
@@ -1896,7 +1904,8 @@ button {
   text-align: left;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgba(36, 63, 103, 0.035);
 }
 
 .topic-directory-card {
@@ -4753,8 +4762,9 @@ body,
   place-items: center;
   width: 132px;
   height: 132px;
-  border: 3px solid rgba(0, 0, 0, 0.16);
-  border-radius: 6px;
+  border: 3px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 5px 12px rgba(27, 57, 74, 0.12);
   background: #9ad6ff;
 }
 
@@ -5088,10 +5098,15 @@ body,
   max-width: 720px;
   margin: 24px auto 0;
   overflow: hidden;
-  border: 3px solid #2b2b3a;
-  border-radius: 6px;
+  border: 4px solid #416d85;
+  border-radius: 8px;
   background: #4aa3df;
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 0 1px rgba(26, 55, 72, 0.16), 0 12px 26px rgba(25, 71, 92, 0.16);
+}
+
+:root[data-theme="dark"] .fishing-scene {
+  border-color: #365961;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.32), 0 12px 28px rgba(0, 0, 0, 0.3);
 }
 
 .fishing-scene canvas,
@@ -5444,7 +5459,7 @@ body,
 .fish-dex-item:not(.is-locked).fish-card--superRare::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%);
   background-size: 260% 100%;
   content: "";
   pointer-events: none;
@@ -5453,17 +5468,17 @@ body,
 
 :root[data-theme="dark"] .fish-detail-art.fish-card--superRare::after,
 :root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--superRare::after {
-  opacity: 0.35;
+  opacity: 0.24;
 }
 
 /* 傳說：和超稀有的單道流光區隔——虹彩箔光來回流動、輪流閃爍的星點、金色外光呼吸。 */
 .fish-detail-art.fish-card--legendary,
 .fish-dex-item:not(.is-locked).fish-card--legendary {
-  --sparkle: 12px;
+  --sparkle: 10px;
 }
 
 .fish-detail-art.fish-card--legendary {
-  --sparkle: 20px;
+  --sparkle: 16px;
 }
 
 .fish-detail-art.fish-card--legendary::after,
@@ -5471,8 +5486,8 @@ body,
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%),
-    linear-gradient(125deg, rgba(255, 120, 180, 0.55), rgba(255, 215, 110, 0.55), rgba(130, 235, 170, 0.55), rgba(120, 190, 255, 0.55), rgba(200, 150, 255, 0.55), rgba(255, 120, 180, 0.55));
+    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.62) 50%, transparent 60%),
+    linear-gradient(125deg, rgba(255, 120, 180, 0.36), rgba(255, 215, 110, 0.36), rgba(130, 235, 170, 0.36), rgba(120, 190, 255, 0.36), rgba(200, 150, 255, 0.36), rgba(255, 120, 180, 0.36));
   background-size: 260% 100%, 300% 300%;
   content: "";
   pointer-events: none;
@@ -5486,11 +5501,11 @@ body,
   z-index: 1;
   inset: 0;
   background:
-    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 12% 18%,
-    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 86% 26%,
-    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 70% 84%,
-    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 22% 78%,
-    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.75) 30%, transparent 65%) 50% 8%;
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.58) 30%, transparent 65%) 12% 18%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.58) 30%, transparent 65%) 86% 26%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.58) 30%, transparent 65%) 70% 84%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.58) 30%, transparent 65%) 22% 78%,
+    radial-gradient(circle, #fff 0 16%, rgba(255, 240, 190, 0.58) 30%, transparent 65%) 50% 8%;
   background-repeat: no-repeat;
   background-size: var(--sparkle) var(--sparkle), 0 0, 0 0, 0 0, 0 0;
   content: "";
@@ -5504,7 +5519,7 @@ body,
 
 :root[data-theme="dark"] .fish-detail-art.fish-card--legendary::after,
 :root[data-theme="dark"] .fish-dex-item:not(.is-locked).fish-card--legendary::after {
-  opacity: 0.6;
+  opacity: 0.42;
 }
 
 @keyframes fish-card-holo {
@@ -5547,7 +5562,7 @@ body,
   }
 
   50% {
-    box-shadow: 0 0 0 2px rgba(240, 200, 90, 0.7), 0 0 18px rgba(240, 190, 60, 0.55);
+    box-shadow: 0 0 0 1px rgba(240, 200, 90, 0.48), 0 0 10px rgba(240, 190, 60, 0.32);
   }
 }
 
