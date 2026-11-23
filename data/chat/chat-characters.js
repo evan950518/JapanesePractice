@@ -31,7 +31,7 @@ window.chatData = {
       id: 'ai_fish',
       name: 'AI 魚',
       japanese: 'AIフィッシュ',
-      avatarFish: 'ai',
+      avatar: 'assets/avatars/ai-fish.png',
       tagline: '這座湖的 AI，正在登記資料',
       unlock: { fish: 'ai' },
       lockedHint: '湖底好像有什麼在發出規律的訊號……也許要先釣到那隻超稀有的 AI 魚。'
@@ -40,7 +40,7 @@ window.chatData = {
       id: 'lazy_fish',
       name: '鹹魚',
       japanese: 'シオ',
-      avatarFish: 'salted',
+      avatar: 'assets/avatars/lazy-fish.png',
       tagline: '想開勿擾模式，結果按成群發',
       unlock: { fish: 'salted' },
       lockedHint: '有一條肚子朝上的魚，好像連傳訊息都懶……先把牠釣上來吧。'
@@ -49,8 +49,7 @@ window.chatData = {
       id: 'lakeside_fisher',
       name: '湖邊釣客',
       japanese: '釣り人',
-      avatarEmoji: '🎣',
-      avatarColor: '#f3d9a6',
+      avatar: 'assets/avatars/lakeside-fisher.png',
       tagline: '常在湖邊釣魚的陌生人',
       unlock: { casts: 10 },
       lockedHint: '多在湖邊拋幾次竿，也許會遇到另一位常客。'
@@ -59,8 +58,7 @@ window.chatData = {
       id: 'lake_spirit',
       name: '湖之精靈',
       japanese: '湖の精霊',
-      avatarEmoji: '🌙',
-      avatarColor: '#c9def7',
+      avatar: 'assets/avatars/lake-spirit.png',
       tagline: '好久沒和人類說話了',
       unlock: { fullMoon: true },
       lockedHint: '聽說滿月前後，湖面會傳來很輕的聲音……'
@@ -69,8 +67,7 @@ window.chatData = {
       id: 'bottle_ghost',
       name: '漂流瓶幽靈',
       japanese: '瓶の幽霊',
-      avatarEmoji: '👻',
-      avatarColor: '#dcd6f0',
+      avatar: 'assets/avatars/bottle-ghost.png',
       tagline: '忘了信要寄給誰',
       unlock: { bottles: 1 },
       lockedHint: '湖面上偶爾會漂來瓶子，撿一個起來看看？'
