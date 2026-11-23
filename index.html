@@ -295,6 +295,7 @@
             <div id="majorExamDirectory" class="major-exam-directory"></div>
             <div class="topic-tool-entries">
               <div id="grammarListEntry" class="grammar-entry"></div>
+              <div id="vocabIndexEntry" class="grammar-entry"></div>
               <div id="timeToolEntry" class="grammar-entry"></div>
             </div>
             <div id="topicDirectory" class="topic-directory"></div>
@@ -346,6 +347,50 @@
             </div>
 
             <div id="grammarList" class="grammar-list"></div>
+          </div>
+
+          <div id="vocabIndexPage" class="grammar-page vocab-page hidden">
+            <button id="vocabBackButton" class="topics-back-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m15 18-6-6 6-6M9 12h11" />
+              </svg>
+              <span>所有主題</span>
+            </button>
+            <header class="grammar-hero vocab-hero">
+              <p class="grammar-hero-eyebrow">主題單字</p>
+              <h2 id="vocabIndexTitle" tabindex="-1">單字索引</h2>
+              <p>各主題的單字依五十音排列，重複出現的詞合併成一條。點「出自」可以回到那個單元的詞卡。</p>
+              <dl id="vocabIndexStats" class="grammar-hero-stats"></dl>
+            </header>
+
+            <div id="vocabToolbar" class="grammar-toolbar" role="search" aria-label="查詢單字">
+              <div class="grammar-search-row">
+              <label class="grammar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.5 4.5" />
+                </svg>
+                <span class="visually-hidden">查詢單字</span>
+                <input id="vocabSearch" type="search" placeholder="用漢字、假名、拼音或中文查單字" autocomplete="off" />
+              </label>
+              <button id="vocabPinToggle" class="grammar-pin-button" type="button" aria-pressed="false" aria-label="捲動時固定在頂端">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
+                </svg>
+              </button>
+              </div>
+              <div id="vocabTopicFilter" class="grammar-topic-filter" role="group" aria-label="依課別篩選"></div>
+              <div class="grammar-toolbar-row">
+                <div id="vocabJumpBar" class="vocab-jump-bar" role="group" aria-label="跳到五十音的行"></div>
+                <label class="topic-switch">
+                  <input type="checkbox" id="vocabShowExamples" class="settings-switch" role="switch" />
+                  顯示例句
+                </label>
+                <p id="vocabResultCount" class="grammar-result-count" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div id="vocabIndexList" class="grammar-list vocab-list"></div>
           </div>
 
           <div id="timeToolPage" class="time-page hidden">
@@ -1673,6 +1718,7 @@
     <script src="js/major-exam.js"></script>
     <script src="js/topic-page.js"></script>
     <script src="js/grammar-list.js"></script>
+    <script src="js/vocab-index.js"></script>
     <script src="js/time-tool.js"></script>
     <script src="js/time-days.js"></script>
     <script src="js/router.js"></script>

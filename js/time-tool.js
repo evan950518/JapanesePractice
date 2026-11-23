@@ -827,6 +827,7 @@ function openTimeTool(tab = timeToolState.tab) {
   document.getElementById('topicsLanding').classList.add('hidden');
   document.getElementById('numberTopicPage').classList.add('hidden');
   document.getElementById('grammarListPage').classList.add('hidden');
+  document.getElementById('vocabIndexPage').classList.add('hidden');
   document.getElementById('timeToolPage').classList.remove('hidden');
   showTimeToolTab(tab);
   window.scrollTo({ top: 0 });

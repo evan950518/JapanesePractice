@@ -19,6 +19,7 @@ function getCurrentRoute() {
   if (tab === 'other') return `/other/${state.otherSubtab}`;
   if (tab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) return '/topics/grammar';
+    if (isRouterElementVisible('vocabIndexPage')) return '/topics/vocab';
     if (isRouterElementVisible('timeToolPage')) return timeToolState.tab === 'days' ? '/topics/time/days' : '/topics/time';
     if (isRouterElementVisible('numberTopicPage')) return `/topics/${activeTopic.id}/${getSelectedTopicLesson().id}`;
     return '/topics';
@@ -37,6 +38,7 @@ function getRouteTitle() {
   let page = tabName;
   if (state.currentTab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) page = '文法一覽';
+    else if (isRouterElementVisible('vocabIndexPage')) page = '單字索引';
     else if (isRouterElementVisible('timeToolPage')) page = `時間 · ${timeToolState.tab === 'days' ? '星期與日子' : '時鐘'}`;
     else if (isRouterElementVisible('numberTopicPage')) page = `${activeTopic.title} · ${getSelectedTopicLesson().title}`;
   } else if (state.currentTab === 'stats' || state.currentTab === 'other') {
@@ -49,6 +51,7 @@ function getRouteTitle() {
 function showTopicsLanding() {
   if (isRouterElementVisible('numberTopicPage')) document.getElementById('topicsBackButton').click();
   if (isRouterElementVisible('grammarListPage')) document.getElementById('grammarBackButton').click();
+  if (isRouterElementVisible('vocabIndexPage')) document.getElementById('vocabBackButton').click();
   if (isRouterElementVisible('timeToolPage')) document.getElementById('timeBackButton').click();
 }
 
@@ -73,6 +76,10 @@ function applyRoute(hash) {
     }
     return;
   }
+  if (sub === 'vocab') {
+    if (!isRouterElementVisible('vocabIndexPage')) openVocabIndex();
+    return;
+  }
   if (sub === 'time') {
     const tab = detail === 'days' ? 'days' : 'clock';
     if (!isRouterElementVisible('timeToolPage')) openTimeTool(tab);
@@ -88,6 +95,7 @@ function applyRoute(hash) {
     return;
   }
   document.getElementById('grammarListPage').classList.add('hidden');
+  closeVocabIndex();
   closeTimeTool();
   openTopic(topic, lesson.id);
 }
@@ -98,7 +106,7 @@ function navigateToRoute(route) {
   if (current === route) return;
   const before = parseRoute(current);
   const after = parseRoute(route);
-  const sameTopic = after.tab === 'topics' && before.tab === 'topics' && after.sub && after.sub === before.sub && !['grammar', 'time'].includes(after.sub);
+  const sameTopic = after.tab === 'topics' && before.tab === 'topics' && after.sub && after.sub === before.sub && !['grammar', 'vocab', 'time'].includes(after.sub);
   if (sameTopic || !current) location.replace(`#${route}`);
   else location.hash = route;
 }

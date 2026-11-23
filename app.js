@@ -3085,6 +3085,7 @@ function init() {
   setupKanaStrokeDialog();
   setupTopics();
   setupGrammarList();
+  setupVocabIndex();
   setupTimeTool();
   setupTopicExam();
   setupMajorExam();

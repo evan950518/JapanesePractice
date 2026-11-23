@@ -74,6 +74,7 @@
 | `js/pond-life.js` | 青蛙與鴨子：出現計時、像素圖與動畫、點擊後的叫聲對話框、成就數值。排在 `js/drift-bottle.js` 之後、`app.js` 之前載入。 |
 | `js/topic-page.js` | 主題頁：主題目錄（分組、熟悉度、繼續學習）、主題內頁（單元詞卡、常用說法與例句、隨機例句卡片）、單元練習。排在 `js/major-exam.js` 之後、`app.js` 之前載入。 |
 | `js/grammar-list.js` | 文法一覽：主題目錄入口卡、彙整各主題 `patterns`、課別／種類／關鍵字篩選。排在 `js/topic-page.js` 之後、`app.js` 之前載入（共用 `createPatternExampleList`、`openTopic`）。 |
+| `js/vocab-index.js` | 單字索引：主題目錄入口卡、彙整各主題 `items`（跨主題合併重複詞）、五十音排序與行首跳轉、課別／關鍵字（含寬鬆拼音）篩選。排在 `js/grammar-list.js` 之後、`app.js` 之前載入（`setupVocabIndex` 在 `init` 呼叫）。 |
 | `js/time-tool.js` | 時間頁（主題目錄文法一覽旁的入口卡）與分頁切換；時鐘分頁：時間念法產生器 `getClockReading`、可拖曳的時鐘、時鐘練習（紀錄算進第 4 課「時刻」）。排在 `js/grammar-list.js` 之後載入（`setupTimeTool` 在 `init` 呼叫）。 |
 | `js/time-days.js` | 時間頁的「星期與日子」分頁：週曆條、星期一覽、日子 × 時段表（けさ、今晩、夕べ…）與練習。排在 `js/time-tool.js` 之後、`js/router.js` 之前載入（`setupTimeDays` 由 `setupTimeTool` 呼叫）。 |
 | `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/time-days.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
@@ -115,6 +116,7 @@
 | `### 共通結構` | 子單元、內頁版面（總覽卡、單元分頁）、單元練習／全課總練習、顯示標音／例句開關 |
 | `### 常用說法（patterns）` | 句型與固定說法（`type: 'phrase'`）、句型例句 `examples` 的寫法 |
 | `### 文法一覽` | 入口、合併重複句型、版面、課別／種類／關鍵字篩選 |
+| `### 單字索引` | 資料來源與跨主題合併、五十音排序與跳轉列、版面、搜尋規則（平片假名、寬鬆拼音） |
 | `### 時鐘` | 時間頁與分頁、時間念法產生器與兩種念法的處理、時鐘版面、時鐘練習與紀錄 |
 | `### 星期與日子` | 週曆條、星期一覽、日子 × 時段表與固定說法、例句時態、練習題型與紀錄 |
 | `### 出題與摘要` | 加權隨機出題、摘要表格欄位 |

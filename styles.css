@@ -7690,16 +7690,279 @@ body,
   }
 }
 
-/* ---------- 主題目錄：文法一覽與時鐘入口並排 ---------- */
+/* ---------- 主題目錄：文法一覽、單字索引與時間入口並排 ---------- */
 .topic-tool-entries {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* 三張並排時卡片較窄：右側的數量標示讓給說明文字，說明可以換到第二行。 */
+@media (min-width: 1081px) {
+  .topic-tool-entries .grammar-entry-meta {
+    display: none;
+  }
+
+  .topic-tool-entries .grammar-entry-copy span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1080px) {
+  .topic-tool-entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topic-tool-entries > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 760px) {
   .topic-tool-entries {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 單字索引 ---------- */
+.vocab-hero::after {
+  content: "語";
+}
+
+.vocab-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vocab-jump-bar button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--primary);
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.vocab-jump-bar button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--speaker-bg);
+}
+
+.vocab-jump-bar button:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.vocab-jump-bar button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.vocab-row-section {
+  display: grid;
+  gap: 8px;
+}
+
+.vocab-row-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--text);
+}
+
+.vocab-row-heading h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.vocab-row-marker {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--panel);
+  background: var(--primary);
+  border-radius: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.vocab-entry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 18px;
+  padding: 12px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 6px 12px 12px 6px;
+}
+
+.vocab-entry-head,
+.vocab-entry-body {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vocab-entry-body {
+  gap: 8px;
+}
+
+.vocab-entry-head p,
+.vocab-entry-body p {
+  margin: 0;
+}
+
+.vocab-entry-word-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vocab-entry-japanese {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.daily-word-play.vocab-entry-play {
+  flex: none;
+  margin-top: 0;
+}
+
+.vocab-entry-reading {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.vocab-entry-romaji {
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.vocab-entry-meanings {
+  display: grid;
+  gap: 8px;
+}
+
+.vocab-entry-meaning-line {
+  display: grid;
+  gap: 4px;
+}
+
+.vocab-entry-meaning {
+  font-weight: 600;
+}
+
+.vocab-entry-sources {
+  margin-top: 0;
+}
+
+.vocab-source-topic {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.vocab-source-topic::after {
+  content: "·";
+  margin-left: 4px;
+}
+
+.vocab-entry-examples {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+  border-radius: 10px;
+}
+
+.vocab-entry-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 1px;
+}
+
+.vocab-entry-example > p {
+  grid-column: 1;
+}
+
+.vocab-example-japanese {
+  font-weight: 600;
+}
+
+.vocab-example-romaji {
+  color: var(--primary);
+  font-size: 0.82rem;
+}
+
+.vocab-example-meaning {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.daily-word-play.vocab-example-play {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: start;
+  width: 30px;
+  height: 30px;
+}
+
+.daily-word-play.vocab-example-play .speaker-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hide-examples .vocab-entry-examples {
+  display: none;
+}
+
+/* 從單字索引的「出自」跳過來時，那張詞卡閃一下。 */
+.number-term-card.is-vocab-target {
+  animation: vocab-target-flash 1.6s ease-out;
+}
+
+@keyframes vocab-target-flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px var(--primary);
+  }
+
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (max-width: 600px) {
+  .vocab-entry-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .vocab-entry-japanese {
+    font-size: 1.15rem;
+  }
+
+  .vocab-jump-bar button {
+    width: 30px;
+    height: 30px;
   }
 }
 

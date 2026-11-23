@@ -298,6 +298,7 @@ function renderGrammarListEntry() {
 function openGrammarList() {
   document.getElementById('topicsLanding').classList.add('hidden');
   document.getElementById('numberTopicPage').classList.add('hidden');
+  document.getElementById('vocabIndexPage').classList.add('hidden');
   document.getElementById('grammarListPage').classList.remove('hidden');
   renderGrammarList();
   window.scrollTo({ top: 0 });
