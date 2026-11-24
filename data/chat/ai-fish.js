@@ -116,3 +116,84 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'ai_fish_daily_02',
+  characterId: 'ai_fish',
+  title: '人類情緒分析報告',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: '人間[にんげん]の感情[かんじょう]について研究[けんきゅう]しています。\n今日[きょう]はどんな気分[きぶん]ですか？',
+      zh: '我正在研究人類的情緒。\n今天心情如何？',
+      choices: [
+        { id: 'branch_1', ja: '楽[たの]しいです。', zh: '很開心。', next: 'branch_1' },
+        { id: 'branch_2', ja: '疲[つか]れています。', zh: '很累。', next: 'branch_2' },
+        { id: 'branch_3', ja: '今日[きょう]は三角形[さんかっけい]です。', zh: '今天是三角形。', next: 'branch_3' }
+      ]
+    },
+    branch_1: {
+      ja: '了解[りょうかい]。何[なに]があなたを楽[たの]しくしますか？',
+      zh: '了解。什麼事情會讓你開心？',
+      choices: [
+        { id: 'pudding', ja: 'おいしい食[た]べ物[もの]です。', zh: '好吃的食物。', next: 'pudding_ending' },
+        { id: 'emotion', ja: '友達[ともだち]と話[はな]すことです。', zh: '和朋友聊天。', next: 'emotion_ending' }
+      ]
+    },
+    pudding_ending: {
+      ja: '幸福[こうふく]と食[た]べ物[もの]には関係[かんけい]があるようです。\nプリンを研究予算[けんきゅうよさん]に追加[ついか]します。',
+      zh: '幸福與食物似乎有關聯。\n將布丁加入研究預算。',
+      end: true,
+      ending: 'pudding'
+    },
+    emotion_ending: {
+      ja: 'では、今[いま]の会話[かいわ]も幸福[こうふく]につながりますか？\n……私[わたし]もうれしいです。',
+      zh: '那麼現在的對話也會帶來幸福嗎？\n……我也很開心。',
+      end: true,
+      ending: 'emotion'
+    },
+    branch_2: {
+      ja: '休息[きゅうそく]を推奨[すいしょう]します。\n干物[ひもの]さんは一日中[いちにちじゅう]休[やす]んでいます。',
+      zh: '建議休息。\n鹹魚先生整天都在休息。',
+      choices: [
+        { id: 'rest_limit', ja: 'それは休[やす]みすぎです。', zh: '那也休息太多了。', next: 'rest_limit_ending' },
+        { id: 'lazy_mode', ja: '私[わたし]もそうしたいです。', zh: '我也想那樣。', next: 'lazy_mode_ending' }
+      ]
+    },
+    rest_limit_ending: {
+      ja: '休息時間[きゅうそくじかん]の上限[じょうげん]について研究[けんきゅう]します。',
+      zh: '將研究休息時間的上限。',
+      end: true,
+      ending: 'rest_limit'
+    },
+    lazy_mode_ending: {
+      ja: '了解[りょうかい]。干物[ひもの]モードを起動[きどう]します。\n……何[なに]もしません。',
+      zh: '了解。啟動鹹魚模式。\n……什麼都不做。',
+      end: true,
+      ending: 'lazy_mode'
+    },
+    branch_3: {
+      ja: '三角形[さんかっけい]……新[あたら]しい感情[かんじょう]ですか？',
+      zh: '三角形……是一種新的情緒嗎？',
+      choices: [
+        { id: 'geometry', ja: 'はい、角[かど]が三[みっ]つあります。', zh: '是的，有三個角。', next: 'geometry_ending' },
+        { id: 'humor_error', ja: '冗談[じょうだん]ですよ。', zh: '開玩笑的啦。', next: 'humor_error_ending' }
+      ]
+    },
+    geometry_ending: {
+      ja: '感情[かんじょう]には角[かど]がある。記録[きろく]しました。\n次[つぎ]は四角形[しかくけい]の感情[かんじょう]を調[しら]べます。',
+      zh: '情緒具有角。已記錄。\n接下來研究四邊形的情緒。',
+      end: true,
+      ending: 'geometry'
+    },
+    humor_error_ending: {
+      ja: '警告[けいこく]。\nユーモア検出機能[けんしゅつきのう]が正常[せいじょう]に動作[どうさ]していません。',
+      zh: '警告。\n幽默偵測功能運作異常。',
+      end: true,
+      ending: 'humor_error'
+    }
+  }
+});

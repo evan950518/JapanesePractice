@@ -100,3 +100,84 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'fisher_daily_02',
+  characterId: 'lakeside_fisher',
+  title: '今天釣到了什麼？',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: '今日[きょう]は変[か]わったものが釣[つ]れたよ。\n何[なん]だと思[おも]う？',
+      zh: '今天釣到了奇怪的東西喔。\n你覺得是什麼？',
+      choices: [
+        { id: 'branch_1', ja: '大[おお]きな魚[さかな]ですか？', zh: '是大魚嗎？', next: 'branch_1' },
+        { id: 'branch_2', ja: '宝物[たからもの]ですか？', zh: '是寶物嗎？', next: 'branch_2' },
+        { id: 'branch_3', ja: 'カエルですか？', zh: '是青蛙嗎？', next: 'branch_3' }
+      ]
+    },
+    branch_1: {
+      ja: '残念[ざんねん]。古[ふる]い靴[くつ]だったよ。',
+      zh: '可惜。是一隻舊鞋子。',
+      choices: [
+        { id: 'shoe_shop', ja: 'もう片方[かたほう]も探[さが]しましょう。', zh: '一起找另一隻吧。', next: 'shoe_shop_ending' },
+        { id: 'fish_shoes', ja: '魚[さかな]の靴[くつ]ですか？', zh: '是魚的鞋子嗎？', next: 'fish_shoes_ending' }
+      ]
+    },
+    shoe_shop_ending: {
+      ja: 'ははは、二[ふた]つそろったら履[は]いてみようかな。',
+      zh: '哈哈哈，湊成一雙的話，或許可以穿穿看。',
+      end: true,
+      ending: 'shoe_shop'
+    },
+    fish_shoes_ending: {
+      ja: '魚[さかな]に足[あし]があったら面白[おもしろ]いね。',
+      zh: '魚要是有腳就有趣了呢。',
+      end: true,
+      ending: 'fish_shoes'
+    },
+    branch_2: {
+      ja: '宝物[たからもの]かどうか分[わ]からないけど、小[ちい]さな瓶[びん]を見[み]つけたんだ。',
+      zh: '不知道算不算寶物，但我發現了一個小瓶子。',
+      choices: [
+        { id: 'faded_letter', ja: '中[なか]に何[なに]かありますか？', zh: '裡面有什麼嗎？', next: 'faded_letter_ending' },
+        { id: 'sealed_secret', ja: '開[あ]けないほうがいいかも。', zh: '或許不要打開比較好。', next: 'sealed_secret_ending' }
+      ]
+    },
+    faded_letter_ending: {
+      ja: '古[ふる]い紙[かみ]が入[はい]っていたよ。でも、文字[もじ]は読[よ]めなかった。',
+      zh: '裡面有張舊紙，但字已經看不清楚了。',
+      end: true,
+      ending: 'faded_letter'
+    },
+    sealed_secret_ending: {
+      ja: 'そうだね。不思議[ふしぎ]なものには気[き]をつけないと。',
+      zh: '也是呢。遇到奇怪的東西得小心點。',
+      end: true,
+      ending: 'sealed_secret'
+    },
+    branch_3: {
+      ja: 'カエルは釣[つ]れなかったけど、桟橋[さんばし]の近[ちか]くでよく鳴[な]いているよ。',
+      zh: '沒釣到青蛙，不過牠常在碼頭附近叫喔。',
+      choices: [
+        { id: 'singer', ja: '歌[うた]が上手[じょうず]ですか？', zh: '牠很會唱歌嗎？', next: 'singer_ending' },
+        { id: 'future_friend', ja: '友達[ともだち]になりたいです。', zh: '我想跟牠當朋友。', next: 'future_friend_ending' }
+      ]
+    },
+    singer_ending: {
+      ja: '毎晩[まいばん]練習[れんしゅう]しているみたいだね。',
+      zh: '牠好像每天晚上都在練習呢。',
+      end: true,
+      ending: 'singer'
+    },
+    future_friend_ending: {
+      ja: '今度[こんど]会[あ]ったら、声[こえ]をかけてみるといいよ。',
+      zh: '下次遇見牠時，可以試著打聲招呼喔。',
+      end: true,
+      ending: 'future_friend'
+    }
+  }
+});

@@ -211,3 +211,105 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'sunglasses_daily_02',
+  characterId: 'sunglasses_fish',
+  title: '墨鏡失蹤事件',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: '大変[たいへん]だ！！！\nいや、別[べつ]に慌[あわ]ててないけど。オレのサングラスが見[み]つからないんだ！',
+      zh: '出大事了！！！\n不，我才沒有慌張。本大爺的墨鏡找不到了！',
+      choices: [
+        { id: 'branch_1', ja: '一緒[いっしょ]に探[さが]そう！', zh: '一起找吧！', next: 'branch_1' },
+        { id: 'branch_2', ja: '頭[あたま]の上[うえ]にない？', zh: '是不是在你頭上？', next: 'branch_2' },
+        { id: 'branch_3', ja: '葉[は]っぱで作[つく]れば？', zh: '用樹葉做一副如何？', next: 'branch_3' },
+        { id: 'branch_4', ja: 'おめでとうございます。', zh: '恭喜你。', next: 'branch_4' }
+      ]
+    },
+    branch_1: {
+      ja: 'さすがだ！まず、どこを探[さが]せばいい？',
+      zh: '不愧是你！首先該去哪裡找？',
+      choices: [
+        { id: 'secret_search', ja: '湖[みずうみ]の底[そこ]は？', zh: '湖底呢？', next: 'secret_search_ending' },
+        { id: 'suspect', ja: 'AIフィッシュに聞[き]いてみよう。', zh: '問問AI魚吧。', next: 'suspect_ending' }
+      ]
+    },
+    secret_search_ending: {
+      ja: 'あった！石[いし]の下[した]にあったぞ！\n……誰[だれ]にも言[い]うなよ。',
+      zh: '找到了！在石頭下面！\n……不准告訴任何人喔。',
+      end: true,
+      ending: 'secret_search'
+    },
+    suspect_ending: {
+      ja: 'あいつ、昨日[きのう]オレのサングラスを調[しら]べてたな。\nよし、今[いま]から聞[き]いてくる！',
+      zh: '那傢伙昨天還在研究我的墨鏡呢。\n好，我現在就去問牠！',
+      end: true,
+      ending: 'suspect'
+    },
+    branch_2: {
+      ja: 'そんなわけないだろ！\n……あっ。これは、その……。',
+      zh: '怎麼可能啦！\n……啊。這個嘛，那個……。',
+      choices: [
+        { id: 'lucky', ja: '見[み]つかってよかったね。', zh: '找到就好啦。', next: 'lucky_ending' },
+        { id: 'acting', ja: 'かっこいいね。', zh: '真帥呢。', next: 'acting_ending' }
+      ]
+    },
+    lucky_ending: {
+      ja: 'そうだな！今日[きょう]は運[うん]がいいぜ！',
+      zh: '是啊！今天運氣真好！',
+      end: true,
+      ending: 'lucky'
+    },
+    acting_ending: {
+      ja: '……今[いま]のは全部[ぜんぶ]演技[えんぎ]だ！\nオレの演技力[えんぎりょく]もすごいだろ？',
+      zh: '……剛才全部都是演技！\n本大爺的演技也很厲害吧？',
+      end: true,
+      ending: 'acting'
+    },
+    branch_3: {
+      ja: 'なるほど！新[あたら]しいファッションだな！',
+      zh: '原來如此！是新的時尚風格啊！',
+      choices: [
+        { id: 'fashion', ja: '緑[みどり]が似合[にあ]うよ。', zh: '綠色很適合你喔。', next: 'fashion_ending' },
+        { id: 'salad', ja: 'キャベツもいいよ。', zh: '高麗菜也不錯喔。', next: 'salad_ending' }
+      ]
+    },
+    fashion_ending: {
+      ja: '明日[あした]から湖[みずうみ]で流行[りゅうこう]するかもな！',
+      zh: '說不定明天就會在湖裡流行起來！',
+      end: true,
+      ending: 'fashion'
+    },
+    salad_ending: {
+      ja: 'オレはサラダじゃないぞ！',
+      zh: '本大爺可不是沙拉啊！',
+      end: true,
+      ending: 'salad'
+    },
+    branch_4: {
+      ja: '何[なに]がめでたいんだよ！？',
+      zh: '有什麼好恭喜的啊！？',
+      choices: [
+        { id: 'self_discovery', ja: '新[あたら]しい自分[じぶん]になれるよ。', zh: '你可以成為全新的自己。', next: 'self_discovery_ending' },
+        { id: 'graduation', ja: '今日[きょう]はサングラスの卒業式[そつぎょうしき]です。', zh: '今天是墨鏡的畢業典禮。', next: 'graduation_ending' }
+      ]
+    },
+    self_discovery_ending: {
+      ja: '……サングラスがなくても、オレはかっこいいのか？\nいや、やっぱり探[さが]してくる！',
+      zh: '……就算沒有墨鏡，本大爺也很帥嗎？\n不行，我還是去找好了！',
+      end: true,
+      ending: 'self_discovery'
+    },
+    graduation_ending: {
+      ja: '卒業[そつぎょう]させるな！\nまだ探[さが]してるんだよ！',
+      zh: '不要讓它畢業啊！\n我還在找耶！',
+      end: true,
+      ending: 'graduation'
+    }
+  }
+});

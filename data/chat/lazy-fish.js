@@ -93,3 +93,84 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'lazy_fish_daily_02',
+  characterId: 'lazy_fish',
+  title: '睡眠研究所',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: '新[あたら]しい研究[けんきゅう]を始[はじ]めたんだ。\n一日中[いちにちじゅう]寝[ね]ると、どのくらい元気[げんき]になるか調[しら]べてる。',
+      zh: '我開始了一項新研究。\n正在研究睡一整天會變得多有精神。',
+      choices: [
+        { id: 'branch_1', ja: '私[わたし]も参加[さんか]したい。', zh: '我也想參加。', next: 'branch_1' },
+        { id: 'branch_2', ja: '研究結果[けんきゅうけっか]は？', zh: '研究結果呢？', next: 'branch_2' },
+        { id: 'branch_3', ja: '朝[あさ]早[はや]く起[お]きたほうがいいよ。', zh: '早點起床比較好喔。', next: 'branch_3' }
+      ]
+    },
+    branch_1: {
+      ja: 'いいよ。研究[けんきゅう]に必要[ひつよう]なものは何[なん]だと思[おも]う？',
+      zh: '好啊。你覺得研究需要什麼？',
+      choices: [
+        { id: 'experiment', ja: '枕[まくら]です。', zh: '枕頭。', next: 'experiment_ending' },
+        { id: 'alarm_banned', ja: '目覚[めざ]まし時計[どけい]です。', zh: '鬧鐘。', next: 'alarm_banned_ending' }
+      ]
+    },
+    experiment_ending: {
+      ja: '正解[せいかい]。あと、静[しず]かな場所[ばしょ]。\nじゃあ、研究開始[けんきゅうかいし]……すー……。',
+      zh: '答對了。還有安靜的地方。\n那麼研究開始……呼……。',
+      end: true,
+      ending: 'experiment'
+    },
+    alarm_banned_ending: {
+      ja: 'それは研究[けんきゅう]の邪魔[じゃま]だよ。\n研究所[けんきゅうじょ]への持[も]ち込[こ]みは禁止[きんし]ね。',
+      zh: '那會妨礙研究啦。\n禁止帶進研究所喔。',
+      end: true,
+      ending: 'alarm_banned'
+    },
+    branch_2: {
+      ja: 'まだ分[わ]からない。寝[ね]てたから。',
+      zh: '還不知道。因為我睡著了。',
+      choices: [
+        { id: 'delayed', ja: '誰[だれ]かに手伝[てつだ]ってもらえば？', zh: '找人幫忙如何？', next: 'delayed_ending' },
+        { id: 'researcher', ja: 'もう一度[いちど]実験[じっけん]しよう。', zh: '再做一次實驗吧。', next: 'researcher_ending' }
+      ]
+    },
+    delayed_ending: {
+      ja: '先延[さきの]ばしが得意[とくい]な魚[さかな]に頼[たの]んだんだけど……。\nまだ返事[へんじ]が来[こ]ないんだ。',
+      zh: '我拜託了一隻很擅長拖延的魚……\n牠還沒回覆。',
+      end: true,
+      ending: 'delayed'
+    },
+    researcher_ending: {
+      ja: 'いいね。君[きみ]は研究者[けんきゅうしゃ]に向[む]いてるよ。',
+      zh: '不錯。你很適合當研究員喔。',
+      end: true,
+      ending: 'researcher'
+    },
+    branch_3: {
+      ja: '朝[あさ]早[はや]く起[お]きる魚[さかな]がいるんだけど、僕[ぼく]には理解[りかい]できない。',
+      zh: '有一隻很早起的魚，但我完全無法理解。',
+      choices: [
+        { id: 'tomorrow', ja: '一緒[いっしょ]に早起[はやお]きしてみよう。', zh: '試著一起早起吧。', next: 'tomorrow_ending' },
+        { id: 'sleep_friend', ja: 'じゃあ、寝[ね]よう。', zh: '那就睡吧。', next: 'sleep_friend_ending' }
+      ]
+    },
+    tomorrow_ending: {
+      ja: '明日[あした]からね。\n……明日[あした]になったら、また明日[あした]から。',
+      zh: '明天開始吧。\n……到了明天，就再從明天開始。',
+      end: true,
+      ending: 'tomorrow'
+    },
+    sleep_friend_ending: {
+      ja: 'うん。やっぱり君[きみ]とは気[き]が合[あ]うね。',
+      zh: '嗯。我們果然很合得來呢。',
+      end: true,
+      ending: 'sleep_friend'
+    }
+  }
+});

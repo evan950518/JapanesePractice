@@ -79,3 +79,84 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'lake_spirit_daily_02',
+  characterId: 'lake_spirit',
+  title: '人類為什麼要上學？',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: 'ねえ、人間[にんげん]は学校[がっこう]で何[なに]をするの？\n湖[みずうみ]にも学校[がっこう]があったら楽[たの]しそうだね。',
+      zh: '欸，人類在學校都做什麼呢？\n如果湖裡也有學校，好像會很有趣呢。',
+      choices: [
+        { id: 'branch_1', ja: 'いろいろなことを勉強[べんきょう]するよ。', zh: '學習各種事情喔。', next: 'branch_1' },
+        { id: 'branch_2', ja: '友達[ともだち]に会[あ]うところだよ。', zh: '是和朋友見面的地方喔。', next: 'branch_2' },
+        { id: 'branch_3', ja: '試験[しけん]を受[う]けるところです。', zh: '是參加考試的地方。', next: 'branch_3' }
+      ]
+    },
+    branch_1: {
+      ja: 'じゃあ、湖[みずうみ]の学校[がっこう]では何[なに]を教[おし]えようかな？',
+      zh: '那湖泊學校要教些什麼呢？',
+      choices: [
+        { id: 'swimming_school', ja: '泳[およ]ぎ方[かた]かな。', zh: '游泳的方法吧。', next: 'swimming_school_ending' },
+        { id: 'japanese_school', ja: '日本語[にほんご]を教[おし]えよう。', zh: '教日文吧。', next: 'japanese_school_ending' }
+      ]
+    },
+    swimming_school_ending: {
+      ja: 'でも、魚[さかな]はみんな泳[およ]げるよ？\nあ、人間[にんげん]のための学校[がっこう]にしようか！',
+      zh: '可是魚本來就會游泳呀？\n啊，那就開一間給人類的學校吧！',
+      end: true,
+      ending: 'swimming_school'
+    },
+    japanese_school_ending: {
+      ja: 'いいね！最初[さいしょ]の言葉[ことば]は「こんにちは」にしよう！',
+      zh: '好啊！第一個詞就學「你好」吧！',
+      end: true,
+      ending: 'japanese_school'
+    },
+    branch_2: {
+      ja: 'それなら、魚[さかな]たちも学校[がっこう]に来[き]てくれるかな？',
+      zh: '那魚兒們也會來上學嗎？',
+      choices: [
+        { id: 'dream_school', ja: '干物[ひもの]は来[こ]ないと思[おも]う。', zh: '我覺得鹹魚不會來。', next: 'dream_school_ending' },
+        { id: 'everyone_school', ja: 'みんな来[く]るといいね。', zh: '希望大家都會來呢。', next: 'everyone_school_ending' }
+      ]
+    },
+    dream_school_ending: {
+      ja: 'じゃあ、寝[ね]ながら授業[じゅぎょう]を受[う]けられるようにしよう！',
+      zh: '那就設計成可以一邊睡覺一邊上課吧！',
+      end: true,
+      ending: 'dream_school'
+    },
+    everyone_school_ending: {
+      ja: 'うん。誰[だれ]でも来[こ]られる場所[ばしょ]にしたいな。',
+      zh: '嗯。我想讓它成為任何人都能來的地方。',
+      end: true,
+      ending: 'everyone_school'
+    },
+    branch_3: {
+      ja: '試験[しけん]？そういえば、試験[しけん]という名前[なまえ]の魚[さかな]がいるよ。\n人間[にんげん]はその魚[さかな]が怖[こわ]いの？',
+      zh: '考試？這麼說來，有一隻名字叫考試的魚喔。\n人類很怕那隻魚嗎？',
+      choices: [
+        { id: 'no_exams', ja: 'とても怖[こわ]いです。', zh: '非常可怕。', next: 'no_exams_ending' },
+        { id: 'courage', ja: '準備[じゅんび]すれば大丈夫[だいじょうぶ]だよ。', zh: '做好準備就沒問題喔。', next: 'courage_ending' }
+      ]
+    },
+    no_exams_ending: {
+      ja: 'じゃあ、湖[みずうみ]の学校[がっこう]には試験[しけん]を作[つく]らないね。',
+      zh: '那湖泊學校就不要設置考試了喔。',
+      end: true,
+      ending: 'no_exams'
+    },
+    courage_ending: {
+      ja: 'そうなんだ。怖[こわ]いものにも立[た]ち向[む]かえるんだね。',
+      zh: '原來如此。即使是害怕的事物，也能勇敢面對呢。',
+      end: true,
+      ending: 'courage'
+    }
+  }
+});

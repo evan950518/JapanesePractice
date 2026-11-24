@@ -96,3 +96,84 @@ registerChatScript({
     }
   }
 });
+
+// 第二話（使用者撰寫，2026-11-24 加入）。
+registerChatScript({
+  id: 'bottle_ghost_daily_02',
+  characterId: 'bottle_ghost',
+  title: '寄給昨天的信',
+  type: 'daily',
+  order: 2,
+  start: 'intro',
+  nodes: {
+    intro: {
+      ja: '昨日[きのう]の自分[じぶん]に手紙[てがみ]を書[か]こうと思[おも]ってるんだ。\nでも、昨日[きのう]何[なに]をしていたか思[おも]い出[だ]せなくて……。',
+      zh: '我想寫一封信給昨天的自己。\n可是，我想不起昨天做了什麼……。',
+      choices: [
+        { id: 'branch_1', ja: '今日[きょう]のことを書[か]けば？', zh: '寫今天的事情如何？', next: 'branch_1' },
+        { id: 'branch_2', ja: '昨日[きのう]の湖[みずうみ]はどうだった？', zh: '昨天的湖泊怎麼樣？', next: 'branch_2' },
+        { id: 'branch_3', ja: '昨日[きのう]の自分[じぶん]に電話[でんわ]しよう。', zh: '打電話給昨天的自己吧。', next: 'branch_3' }
+      ]
+    },
+    branch_1: {
+      ja: 'そうか。今日[きょう]のことなら、まだ覚[おぼ]えてるよ。\n何[なに]を書[か]こうかな？',
+      zh: '對喔。今天的事情我還記得。\n該寫些什麼呢？',
+      choices: [
+        { id: 'memory', ja: '新[あたら]しい友達[ともだち]ができたこと。', zh: '交到新朋友的事情。', next: 'memory_ending' },
+        { id: 'pudding_promise', ja: '明日[あした]はプリンを食[た]べよう。', zh: '明天來吃布丁吧。', next: 'pudding_promise_ending' }
+      ]
+    },
+    memory_ending: {
+      ja: '「今日[きょう]は友達[ともだち]と話[はな]しました。」……これでいいかな。\n忘[わす]れたくないことが一[ひと]つ増[ふ]えたね。',
+      zh: '「今天和朋友聊天了。」……這樣就可以了吧。\n又多了一件不想忘記的事呢。',
+      end: true,
+      ending: 'memory'
+    },
+    pudding_promise_ending: {
+      ja: '幽霊[ゆうれい]ってプリンを食[た]べられるのかな……。',
+      zh: '幽靈到底能不能吃布丁呢……。',
+      end: true,
+      ending: 'pudding_promise'
+    },
+    branch_2: {
+      ja: '水[みず]の中[なか]に小[ちい]さな光[ひかり]が見[み]えた気[き]がする。',
+      zh: '我好像看見水裡有一點小小的光。',
+      choices: [
+        { id: 'underwater_star', ja: '星[ほし]かな？', zh: '是星星嗎？', next: 'underwater_star_ending' },
+        { id: 'familiar_light', ja: '誰[だれ]かがいたのかも。', zh: '或許有誰在那裡。', next: 'familiar_light_ending' }
+      ]
+    },
+    underwater_star_ending: {
+      ja: '星[ほし]って、湖[みずうみ]の中[なか]にもあるのかな。\nいつか近[ちか]くで見[み]てみたいな。',
+      zh: '星星也會出現在湖裡嗎？\n真想有一天能靠近看看。',
+      end: true,
+      ending: 'underwater_star'
+    },
+    familiar_light_ending: {
+      ja: 'そうかもしれないね。\nでも、なぜか懐[なつ]かしい感[かん]じがしたんだ。',
+      zh: '也許吧。\n不過不知道為什麼，有種懷念的感覺。',
+      end: true,
+      ending: 'familiar_light'
+    },
+    branch_3: {
+      ja: 'えっ？そんなことができるの？',
+      zh: '咦？可以做到那種事嗎？',
+      choices: [
+        { id: 'invalid_number', ja: '電話番号[でんわばんごう]は昨日[きのう]です。', zh: '電話號碼是昨天。', next: 'invalid_number_ending' },
+        { id: 'letter_to_time', ja: 'やっぱり手紙[てがみ]にしよう。', zh: '還是寫信好了。', next: 'letter_to_time_ending' }
+      ]
+    },
+    invalid_number_ending: {
+      ja: '昨日[きのう]……昨日[きのう]……。\nごめん、数字[すうじ]が一[ひと]つもないよ。',
+      zh: '昨天……昨天……。\n抱歉，裡面連一個數字都沒有耶。',
+      end: true,
+      ending: 'invalid_number'
+    },
+    letter_to_time_ending: {
+      ja: 'うん。手紙[てがみ]なら、いつか届[とど]くかもしれないから。',
+      zh: '嗯。因為信件的話，說不定總有一天會送到。',
+      end: true,
+      ending: 'letter_to_time'
+    }
+  }
+});
