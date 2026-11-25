@@ -7,7 +7,8 @@
     <link rel="icon" type="image/png" href="assets/icon.png" />
     <script>
       try {
-        if (localStorage.getItem('kana-practice-theme') === 'dark') {
+        // 預設深色模式；只有自己切到一般模式（存成 light）時才用淺色。
+        if (localStorage.getItem('kana-practice-theme') !== 'light') {
           document.documentElement.dataset.theme = 'dark';
         }
         if (localStorage.getItem('kana-nav-collapsed-v1') === 'true') {

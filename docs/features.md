@@ -722,7 +722,7 @@
 | 鍵名 | 內容 |
 |---|---|
 | `kana-practice-attempts-v1` | 練習紀錄（所有作答，統計與加權出題的來源） |
-| `kana-practice-theme` | 一般／深色模式 |
+| `kana-practice-theme` | 一般／深色模式（`light`／`dark`）；沒有存值時預設深色（2026-11-25 使用者決定），由 `index.html` 開頭的腳本在畫面出現前套用 |
 | `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
 | `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, announcementFlip, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
 | `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間） |
