@@ -8,6 +8,12 @@
 //     choices   使用者的回覆，2～4 個：{ id, ja, zh, next }，next 是下一個節點的代號
 //     ending    結局代號，記在聊天紀錄裡，之後的劇本或成就可以用
 //   標音：漢字後面接 [讀音]，例如 湖[みずうみ]、見[み]る目[め]；只標在緊接的那串漢字上。
+//   特殊呈現（選用；沒寫就是一般泡泡與選項）：
+//     system   置中的系統訊息 { text, zh, tone, position }；tone 是 'info'／'warning'／'error'／'ok'，
+//              position 是 'before'（在台詞前）或 'after'（預設，在台詞後）。例：AI 魚第三話 b2、g1、g2
+//     effect   'glitch'：這個節點的泡泡與系統訊息出現時短暫故障抖動（減少動態效果時不播）
+//     vote     把選項畫成投票卡 { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }，
+//              choice 對應選項 id；選完播開票動畫（可略過），票數 = votes ＋ 使用者那一票。例：本檔第三話 b
 
 registerChatScript({
   id: 'sunglasses_intro_01',
@@ -360,7 +366,18 @@ registerChatScript({
         { id: 'b1', ja: 'サングラスフィッシュに投票[とうひょう]する。', zh: '投給墨鏡魚。', next: 'b1' },
         { id: 'b2', ja: '石[いし]に投票[とうひょう]する。', zh: '投給石頭。', next: 'b2' },
         { id: 'b3', ja: 'バナナに投票[とうひょう]する。', zh: '投給香蕉。', next: 'b3' }
-      ]
+      ],
+      // 投票卡：原本 8、10、1 票，加上使用者那一票；石頭一定當選（劇情笑點）。
+      vote: {
+        title: '第一回[だいいっかい] 湖[みずうみ]の人気投票[にんきとうひょう]',
+        zh: '第一屆全湖人氣投票',
+        counter: '計票：AI 魚',
+        candidates: [
+          { choice: 'b1', name: 'サングラスフィッシュ', zh: '墨鏡魚', icon: '🕶️', votes: 8 },
+          { choice: 'b2', name: '石[いし]', zh: '石頭', icon: '🪨', votes: 10 },
+          { choice: 'b3', name: 'バナナ', zh: '香蕉', icon: '🍌', votes: 1 }
+        ]
+      }
     },
     b1: {
       ja: '開票結果[かいひょうけっか]が出[で]たぞ！\nオレは九票[きゅうひょう]、石[いし]は十票[じゅっぴょう]……。\n待[ま]て！石[いし]は何[なに]もしてないだろ！？',

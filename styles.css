@@ -10280,6 +10280,288 @@ body,
   font-size: 1.6rem;
 }
 
+/* 系統訊息（例如 AI 魚的故障警告） */
+.chat-system {
+  --chat-system-color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  align-self: center;
+  max-width: 92%;
+  padding: 6px 14px;
+  border: 1px dashed color-mix(in srgb, var(--chat-system-color) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chat-system-color) 10%, transparent);
+  color: var(--chat-system-color);
+  text-align: center;
+}
+
+.chat-system strong {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.chat-system span {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.chat-system--warning { --chat-system-color: #c77d12; }
+.chat-system--error { --chat-system-color: #d0453a; }
+.chat-system--ok { --chat-system-color: #2f9a6a; }
+
+:root[data-theme="dark"] .chat-system--warning { --chat-system-color: #f0b44c; }
+:root[data-theme="dark"] .chat-system--error { --chat-system-color: #ff7f74; }
+:root[data-theme="dark"] .chat-system--ok { --chat-system-color: #5fd19c; }
+
+.chat-system.is-new {
+  animation: chat-pop-in 320ms ease;
+}
+
+/* 故障效果：只用位移與色差，不改亮度、不快速閃爍；播一次就停。 */
+.chat-bubble--glitch.is-new,
+.chat-system--glitch.is-new {
+  animation: chat-glitch 620ms steps(1, end) 1;
+}
+
+.chat-bubble--glitch.is-new .chat-text,
+.chat-system--glitch.is-new strong {
+  animation: chat-glitch-split 620ms steps(1, end) 1;
+}
+
+@keyframes chat-glitch {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-3px, 1px) skewX(-4deg); }
+  30% { transform: translate(3px, -1px); }
+  45% { transform: translate(-2px, 0) skewX(3deg); }
+  60% { transform: translate(2px, 1px); }
+  75% { transform: translate(-1px, 0); }
+  100% { transform: none; }
+}
+
+@keyframes chat-glitch-split {
+  0%, 100% { text-shadow: none; }
+  15% { text-shadow: -2px 0 rgba(255, 60, 90, 0.55), 2px 0 rgba(40, 200, 230, 0.55); }
+  45% { text-shadow: 2px 0 rgba(255, 60, 90, 0.55), -2px 0 rgba(40, 200, 230, 0.55); }
+  75% { text-shadow: -1px 0 rgba(255, 60, 90, 0.4), 1px 0 rgba(40, 200, 230, 0.4); }
+}
+
+/* 投票卡（取代回覆選項） */
+.chat-vote {
+  display: grid;
+  gap: 6px;
+}
+
+.chat-vote-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.chat-vote-title {
+  display: grid;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.chat-vote-title small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.chat-vote-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 6px;
+}
+
+.chat-vote .chat-choices-label {
+  margin-top: -2px;
+}
+
+.chat-vote-card {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0;
+  padding: 6px 4px;
+  border: 2px solid var(--chat-in-border);
+  border-radius: 14px;
+  background: var(--chat-in-bg);
+  color: var(--chat-in-text);
+  animation: chat-rise-in 280ms ease both;
+  animation-delay: calc(var(--chat-choice-index, 0) * 70ms);
+  transition: transform 150ms ease, border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+
+.chat-vote-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--chat-accent);
+  box-shadow: var(--hover-shadow);
+}
+
+.chat-vote-card:focus-visible,
+.chat-vote-skip:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.chat-vote-card .chat-vote-icon {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+.chat-vote-card .chat-vote-name {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.chat-vote-card .chat-translation {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.75rem;
+}
+
+.chat-app[data-layout="pixel"] .chat-vote-card,
+.chat-app[data-layout="pixel"] .chat-vote-result {
+  border-radius: 0;
+}
+
+.chat-choices.is-sending .chat-vote-card:not(.is-picked) {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.chat-choices.is-sending .chat-vote-card.is-picked {
+  border-color: var(--chat-accent);
+  transform: scale(0.97);
+}
+
+/* 開票結果（對話紀錄裡） */
+.chat-vote-result {
+  align-self: center;
+  width: min(100%, 300px);
+  padding: 10px 12px;
+  border: 1px solid var(--chat-in-border);
+  border-radius: 14px;
+  background: var(--chat-in-bg);
+  color: var(--chat-in-text);
+  box-shadow: var(--chat-bubble-shadow);
+  animation: chat-pop-in 320ms ease;
+}
+
+.chat-vote-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chat-vote-result-label {
+  color: var(--chat-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.chat-vote-skip {
+  padding: 1px 10px;
+  border: 1px solid var(--chat-in-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.chat-vote-result .chat-vote-title {
+  margin: 2px 0 6px;
+  font-size: 0.9rem;
+}
+
+.chat-vote-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-vote-row {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon name count"
+    "icon bar badge";
+  align-items: center;
+  column-gap: 6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background 300ms ease;
+}
+
+.chat-vote-row .chat-vote-icon { grid-area: icon; font-size: 1.2rem; }
+.chat-vote-row .chat-vote-name { grid-area: name; font-size: 0.88rem; line-height: 1.6; }
+.chat-vote-row .chat-vote-count { grid-area: count; font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; }
+
+.chat-vote-mine {
+  margin-left: 6px;
+  color: var(--chat-accent);
+  font-size: 0.7rem;
+}
+
+.chat-vote-bar {
+  grid-area: bar;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+
+.chat-vote-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--chat-accent) 55%, transparent);
+}
+
+.chat-vote-badge {
+  grid-area: badge;
+  visibility: hidden;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e0a526;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.chat-vote-row.is-winner {
+  background: color-mix(in srgb, #e0a526 14%, transparent);
+}
+
+.chat-vote-row.is-winner .chat-vote-bar span {
+  background: #e0a526;
+}
+
+.chat-vote-row.is-winner .chat-vote-badge {
+  visibility: visible;
+  animation: chat-pop-in 320ms ease;
+}
+
+.chat-vote-foot {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
 @keyframes chat-typing-dot {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
   30% { transform: translateY(-5px); opacity: 0.9; }
@@ -10377,6 +10659,12 @@ body,
   .chat-head-text.is-revealing strong,
   .chat-head-text.is-revealing #chatHeadJapanese,
   .chat-bubble.is-new,
+  .chat-bubble--glitch.is-new .chat-text,
+  .chat-system.is-new,
+  .chat-system--glitch.is-new strong,
+  .chat-vote-card,
+  .chat-vote-result,
+  .chat-vote-row.is-winner .chat-vote-badge,
   .chat-choice-row,
   .chat-appearance,
   .chat-head-avatar.is-typing,

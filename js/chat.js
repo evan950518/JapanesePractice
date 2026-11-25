@@ -378,6 +378,216 @@ function createChatDivider(text) {
   return divider;
 }
 
+// ---- 特殊呈現（節點的選用欄位；沒有寫就照一般泡泡與選項） ----
+
+function isChatMotionReduced() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// 系統訊息：node.system = { text, zh, tone, position }，position 是 'before'（在台詞前）或 'after'（預設，在台詞後）。
+function getChatNodeSystem(node, position) {
+  const system = node?.system;
+  if (!system) return null;
+  return (system.position || 'after') === position ? system : null;
+}
+
+function createChatSystemNote(system, node, isNew = false) {
+  const note = document.createElement('div');
+  note.className = `chat-system chat-system--${system.tone || 'info'}`;
+  if (node.effect === 'glitch') note.classList.add('chat-system--glitch');
+  if (isNew) note.classList.add('is-new');
+  note.setAttribute('role', 'status');
+  const text = document.createElement('strong');
+  text.textContent = system.text;
+  note.appendChild(text);
+  if (system.zh) {
+    const translation = document.createElement('span');
+    translation.textContent = system.zh;
+    note.appendChild(translation);
+  }
+  return note;
+}
+
+// 投票：node.vote = { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }。
+// 每個候選人對應節點裡的一個選項；票數是劇本寫好的固定結果（原本的票＋使用者那一票），不是真的計票。
+function getChatVote(node) {
+  const vote = node?.vote;
+  if (!vote?.candidates?.length) return null;
+  const valid = vote.candidates.every((candidate) => node.choices?.some((choice) => choice.id === candidate.choice));
+  return valid ? vote : null;
+}
+
+function getChatVoteTally(vote, choiceId) {
+  const rows = vote.candidates.map((candidate) => ({
+    ...candidate,
+    total: candidate.votes + (candidate.choice === choiceId ? 1 : 0),
+    mine: candidate.choice === choiceId
+  }));
+  const top = Math.max(...rows.map((row) => row.total));
+  rows.forEach((row) => { row.winner = row.total === top; });
+  return { rows, top, sum: rows.reduce((total, row) => total + row.total, 0) };
+}
+
+function createChatVoteTitle(vote) {
+  const title = document.createElement('p');
+  title.className = 'chat-vote-title';
+  const ja = document.createElement('span');
+  ja.lang = 'ja';
+  renderChatRuby(ja, vote.title);
+  title.appendChild(ja);
+  if (vote.zh) {
+    const zh = document.createElement('small');
+    zh.textContent = vote.zh;
+    title.appendChild(zh);
+  }
+  return title;
+}
+
+// 開票結果卡（放在對話紀錄裡）。animate 時從 0 開始數，回傳 { element, play }。
+function createChatVoteResult(vote, choiceId) {
+  const tally = getChatVoteTally(vote, choiceId);
+  const card = document.createElement('section');
+  card.className = 'chat-vote-result';
+  card.setAttribute('aria-label', '開票結果');
+
+  const head = document.createElement('div');
+  head.className = 'chat-vote-result-head';
+  const label = document.createElement('span');
+  label.className = 'chat-vote-result-label';
+  label.textContent = '開票結果';
+  head.append(label);
+  card.append(head, createChatVoteTitle(vote));
+
+  const list = document.createElement('ol');
+  list.className = 'chat-vote-rows';
+  const parts = tally.rows.map((row) => {
+    const item = document.createElement('li');
+    item.className = 'chat-vote-row';
+    if (row.mine) item.classList.add('is-mine');
+    const icon = document.createElement('span');
+    icon.className = 'chat-vote-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = row.icon || '';
+    const name = document.createElement('span');
+    name.className = 'chat-vote-name';
+    const ja = document.createElement('span');
+    ja.lang = 'ja';
+    renderChatRuby(ja, row.name);
+    name.appendChild(ja);
+    if (row.mine) {
+      const mine = document.createElement('small');
+      mine.className = 'chat-vote-mine';
+      mine.textContent = '你投的';
+      name.appendChild(mine);
+    }
+    const bar = document.createElement('span');
+    bar.className = 'chat-vote-bar';
+    const fill = document.createElement('span');
+    bar.appendChild(fill);
+    const count = document.createElement('span');
+    count.className = 'chat-vote-count';
+    const badge = document.createElement('span');
+    badge.className = 'chat-vote-badge';
+    badge.textContent = '當選';
+    item.append(icon, name, bar, count, badge);
+    list.appendChild(item);
+    return { row, item, fill, count };
+  });
+  card.appendChild(list);
+
+  const foot = document.createElement('p');
+  foot.className = 'chat-vote-foot';
+  foot.textContent = `${vote.counter || ''}${vote.counter ? ' · ' : ''}共 ${tally.sum} 票`;
+  card.appendChild(foot);
+
+  const render = (progress) => {
+    parts.forEach(({ row, item, fill, count }) => {
+      const shown = Math.round(row.total * progress);
+      count.textContent = `${shown} 票`;
+      fill.style.width = `${(row.total * progress / tally.top) * 100}%`;
+      item.classList.toggle('is-winner', progress >= 1 && row.winner);
+    });
+    card.classList.toggle('is-final', progress >= 1);
+  };
+  render(1);
+
+  // 開票動畫：票數與長條一起往上數，最後亮出當選者；可按「略過」或點卡片直接看結果。
+  const play = async (token) => {
+    if (isChatMotionReduced() || loadChatPrefs().speed === 'instant') return;
+    let skipped = false;
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'chat-vote-skip';
+    skip.textContent = '略過';
+    skip.addEventListener('click', () => { skipped = true; });
+    card.addEventListener('click', () => { skipped = true; });
+    head.appendChild(skip);
+    label.textContent = '開票中…';
+    card.classList.add('is-counting');
+    render(0);
+    const duration = 1800 * (chatSpeedFactor[loadChatPrefs().speed] ?? 1);
+    const start = performance.now();
+    try {
+      await chatWait(350, token);
+      while (!skipped) {
+        const progress = Math.min(1, (performance.now() - start - 350) / duration);
+        render(Math.max(0, progress));
+        if (progress >= 1) break;
+        await chatWait(50, token);
+      }
+    } finally {
+      render(1);
+      skip.remove();
+      label.textContent = '開票結果';
+      card.classList.remove('is-counting');
+    }
+    await chatWait(skipped ? 150 : 700, token);
+  };
+  return { element: card, play };
+}
+
+// 投票卡（取代一般選項）：每張卡對應一個選項，只能投一次。
+function createChatVotePanel(vote, node, onPick) {
+  const panel = document.createElement('div');
+  panel.className = 'chat-vote';
+  const top = document.createElement('div');
+  top.className = 'chat-vote-top';
+  top.appendChild(createChatVoteTitle(vote));
+  top.appendChild(createChatToolButton('translate', '顯示／隱藏翻譯', () => panel.classList.toggle('show-translation')));
+  panel.appendChild(top);
+  const hint = document.createElement('p');
+  hint.className = 'chat-choices-label';
+  hint.textContent = '投下你的一票（只能投一次）';
+  panel.appendChild(hint);
+
+  const cards = document.createElement('div');
+  cards.className = 'chat-vote-cards';
+  vote.candidates.forEach((candidate, index) => {
+    const choice = node.choices.find((item) => item.id === candidate.choice);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'chat-vote-card';
+    card.style.setProperty('--chat-choice-index', index);
+    const icon = document.createElement('span');
+    icon.className = 'chat-vote-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = candidate.icon || '';
+    const name = document.createElement('span');
+    name.className = 'chat-vote-name';
+    name.lang = 'ja';
+    renderChatRuby(name, candidate.name);
+    const translation = document.createElement('span');
+    translation.className = 'chat-translation';
+    translation.textContent = candidate.zh || '';
+    card.setAttribute('aria-label', `投給${candidate.zh || getChatPlainText(candidate.name)}`);
+    card.append(icon, name, translation);
+    card.addEventListener('click', () => onPick(choice, card));
+    cards.appendChild(card);
+  });
+  panel.appendChild(cards);
+  return panel;
+}
+
 // ---- 渲染 ----
 
 function isChatPanelVisible() {
@@ -505,11 +715,28 @@ function renderChatTranscript(log, character, conversations) {
     conversation.log.forEach((entry) => {
       const node = script.nodes[entry.node];
       if (!node) return;
+      const addSystem = (system) => {
+        if (!system) return;
+        log.appendChild(createChatSystemNote(system, node));
+        group = null;
+      };
       if (entry.type === 'in') {
-        getChatNodeLines(node).forEach((line) => append('in', createChatBubble(line, 'in', entry.at)));
+        addSystem(getChatNodeSystem(node, 'before'));
+        getChatNodeLines(node).forEach((line) => {
+          const bubble = createChatBubble(line, 'in', entry.at);
+          if (node.effect === 'glitch') bubble.classList.add('chat-bubble--glitch');
+          append('in', bubble);
+        });
+        addSystem(getChatNodeSystem(node, 'after'));
       } else {
         const choice = node.choices?.find((item) => item.id === entry.choice);
         if (choice) append('out', createChatBubble(choice, 'out', entry.at, { read: true }));
+        // 投過票：在回覆後面放靜態的開票結果（不重播動畫，也不會重複計票）。
+        const vote = getChatVote(node);
+        if (choice && vote?.candidates.some((candidate) => candidate.choice === choice.id)) {
+          log.appendChild(createChatVoteResult(vote, choice.id).element);
+          group = null;
+        }
       }
     });
     if (conversation.done) {
@@ -684,6 +911,12 @@ async function deliverChatNode(conversation, character) {
 
   try {
     await chatWait(instant ? 0 : 450, token);
+    const before = getChatNodeSystem(node, 'before');
+    if (before) {
+      log.appendChild(createChatSystemNote(before, node, true));
+      scrollChatToBottom();
+      await chatWait(instant ? 0 : 700, token);
+    }
     for (const line of getChatNodeLines(node)) {
       if (!instant) {
         typing = createChatTyping(character);
@@ -692,9 +925,17 @@ async function deliverChatNode(conversation, character) {
         await chatWait(getChatTypingMs(line.ja), token);
         typing.remove();
       }
-      appendChatBubble('in', character, createChatBubble(line, 'in', at));
+      const bubble = createChatBubble(line, 'in', at);
+      if (node.effect === 'glitch') bubble.classList.add('chat-bubble--glitch');
+      appendChatBubble('in', character, bubble);
       setChatStatus('線上');
       await chatWait(instant ? 0 : 260, token);
+    }
+    const after = getChatNodeSystem(node, 'after');
+    if (after) {
+      // 系統訊息跳出後就接著顯示選項，不等它的動畫。
+      log.appendChild(createChatSystemNote(after, node, true));
+      scrollChatToBottom();
     }
   } catch {
     typing?.remove();
@@ -717,9 +958,9 @@ async function deliverChatNode(conversation, character) {
   renderChatContacts(loadChatState());
   if (node.end) {
     log.appendChild(createChatDivider('對話結束'));
-    scrollChatToBottom();
     const hasMore = Boolean(getNextChatScript(character.id, loadChatState()));
     setChatFooterNote(hasMore ? '今天的對話結束了，之後可能還會再傳訊息來喔。' : '目前沒有新的對話了，敬請期待後續劇情。');
+    scrollChatToBottom(); // 底部提示出現後對話區變矮，最後才捲，免得最後一則被擋住
     return;
   }
   showChatChoices(saved, character);
@@ -731,6 +972,13 @@ function showChatChoices(conversation, character) {
   const footer = document.getElementById('chatChoices');
   footer.replaceChildren();
   if (!node?.choices?.length) return;
+
+  const vote = getChatVote(node);
+  if (vote) {
+    footer.appendChild(createChatVotePanel(vote, node, (choice, card) => sendChatChoice(conversation, character, choice, card)));
+    scrollChatToBottom();
+    return;
+  }
 
   const label = document.createElement('p');
   label.className = 'chat-choices-label';
@@ -789,6 +1037,20 @@ async function sendChatChoice(conversation, character, choice, row) {
   const bubble = createChatBubble(choice, 'out', at);
   appendChatBubble('out', character, bubble);
   window.setTimeout(() => bubble.querySelector('.chat-read')?.classList.remove('is-pending'), 700);
+
+  // 投票：先開票再讓角色接話。中途關掉的話，下次打開直接顯示結果（票早就記在選擇裡，不會重複算）。
+  const vote = getChatVote(getChatScript(conversation.scriptId)?.nodes[conversation.cursor]);
+  if (vote?.candidates.some((candidate) => candidate.choice === choice.id)) {
+    const result = createChatVoteResult(vote, choice.id);
+    document.getElementById('chatLog').appendChild(result.element);
+    scrollChatToBottom();
+    try {
+      await chatWait(loadChatPrefs().speed === 'instant' ? 0 : 500, token);
+      await result.play(token);
+    } catch {
+      return;
+    }
+  }
   chatView.busy = false;
   deliverChatNode(saved, character);
 }

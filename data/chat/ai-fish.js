@@ -254,6 +254,8 @@ registerChatScript({
     b2: {
       ja: '石[いし]の通学確率[つうがくかくりつ]は魚[さかな]より低[ひく]いです。\n面白[おもしろ]さが限界値[げんかいち]を超[こ]えました。',
       zh: '石頭上學的機率比魚還低。\n好笑程度已超過極限值。',
+      effect: 'glitch',
+      system: { text: '⚠ WARNING: HUMOR OVERFLOW', zh: '警告：幽默溢位', tone: 'warning' },
       choices: [
         { id: 'g1', ja: '大丈夫[だいじょうぶ]ですか？', zh: '你還好嗎？', next: 'g1' },
         { id: 'g2', ja: 'バナナも学校[がっこう]に行[い]きました。', zh: '香蕉也去上學了。', next: 'g2' }
@@ -262,12 +264,15 @@ registerChatScript({
     g1: {
       ja: '再起動[さいきどう]が完了[かんりょう]しました。\n石[いし]についての話題[わだい]は一時的[いちじてき]に禁止[きんし]します。',
       zh: '重新啟動完成。\n暫時禁止石頭相關話題。',
+      system: { text: 'SYSTEM REBOOT COMPLETE', zh: '系統重新啟動完成', tone: 'ok', position: 'before' },
       end: true,
       ending: 'reboot'
     },
     g2: {
       ja: 'エラー。エラー。エラー。\nユーモア機能[きのう]を停止[ていし]します。\n……バナナ。',
       zh: '錯誤。錯誤。錯誤。\n停止幽默功能。\n……香蕉。',
+      effect: 'glitch',
+      system: { text: 'FATAL ERROR / HUMOR MODULE OFFLINE', zh: '嚴重錯誤：幽默模組離線', tone: 'error' },
       end: true,
       ending: 'humor_crash'
     },
