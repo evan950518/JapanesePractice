@@ -12,6 +12,8 @@
 //     system   置中的系統訊息 { text, zh, tone, position }；tone 是 'info'／'warning'／'error'／'ok'，
 //              position 是 'before'（在台詞前）或 'after'（預設，在台詞後）。例：AI 魚第三話 b2、g1、g2
 //     effect   'glitch'：這個節點的泡泡與系統訊息出現時短暫故障抖動（減少動態效果時不播）
+//     image    角色傳來的照片 { src, alt, after }，插在第 after 句之後（省略則放最後）；點一下放大，
+//              載入失敗時顯示 alt 文字。圖檔放 assets/chat/。例：漂流瓶幽靈第三話 intro
 //     vote     把選項畫成投票卡 { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }，
 //              choice 對應選項 id；選完播開票動畫（可略過），票數 = votes ＋ 使用者那一票。例：本檔第三話 b
 

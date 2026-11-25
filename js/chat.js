@@ -380,6 +380,69 @@ function createChatDivider(text) {
 
 // ---- 特殊呈現（節點的選用欄位；沒有寫就照一般泡泡與選項） ----
 
+// 照片：node.image = { src, alt, after }，插在第 after 句之後（省略則放在最後）。
+function getChatNodeParts(node) {
+  const parts = getChatNodeLines(node);
+  if (node.image?.src) {
+    const after = Number.isInteger(node.image.after) ? node.image.after : parts.length;
+    parts.splice(Math.max(0, Math.min(parts.length, after)), 0, { image: node.image });
+  }
+  return parts;
+}
+
+function createChatPartBubble(part, timestamp) {
+  return part.image ? createChatImageBubble(part.image, timestamp) : createChatBubble(part, 'in', timestamp);
+}
+
+// 照片泡泡：點一下放大；載入失敗時改顯示說明文字，不影響後面的對話與選項。
+function createChatImageBubble(image, timestamp) {
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble chat-bubble--in chat-bubble--image';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'chat-photo';
+  button.setAttribute('aria-label', `放大照片：${image.alt || ''}`);
+  const img = document.createElement('img');
+  img.src = image.src;
+  img.alt = image.alt || '';
+  img.addEventListener('error', () => {
+    const fallback = document.createElement('p');
+    fallback.className = 'chat-photo-missing';
+    fallback.textContent = `（照片無法顯示）${image.alt || ''}`;
+    button.replaceWith(fallback);
+  });
+  button.appendChild(img);
+  button.addEventListener('click', () => openChatPhoto(image));
+  bubble.appendChild(button);
+  const meta = document.createElement('div');
+  meta.className = 'chat-meta';
+  const time = document.createElement('time');
+  time.className = 'chat-time';
+  time.textContent = formatChatTime(timestamp);
+  meta.appendChild(time);
+  bubble.appendChild(meta);
+  return bubble;
+}
+
+// 放大檢視：另開一個對話框疊在聊天上面；點任何地方或按 Esc 只關掉照片，聊天留著。
+function openChatPhoto(image) {
+  let viewer = document.getElementById('chatPhotoViewer');
+  if (!viewer) {
+    viewer = document.createElement('dialog');
+    viewer.id = 'chatPhotoViewer';
+    viewer.className = 'chat-photo-viewer';
+    viewer.setAttribute('aria-label', '照片');
+    // 替代文字只放在 alt（不顯示成圖說），免得先說破 a1 要玩家自己發現的線索。
+    viewer.innerHTML = '<figure><img alt=""></figure><p class="chat-photo-hint">點一下或按 Esc 關閉</p>';
+    viewer.addEventListener('click', () => viewer.close());
+    document.body.appendChild(viewer);
+  }
+  const img = viewer.querySelector('img');
+  img.src = image.src;
+  img.alt = image.alt || '';
+  viewer.showModal();
+}
+
 function isChatMotionReduced() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -722,8 +785,8 @@ function renderChatTranscript(log, character, conversations) {
       };
       if (entry.type === 'in') {
         addSystem(getChatNodeSystem(node, 'before'));
-        getChatNodeLines(node).forEach((line) => {
-          const bubble = createChatBubble(line, 'in', entry.at);
+        getChatNodeParts(node).forEach((part) => {
+          const bubble = createChatPartBubble(part, entry.at);
           if (node.effect === 'glitch') bubble.classList.add('chat-bubble--glitch');
           append('in', bubble);
         });
@@ -917,15 +980,15 @@ async function deliverChatNode(conversation, character) {
       scrollChatToBottom();
       await chatWait(instant ? 0 : 700, token);
     }
-    for (const line of getChatNodeLines(node)) {
+    for (const part of getChatNodeParts(node)) {
       if (!instant) {
         typing = createChatTyping(character);
         appendChatBubble('in', character, typing);
-        setChatStatus('輸入中…', true);
-        await chatWait(getChatTypingMs(line.ja), token);
+        setChatStatus(part.image ? '傳送照片中…' : '輸入中…', true);
+        await chatWait(part.image ? getChatTypingMs('') * 1.5 : getChatTypingMs(part.ja), token);
         typing.remove();
       }
-      const bubble = createChatBubble(line, 'in', at);
+      const bubble = createChatPartBubble(part, at);
       if (node.effect === 'glitch') bubble.classList.add('chat-bubble--glitch');
       appendChatBubble('in', character, bubble);
       setChatStatus('線上');

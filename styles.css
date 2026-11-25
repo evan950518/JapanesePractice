@@ -10347,6 +10347,93 @@ body,
   75% { text-shadow: -1px 0 rgba(255, 60, 90, 0.4), 1px 0 rgba(40, 200, 230, 0.4); }
 }
 
+/* 照片泡泡與放大檢視 */
+.chat-bubble--image {
+  padding: 5px 5px 3px;
+}
+
+.chat-photo {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--chat-radius) - 5px);
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.chat-photo img {
+  display: block;
+  width: min(240px, 60vw);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.chat-photo:hover img {
+  transform: scale(1.03);
+}
+
+.chat-photo:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.chat-bubble--image .chat-meta {
+  padding: 0 6px;
+}
+
+.chat-photo-missing {
+  max-width: 220px;
+  margin: 6px 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.chat-app[data-layout="pixel"] .chat-photo {
+  border-radius: 0;
+}
+
+.chat-photo-viewer {
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: #f4f6fb;
+  text-align: center;
+  cursor: zoom-out;
+}
+
+.chat-photo-viewer::backdrop {
+  background: rgba(8, 12, 20, 0.82);
+}
+
+.chat-photo-viewer[open] figure {
+  animation: chat-pop-in 220ms ease;
+}
+
+.chat-photo-viewer figure {
+  margin: 0;
+}
+
+.chat-photo-viewer img {
+  display: block;
+  max-width: min(92vw, 1100px);
+  max-height: 78dvh;
+  margin: 0 auto;
+  border-radius: 10px;
+  image-rendering: pixelated;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.chat-photo-hint {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
 /* 投票卡（取代回覆選項） */
 .chat-vote {
   display: grid;
@@ -10664,6 +10751,7 @@ body,
   .chat-system--glitch.is-new strong,
   .chat-vote-card,
   .chat-vote-result,
+  .chat-photo-viewer[open] figure,
   .chat-vote-row.is-winner .chat-vote-badge,
   .chat-choice-row,
   .chat-appearance,
