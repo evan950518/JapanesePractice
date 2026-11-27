@@ -99,7 +99,7 @@ const minnaLessonTwoTopic = {
         { japanese: 'ノート', reading: 'ノート', accent: 1, romaji: 'nooto', meaning: '筆記本', example: { japanese: 'それはノートですか、手帳ですか。', romaji: 'Sore wa nooto desu ka, techou desu ka.', meaning: '那是筆記本還是記事本？' } },
         { japanese: '手帳', reading: 'てちょう', accent: 0, romaji: 'techou', meaning: '記事本', example: { japanese: 'この手帳は私のではありません。', romaji: 'Kono techou wa watashi no dewa arimasen.', meaning: '這本記事本不是我的。' } },
         { japanese: '名刺', reading: 'めいし', accent: 0, romaji: 'meishi', meaning: '名片', example: { japanese: 'これは私の名刺です。', romaji: 'Kore wa watashi no meishi desu.', meaning: '這是我的名片。' } },
-        { japanese: 'カード', reading: 'カード', accent: 1, romaji: 'kaado', meaning: '卡片', example: { japanese: 'これは銀行のカードです。', romaji: 'Kore wa ginkou no kaado desu.', meaning: '這是銀行的卡片。' } },
+        { japanese: 'カード', reading: 'カード', accent: 1, romaji: 'kaado', meaning: '卡片', example: { japanese: 'これはわたしのカードです。', romaji: 'Kore wa watashi no kaado desu.', meaning: '這是我的卡片。' } },
         { japanese: '鉛筆', reading: 'えんぴつ', accent: 0, romaji: 'enpitsu', meaning: '鉛筆', example: { japanese: '「これは鉛筆ですか。」「いいえ、ボールペンです。」', romaji: '"Kore wa enpitsu desu ka." "Iie, boorupen desu."', meaning: '「這是鉛筆嗎？」「不，是原子筆。」' } },
         { japanese: 'ボールペン', reading: 'ボールペン', accent: 0, romaji: 'boorupen', meaning: '原子筆', example: { japanese: 'このボールペンは日本のです。', romaji: 'Kono boorupen wa Nihon no desu.', meaning: '這枝原子筆是日本的。' } },
         { japanese: 'シャープペンシル', reading: 'シャープペンシル', accent: 4, romaji: 'shaapupenshiru', meaning: '自動鉛筆', example: { japanese: 'あれはだれのシャープペンシルですか。', romaji: 'Are wa dare no shaapupenshiru desu ka.', meaning: '那是誰的自動鉛筆？' } },
@@ -180,7 +180,7 @@ const minnaLessonTwoTopic = {
       description: '桌子、椅子與汽車。',
       items: [
         { japanese: '机', reading: 'つくえ', accent: 0, romaji: 'tsukue', meaning: '桌子', example: { japanese: 'その机は私のです。', romaji: 'Sono tsukue wa watashi no desu.', meaning: '那張桌子是我的。' } },
-        { japanese: 'いす', reading: 'いす', accent: 0, romaji: 'isu', meaning: '椅子', example: { japanese: 'これは学校のいすです。', romaji: 'Kore wa gakkou no isu desu.', meaning: '這是學校的椅子。' } },
+        { japanese: 'いす', reading: 'いす', accent: 0, romaji: 'isu', meaning: '椅子', example: { japanese: 'それは大学のいすです。', romaji: 'Sore wa daigaku no isu desu.', meaning: '那是大學的椅子。' } },
         { japanese: '車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZh: '車子', sentenceZhAction: '開車', reading: 'くるま', accent: 0, romaji: 'kuruma', meaning: '汽車、車子', example: { japanese: 'あれはだれの車ですか。', romaji: 'Are wa dare no kuruma desu ka.', meaning: '那是誰的車？' } },
         { japanese: '自動車', category: ['thing', 'vehicle', 'localVehicle'], sentenceZhAction: '開車', reading: 'じどうしゃ', accent: 2, romaji: 'jidousha', meaning: '汽車（正式說法）', example: { japanese: 'これは日本の自動車です。', romaji: 'Kore wa Nihon no jidousha desu.', meaning: '這是日本的汽車。' } }
       ]
@@ -193,8 +193,8 @@ const minnaLessonTwoTopic = {
         { japanese: 'チョコレート', category: ['thing', 'smallThing', 'gift'], reading: 'チョコレート', accent: 3, romaji: 'chokoreeto', meaning: '巧克力', example: { japanese: 'これはおみやげのチョコレートです。', romaji: 'Kore wa omiyage no chokoreeto desu.', meaning: '這是當伴手禮的巧克力。' } },
         { japanese: 'コーヒー', category: ['thing', 'smallThing', 'gift'], reading: 'コーヒー', accent: 3, romaji: 'koohii', meaning: '咖啡', example: { japanese: 'これはブラジルのコーヒーです。', romaji: 'Kore wa Burajiru no koohii desu.', meaning: '這是巴西的咖啡。' } },
         { japanese: 'おみやげ', category: ['thing', 'smallThing', 'gift'], reading: 'おみやげ', accent: 0, romaji: 'omiyage', meaning: '伴手禮、土產', example: { japanese: 'これは台湾のおみやげです。', romaji: 'Kore wa Taiwan no omiyage desu.', meaning: '這是台灣的伴手禮。' } },
-        { japanese: '円', reading: 'えん', accent: 1, romaji: 'en', meaning: '日圓', example: { japanese: '日本のお金は円です。', romaji: 'Nihon no okane wa en desu.', meaning: '日本的錢是日圓。' } },
-        { japanese: '元', reading: 'げん', accent: 1, romaji: 'gen', meaning: '元', example: { japanese: '台湾のお金は元です。', romaji: 'Taiwan no okane wa gen desu.', meaning: '台灣的錢是元。' } }
+        { japanese: '円', reading: 'えん', accent: 1, romaji: 'en', meaning: '日圓', example: { japanese: 'これは日本の五百円です。', romaji: 'Kore wa Nihon no gohyaku en desu.', meaning: '這是日本的 500 日圓。' } },
+        { japanese: '元', reading: 'げん', accent: 1, romaji: 'gen', meaning: '元', example: { japanese: 'これは台湾の百元です。', romaji: 'Kore wa Taiwan no hyaku gen desu.', meaning: '這是台灣的 100 元。' } }
       ]
     },
     {

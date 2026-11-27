@@ -144,7 +144,7 @@ const minnaLessonThreeTopic = {
         }
       ],
       items: [
-        { japanese: 'ビル', reading: 'ビル', accent: 1, romaji: 'biru', meaning: '大樓', example: { japanese: 'あのビルは銀行です。', romaji: 'Ano biru wa ginkou desu.', meaning: '那棟大樓是銀行。' } },
+        { japanese: 'ビル', reading: 'ビル', accent: 1, romaji: 'biru', meaning: '大樓', example: { japanese: 'あのビルは病院です。', romaji: 'Ano biru wa byouin desu.', meaning: '那棟大樓是醫院。' } },
         { japanese: 'コンビニ', reading: 'コンビニ', accent: 0, romaji: 'konbini', meaning: '便利商店', example: { japanese: 'コンビニはあそこです。', romaji: 'Konbini wa asoko desu.', meaning: '便利商店在那裡。' } },
         { japanese: 'スーパー', reading: 'スーパー', accent: 1, romaji: 'suupaa', meaning: '超市', example: { japanese: 'スーパーは駅の前です。', romaji: 'Suupaa wa eki no mae desu.', meaning: '超市在車站前面。' } },
         { japanese: '駅', reading: 'えき', accent: 1, romaji: 'eki', meaning: '車站', example: { japanese: '駅はどこですか。', romaji: 'Eki wa doko desu ka.', meaning: '車站在哪裡？' } },
@@ -229,7 +229,7 @@ const minnaLessonThreeTopic = {
           meaning: '在……的前面／裡面／附近。',
           note: '用「の」連接地點和位置詞。',
           examples: [
-            { japanese: 'コピー機は事務所の中です。', romaji: 'Kopiiki wa jimusho no naka desu.', meaning: '影印機在辦事處裡面。' },
+            { japanese: '傘は事務所の中です。', romaji: 'Kasa wa jimusho no naka desu.', meaning: '傘在辦事處裡面。' },
             { japanese: 'トイレは食堂の近くです。', romaji: 'Toire wa shokudou no chikaku desu.', meaning: '廁所在餐廳附近。' }
           ]
         }
