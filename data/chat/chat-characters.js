@@ -73,10 +73,17 @@ window.chatData = {
       lockedHint: '湖面上偶爾會漂來瓶子，撿一個起來看看？'
     }
   ],
-  scripts: []
+  scripts: [],
+  gifts: []
 };
 
 // 劇本檔用這個函式登記自己。
 function registerChatScript(script) {
   window.chatData.scripts.push(script);
+}
+
+// 角色送的贈禮（劇本節點的 cards 裡寫 { type: 'gift', gift: 'id' }），收下後放進漂流瓶收藏的「特殊收藏」。
+// 欄位：id、characterId、title（日文，可標音）／zh、from／fromZh（贈送者）、image、alt、letter: { ja, zh }（用 \n 分行）
+function registerChatGift(gift) {
+  window.chatData.gifts.push(gift);
 }

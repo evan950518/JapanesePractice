@@ -177,6 +177,7 @@ function showDriftBottleLetter(letter, { fromBottle, firstTime, count }) {
   const dialog = document.getElementById('bottleLetterDialog');
   driftBottleState.letterFromBottle = fromBottle;
   dialog.classList.toggle('is-catch', fromBottle);
+  dialog.classList.remove('is-gift');
   document.getElementById('bottleLetterType').textContent = getDriftBottleTypeName(letter.type);
   document.getElementById('bottleLetterNew').classList.toggle('hidden', !firstTime);
   document.getElementById('bottleLetterTitle').textContent = letter.title;
@@ -184,6 +185,30 @@ function showDriftBottleLetter(letter, { fromBottle, firstTime, count }) {
   document.getElementById('bottleLetterFooter').textContent = fromBottle
     ? `第 ${count} 次撿到這封信`
     : `撿到 ${count} 次・第一次撿到：${formatFishingDate(loadDriftBottleRecords().letters[letter.id].firstFound)}`;
+  dialog.showModal();
+}
+
+// 聊天角色送的贈禮（js/chat.js），借用同一張信紙顯示：日文信件附標音，下面是中文；直接關閉，不飛進水桶。
+function showChatGiftLetter(gift) {
+  const dialog = document.getElementById('bottleLetterDialog');
+  driftBottleState.letterFromBottle = false;
+  dialog.classList.remove('is-catch');
+  dialog.classList.add('is-gift');
+  document.getElementById('bottleLetterType').textContent = '特殊收藏';
+  document.getElementById('bottleLetterNew').classList.add('hidden');
+  document.getElementById('bottleLetterTitle').textContent = gift.zh;
+  const ja = document.createElement('span');
+  ja.className = 'bottle-letter-ja';
+  ja.lang = 'ja';
+  renderChatRuby(ja, gift.letter.ja);
+  const zh = document.createElement('span');
+  zh.className = 'bottle-letter-zh';
+  zh.textContent = gift.letter.zh;
+  document.getElementById('bottleLetterBody').replaceChildren(ja, zh);
+  const record = loadChatGifts()[gift.id];
+  document.getElementById('bottleLetterFooter').textContent = record
+    ? `${gift.fromZh}送的・收下日期：${formatFishingDate(record.receivedOn)}`
+    : `${gift.fromZh}送的`;
   dialog.showModal();
 }
 
@@ -297,6 +322,39 @@ function renderDriftBottleDex() {
     grid.appendChild(card);
   });
   container.appendChild(grid);
+
+  // 特殊收藏：聊天角色送的贈禮，背卡不同；不算進上面的收集進度，也沒收到時整區不顯示（不預告怎麼拿）。
+  // 「重置收藏」只清漂流瓶的信，不會清掉贈禮（目前還沒有重玩單一話的功能，清掉就拿不回來）。
+  const gifts = getCollectedChatGifts();
+  if (gifts.length) {
+    const section = document.createElement('section');
+    section.className = 'fortune-collection-section bottle-dex-special';
+    const heading = document.createElement('div');
+    heading.className = 'fortune-collection-section-heading';
+    const title = document.createElement('h3');
+    title.textContent = '特殊收藏';
+    const count = document.createElement('span');
+    count.textContent = `${gifts.length} 件`;
+    heading.append(title, count);
+    const specialGrid = document.createElement('div');
+    specialGrid.className = 'bottle-dex-grid';
+    gifts.forEach(({ gift }) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'bottle-dex-item bottle-dex-gift';
+      const name = document.createElement('span');
+      name.className = 'bottle-dex-title';
+      name.textContent = gift.zh;
+      const from = document.createElement('span');
+      from.className = 'bottle-dex-count';
+      from.textContent = `${gift.fromZh}送的`;
+      card.append(name, from);
+      card.addEventListener('click', () => showChatGiftLetter(gift));
+      specialGrid.appendChild(card);
+    });
+    section.append(heading, specialGrid);
+    container.appendChild(section);
+  }
 
   const percent = letters.length ? Math.round((collected / letters.length) * 100) : 0;
   progress.textContent = `已收集 ${collected} / ${letters.length} 封（${percent}%）・總共撿到 ${records.found} 個漂流瓶`;

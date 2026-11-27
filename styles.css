@@ -5910,6 +5910,81 @@ body,
   color: #c6ad80;
 }
 
+/* 特殊收藏（聊天角色送的贈禮）：淡藍玻璃背卡＋星星，和一般信紙區分 */
+.bottle-dex-special {
+  margin-top: 18px;
+}
+
+.bottle-dex-item.bottle-dex-gift {
+  position: relative;
+  border-color: #a99ce0;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.7), transparent 30%),
+    linear-gradient(160deg, #e6f1fb, #d9d2f6);
+  color: #3a3466;
+}
+
+.bottle-dex-item.bottle-dex-gift::after {
+  content: "✦";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  color: #8f7ad8;
+  font-size: 0.9rem;
+}
+
+.bottle-dex-item.bottle-dex-gift .bottle-dex-count {
+  color: #6a62a0;
+}
+
+:root[data-theme="dark"] .bottle-dex-item.bottle-dex-gift:not(.is-locked) {
+  border-color: #6d62a8;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(185, 168, 255, 0.22), transparent 32%),
+    linear-gradient(160deg, #26304a, #2e2850);
+  color: #e4defc;
+}
+
+:root[data-theme="dark"] .bottle-dex-item.bottle-dex-gift:not(.is-locked) .bottle-dex-count {
+  color: #b3a9e6;
+}
+
+/* 贈禮的信：同一張信紙換成淡紫色，日文在上、中文在下 */
+.bottle-letter-dialog.is-gift .bottle-letter-paper {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(185, 168, 255, 0.25), transparent 40%),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(110, 95, 170, 0.12) 31px 32px),
+    linear-gradient(170deg, #f6f3fd, #e4def5);
+  color: #36305c;
+}
+
+.bottle-letter-dialog.is-gift .bottle-letter-type {
+  border-color: rgba(110, 95, 170, 0.45);
+  color: #6a5fb0;
+}
+
+.bottle-letter-dialog.is-gift .bottle-letter-footer {
+  color: #7a72a8;
+}
+
+.bottle-letter-ja,
+.bottle-letter-zh {
+  display: block;
+  white-space: pre-line;
+}
+
+.bottle-letter-ja {
+  font-family: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Yu Mincho", serif;
+}
+
+.bottle-letter-zh {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(110, 95, 170, 0.35);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
 /* 傳說魚的光暈：沿著魚的像素輪廓慢慢變化，不超出魚身附近（神話魚之後再往上加特效）。
    圖鑑格子的魚圖小，光暈減半。 */
 .fish-aura {
@@ -10434,6 +10509,375 @@ body,
   opacity: 0.7;
 }
 
+/* 有標題的照片（湖之精靈的記憶片段）：褪色暖光框、照片慢慢浮現 */
+.chat-bubble--framed {
+  display: grid;
+  gap: 4px;
+  padding: 8px 8px 4px;
+}
+
+.chat-frame-title,
+.chat-frame-caption {
+  text-align: center;
+}
+
+.chat-frame-title .chat-card-ja {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.chat-frame--memory {
+  border-color: color-mix(in srgb, #d9a865 55%, var(--chat-in-border));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, #ffd89a 22%, transparent), transparent 70%),
+    var(--chat-in-bg);
+}
+
+.chat-frame--memory .chat-photo img {
+  filter: sepia(0.22) saturate(0.85);
+}
+
+.chat-frame--memory.is-new .chat-photo img {
+  animation: chat-memory-in 1400ms ease;
+}
+
+@keyframes chat-memory-in {
+  from { opacity: 0; filter: sepia(0.6) saturate(0.4) blur(3px); }
+  to { opacity: 1; filter: sepia(0.22) saturate(0.85); }
+}
+
+/* 卡片（分析報告、計時器、新聞、贈禮）：放在對話中間 */
+.chat-card {
+  display: grid;
+  gap: 6px;
+  align-self: center;
+  width: min(100%, 300px);
+  padding: 10px 12px;
+  border: 1px solid var(--chat-in-border);
+  border-radius: 14px;
+  background: var(--chat-in-bg);
+  color: var(--chat-in-text);
+  box-shadow: var(--chat-bubble-shadow);
+}
+
+.chat-card.is-new {
+  animation: chat-pop-in 320ms ease;
+}
+
+.chat-app[data-layout="pixel"] .chat-card {
+  border-radius: 0;
+}
+
+.chat-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-card-label {
+  color: var(--chat-accent);
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.chat-card-ja,
+.chat-card-zh {
+  margin: 0;
+}
+
+.chat-card-ja {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.chat-card-zh {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+/* 分析報告 */
+.chat-card--report {
+  --chat-report-color: #2f8fa8;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--chat-report-color) 55%, transparent);
+}
+
+:root[data-theme="dark"] .chat-card--report {
+  --chat-report-color: #6cc8de;
+}
+
+.chat-card--report .chat-card-label {
+  color: var(--chat-report-color);
+}
+
+.chat-report-status {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.66rem;
+}
+
+.chat-report-rows,
+.chat-report-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.chat-report-rows dt {
+  font-size: 0.82rem;
+}
+
+.chat-report-rows dt small,
+.chat-report-total small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.chat-report-rows dd,
+.chat-report-fields dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.chat-report-rows dd b,
+.chat-report-total b {
+  min-width: 2.2em;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.chat-report-bar {
+  flex: 1;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+
+.chat-report-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--chat-report-color, var(--chat-accent)) 70%, transparent);
+  transition: width 900ms ease-out;
+}
+
+.chat-report-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--muted) 40%, transparent);
+  font-size: 0.86rem;
+}
+
+.chat-report-total b {
+  margin-left: auto;
+  font-size: 1.1rem;
+}
+
+.chat-report-fields {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.76rem;
+}
+
+.chat-report-fields dt {
+  color: var(--muted);
+}
+
+.chat-report-fields dd {
+  color: var(--chat-report-color);
+  font-weight: 700;
+}
+
+/* 運動計時器 */
+.chat-card--timer {
+  --chat-report-color: #3a9a64;
+  cursor: default;
+}
+
+:root[data-theme="dark"] .chat-card--timer {
+  --chat-report-color: #6fd39a;
+}
+
+.chat-timer-clock {
+  margin: 0;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  text-align: center;
+}
+
+.chat-timer-clock b {
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-timer-clock span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chat-timer-bar span {
+  transition: none;
+}
+
+.chat-timer-result {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.chat-card--timer.is-stopped .chat-timer-result {
+  opacity: 1;
+}
+
+.chat-timer-summary {
+  margin: 0;
+  color: #c26a2a;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme="dark"] .chat-timer-summary {
+  color: #f0a565;
+}
+
+/* 模擬新聞 */
+.chat-card--news {
+  --chat-news-color: #c8443a;
+  border-left: 4px solid var(--chat-news-color);
+}
+
+:root[data-theme="dark"] .chat-card--news {
+  --chat-news-color: #ff8278;
+}
+
+.chat-card--news .chat-card-label {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--chat-news-color);
+  color: #fff;
+}
+
+.chat-card--news .chat-card-head .chat-tool {
+  margin-left: auto;
+}
+
+.chat-news-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+
+.chat-news-wave i {
+  width: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--chat-news-color) 70%, transparent);
+}
+
+.chat-news-wave i:nth-child(1), .chat-news-wave i:nth-child(7) { height: 4px; }
+.chat-news-wave i:nth-child(2), .chat-news-wave i:nth-child(6) { height: 8px; }
+.chat-news-wave i:nth-child(3), .chat-news-wave i:nth-child(5) { height: 12px; }
+.chat-news-wave i:nth-child(4) { height: 14px; }
+
+.chat-news-title .chat-card-ja {
+  font-weight: 700;
+}
+
+.chat-news-note {
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--muted) 40%, transparent);
+}
+
+.chat-news-note .chat-card-ja {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* 贈禮 */
+.chat-card--gift {
+  border-color: color-mix(in srgb, #9a8ce0 60%, var(--chat-in-border));
+  background:
+    radial-gradient(circle at 85% 10%, color-mix(in srgb, #b9a8ff 20%, transparent), transparent 55%),
+    var(--chat-in-bg);
+}
+
+.chat-card--gift .chat-card-label {
+  color: #7b68c9;
+}
+
+:root[data-theme="dark"] .chat-card--gift .chat-card-label {
+  color: #b9a8ff;
+}
+
+.chat-gift-photo img {
+  width: 100%;
+}
+
+.chat-gift-title .chat-card-ja {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chat-gift-from .chat-card-ja {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chat-gift-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-gift-button {
+  padding: 4px 14px;
+  border: 1px solid var(--chat-accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--chat-accent);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.chat-gift-button--take {
+  background: var(--chat-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.chat-gift-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.chat-gift-done {
+  color: #2f9a6a;
+  font-size: 0.78rem;
+}
+
+:root[data-theme="dark"] .chat-gift-done {
+  color: #5fd19c;
+}
+
 /* 投票卡（取代回覆選項） */
 .chat-vote {
   display: grid;
@@ -10751,6 +11195,8 @@ body,
   .chat-system--glitch.is-new strong,
   .chat-vote-card,
   .chat-vote-result,
+  .chat-card.is-new,
+  .chat-frame--memory.is-new .chat-photo img,
   .chat-photo-viewer[open] figure,
   .chat-vote-row.is-winner .chat-vote-badge,
   .chat-choice-row,

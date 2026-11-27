@@ -307,6 +307,7 @@ registerChatScript({
 
 // 第四話（使用者撰寫，2026-11-27 加入）。結局代號沿用來源 JSON 的終點節點代號，endingTitle 是中文結局名稱。
 // 來源台詞開頭的英文系統訊息（b2、b3、c2、d2、d5）改用 system 欄位放在台詞前，同第三話。
+// a、b、d 的評分句後與 a3 的第一句後插入分析報告卡（cards），台詞照樣保留分數。
 registerChatScript({
   id: 'ai_fish_daily_04',
   characterId: 'ai_fish',
@@ -328,6 +329,11 @@ registerChatScript({
     a: {
       ja: '分析結果[ぶんせきけっか]です。\n外見[がいけん]95、自信[じしん]100、聞[き]く力[ちから]42。総合[そうごう]79点[てん]。\n人[ひと]の話[はなし]を聞[き]く力[ちから]に改善[かいぜん]の余地[よち]があります。',
       zh: '分析結果。\n外表95、自信100、傾聽42。總分79。\n傾聽能力仍有改善空間。',
+      cards: [{
+        type: 'report', after: 2, title: 'ANALYSIS REPORT', subject: 'サングラスフィッシュ', subjectZh: '墨鏡魚',
+        rows: [{ label: '外見[がいけん]', zh: '外表', value: 95 }, { label: '自信[じしん]', zh: '自信', value: 100 }, { label: '聞[き]く力[ちから]', zh: '傾聽', value: 42 }],
+        total: { label: '総合[そうごう]', zh: '總分', value: 79 }
+      }],
       choices: [
         { id: 'a1', ja: '本人[ほんにん]に見[み]せよう。', zh: '給本人看看。', next: 'a1' },
         { id: 'a2', ja: '100点[てん]にしてあげて。', zh: '給牠100分吧。', next: 'a2' },
@@ -351,6 +357,11 @@ registerChatScript({
     a3: {
       ja: '外見[がいけん]65、自信[じしん]0、聞[き]く力[ちから]100。総合[そうごう]55点[てん]。\n優秀[ゆうしゅう]な聞[き]き手[て]です。図書館[としょかん]に向[む]いています。',
       zh: '外表65、自信0、傾聽100。總分55。\n優秀的傾聽者，適合圖書館。',
+      cards: [{
+        type: 'report', after: 1, title: 'ANALYSIS REPORT', subject: '石[いし]', subjectZh: '石頭',
+        rows: [{ label: '外見[がいけん]', zh: '外表', value: 65 }, { label: '自信[じしん]', zh: '自信', value: 0 }, { label: '聞[き]く力[ちから]', zh: '傾聽', value: 100 }],
+        total: { label: '総合[そうごう]', zh: '總分', value: 55 }
+      }],
       end: true,
       ending: 'a3',
       endingTitle: '優秀的傾聽者'
@@ -358,6 +369,11 @@ registerChatScript({
     b: {
       ja: '自己分析[じこぶんせき]：外見[がいけん]82、自信[じしん]60、聞[き]く力[ちから]98。総合[そうごう]80点[てん]。\n誤差[ごさ]の可能性[かのうせい]があります。\n理由[りゆう]を教[おし]えてください。',
       zh: '自我分析：外表82、自信60、傾聽98。總分80。\n可能有誤差。\n請告訴我理由。',
+      cards: [{
+        type: 'report', after: 1, title: 'ANALYSIS REPORT', subject: 'AIフィッシュ（自己分析[じこぶんせき]）', subjectZh: 'AI魚（自我分析）',
+        rows: [{ label: '外見[がいけん]', zh: '外表', value: 82 }, { label: '自信[じしん]', zh: '自信', value: 60 }, { label: '聞[き]く力[ちから]', zh: '傾聽', value: 98 }],
+        total: { label: '総合[そうごう]', zh: '總分', value: 80 }
+      }],
       choices: [
         { id: 'b1', ja: '頭[あたま]がいいから。', zh: '因為很聰明。', next: 'b1' },
         { id: 'b2', ja: '光[ひか]っているから。', zh: '因為會發光。', next: 'b2' },
@@ -436,6 +452,11 @@ registerChatScript({
     d: {
       ja: '外見[がいけん]75、自信[じしん]0、聞[き]く力[ちから]100。総合[そうごう]58点[てん]。\n魚[さかな]ではありませんが、中[なか]に魚[さかな]がいる可能性[かのうせい]があります。',
       zh: '外表75、自信0、傾聽100。總分58。\n不是魚，但裡面可能有魚。',
+      cards: [{
+        type: 'report', after: 1, title: 'ANALYSIS REPORT', subject: '冷蔵庫[れいぞうこ]', subjectZh: '冰箱',
+        rows: [{ label: '外見[がいけん]', zh: '外表', value: 75 }, { label: '自信[じしん]', zh: '自信', value: 0 }, { label: '聞[き]く力[ちから]', zh: '傾聽', value: 100 }],
+        total: { label: '総合[そうごう]', zh: '總分', value: 58 }
+      }],
       choices: [
         { id: 'd1', ja: '中[なか]の魚[さかな]を評価[ひょうか]して。', zh: '評價裡面的魚。', next: 'd1' },
         { id: 'd2', ja: '冷蔵庫[れいぞうこ]も魚[さかな]の友達[ともだち]だよ。', zh: '冰箱也是魚的朋友。', next: 'd2' },

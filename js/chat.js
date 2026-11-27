@@ -381,11 +381,18 @@ function createChatDivider(text) {
 // ---- 特殊呈現（節點的選用欄位；沒有寫就照一般泡泡與選項） ----
 
 // 照片：node.image = { src, alt, after }，插在第 after 句之後（省略則放在最後）。
+// 卡片：node.cards = [{ type, after, ... }]，和照片一樣插在第 after 句之後（省略則放在最後）。
+// 一個節點拆成依序出現的片段：台詞 { ja, zh }、照片 { image }、卡片 { card }。
 function getChatNodeParts(node) {
-  const parts = getChatNodeLines(node);
-  if (node.image?.src) {
-    const after = Number.isInteger(node.image.after) ? node.image.after : parts.length;
-    parts.splice(Math.max(0, Math.min(parts.length, after)), 0, { image: node.image });
+  const lines = getChatNodeLines(node);
+  const inserts = [];
+  if (node.image?.src) inserts.push({ after: node.image.after, part: { image: node.image } });
+  (node.cards || []).forEach((card) => inserts.push({ after: card.after, part: { card } }));
+  const clamp = (after) => (Number.isInteger(after) ? Math.max(0, Math.min(lines.length, after)) : lines.length);
+  const parts = [];
+  for (let index = 0; index <= lines.length; index += 1) {
+    inserts.filter((insert) => clamp(insert.after) === index).forEach((insert) => parts.push(insert.part));
+    if (index < lines.length) parts.push(lines[index]);
   }
   return parts;
 }
@@ -413,7 +420,13 @@ function createChatImageBubble(image, timestamp) {
   });
   button.appendChild(img);
   button.addEventListener('click', () => openChatPhoto(image));
+  // 有標題時畫成框起來的卡片（例如湖之精靈的「湖の記憶」）：標題在上、說明在下，日文附翻譯。
+  if (image.title) {
+    bubble.classList.add('chat-bubble--framed', `chat-frame--${image.frame || 'plain'}`);
+    bubble.appendChild(createChatCardText('chat-frame-title', image.title, image.titleZh));
+  }
   bubble.appendChild(button);
+  if (image.caption) bubble.appendChild(createChatCardText('chat-frame-caption', image.caption, image.captionZh));
   const meta = document.createElement('div');
   meta.className = 'chat-meta';
   const time = document.createElement('time');
@@ -469,6 +482,316 @@ function createChatSystemNote(system, node, isNew = false) {
     note.appendChild(translation);
   }
   return note;
+}
+
+// ---- 卡片（node.cards）：分析報告、運動計時器、模擬新聞、贈禮 ----
+// 卡片內容都是劇本寫好的固定資料；新出現時才播動畫，回頭看紀錄、打字速度「立即」或減少動態效果時直接顯示結果。
+
+// 一行日文（可標音）加一行中文小字。
+function createChatCardText(className, ja, zh) {
+  const wrap = document.createElement('div');
+  wrap.className = className;
+  const text = document.createElement('p');
+  text.className = 'chat-card-ja';
+  text.lang = 'ja';
+  renderChatRuby(text, ja);
+  wrap.appendChild(text);
+  if (zh) {
+    const translation = document.createElement('p');
+    translation.className = 'chat-card-zh';
+    translation.textContent = zh;
+    wrap.appendChild(translation);
+  }
+  return wrap;
+}
+
+function createChatCardLabel(text, extra) {
+  const head = document.createElement('div');
+  head.className = 'chat-card-head';
+  const label = document.createElement('span');
+  label.className = 'chat-card-label';
+  label.textContent = text;
+  head.appendChild(label);
+  if (extra) head.appendChild(extra);
+  return head;
+}
+
+function shouldAnimateChatCard() {
+  return loadChatPrefs().speed !== 'instant' && !isChatMotionReduced();
+}
+
+// 回傳 { element, play(token) }；play 等動畫（或贈禮的「收下」）結束才繼續送下一句。
+function createChatCard(card, isNew = false) {
+  const build = { report: createChatReportCard, timer: createChatTimerCard, news: createChatNewsCard, gift: createChatGiftCard }[card.type];
+  const result = build ? build(card, isNew && shouldAnimateChatCard()) : { element: document.createElement('div') };
+  result.element.classList.add('chat-card', `chat-card--${card.type}`);
+  if (isNew) result.element.classList.add('is-new');
+  return { element: result.element, play: result.play || (() => Promise.resolve()) };
+}
+
+// 分析報告：{ type: 'report', title, subject, subjectZh, rows: [{ label, zh, value }], total: { label, zh, value }, fields: [{ label, value }], zh }
+// rows 畫成 0～100 的長條；fields 是等寬字的「項目：值」（漂流瓶幽靈的文字分析）。
+function createChatReportCard(card, animate) {
+  const element = document.createElement('div');
+  const status = document.createElement('span');
+  status.className = 'chat-report-status';
+  status.textContent = animate ? 'ANALYZING…' : 'COMPLETE';
+  element.appendChild(createChatCardLabel(card.title || 'ANALYSIS REPORT', status));
+  if (card.subject) element.appendChild(createChatCardText('chat-report-subject', card.subject, card.subjectZh));
+
+  const bars = [];
+  if (card.rows?.length) {
+    const list = document.createElement('dl');
+    list.className = 'chat-report-rows';
+    card.rows.forEach((row) => {
+      const term = document.createElement('dt');
+      term.lang = 'ja';
+      renderChatRuby(term, row.label);
+      if (row.zh) {
+        const zh = document.createElement('small');
+        zh.textContent = row.zh;
+        term.appendChild(zh);
+      }
+      const value = document.createElement('dd');
+      const bar = document.createElement('span');
+      bar.className = 'chat-report-bar';
+      const fill = document.createElement('span');
+      fill.style.width = animate ? '0%' : `${Math.min(100, row.value)}%`;
+      bar.appendChild(fill);
+      const number = document.createElement('b');
+      number.textContent = String(row.value);
+      value.append(bar, number);
+      list.append(term, value);
+      bars.push({ fill, value: Math.min(100, row.value) });
+    });
+    element.appendChild(list);
+  }
+  if (card.total) {
+    const total = document.createElement('p');
+    total.className = 'chat-report-total';
+    const label = document.createElement('span');
+    label.lang = 'ja';
+    renderChatRuby(label, card.total.label);
+    const number = document.createElement('b');
+    number.textContent = String(card.total.value);
+    total.appendChild(label);
+    if (card.total.zh) {
+      const zh = document.createElement('small');
+      zh.textContent = card.total.zh;
+      total.appendChild(zh);
+    }
+    total.appendChild(number);
+    element.appendChild(total);
+  }
+  if (card.fields?.length) {
+    const fields = document.createElement('dl');
+    fields.className = 'chat-report-fields';
+    card.fields.forEach((field) => {
+      const term = document.createElement('dt');
+      term.textContent = field.label;
+      const value = document.createElement('dd');
+      value.textContent = field.value;
+      fields.append(term, value);
+    });
+    element.appendChild(fields);
+  }
+  if (card.zh) {
+    const note = document.createElement('p');
+    note.className = 'chat-card-zh';
+    note.textContent = card.zh;
+    element.appendChild(note);
+  }
+
+  const play = async (token) => {
+    if (!animate) return;
+    await chatWait(60, token);
+    bars.forEach((bar) => { bar.fill.style.width = `${bar.value}%`; });
+    await chatWait(900 * (chatSpeedFactor[loadChatPrefs().speed] ?? 1), token);
+    status.textContent = 'COMPLETE';
+  };
+  return { element, play };
+}
+
+function formatChatClock(seconds) {
+  const whole = Math.floor(seconds);
+  return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+// 運動計時器：{ type: 'timer', title, titleZh, target: 秒, stopAt: 秒, reason, reasonZh }
+// 自動開始（使用者決定，不用按），固定在 stopAt 秒停下；可點卡片略過。不記成績，也沒有失敗。
+function createChatTimerCard(card, animate) {
+  const element = document.createElement('div');
+  element.appendChild(createChatCardLabel('TIMER'));
+  if (card.title) element.appendChild(createChatCardText('chat-timer-title', card.title, card.titleZh));
+  const clock = document.createElement('p');
+  clock.className = 'chat-timer-clock';
+  const now = document.createElement('b');
+  const target = document.createElement('span');
+  target.textContent = ` / ${formatChatClock(card.target)}`;
+  clock.append(now, target);
+  const bar = document.createElement('span');
+  bar.className = 'chat-report-bar chat-timer-bar';
+  const fill = document.createElement('span');
+  bar.appendChild(fill);
+  const result = document.createElement('div');
+  result.className = 'chat-timer-result';
+  const percent = Math.round((card.stopAt / card.target) * 100);
+  const summary = document.createElement('p');
+  summary.className = 'chat-timer-summary';
+  summary.textContent = `STOP · ${percent}%`;
+  result.appendChild(summary);
+  if (card.reason) result.appendChild(createChatCardText('chat-timer-reason', card.reason, card.reasonZh));
+  element.append(clock, bar, result);
+
+  const show = (seconds) => {
+    now.textContent = formatChatClock(seconds);
+    fill.style.width = `${Math.min(100, (seconds / card.target) * 100)}%`;
+  };
+  const finish = () => {
+    show(card.stopAt);
+    element.classList.add('is-stopped');
+  };
+  if (!animate) {
+    finish();
+    return { element };
+  }
+  show(0);
+  let skipped = false;
+  element.title = '點一下略過';
+  element.addEventListener('click', () => { skipped = true; }, { once: true });
+  const play = async (token) => {
+    const duration = card.stopAt * 1000 * (chatSpeedFactor[loadChatPrefs().speed] ?? 1);
+    const start = performance.now();
+    while (!skipped && performance.now() - start < duration) {
+      show(((performance.now() - start) / duration) * card.stopAt);
+      await chatWait(100, token);
+    }
+    finish();
+    await chatWait(skipped ? 0 : 500, token);
+  };
+  return { element, play };
+}
+
+// 模擬新聞：{ type: 'news', title, titleZh, lines: [{ ja, zh }], note: { ja, zh } }
+// 只是聊天裡的卡片，不會觸發大喇叭。
+function createChatNewsCard(card) {
+  const element = document.createElement('div');
+  const wave = document.createElement('span');
+  wave.className = 'chat-news-wave';
+  wave.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < 7; index += 1) wave.appendChild(document.createElement('i'));
+  const head = createChatCardLabel('NEWS', wave);
+  const speak = createChatToolButton('speak', '播放日文', () => {
+    speakJapanese(card.lines.map((line) => getChatPlainText(line.ja)).join(''));
+  });
+  head.appendChild(speak);
+  element.appendChild(head);
+  if (card.title) element.appendChild(createChatCardText('chat-news-title', card.title, card.titleZh));
+  (card.lines || []).forEach((line) => element.appendChild(createChatCardText('chat-news-line', line.ja, line.zh)));
+  if (card.note) element.appendChild(createChatCardText('chat-news-note', card.note.ja, card.note.zh));
+  return { element };
+}
+
+// ---- 贈禮（角色送的特殊收藏，放在漂流瓶收藏的「特殊收藏」）----
+// 收藏另外存一個鍵，清除聊天紀錄也不會刪掉；以 gift id 去重，重複送到只顯示「已收藏」。
+const chatGiftsKey = 'kana-chat-gifts-v1';
+
+function getChatGift(id) {
+  return (window.chatData.gifts || []).find((gift) => gift.id === id) || null;
+}
+
+function loadChatGifts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(chatGiftsKey));
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function collectChatGift(id) {
+  const gifts = loadChatGifts();
+  if (!gifts[id]) {
+    gifts[id] = { receivedOn: getLocalDateKey(new Date()) };
+    try {
+      localStorage.setItem(chatGiftsKey, JSON.stringify(gifts));
+    } catch (error) {
+      console.error('無法儲存聊天贈禮。', error);
+    }
+  }
+  return gifts[id];
+}
+
+// 已收下的贈禮（依資料檔順序），給漂流瓶收藏用。
+function getCollectedChatGifts() {
+  const saved = loadChatGifts();
+  return (window.chatData.gifts || []).filter((gift) => saved[gift.id]).map((gift) => ({ gift, record: saved[gift.id] }));
+}
+
+// 贈禮卡：{ type: 'gift', gift: '贈禮 id' }。還沒收下時停在這裡等使用者按「收下」，收下後才接著說下一句；
+// 中途離開的話這段話沒送完，下次打開會重播，回到待領取。已經收過的直接顯示「已收進水桶」。
+function createChatGiftCard(card) {
+  const gift = getChatGift(card.gift);
+  const element = document.createElement('div');
+  if (!gift) return { element };
+  element.appendChild(createChatCardLabel('GIFT'));
+  const photo = document.createElement('button');
+  photo.type = 'button';
+  photo.className = 'chat-photo chat-gift-photo';
+  photo.setAttribute('aria-label', `放大圖片：${gift.alt || ''}`);
+  const img = document.createElement('img');
+  img.src = gift.image;
+  img.alt = gift.alt || '';
+  img.addEventListener('error', () => {
+    const fallback = document.createElement('p');
+    fallback.className = 'chat-photo-missing';
+    fallback.textContent = `（圖片無法顯示）${gift.alt || ''}`;
+    photo.replaceWith(fallback);
+  });
+  photo.appendChild(img);
+  photo.addEventListener('click', () => openChatPhoto({ src: gift.image, alt: gift.alt }));
+  element.append(photo, createChatCardText('chat-gift-title', gift.title, gift.zh));
+  if (gift.from) element.appendChild(createChatCardText('chat-gift-from', `${gift.from}より`, gift.fromZh ? `${gift.fromZh} 送的` : ''));
+
+  const actions = document.createElement('div');
+  actions.className = 'chat-gift-actions';
+  element.appendChild(actions);
+  let received = false;
+  const showCollected = () => {
+    received = true;
+    element.classList.add('is-collected');
+    const done = document.createElement('span');
+    done.className = 'chat-gift-done';
+    done.textContent = '✓ 已收進水桶的特殊收藏';
+    const read = document.createElement('button');
+    read.type = 'button';
+    read.className = 'chat-gift-button';
+    read.textContent = '讀信';
+    read.addEventListener('click', () => showChatGiftLetter(gift));
+    actions.replaceChildren(done, read);
+  };
+  if (loadChatGifts()[gift.id]) {
+    showCollected();
+    return { element };
+  }
+  const take = document.createElement('button');
+  take.type = 'button';
+  take.className = 'chat-gift-button chat-gift-button--take';
+  take.textContent = '收下';
+  take.addEventListener('click', () => {
+    collectChatGift(gift.id);
+    showCollected();
+  });
+  const hint = document.createElement('span');
+  hint.className = 'chat-gift-hint';
+  hint.textContent = '收下後對話會繼續';
+  actions.append(take, hint);
+  const play = async (token) => {
+    scrollChatToBottom();
+    while (!received) await chatWait(150, token);
+    await chatWait(loadChatPrefs().speed === 'instant' ? 0 : 500, token);
+  };
+  return { element, play };
 }
 
 // 投票：node.vote = { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }。
@@ -786,6 +1109,11 @@ function renderChatTranscript(log, character, conversations) {
       if (entry.type === 'in') {
         addSystem(getChatNodeSystem(node, 'before'));
         getChatNodeParts(node).forEach((part) => {
+          if (part.card) {
+            log.appendChild(createChatCard(part.card).element);
+            group = null;
+            return;
+          }
           const bubble = createChatPartBubble(part, entry.at);
           if (node.effect === 'glitch') bubble.classList.add('chat-bubble--glitch');
           append('in', bubble);
@@ -981,6 +1309,16 @@ async function deliverChatNode(conversation, character) {
       await chatWait(instant ? 0 : 700, token);
     }
     for (const part of getChatNodeParts(node)) {
+      if (part.card) {
+        // 卡片不顯示「輸入中」，稍等一下直接出現，等它的動畫（或贈禮的「收下」）結束再繼續。
+        await chatWait(instant ? 0 : 400, token);
+        const card = createChatCard(part.card, true);
+        log.appendChild(card.element);
+        scrollChatToBottom();
+        await card.play(token);
+        await chatWait(instant ? 0 : 260, token);
+        continue;
+      }
       if (!instant) {
         typing = createChatTyping(character);
         appendChatBubble('in', character, typing);
