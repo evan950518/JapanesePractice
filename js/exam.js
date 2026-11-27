@@ -18,6 +18,8 @@ const examNoListeningTranslateCount = 2;
 const examIgnoredCharacters = /[\s。、，,.．・？?！!「」『』〜～~…]/gu;
 // 中文「那」分不出遠近，それ／あれ等互相算對；否定的ではありません／じゃありません也互相算對。
 const examDemonstrativeGroups = [['それ', 'あれ'], ['その', 'あの'], ['そこ', 'あそこ'], ['そちら', 'あちら'], ['ではありません', 'じゃありません']];
+// 樣板中標音的詞（[晩|ばん]）可互換的同義詞，各寫成 [漢字, 讀音]：中文同為「晚上」，晩／夜互相算對。
+const examRubySynonymGroups = [[['晩', 'ばん'], ['夜', 'よる']]];
 // 樣板固定文字依這些詞切開（最長優先），其餘相連的字合成一個詞。
 const examFixedWords = [
   'ありがとうございます', 'ではありません', 'じゃありません', 'ませんでした', 'ございます', 'すみません', 'ました', 'ません', 'ます', 'です',
@@ -206,7 +208,9 @@ function buildExamSentenceLines(template, values, synonyms = {}) {
       pattern.lastIndex = lastIndex;
       const segments = [{ text: rubyText, reading: rubyReading, whole: true }];
       if (okurigana) segments.push({ text: okurigana });
-      push(createExamToken([rubyText + okurigana, rubyReading + okurigana], segments));
+      const synonymGroup = examRubySynonymGroups.find((group) => group.some(([kanji]) => kanji === rubyText));
+      const rubyForms = synonymGroup ? synonymGroup.flat() : [rubyText, rubyReading];
+      push(createExamToken(rubyForms.map((form) => form + okurigana), segments));
     }
     pushText(text.slice(lastIndex), lastIndex === 0 && partAtStart);
   });

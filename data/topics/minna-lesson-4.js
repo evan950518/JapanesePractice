@@ -90,6 +90,22 @@ const minnaLessonFourTopic = {
       timeTool: 'days',
       title: '一天的時段',
       description: '早上、白天、晚上，以及今天早上、今晚、每天。',
+      patterns: [
+        {
+          japanese: '名詞 も 動詞',
+          reading: 'めいし も どうし',
+          romaji: 'Meishi mo doushi',
+          meaning: '……也（做）……',
+          note: '「も」加在「換掉、但結果一樣」的那個詞後面。換人：「私は」改成「私も」（別人做了，我也做了）。換時間：時間詞後面補「も」（別的時候做了，這時候也做了）；時間詞原本有「は」就把「は」改成「も」。一句通常只換一個地方。',
+          examples: [
+            { japanese: '私はきのうの晩勉強しました。', romaji: 'Watashi wa kinou no ban benkyou shimashita.', meaning: '我昨天晚上念書了。（原句）' },
+            { japanese: '私もきのうの晩勉強しました。', romaji: 'Watashi mo kinou no ban benkyou shimashita.', meaning: '我昨天晚上也念書了。（換人：別人念了，我也念了）' },
+            { japanese: '私はきのうの晩も勉強しました。', romaji: 'Watashi wa kinou no ban mo benkyou shimashita.', meaning: '我昨天晚上也念書了。（換時間：別的晚上念了，昨天晚上也念了）' },
+            { japanese: '「ミラーさんは毎朝六時に起きます。」「私も六時に起きます。」', romaji: '"Miraa-san wa maiasa rokuji ni okimasu." "Watashi mo rokuji ni okimasu."', meaning: '「米勒先生每天早上 6 點起床。」「我也 6 點起床。」' },
+            { japanese: 'きのうは働きました。きょうも働きます。', romaji: 'Kinou wa hatarakimashita. Kyou mo hatarakimasu.', meaning: '昨天工作了，今天也要工作。' }
+          ]
+        }
+      ],
       items: [
         { japanese: '朝', reading: 'あさ', accent: 1, romaji: 'asa', meaning: '早上', example: { japanese: '土曜日の朝は休みます。', romaji: 'Doyoubi no asa wa yasumimasu.', meaning: '星期六早上休息。' } },
         { japanese: '昼', reading: 'ひる', accent: 2, romaji: 'hiru', meaning: '白天', example: { japanese: '昼は働きます。晩は勉強します。', romaji: 'Hiru wa hatarakimasu. Ban wa benkyou shimasu.', meaning: '白天工作，晚上念書。' } },
@@ -291,7 +307,7 @@ const minnaLessonFourTopic = {
     { ja: '{p}さんは[毎朝|まいあさ]{t}に[起|お]きます。', zh: '{p}每天早上{t}起床。', slots: { p: 'name', t: 'timeMorning' } },
     { ja: '{p}さんは[毎晩|まいばん]{t}に[寝|ね]ます。', zh: '{p}每天晚上{t}睡覺。', slots: { p: 'name', t: 'timeNight' } },
     { ja: '{d}は{t}に[起|お]きます。', zh: '{d}{t}起床。', slots: { d: 'futureDay', t: 'timeMorning' } },
-    { ja: '{d}は[働|はたら]きません。', zh: '{d}不工作。', slots: { d: 'futureDay' } },
+    { ja: '{d}(は)[働|はたら]きません。', zh: '{d}不工作。', slots: { d: 'futureDay' } },
     { ja: '{d}、{p}さんは[働|はたら]きませんでした。', zh: '{d}{p}沒有工作。', slots: { d: 'pastDay', p: 'name' } },
     { ja: '{d}は{t}に[寝|ね]ました。', zh: '{d}{t}睡了。', slots: { d: 'pastDay', t: 'timeNight' } },
     { ja: '[夕|ゆう]べ、{p}さんは{t}に[寝|ね]ました。', zh: '昨晚{p}{t}睡了。', slots: { p: 'name', t: 'timeNight' } },
@@ -307,6 +323,10 @@ const minnaLessonFourTopic = {
     { ja: '「{event}は{t1}からです。」「[分|わ]かりました。」', zh: '「{event}從{t1}開始。」「知道了。」', slots: { event: 'event', t1: 'timeDay' } },
     { ja: 'きょうは[休|やす]みです。でも、あしたは{event}です。', zh: '今天休息。但是明天有{event}。', slots: { event: 'event' } },
     { ja: '[次|つぎ]の{event}は{t1}からです。', zh: '下一次{event}從{t1}開始。', slots: { event: 'event', t1: 'timeDay' } },
-    { ja: '「[毎晩|まいばん]{t}まで[働|はたら]きます。」「[大変|たいへん]ですね。」', zh: '「我每天晚上工作到{t}。」「真是辛苦啊。」', slots: { t: 'timeNight' } }
+    { ja: '「([私|わたし]は)[毎晩|まいばん]{t}まで[働|はたら]きます。」「[大変|たいへん]ですね。」', zh: '「我每天晚上工作到{t}。」「真是辛苦啊。」', slots: { t: 'timeNight' } },
+    { ja: '{p}さんは[毎晩|まいばん][勉強|べんきょう]します。[私|わたし]も[毎晩|まいばん][勉強|べんきょう]します。', zh: '{p}每天晚上念書。我也每天晚上念書。', slots: { p: 'name' } },
+    { ja: '{p}さんは{t}に[寝|ね]ました。{p2}さんも{t}に[寝|ね]ました。', zh: '{p}{t}睡了。{p2}也{t}睡了。', slots: { p: 'name', p2: 'name', t: 'timeNight' } },
+    { ja: '{d}は[働|はたら]きました。きょうも[働|はたら]きます。', zh: '{d}工作了。今天也要工作。', slots: { d: 'pastDay' } },
+    { ja: '[私|わたし]はおとといの[晩|ばん][勉強|べんきょう]しました。きのうの[晩|ばん]も[勉強|べんきょう]しました。', zh: '我前天晚上念書了。昨天晚上也念書了。', slots: {} }
   ]
 };
