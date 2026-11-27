@@ -212,7 +212,7 @@ const minnaLessonOneTopic = {
         { japanese: '新竹', category: 'city', reading: 'しんちく', romaji: 'shinchiku', meaning: '新竹', example: { japanese: 'わたしの大学は新竹です。', romaji: 'Watashi no daigaku wa Shinchiku desu.', meaning: '我的大學在新竹。' } },
         { japanese: '清華', category: 'organization', reading: 'せいか', romaji: 'seika', meaning: '清華', example: { japanese: '清華は新竹の大学です。', romaji: 'Seika wa Shinchiku no daigaku desu.', meaning: '清華是新竹的大學。' } },
         { japanese: 'タイペイ', category: 'city', reading: 'タイペイ', romaji: 'taipei', meaning: '台北', example: { japanese: 'タイペイは台湾の都市です。', romaji: 'Taipei wa Taiwan no toshi desu.', meaning: '台北是台灣的城市。' } },
-        { japanese: '台南', category: 'city', reading: 'たいなん', romaji: 'tainan', meaning: '台南', example: { japanese: '友達は台南の人です。', romaji: 'Tomodachi wa Tainan no hito desu.', meaning: '朋友是台南人。' } },
+        { japanese: '台南', category: 'city', reading: 'たいなん', romaji: 'tainan', meaning: '台南', example: { japanese: '私は台南の人です。', romaji: 'Watashi wa Tainan no hito desu.', meaning: '我是台南人。' } },
         { japanese: '高雄', category: 'city', reading: 'たかお', romaji: 'takao', meaning: '高雄', example: { japanese: '高雄から来ました。', romaji: 'Takao kara kimashita.', meaning: '我從高雄來。' } }
       ]
     },

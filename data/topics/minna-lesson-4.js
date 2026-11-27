@@ -319,7 +319,7 @@ const minnaLessonFourTopic = {
     { ja: '{event}は{w}です。', zh: '{event}在{w}。', slots: { event: 'event', w: 'weekday' } },
     { ja: '「{event}は[何曜日|なんようび]ですか。」「{w}です。」', zh: '「{event}是星期幾？」「{w}。」', slots: { event: 'event', w: 'weekday' } },
     { ja: '[休|やす]みは{w1}と{w2}です。', zh: '休假是{w1}和{w2}。', slots: { w1: 'weekday', w2: { category: 'weekday', after: 'w1' } } },
-    { ja: '{p}さんと{p2}さんは[友達|ともだち]です。', zh: '{p}和{p2}是朋友。', slots: { p: 'name', p2: 'name' } },
+    { ja: '{p}さんと{p2}さんは{job}です。', zh: '{p}和{p2}是{job}。', slots: { p: 'name', p2: 'name', job: 'occupation' } },
     { ja: '「{event}は{t1}からです。」「[分|わ]かりました。」', zh: '「{event}從{t1}開始。」「知道了。」', slots: { event: 'event', t1: 'timeDay' } },
     { ja: 'きょうは[休|やす]みです。でも、あしたは{event}です。', zh: '今天休息。但是明天有{event}。', slots: { event: 'event' } },
     { ja: '[次|つぎ]の{event}は{t1}からです。', zh: '下一次{event}從{t1}開始。', slots: { event: 'event', t1: 'timeDay' } },
