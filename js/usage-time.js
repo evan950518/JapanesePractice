@@ -259,15 +259,44 @@ function getUsageEvent(record) {
 
 // 今天之前連續幾天沒開網站；從來沒開過（今天是第一次）回傳 0
 function getUsageAbsentDays(record) {
-  const todayKey = getLocalDateKey(new Date());
-  const visits = [...(loadAchievementCounters().visitDates || []), ...Object.keys(record.days)];
-  const lastKey = visits.filter((key) => key < todayKey).sort().pop();
+  return getUsageAbsentDaysBefore(getUsageVisitKeys(record), getLocalDateKey(new Date()));
+}
+
+function getUsageVisitKeys(record) {
+  return [...new Set([...(loadAchievementCounters().visitDates || []), ...Object.keys(record.days)])];
+}
+
+// dateKey 之前連續幾天沒開網站（依 visitKeys）；之前從沒開過回傳 0
+function getUsageAbsentDaysBefore(visitKeys, dateKey) {
+  const lastKey = visitKeys.filter((key) => key < dateKey).sort().pop();
   if (!lastKey) return 0;
-  const [year, month, day] = lastKey.split('-').map(Number);
-  const last = new Date(year, month - 1, day);
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((todayStart - last) / 86400000) - 1;
+  const toDate = (key) => {
+    const [year, month, day] = key.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
+  return Math.round((toDate(dateKey) - toDate(lastKey)) / 86400000) - 1;
+}
+
+// 每日紀錄用：某天符合過哪些特殊背卡（依當天紀錄回推，所以過去的日子也能標）。
+// 一天之中三種卡會依序出現（故障整天、深夜在 0–4 點、火焰在用滿時），所以符合的都列出，依優先順序排。
+const usageEventBadges = {
+  fire: { icon: 'flame', name: '火焰' },
+  night: { icon: 'moon', name: '深夜' },
+  glitch: { icon: 'bolt', name: '故障' }
+};
+
+function getUsageDayEvents(record, dateKey, visitKeys) {
+  const day = record.days[dateKey];
+  if (!day) return [];
+  const limits = window.usageComments?.thresholds || {};
+  const totalSeconds = getUsageTotalSeconds(day);
+  const nightSeconds = (day.hours || []).slice(0, 4).reduce((total, seconds) => total + seconds, 0);
+  const absentDays = getUsageAbsentDaysBefore(visitKeys, dateKey);
+  const events = [];
+  if (totalSeconds / 60 >= (limits.fireMinutes ?? 90)) events.push({ id: 'fire', text: `使用 ${formatUsageDuration(totalSeconds)}` });
+  if (nightSeconds / 60 >= (limits.nightMinutes ?? 20)) events.push({ id: 'night', text: `深夜使用 ${formatUsageDuration(nightSeconds)}` });
+  if (absentDays >= (limits.absentDays ?? 3)) events.push({ id: 'glitch', text: `之前 ${absentDays} 天沒開網站` });
+  return events;
 }
 
 // 紅點：觸發新的特殊背卡、還沒看過時，「使用時間」小分頁與「統計」分頁亮紅點
@@ -389,9 +418,15 @@ function getUsageHistory(record, dateKeys) {
     unlockTimes[key] = Math.min(unlockTimes[key] ?? Infinity, date.getHours() * 60 + date.getMinutes());
   });
   const firstMeasured = Object.keys(record.days).sort()[0];
+  const visitKeys = getUsageVisitKeys(record);
   return dateKeys.map((key) => {
     const day = record.days[key];
-    if (day) return { key, kind: 'measured', tabs: day.tabs || {}, idle: day.idle || 0, firstOpen: day.firstOpen, crown: Boolean(day.crown) };
+    if (day) {
+      return {
+        key, kind: 'measured', tabs: day.tabs || {}, idle: day.idle || 0, firstOpen: day.firstOpen, crown: Boolean(day.crown),
+        events: getUsageDayEvents(record, key, visitKeys)
+      };
+    }
     // 開始記錄之後沒有資料的日子，就是沒開網站，不再推估
     if (firstMeasured && key >= firstMeasured) return { key, kind: 'none' };
     if (estimated[key]) {
@@ -482,6 +517,11 @@ function renderUsageDailyChart(record, dateKeys) {
     if (dayAchievements.some((achievement) => achievement.hidden)) badges.appendChild(createUsageBadge('secretTrophy', '當天解鎖隱藏成就'));
     else if (dayAchievements.length) badges.appendChild(createUsageBadge('trophy', '當天解鎖成就'));
     if (day.crown) badges.appendChild(createUsageBadge('crown', '當天抽中無敵運'));
+    // 特殊背卡只畫優先的一個，免得圖示疊太高；明細列出全部。
+    if (day.events?.length) {
+      const badge = usageEventBadges[day.events[0].id];
+      badges.appendChild(createUsageBadge(badge.icon, `觀察筆記特殊背卡：${day.events.map((event) => usageEventBadges[event.id].name).join('、')}`));
+    }
 
     const bar = document.createElement('span');
     bar.className = 'usage-column-bar';
@@ -580,6 +620,10 @@ function renderUsageDayDetail(day, achievementsByDate) {
   if (names(false)) addLine(`解鎖成就：${names(false)}`, 'trophy');
   if (names(true)) addLine(`解鎖隱藏成就：${names(true)}`, 'secretTrophy').classList.add('usage-detail-secret');
   if (day.crown) addLine('抽中無敵運', 'crown');
+  (day.events || []).forEach((event) => {
+    const badge = usageEventBadges[event.id];
+    addLine(`觀察筆記特殊背卡：${badge.name}（${event.text}）`, badge.icon);
+  });
   detail.replaceChildren(...lines);
 }
 

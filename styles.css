@@ -31,6 +31,9 @@
   --usage-crown: #a3324a;
   --usage-secret: #8a4fd6;
   --usage-secret-glow: rgba(227, 182, 92, 0.75);
+  --usage-fire: #e0612b;
+  --usage-night: #4a55b8;
+  --usage-glitch: #3a9a96;
 }
 
 :root[data-theme="dark"] {
@@ -67,6 +70,9 @@
   --usage-crown: #e0899b;
   --usage-secret: #c9a2ff;
   --usage-secret-glow: rgba(255, 214, 120, 0.7);
+  --usage-fire: #f28a55;
+  --usage-night: #a9b2ff;
+  --usage-glitch: #6fd0c8;
 }
 
 * {
@@ -6976,6 +6982,10 @@ body,
 
 .usage-badge-trophy { color: var(--usage-trophy); }
 .usage-badge-crown { color: var(--usage-crown); }
+/* 特殊背卡（觀察筆記）：火焰、深夜、故障 */
+.usage-badge-flame { color: var(--usage-fire); }
+.usage-badge-moon { color: var(--usage-night); }
+.usage-badge-bolt { color: var(--usage-glitch); }
 
 /* 隱藏成就：紫色獎盃加金色微光，呼應隱藏成就卡的紫金配色 */
 .usage-badge-secretTrophy {
