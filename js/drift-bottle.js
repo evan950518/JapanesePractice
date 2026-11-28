@@ -188,23 +188,55 @@ function showDriftBottleLetter(letter, { fromBottle, firstTime, count }) {
   dialog.showModal();
 }
 
-// 聊天角色送的贈禮（js/chat.js），借用同一張信紙顯示：日文信件附標音，下面是中文；直接關閉，不飛進水桶。
+// 贈禮的分類（registerChatGift 的 category）：特殊漂流瓶有編號（No. 001…），各自獨立，不必依序拿。
+const chatGiftCategories = [
+  { id: 'bottle', name: '特殊漂流瓶' },
+  { id: 'memento', name: '紀念品' },
+  { id: 'relic', name: '世界遺物' }
+];
+
+function getChatGiftCategoryName(gift) {
+  const name = chatGiftCategories.find((category) => category.id === (gift.category || 'bottle'))?.name || '特殊收藏';
+  return gift.number ? `${name} No. ${gift.number}` : name;
+}
+
+// 聊天角色送的贈禮（js/chat.js），借用同一張信紙顯示；直接關閉，不飛進水桶。
+// 有信件（letter）的顯示信：日文附標音，下面是中文；沒有信件的（簽名卡、車票）顯示圖片與說明（description）。
 function showChatGiftLetter(gift) {
   const dialog = document.getElementById('bottleLetterDialog');
   driftBottleState.letterFromBottle = false;
   dialog.classList.remove('is-catch');
   dialog.classList.add('is-gift');
-  document.getElementById('bottleLetterType').textContent = '特殊收藏';
+  document.getElementById('bottleLetterType').textContent = getChatGiftCategoryName(gift);
   document.getElementById('bottleLetterNew').classList.add('hidden');
   document.getElementById('bottleLetterTitle').textContent = gift.zh;
-  const ja = document.createElement('span');
-  ja.className = 'bottle-letter-ja';
-  ja.lang = 'ja';
-  renderChatRuby(ja, gift.letter.ja);
-  const zh = document.createElement('span');
-  zh.className = 'bottle-letter-zh';
-  zh.textContent = gift.letter.zh;
-  document.getElementById('bottleLetterBody').replaceChildren(ja, zh);
+  const parts = [];
+  if (!gift.letter && gift.image) {
+    const img = document.createElement('img');
+    img.className = 'bottle-letter-image';
+    img.src = gift.image;
+    img.alt = gift.alt || '';
+    img.addEventListener('error', () => img.remove());
+    parts.push(img);
+  }
+  const text = gift.letter || gift.description;
+  if (text) {
+    const ja = document.createElement('span');
+    ja.className = 'bottle-letter-ja';
+    ja.lang = 'ja';
+    renderChatRuby(ja, text.ja);
+    const zh = document.createElement('span');
+    zh.className = 'bottle-letter-zh';
+    zh.textContent = text.zh;
+    parts.push(ja, zh);
+  }
+  if (gift.letter && gift.description) {
+    const note = document.createElement('span');
+    note.className = 'bottle-letter-zh bottle-letter-note';
+    note.textContent = gift.description.zh;
+    parts.push(note);
+  }
+  document.getElementById('bottleLetterBody').replaceChildren(...parts);
   const record = loadChatGifts()[gift.id];
   document.getElementById('bottleLetterFooter').textContent = record
     ? `${gift.fromZh}送的・收下日期：${formatFishingDate(record.receivedOn)}`
@@ -336,23 +368,38 @@ function renderDriftBottleDex() {
     const count = document.createElement('span');
     count.textContent = `${gifts.length} 件`;
     heading.append(title, count);
-    const specialGrid = document.createElement('div');
-    specialGrid.className = 'bottle-dex-grid';
-    gifts.forEach(({ gift }) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'bottle-dex-item bottle-dex-gift';
-      const name = document.createElement('span');
-      name.className = 'bottle-dex-title';
-      name.textContent = gift.zh;
-      const from = document.createElement('span');
-      from.className = 'bottle-dex-count';
-      from.textContent = `${gift.fromZh}送的`;
-      card.append(name, from);
-      card.addEventListener('click', () => showChatGiftLetter(gift));
-      specialGrid.appendChild(card);
+    section.appendChild(heading);
+    // 依分類分組（特殊漂流瓶、紀念品、世界遺物），只列有收到的分類。
+    chatGiftCategories.forEach((category) => {
+      const inCategory = gifts.filter(({ gift }) => (gift.category || 'bottle') === category.id);
+      if (!inCategory.length) return;
+      const subheading = document.createElement('h4');
+      subheading.className = 'bottle-dex-subheading';
+      subheading.textContent = category.name;
+      const specialGrid = document.createElement('div');
+      specialGrid.className = 'bottle-dex-grid';
+      inCategory.forEach(({ gift }) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `bottle-dex-item bottle-dex-gift bottle-dex-gift--${category.id}`;
+        if (gift.number) {
+          const number = document.createElement('span');
+          number.className = 'bottle-dex-number';
+          number.textContent = `No. ${gift.number}`;
+          card.appendChild(number);
+        }
+        const name = document.createElement('span');
+        name.className = 'bottle-dex-title';
+        name.textContent = gift.zh;
+        const from = document.createElement('span');
+        from.className = 'bottle-dex-count';
+        from.textContent = `${gift.fromZh}送的`;
+        card.append(name, from);
+        card.addEventListener('click', () => showChatGiftLetter(gift));
+        specialGrid.appendChild(card);
+      });
+      section.append(subheading, specialGrid);
     });
-    section.append(heading, specialGrid);
     container.appendChild(section);
   }
 

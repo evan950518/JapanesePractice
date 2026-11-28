@@ -18,7 +18,11 @@
 //              可加 title／titleZh、caption／captionZh、frame: 'memory' 畫成有標題的框。例：湖之精靈第四話 a
 //     cards    插在台詞中間的卡片 [{ type, after, ... }]，after 同 image。type：
 //              'report' 分析報告（例：AI 魚第四話 a）、'timer' 運動計時器（鹹魚第四話 a）、
-//              'news' 模擬新聞（湖邊釣客第四話 d3）、'gift' 贈禮（漂流瓶幽靈第四話 c4，贈禮用 registerChatGift 登記）
+//              'news' 模擬新聞（湖邊釣客第四話 d3）、'gift' 贈禮（漂流瓶幽靈第四話 c4，贈禮用 registerChatGift 登記）、
+//              'wave' 示意波形（AI 魚第五話 a）、'wish' 願望紙條＋'wishFlip' 翻面（湖之精靈第五話 a1）、
+//              'letter' 可展開的舊信（漂流瓶幽靈第五話 intro）、'compare' 字跡並排（漂流瓶幽靈第五話 b1）
+//     image.ratio  照片縮圖比例（預設裁成 3:2，例如 '1 / 1' 照正方形顯示）
+//     system.text  可以標音
 //     vote     把選項畫成投票卡 { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }，
 //              choice 對應選項 id；選完播開票動畫（可略過），票數 = votes ＋ 使用者那一票。例：本檔第三話 b
 
@@ -641,6 +645,13 @@ registerChatScript({
     intro: {
       ja: 'おい、湖[みずうみ]の底[そこ]で手紙[てがみ]を見[み]つけたぞ！\n名前[なまえ]が書[か]いてないんだ。\nきっとオレへのファンレターだ！',
       zh: '喂，我在湖底找到一封信！\n上面沒有名字。\n一定是給本大爺的粉絲信！',
+      // 第 2 句後：沒有署名的來信照片（說明 §1）。
+      image: {
+        src: 'assets/chat/mysterious-lake-letter.png', after: 2, ratio: '1 / 1',
+        alt: '湖底的石頭旁有一封舊信，綁著麻繩、蓋著魚形的紅色封蠟，墨鏡魚在旁邊游著。',
+        title: '名前[なまえ]のない手紙[てがみ]', titleZh: '沒有署名的信',
+        caption: '「いつか、また会[あ]えますように」', captionZh: '「希望有一天能再見面」'
+      },
       choices: [
         { id: 'a', ja: '読[よ]んでみよう。', zh: '讀讀看吧。', next: 'a' },
         { id: 'b', ja: '誰[だれ]かの落[お]とし物[もの]かも。', zh: '可能是別人的失物。', next: 'b' },
@@ -667,6 +678,8 @@ registerChatScript({
     a2: {
       ja: 'よし、特別[とくべつ]なサインを書[か]いたぞ！\n君[きみ]にも一枚[いちまい]あげるよ。',
       zh: '好，寫好特別簽名了！\n也送你一張。',
+      // 第 2 句後：贈禮「特別簽名卡」，收下後結局。
+      cards: [{ type: 'gift', after: 2, gift: 'gift_sunglasses_autograph' }],
       end: true,
       ending: 'a2',
       endingTitle: '特別簽名卡'
@@ -768,5 +781,22 @@ registerChatScript({
       ending: 'd3',
       endingTitle: '香蕉疑雲'
     }
+  }
+});
+
+registerChatGift({
+  id: 'gift_sunglasses_autograph',
+  characterId: 'sunglasses_fish',
+  category: 'memento',
+  title: 'サングラスフィッシュの特別[とくべつ]サインカード',
+  zh: '墨鏡魚的特別簽名卡',
+  from: 'サングラスフィッシュ',
+  fromZh: '墨鏡魚',
+  image: 'assets/chat/sunglasses-autograph.png',
+  ratio: '1 / 1',
+  alt: '黃昏的湖邊棧道上，墨鏡魚得意地展示一張金框簽名卡，卡上有牠戴墨鏡的頭像、星星和大大的簽名，旁邊是打開的紅絨盒。',
+  description: {
+    ja: 'サングラスフィッシュが書[か]いてくれた、世界[せかい]に一枚[いちまい]だけのサインカード。\nサインが大[おお]きすぎて、名前[なまえ]はよく読[よ]めない。',
+    zh: '墨鏡魚親手寫的、世界上獨一無二的簽名卡。\n簽名大到看不太清楚名字。'
   }
 });

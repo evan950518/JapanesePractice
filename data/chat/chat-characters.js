@@ -84,6 +84,8 @@ function registerChatScript(script) {
 
 // 角色送的贈禮（劇本節點的 cards 裡寫 { type: 'gift', gift: 'id' }），收下後放進漂流瓶收藏的「特殊收藏」。
 // 欄位：id、characterId、title（日文，可標音）／zh、from／fromZh（贈送者）、image、alt、letter: { ja, zh }（用 \n 分行）
+//   category：'bottle'（特殊漂流瓶，可加 number 編號）／'memento'（紀念品）／'relic'（世界遺物）；ratio：圖片比例（例如 '1 / 1'）
+//   沒有 letter 的贈禮（簽名卡、車票）寫 description: { ja, zh }，收藏裡顯示圖片＋說明；有 letter 時 description 的中文附在信後
 function registerChatGift(gift) {
   window.chatData.gifts.push(gift);
 }

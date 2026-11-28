@@ -541,6 +541,12 @@ registerChatScript({
     intro: {
       ja: '湖[みずうみ]の底[そこ]から、未知[みち]の信号[しんごう]を受信[じゅしん]しました。\n分析[ぶんせき]しましたが、まだ意味[いみ]が分[わ]かりません。\n一緒[いっしょ]に考[かんが]えてくれますか？',
       zh: '我接收到來自湖底的未知訊號。\n分析後仍不知道意思。\n能一起想想嗎？',
+      // 第 2 句後：固定的分析結果卡（說明 §2，不呼叫任何 AI）。
+      cards: [{
+        type: 'report', after: 2, title: 'SIGNAL ANALYSIS',
+        fields: [{ label: 'SIGNAL', value: 'UNKNOWN' }, { label: 'SOURCE', value: 'UNKNOWN' }, { label: 'RESULT', value: 'INSUFFICIENT DATA' }],
+        zh: '未知訊號／來源未知／資料不足'
+      }],
       choices: [
         { id: 'a', ja: '信号[しんごう]を見[み]せて。', zh: '給我看看訊號。', next: 'a' },
         { id: 'b', ja: '誰[だれ]かの声[こえ]かな。', zh: '是不是誰的聲音？', next: 'b' },
@@ -551,6 +557,13 @@ registerChatScript({
     a: {
       ja: 'こちらが受信[じゅしん]した波形[はけい]です。\n似[に]た波形[はけい]もありますが、一致[いっち]しません。',
       zh: '這是接收到的波形。\n雖然有相似波形，但並不一致。',
+      // 第 2 句後：接收到的波形（固定的示意資料，SVG 繪製，不是真的測量）。
+      cards: [{
+        type: 'wave', after: 2, title: 'RECEIVED SIGNAL',
+        series: [{ kind: 'unknown', label: 'UNKNOWN', labelZh: '未知訊號' }],
+        result: 'MATCH: NONE', resultZh: '找不到一致的波形',
+        alt: '示意波形：一條不規則起伏的未知訊號。'
+      }],
       choices: [
         { id: 'a1', ja: 'ラジオと比[くら]べよう。', zh: '和廣播比較吧。', next: 'a1' },
         { id: 'a2', ja: '水[みず]の音[おと]と比[くら]べよう。', zh: '和水聲比較吧。', next: 'a2' },
@@ -560,6 +573,12 @@ registerChatScript({
     a1: {
       ja: '一部[いちぶ]は似[に]ています。\nしかし、同[おな]じ信号[しんごう]とは判断[はんだん]できません。',
       zh: '部分相似。\n但無法判斷為同一訊號。',
+      cards: [{
+        type: 'wave', after: 0, title: 'COMPARE · RADIO',
+        series: [{ kind: 'unknown', label: 'UNKNOWN', labelZh: '未知訊號' }, { kind: 'radio', label: 'RADIO', labelZh: '廣播（參考）' }],
+        result: 'MATCH: PARTIAL', resultZh: '部分相似，無法判定為同一訊號',
+        alt: '示意波形：未知訊號和廣播參考波形部分重疊，但細節不同。'
+      }],
       end: true,
       ending: 'a1',
       endingTitle: '未確認的廣播訊號'
@@ -567,6 +586,12 @@ registerChatScript({
     a2: {
       ja: '水[みず]の音[おと]にも似[に]ていますね。\n追加[ついか]のデータが必要[ひつよう]です。',
       zh: '也和水聲相似呢。\n需要更多資料。',
+      cards: [{
+        type: 'wave', after: 0, title: 'COMPARE · WATER',
+        series: [{ kind: 'unknown', label: 'UNKNOWN', labelZh: '未知訊號' }, { kind: 'water', label: 'WATER', labelZh: '水聲（參考）' }],
+        result: 'MATCH: PARTIAL', resultZh: '和水聲相似，需要更多資料',
+        alt: '示意波形：未知訊號和水聲參考波形起伏相近，但不一致。'
+      }],
       end: true,
       ending: 'a2',
       endingTitle: '湖水的波形'
@@ -574,6 +599,12 @@ registerChatScript({
     a3: {
       ja: '結果[けっか]は変[か]わりませんでした。\n分[わ]からないことも、結果[けっか]の一[ひと]つです。',
       zh: '結果沒有改變。\n不知道也是一種結果。',
+      cards: [{
+        type: 'wave', after: 0, title: 'RE-ANALYSIS',
+        series: [{ kind: 'unknown', label: 'UNKNOWN', labelZh: '未知訊號' }],
+        result: 'RESULT: UNKNOWN', resultZh: '重新分析後仍然未知',
+        alt: '示意波形：重新分析的未知訊號，結果仍然無法辨識。'
+      }],
       end: true,
       ending: 'a3',
       endingTitle: '未知也是結果'

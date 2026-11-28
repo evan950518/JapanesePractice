@@ -421,6 +421,8 @@ function createChatImageBubble(image, timestamp) {
   const img = document.createElement('img');
   img.src = image.src;
   img.alt = image.alt || '';
+  // 縮圖預設裁成 3:2；ratio（例如 '1 / 1'）可以改成照片本身的比例。
+  if (image.ratio) img.style.aspectRatio = image.ratio;
   img.addEventListener('error', () => {
     const fallback = document.createElement('p');
     fallback.className = 'chat-photo-missing';
@@ -483,7 +485,7 @@ function createChatSystemNote(system, node, isNew = false) {
   if (isNew) note.classList.add('is-new');
   note.setAttribute('role', 'status');
   const text = document.createElement('strong');
-  text.textContent = system.text;
+  renderChatRuby(text, system.text);
   note.appendChild(text);
   if (system.zh) {
     const translation = document.createElement('span');
@@ -531,7 +533,17 @@ function shouldAnimateChatCard() {
 
 // 回傳 { element, play(token) }；play 等動畫（或贈禮的「收下」）結束才繼續送下一句。
 function createChatCard(card, isNew = false) {
-  const build = { report: createChatReportCard, timer: createChatTimerCard, news: createChatNewsCard, gift: createChatGiftCard }[card.type];
+  const build = {
+    report: createChatReportCard,
+    timer: createChatTimerCard,
+    news: createChatNewsCard,
+    gift: createChatGiftCard,
+    wave: createChatWaveCard,
+    wish: createChatWishCard,
+    wishFlip: createChatWishFlipCard,
+    letter: createChatLetterCard,
+    compare: createChatCompareCard
+  }[card.type];
   const result = build ? build(card, isNew && shouldAnimateChatCard()) : { element: document.createElement('div') };
   result.element.classList.add('chat-card', `chat-card--${card.type}`);
   if (isNew) result.element.classList.add('is-new');
@@ -701,6 +713,218 @@ function createChatNewsCard(card) {
   return { element };
 }
 
+// 波形：{ type: 'wave', title, series: [{ kind, label, labelZh }], result, resultZh, alt }
+// kind 是 unknown（未知訊號）／radio（廣播）／water（水聲），都是寫死的示意波形，不是真的測量，也不用麥克風或 AI。
+// alt 是給螢幕閱讀器的文字替代。新出現時線條由左往右畫出。
+const chatWaveShapes = {
+  unknown: (x) => 0.5 * Math.sin(x * 0.9) + 0.28 * Math.sin(x * 2.7 + 1) + 0.14 * Math.sin(x * 7.3 + 0.4) * Math.cos(x * 0.31),
+  radio: (x) => 0.5 * Math.sin(x * 0.9) + 0.22 * Math.sin(x * 5.2),
+  water: (x) => 0.55 * Math.sin(x * 0.45 + 0.6) + 0.2 * Math.sin(x * 2.7 + 1)
+};
+
+function createChatWaveCard(card, animate) {
+  const element = document.createElement('div');
+  element.appendChild(createChatCardLabel(card.title || 'SIGNAL'));
+  const width = 240;
+  const height = 72;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('class', 'chat-wave-graph');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', card.alt || '');
+  const axis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  Object.entries({ x1: 0, x2: width, y1: height / 2, y2: height / 2, class: 'chat-wave-axis' }).forEach(([key, value]) => axis.setAttribute(key, value));
+  svg.appendChild(axis);
+  const legend = document.createElement('ul');
+  legend.className = 'chat-wave-legend';
+  (card.series || []).forEach((series) => {
+    const shape = chatWaveShapes[series.kind] || chatWaveShapes.unknown;
+    const points = [];
+    for (let x = 0; x <= width; x += 3) points.push(`${x},${(height / 2 - shape(x / 12) * (height / 2 - 6)).toFixed(1)}`);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', points.join(' '));
+    line.setAttribute('class', `chat-wave-line chat-wave-line--${series.kind}`);
+    line.setAttribute('pathLength', '1');
+    svg.appendChild(line);
+    const item = document.createElement('li');
+    item.className = `chat-wave-key--${series.kind}`;
+    item.append(series.label || series.kind);
+    if (series.labelZh) {
+      const zh = document.createElement('small');
+      zh.textContent = series.labelZh;
+      item.appendChild(zh);
+    }
+    legend.appendChild(item);
+  });
+  element.append(svg, legend);
+  if (card.result) element.appendChild(createChatCardText('chat-wave-result', card.result, card.resultZh));
+  if (!animate) return { element };
+  element.classList.add('is-drawing');
+  const play = async (token) => {
+    await chatWait(1000, token);
+    element.classList.remove('is-drawing');
+  };
+  return { element, play };
+}
+
+// 願望紙條：{ type: 'wish', author, authorZh, ja, zh, back: { ja, zh }, crease }（湖之精靈第五話）。
+// 有 back 的紙條：新出現時只有正面，等後面的 wishFlip 卡翻面；回頭看紀錄時正反兩面都直接顯示。crease 是摺痕。
+function createChatWishCard(card, isNew) {
+  const element = document.createElement('div');
+  if (card.crease) element.classList.add('is-creased');
+  const face = (side, ja, zh) => {
+    const part = createChatCardText(`chat-wish-face chat-wish-face--${side}`, ja, zh);
+    if (card.back) {
+      const tag = document.createElement('span');
+      tag.className = 'chat-wish-side';
+      tag.textContent = side === 'front' ? 'おもて · 正面' : 'うら · 背面';
+      part.prepend(tag);
+    }
+    return part;
+  };
+  element.appendChild(face('front', card.ja, card.zh));
+  let back = null;
+  if (card.back) {
+    back = face('back', card.back.ja, card.back.zh);
+    if (isNew) back.classList.add('hidden');
+    element.appendChild(back);
+  }
+  if (card.author) element.appendChild(createChatCardText('chat-wish-author', `— ${card.author}`, card.authorZh ? `— ${card.authorZh}` : ''));
+  // 給 wishFlip 卡呼叫：animated 時整張紙條轉一圈，轉到一半顯示背面；否則直接展開。
+  element.chatFlip = async (animated, token) => {
+    if (!back || !back.classList.contains('hidden')) return;
+    if (animated) {
+      element.classList.add('is-flipping');
+      await chatWait(260, token);
+    }
+    back.classList.remove('hidden');
+    if (animated) {
+      await chatWait(260, token);
+      element.classList.remove('is-flipping');
+    }
+    scrollChatToBottom();
+  };
+  return { element };
+}
+
+// 翻面提示：{ type: 'wishFlip' }，翻的是對話裡最後一張願望紙條。停在這裡等使用者按「翻面」或「直接看背面」
+// （後者不播動畫，給不方便看動畫的人），翻完才接著說下一句。回頭看紀錄時不顯示（紙條已經是兩面都顯示）。
+function createChatWishFlipCard(card, isNew) {
+  const element = document.createElement('div');
+  if (!isNew) {
+    element.hidden = true;
+    return { element };
+  }
+  element.appendChild(createChatCardText('chat-wish-flip-hint', card.ja || '裏[うら]にも何[なに]か書[か]いてある……', card.zh || '紙的背面好像也寫了字……'));
+  const actions = document.createElement('div');
+  actions.className = 'chat-gift-actions';
+  let flipped = false;
+  let pending = null;
+  const flip = (animated) => {
+    if (pending) return;
+    actions.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+    const wish = [...document.querySelectorAll('#chatLog .chat-card--wish')].pop();
+    pending = (wish?.chatFlip?.(animated && !isChatMotionReduced(), chatView.token) || Promise.resolve())
+      .catch(() => {})
+      .then(() => {
+        flipped = true;
+        element.classList.add('is-done');
+      });
+  };
+  const turn = document.createElement('button');
+  turn.type = 'button';
+  turn.className = 'chat-gift-button chat-gift-button--take';
+  turn.textContent = '↻ 翻面';
+  turn.addEventListener('click', () => flip(true));
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'chat-gift-button';
+  open.textContent = '直接看背面';
+  open.addEventListener('click', () => flip(false));
+  actions.append(turn, open);
+  element.appendChild(actions);
+  const play = async (token) => {
+    scrollChatToBottom();
+    while (!flipped) await chatWait(150, token);
+    await chatWait(loadChatPrefs().speed === 'instant' ? 0 : 400, token);
+  };
+  return { element, play };
+}
+
+// 舊信閱讀卡：{ type: 'letter', image, alt, number, title, titleZh, ja, zh, signature }（漂流瓶幽靈第五話）。
+// 信件正文一定用文字（不只放圖），預設收合，按「讀信」展開、再按收合；不會擋住後面的對話。
+function createChatLetterCard(card) {
+  const element = document.createElement('div');
+  const number = document.createElement('span');
+  number.className = 'chat-letter-number';
+  number.textContent = card.number ? `No. ${card.number}` : '';
+  element.appendChild(createChatCardLabel('LETTER', number));
+  if (card.image) {
+    const photo = document.createElement('button');
+    photo.type = 'button';
+    photo.className = 'chat-photo chat-letter-photo';
+    photo.setAttribute('aria-label', `放大圖片：${card.alt || ''}`);
+    const img = document.createElement('img');
+    img.src = card.image;
+    img.alt = card.alt || '';
+    img.addEventListener('error', () => photo.remove());
+    photo.appendChild(img);
+    photo.addEventListener('click', () => openChatPhoto({ src: card.image, alt: card.alt }));
+    element.appendChild(photo);
+  }
+  if (card.title) element.appendChild(createChatCardText('chat-gift-title', card.title, card.titleZh));
+  const body = document.createElement('div');
+  body.className = 'chat-letter-body hidden';
+  body.id = `chatLetter${Math.random().toString(36).slice(2, 8)}`;
+  body.append(createChatCardText('chat-letter-text', card.ja, card.zh));
+  if (card.signature) {
+    const signature = document.createElement('p');
+    signature.className = 'chat-letter-signature';
+    signature.textContent = `— ${card.signature}`;
+    body.appendChild(signature);
+  }
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'chat-gift-button';
+  toggle.setAttribute('aria-controls', body.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '讀信';
+  toggle.addEventListener('click', () => {
+    const open = body.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '收合' : '讀信';
+  });
+  const actions = document.createElement('div');
+  actions.className = 'chat-gift-actions';
+  actions.appendChild(toggle);
+  element.append(actions, body);
+  return { element };
+}
+
+// 字跡比對：{ type: 'compare', text, columns: [{ label, labelZh, style }], note, noteZh }（漂流瓶幽靈第五話 b1）。
+// 兩欄寫同一句話，只用不同字體與樣式示意新舊字跡；不做筆跡辨識，也不給相似度數字。
+function createChatCompareCard(card) {
+  const element = document.createElement('div');
+  element.appendChild(createChatCardLabel(card.title || 'COMPARE'));
+  const grid = document.createElement('div');
+  grid.className = 'chat-compare-grid';
+  (card.columns || []).forEach((column) => {
+    const cell = document.createElement('figure');
+    cell.className = `chat-compare-cell chat-compare-cell--${column.style || 'plain'}`;
+    const text = document.createElement('p');
+    text.className = 'chat-compare-text';
+    text.lang = 'ja';
+    renderChatRuby(text, card.text);
+    const caption = document.createElement('figcaption');
+    caption.append(createChatCardText('chat-compare-label', column.label, column.labelZh));
+    cell.append(text, caption);
+    grid.appendChild(cell);
+  });
+  element.appendChild(grid);
+  if (card.note) element.appendChild(createChatCardText('chat-compare-note', card.note, card.noteZh));
+  return { element };
+}
+
 // ---- 贈禮（角色送的特殊收藏，放在漂流瓶收藏的「特殊收藏」）----
 // 收藏另外存一個鍵，清除聊天紀錄也不會刪掉；以 gift id 去重，重複送到只顯示「已收藏」。
 const chatGiftsKey = 'kana-chat-gifts-v1';
@@ -751,6 +975,7 @@ function createChatGiftCard(card) {
   const img = document.createElement('img');
   img.src = gift.image;
   img.alt = gift.alt || '';
+  if (gift.ratio) img.style.aspectRatio = gift.ratio;
   img.addEventListener('error', () => {
     const fallback = document.createElement('p');
     fallback.className = 'chat-photo-missing';
@@ -775,7 +1000,7 @@ function createChatGiftCard(card) {
     const read = document.createElement('button');
     read.type = 'button';
     read.className = 'chat-gift-button';
-    read.textContent = '讀信';
+    read.textContent = gift.letter ? '讀信' : '查看';
     read.addEventListener('click', () => showChatGiftLetter(gift));
     actions.replaceChildren(done, read);
   };

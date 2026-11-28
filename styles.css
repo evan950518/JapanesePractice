@@ -5943,6 +5943,27 @@ body,
   color: #6a62a0;
 }
 
+/* 特殊收藏的分類小標（特殊漂流瓶／紀念品／世界遺物）與漂流瓶編號 */
+.bottle-dex-subheading {
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.bottle-dex-number {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.74rem;
+  opacity: 0.75;
+}
+
+.bottle-letter-image {
+  display: block;
+  width: min(100%, 320px);
+  margin: 0 auto 10px;
+  border-radius: 10px;
+}
+
 :root[data-theme="dark"] .bottle-dex-item.bottle-dex-gift:not(.is-locked) {
   border-color: #6d62a8;
   background:
@@ -10758,6 +10779,10 @@ body,
   animation: chat-pop-in 320ms ease;
 }
 
+.chat-card[hidden] {
+  display: none;
+}
+
 .chat-app[data-layout="pixel"] .chat-card {
   border-radius: 0;
 }
@@ -11069,6 +11094,279 @@ body,
 
 :root[data-theme="dark"] .chat-gift-done {
   color: #5fd19c;
+}
+
+/* 示意波形（AI 魚第五話）：固定資料的 SVG，新出現時線條由左往右畫出 */
+.chat-wave-graph {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chat-accent) 6%, transparent);
+}
+
+.chat-wave-axis {
+  stroke: var(--chat-line);
+  stroke-dasharray: 3 4;
+}
+
+.chat-wave-line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms ease-out;
+}
+
+.chat-card--wave.is-drawing .chat-wave-line {
+  stroke-dashoffset: 1;
+  animation: chat-wave-draw 900ms ease-out 80ms forwards;
+}
+
+@keyframes chat-wave-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.chat-wave-line--unknown { stroke: #9a6cf0; }
+.chat-wave-line--radio { stroke: #e39a3b; stroke-dasharray: none; opacity: 0.85; }
+.chat-wave-line--water { stroke: #2e9bb4; opacity: 0.85; }
+.chat-card--wave.is-drawing .chat-wave-line--radio { stroke-dasharray: 1; }
+
+.chat-wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.72rem;
+}
+
+.chat-wave-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.chat-wave-legend small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.chat-wave-key--unknown { color: #9a6cf0; }
+.chat-wave-key--radio { color: #e39a3b; }
+.chat-wave-key--water { color: #2e9bb4; }
+
+.chat-wave-result .chat-card-ja {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* 願望紙條（湖之精靈第五話）：像掛起來的紙條，上方一個繩孔；摺痕是斜斜的折線 */
+.chat-card--wish {
+  position: relative;
+  width: min(100%, 250px);
+  padding: 18px 16px 10px;
+  border: 1px solid #e3cf9c;
+  border-radius: 4px;
+  background: linear-gradient(175deg, #fffaf0, #f7ecd2);
+  color: #4a3a22;
+  transform-origin: center;
+  transition: transform 260ms ease-in;
+}
+
+.chat-card--wish::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border: 1.5px solid #c9a96a;
+  border-radius: 50%;
+}
+
+.chat-card--wish .chat-card-zh,
+.chat-card--wish .chat-wish-side {
+  color: #8a7552;
+}
+
+.chat-card--wish.is-creased {
+  background:
+    linear-gradient(118deg, transparent 47%, rgba(140, 110, 60, 0.22) 49%, rgba(255, 255, 255, 0.6) 51%, transparent 53%),
+    linear-gradient(175deg, #fffaf0, #f2e5c6);
+}
+
+.chat-card--wish.is-flipping {
+  transform: rotateY(90deg);
+}
+
+.chat-wish-face {
+  display: grid;
+  gap: 2px;
+}
+
+.chat-wish-face--back {
+  padding-top: 8px;
+  border-top: 1px dashed #d9c393;
+}
+
+.chat-wish-face--back .chat-card-ja {
+  font-size: 0.8rem;
+}
+
+.chat-wish-side {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
+.chat-wish-author {
+  justify-self: end;
+  text-align: right;
+}
+
+.chat-wish-author .chat-card-ja {
+  font-size: 0.8rem;
+}
+
+:root[data-theme="dark"] .chat-card--wish {
+  border-color: #6f5f3d;
+  background: linear-gradient(175deg, #3a3426, #2f2a1f);
+  color: #f1e6cc;
+}
+
+:root[data-theme="dark"] .chat-card--wish.is-creased {
+  background:
+    linear-gradient(118deg, transparent 47%, rgba(0, 0, 0, 0.35) 49%, rgba(255, 240, 200, 0.12) 51%, transparent 53%),
+    linear-gradient(175deg, #3a3426, #2f2a1f);
+}
+
+:root[data-theme="dark"] .chat-card--wish .chat-card-zh,
+:root[data-theme="dark"] .chat-card--wish .chat-wish-side {
+  color: #c4b28a;
+}
+
+.chat-card--wishFlip.is-done .chat-gift-actions {
+  display: none;
+}
+
+.chat-card--wishFlip.is-done::after {
+  content: "✓ 已翻面";
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* 舊信閱讀卡（漂流瓶幽靈第五話） */
+.chat-letter-number {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.74rem;
+}
+
+.chat-letter-photo img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.chat-letter-body {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: linear-gradient(175deg, #fbf3e1, #f1e2c2);
+  color: #4a3a22;
+}
+
+.chat-letter-body.hidden {
+  display: none;
+}
+
+.chat-letter-text .chat-card-ja {
+  white-space: pre-line;
+}
+
+.chat-letter-text .chat-card-zh {
+  margin-top: 4px;
+  color: #7d6a48;
+  white-space: pre-line;
+}
+
+.chat-letter-signature {
+  justify-self: end;
+  margin: 0;
+  color: #7d6a48;
+  font-size: 0.82rem;
+}
+
+:root[data-theme="dark"] .chat-letter-body {
+  background: linear-gradient(175deg, #3a3426, #2f2a1f);
+  color: #f1e6cc;
+}
+
+:root[data-theme="dark"] .chat-letter-text .chat-card-zh,
+:root[data-theme="dark"] .chat-letter-signature {
+  color: #c4b28a;
+}
+
+/* 字跡並排（漂流瓶幽靈第五話 b1）：只用字體與樣式示意，不做辨識 */
+.chat-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.chat-compare-cell {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.chat-compare-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.chat-compare-cell--old {
+  background: linear-gradient(175deg, #f4e6c8, #e8d3a8);
+  color: rgba(74, 58, 34, 0.72);
+}
+
+.chat-compare-cell--old .chat-compare-text {
+  font-family: "Yu Mincho", "YuMincho", "BIZ UDPMincho", serif;
+  transform: rotate(-2deg);
+  filter: blur(0.3px);
+}
+
+.chat-compare-cell--new {
+  border: 1px solid var(--chat-line);
+  background: var(--card-bg);
+}
+
+.chat-compare-cell--new .chat-compare-text {
+  font-family: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "BIZ UDPGothic", sans-serif;
+}
+
+.chat-compare-label .chat-card-ja {
+  font-size: 0.74rem;
+}
+
+:root[data-theme="dark"] .chat-compare-cell--old {
+  background: linear-gradient(175deg, #4a4030, #3a3226);
+  color: rgba(241, 230, 204, 0.75);
 }
 
 /* 投票卡（取代回覆選項） */
