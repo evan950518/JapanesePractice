@@ -278,15 +278,17 @@ function buildMajorExamTranslateQuestions(exam) {
     picked.push({ pattern, values, zh: renderSentenceChinese(pattern.zh, values) });
   }
   return picked.map(({ pattern, values, zh }) => {
-    const lines = buildExamSentenceLines(pattern.ja, values, getExamSlotSynonyms(pattern, values, pool));
+    const synonyms = getExamSlotSynonyms(pattern, values, pool);
+    const lines = buildExamSentenceLines(pattern.ja, values, synonyms);
     const zhLines = zh.match(/「[^」]*」/g);
     const prompts = lines.length > 1 && zhLines && zhLines.length === lines.length ? zhLines.map((line) => line.slice(1, -1)) : [zh];
     const grouped = lines.length === prompts.length ? lines : [lines.flat()];
+    const alternatives = getExamAlternativeLines(pattern, values, synonyms, grouped.length);
     return {
       type: 'translate',
       pattern,
       zh,
-      lines: grouped.map((tokens, index) => ({ tokens, prompt: prompts[index], input: '', wrong: [] })),
+      lines: grouped.map((tokens, index) => ({ tokens, prompt: prompts[index], input: '', wrong: [], alternatives: alternatives.map((alternative) => alternative[index]) })),
       points: 5,
       score: 0
     };
@@ -564,7 +566,7 @@ function gradeMajorExamQuestion(question) {
     let scorable = 0;
     question.lines.forEach((line) => {
       const grade = normalizeExamAnswer(line.input)
-        ? gradeExamLine(line.tokens, line.input)
+        ? gradeExamLineWithAlternatives(line, line.input)
         : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
       line.wrong = [...grade.wrong];
       deduction += grade.deduction;

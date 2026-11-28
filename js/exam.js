@@ -227,6 +227,28 @@ function gradeExamLine(tokens, answer) {
   return { wrong: new Set([...without.wrong].map((index) => kept[index])), deduction: without.deduction };
 }
 
+// 樣板的 examAlternatives：同一句的其他語序（例如時間詞放句首或放在「〇〇さんは」後面）。
+// 依本來樣板的分欄方式（lineCount 欄；1 欄時整句合成一欄）組好，欄數對不上的略過。
+function getExamAlternativeLines(pattern, values, synonyms, lineCount) {
+  return (pattern.examAlternatives || [])
+    .map((ja) => {
+      const lines = buildExamSentenceLines(ja, values, synonyms);
+      return lineCount === 1 ? [lines.flat()] : lines;
+    })
+    .filter((lines) => lines.length === lineCount);
+}
+
+// 一欄作答：本來的語序與各個替代語序各判一次，取扣分最少的；替代語序勝出時改用它當正確答案顯示。
+function gradeExamLineWithAlternatives(line, answer) {
+  let best = { tokens: line.tokens, grade: gradeExamLine(line.tokens, answer) };
+  (line.alternatives || []).forEach((tokens) => {
+    const grade = gradeExamLine(tokens, answer);
+    if (grade.deduction < best.grade.deduction) best = { tokens, grade };
+  });
+  line.tokens = best.tokens;
+  return best.grade;
+}
+
 // 計分的詞數（姓氏、可寫可不寫的詞不算）。
 const countExamScorableTokens = (tokens) => tokens.filter((token) => !token.free && !token.optional).length;
 
@@ -412,15 +434,18 @@ function buildTopicExam(topic) {
   );
   const pool = getSentenceWordPool(topic);
   const toTranslateQuestion = (sentence) => {
-    const lines = buildExamSentenceLines(sentence.pattern.ja, sentence.values, getExamSlotSynonyms(sentence.pattern, sentence.values, pool));
+    const synonyms = getExamSlotSynonyms(sentence.pattern, sentence.values, pool);
+    const lines = buildExamSentenceLines(sentence.pattern.ja, sentence.values, synonyms);
     const zhLines = sentence.zh.match(/「[^」]*」/g);
     const prompts = lines.length > 1 && zhLines && zhLines.length === lines.length
       ? zhLines.map((line) => line.slice(1, -1))
       : [sentence.zh];
+    const grouped = lines.length === prompts.length ? lines : [lines.flat()];
+    const alternatives = getExamAlternativeLines(sentence.pattern, sentence.values, synonyms, grouped.length);
     return {
       type: 'translate',
       sentence,
-      lines: lines.length === prompts.length ? lines.map((tokens, index) => ({ tokens, prompt: prompts[index] })) : [{ tokens: lines.flat(), prompt: sentence.zh }],
+      lines: grouped.map((tokens, index) => ({ tokens, prompt: prompts[index] || sentence.zh, alternatives: alternatives.map((alternative) => alternative[index]) })),
       points: examTranslatePoints,
       score: 0
     };
@@ -954,7 +979,7 @@ function submitTopicExam() {
     let scorable = 0;
     question.lines.forEach((line) => {
       line.grade = normalizeExamAnswer(line.input.value)
-        ? gradeExamLine(line.tokens, line.input.value)
+        ? gradeExamLineWithAlternatives(line, line.input.value)
         : { wrong: new Set(line.tokens.map((_, index) => index)), deduction: Infinity };
       deduction += line.grade.deduction;
       scorable += countExamScorableTokens(line.tokens);
