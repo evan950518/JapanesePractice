@@ -35,7 +35,7 @@
 
 ### 版本控制（git）
 - 2026-10-23 建立，分支 `main`，作者 `tankcat`（email 用 GitHub noreply 地址，2026-11-28 已把舊 commit 一併改寫）。
-- 遠端 `origin` 是 GitHub 私人 repo `evan950518/JapanesePractice`；**每次 commit 後都 `git push`**（使用者決定，2026-11-28）。推送失敗（例如沒網路）時 commit 仍留在本機，下次再推。
+- 遠端 `origin` 是 GitHub 私人 repo `evan950518/JapanesePractice`（以後可能公開）；**每次 commit 後都 `git push`**（使用者決定，2026-11-28）。推送失敗（例如沒網路）時 commit 仍留在本機，下次再推。
 - **何時 commit**（使用者決定）：
   - 新增系統、大改動（例如筆順視窗、新子單元）：完成後立刻 commit。
   - 小微調（改字、調顏色、修一行 CSS）：先累積，等一輪工作告一段落時合併成一個 commit，訊息列出各項，例如「微調：修正羅馬拼音換行、調整說明文字」。
@@ -103,6 +103,7 @@
 | `assets/avatars/` | 聊天角色頭像（例如 `sunglasses-fish.png`，256×256）。 |
 | `assets/chat/` | 聊天中角色傳來的照片與贈禮圖（例如 `bottle-banana.png`，劇本節點的 `image`；`gift-letter-to-today.png` 是贈禮圖）。 |
 | `assets/fonts/` | 聊天「圓體」用的字型檔（Mochiy Pop One、jf open 粉圓）與授權檔（SIL OFL）。 |
+| `README.md` | GitHub 首頁的專案說明：功能、使用方式、技術、第三方素材授權。新增大功能或素材時順便更新。 |
 | `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
 | `docs/features.md` | 各系統的詳細規格、設計決定與 localStorage 鍵名表（不自動載入，需要時才讀）。 |
 | `materials/大家的日本語1-5課.pdf` | 第 1～5 課補充生字與文法講義，主題資料的來源（不進 git）。 |
