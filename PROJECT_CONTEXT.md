@@ -42,7 +42,7 @@
   - 開始新的大改動前，若還有未 commit 的小改動，先 commit，讓兩者分開。
 - commit 訊息用中文。
 - `data/announcement-messages.js`（大喇叭公告）使用者會自己編輯；看到它有未 commit 的更動時，直接隨下一個 commit 一起提交（使用者決定）。
-- `.gitignore` 排除 `materials/`（講義，有版權疑慮）與 `.vscode/`（個人編輯器設定）；`.gitattributes` 統一換行為 LF。
+- `.gitignore` 排除 `materials/`（講義，有版權疑慮）、`.vscode/`（個人編輯器設定）與 `.claude/settings.local.json`（Claude Code 個人權限設定，允許 `git push`）；`.gitattributes` 統一換行為 LF。
 
 ### 內容規則
 - 每個詞條都要有**專屬且不重複**的例句（`example`），只用第 1–2 課程度的句型，盡量使用《大家的日本語》人物。

@@ -3,6 +3,7 @@ materials/
 
 # 編輯器個人設定
 .vscode/
+.claude/settings.local.json
 
 # 系統暫存檔
 desktop.ini
