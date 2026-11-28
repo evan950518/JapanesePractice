@@ -36,6 +36,7 @@
 ### 版本控制（git）
 - 2026-10-23 建立，分支 `main`，作者 `tankcat`（email 用 GitHub noreply 地址，2026-11-28 已把舊 commit 一併改寫）。
 - 遠端 `origin` 是 GitHub 私人 repo `evan950518/JapanesePractice`（以後可能公開）；**每次 commit 後都 `git push`**（使用者決定，2026-11-28）。推送失敗（例如沒網路）時 commit 仍留在本機，下次再推。
+- GitHub 上可能有別處（例如 ChatGPT）推上的 commit：開始工作前先 `git fetch`，有新 commit 就先同步（本機有未提交變更時先妥善保留）再動工；推送被拒時先拉下來合併，不要強制推送覆蓋。
 - **何時 commit**（使用者決定）：
   - 新增系統、大改動（例如筆順視窗、新子單元）：完成後立刻 commit。
   - 小微調（改字、調顏色、修一行 CSS）：先累積，等一輪工作告一段落時合併成一個 commit，訊息列出各項，例如「微調：修正羅馬拼音換行、調整說明文字」。
@@ -43,6 +44,13 @@
 - commit 訊息用中文。
 - `data/announcement-messages.js`（大喇叭公告）使用者會自己編輯；看到它有未 commit 的更動時，直接隨下一個 commit 一起提交（使用者決定）。
 - `.gitignore` 排除 `materials/`（講義，有版權疑慮）、`.vscode/`（個人編輯器設定）與 `.claude/settings.local.json`（Claude Code 個人權限設定，允許 `git push`）；`.gitattributes` 統一換行為 LF。
+
+### 創作知識庫（`docs/chatgpt/`）（使用者決定，2026-11-28）
+- `docs/chatgpt/` 是 ChatGPT 維護的創作與設計知識庫（世界觀、角色、劇本索引、美術、創作進度），入口與權責說明見 `docs/chatgpt/README.md`。
+- Claude Code 與 Codex 可依任務需要閱讀，但**預設不修改、刪除、重新命名、搬移或重新生成其中任何檔案**；例外須使用者明確授權。
+- 開發涉及世界觀、角色、聊天劇本、美術或收藏（圖鑑、漂流瓶、贈禮等）設計時，先讀其中相關文件。
+- 發現創作文件與實際程式碼或 `data/` 內容不一致時，向使用者回報差異，不自行改寫創作文件；已上線內容仍以程式碼與 `data/chat/` 為準。
+- 技術實作資訊照舊由 Claude Code 維護在本文件與 `docs/features.md` 等技術文件，不寫進 `docs/chatgpt/`。
 
 ### 內容規則
 - 每個詞條都要有**專屬且不重複**的例句（`example`），只用第 1–2 課程度的句型，盡量使用《大家的日本語》人物。
@@ -105,6 +113,7 @@
 | `assets/fonts/` | 聊天「圓體」用的字型檔（Mochiy Pop One、jf open 粉圓）與授權檔（SIL OFL）。 |
 | `README.md` | GitHub 首頁的專案說明：功能、使用方式、技術、第三方素材授權。新增大功能或素材時順便更新。 |
 | `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
+| `docs/chatgpt/` | ChatGPT 維護的創作知識庫（`README.md` 為入口）；只讀不改，見工作約定的「創作知識庫」。 |
 | `docs/features.md` | 各系統的詳細規格、設計決定與 localStorage 鍵名表（不自動載入，需要時才讀）。 |
 | `materials/大家的日本語1-5課.pdf` | 第 1～5 課補充生字與文法講義，主題資料的來源（不進 git）。 |
 | `materials/講義假名階段.pdf` | 假名階段講義；前兩頁是招呼語主題的來源（不進 git）。 |
