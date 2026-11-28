@@ -53,43 +53,50 @@ registerChatScript({
       ja: 'ありがとう。ほめられると少[すこ]し起[お]きていられる。\n……もう無理[むり]。おやすみ。',
       zh: '謝謝。被稱讚的話，我可以稍微多醒一下。\n……不行了。晚安。',
       end: true,
-      ending: 'sleepy_chat'
+      ending: 'sleepy_chat',
+      endingTitle: '稍微多醒一下'
     },
     philosophy_end: {
       ja: 'うん。動[うご]かないのが一番[いちばん]の省力[しょうりょく]だよ。\nこの話[はなし]も、ここまでにしよう。',
       zh: '嗯。不動就是最省力的做法。\n這段對話也到此為止吧。',
       end: true,
-      ending: 'lazy_chat'
+      ending: 'lazy_chat',
+      endingTitle: '最省力的對話'
     },
     contest_end: {
       ja: '無理[むり]しないでね。起[お]きている人[ひと]がいたら、優勝[ゆうしょう]でいいよ。\nおやすみ。',
       zh: '別勉強自己喔。只要還有人醒著，就算你贏了。\n晚安。',
       end: true,
-      ending: 'sleepy_chat'
+      ending: 'sleepy_chat',
+      endingTitle: '稍微多醒一下'
     },
     sleep_contest_end: {
       ja: '開会[かいかい]のあいさつは省略[しょうりゃく]します。\n……すう。\n大会[たいかい]は始[はじ]まる前[まえ]に全員[ぜんいん]が寝[ね]ました。',
       zh: '開幕致詞就省略吧。\n……呼。\n比賽開始前，參賽者就全都睡著了。',
       end: true,
-      ending: 'sleepy_chat'
+      ending: 'sleepy_chat',
+      endingTitle: '稍微多醒一下'
     },
     rules_end: {
       ja: 'ルールは簡単[かんたん]。何[なに]もしないこと。\nもう説明[せつめい]したから、寝[ね]るね。',
       zh: '規則很簡單：什麼都不做。\n說明完了，我要睡了。',
       end: true,
-      ending: 'sleepy_chat'
+      ending: 'sleepy_chat',
+      endingTitle: '稍微多醒一下'
     },
     mute_end: {
       ja: 'そうだね。次[つぎ]は本当[ほんとう]のおやすみモードにする。\n設定[せってい]は明日[あした]でいいかな。',
       zh: '也是。下次我會開真正的勿擾模式。\n設定留到明天再弄好了。',
       end: true,
-      ending: 'message_mishap'
+      ending: 'message_mishap',
+      endingTitle: '明天再設定勿擾'
     },
     help_end: {
       ja: '助[たす]かるよ。今[いま]はもう、画面[がめん]が遠[とお]い……。\nまた今度[こんど]ね。',
       zh: '那就太好了。不過現在螢幕離我好遠……\n下次再說吧。',
       end: true,
-      ending: 'message_mishap'
+      ending: 'message_mishap',
+      endingTitle: '明天再設定勿擾'
     }
   }
 });
@@ -124,13 +131,15 @@ registerChatScript({
       ja: '正解[せいかい]。あと、静[しず]かな場所[ばしょ]。\nじゃあ、研究開始[けんきゅうかいし]……すー……。',
       zh: '答對了。還有安靜的地方。\n那麼研究開始……呼……。',
       end: true,
-      ending: 'experiment'
+      ending: 'experiment',
+      endingTitle: '研究開始……呼'
     },
     alarm_banned_ending: {
       ja: 'それは研究[けんきゅう]の邪魔[じゃま]だよ。\n研究所[けんきゅうじょ]への持[も]ち込[こ]みは禁止[きんし]ね。',
       zh: '那會妨礙研究啦。\n禁止帶進研究所喔。',
       end: true,
-      ending: 'alarm_banned'
+      ending: 'alarm_banned',
+      endingTitle: '禁止鬧鐘'
     },
     branch_2: {
       ja: 'まだ分[わ]からない。寝[ね]てたから。',
@@ -144,13 +153,15 @@ registerChatScript({
       ja: '先延[さきの]ばしが得意[とくい]な魚[さかな]に頼[たの]んだんだけど……。\nまだ返事[へんじ]が来[こ]ないんだ。',
       zh: '我拜託了一隻很擅長拖延的魚……\n牠還沒回覆。',
       end: true,
-      ending: 'delayed'
+      ending: 'delayed',
+      endingTitle: '還沒回覆的助手'
     },
     researcher_ending: {
       ja: 'いいね。君[きみ]は研究者[けんきゅうしゃ]に向[む]いてるよ。',
       zh: '不錯。你很適合當研究員喔。',
       end: true,
-      ending: 'researcher'
+      ending: 'researcher',
+      endingTitle: '適合當研究員'
     },
     branch_3: {
       ja: '朝[あさ]早[はや]く起[お]きる魚[さかな]がいるんだけど、僕[ぼく]には理解[りかい]できない。',
@@ -164,13 +175,15 @@ registerChatScript({
       ja: '明日[あした]からね。\n……明日[あした]になったら、また明日[あした]から。',
       zh: '明天開始吧。\n……到了明天，就再從明天開始。',
       end: true,
-      ending: 'tomorrow'
+      ending: 'tomorrow',
+      endingTitle: '明天的明天'
     },
     sleep_friend_ending: {
       ja: 'うん。やっぱり君[きみ]とは気[き]が合[あ]うね。',
       zh: '嗯。我們果然很合得來呢。',
       end: true,
-      ending: 'sleep_friend'
+      ending: 'sleep_friend',
+      endingTitle: '睡眠同好'
     }
   }
 });
@@ -205,7 +218,8 @@ registerChatScript({
       ja: '一[ひと]つ……二[ふた]つ……。\nすー……。',
       zh: '一顆……兩顆……。\n呼……。',
       end: true,
-      ending: 'counting_stones'
+      ending: 'counting_stones',
+      endingTitle: '數石頭'
     },
     a2: {
       ja: 'いいね。じゃあ、僕[ぼく]は何[なに]をすればいい？',
@@ -219,13 +233,15 @@ registerChatScript({
       ja: 'それならできそう。\n確認[かくにん]するのは明日[あした]でいいかな。',
       zh: '那樣好像做得到。\n明天再確認可以嗎？',
       end: true,
-      ending: 'new_manager'
+      ending: 'new_manager',
+      endingTitle: '明天再確認'
     },
     a4: {
       ja: '君[きみ]、仕事[しごと]ができるね。\nじゃあ、おやすみ。',
       zh: '你很會工作耶。\n那麼，晚安。',
       end: true,
-      ending: 'perfect_delegation'
+      ending: 'perfect_delegation',
+      endingTitle: '完美的委託'
     },
     b: {
       ja: 'そうだよね。\n毎日[まいにち]仕事[しごと]の愚痴[ぐち]を言[い]ってる魚[さかな]がいるんだ。\nあの魚[さかな]、ちゃんと休[やす]んでるのかな。',
@@ -239,13 +255,15 @@ registerChatScript({
       ja: 'うん。頑張[がんば]る日[ひ]も、休[やす]む日[ひ]もあっていいよね。\n僕[ぼく]は今日[きょう]も休[やす]む日[ひ]だけど。',
       zh: '嗯。有努力的日子，也有休息的日子，這樣就好。\n不過我今天也是休息日。',
       end: true,
-      ending: 'rest_is_life'
+      ending: 'rest_is_life',
+      endingTitle: '今天也是休息日'
     },
     b2: {
       ja: '今度[こんど]、あの魚[さかな]も誘[さそ]ってみようかな。\n三人[さんにん]で何[なに]もしない会[かい]。楽[たの]しそう。',
       zh: '下次也邀請那隻魚好了。\n三個人什麼都不做的聚會。好像很有趣。',
       end: true,
-      ending: 'nothing_club'
+      ending: 'nothing_club',
+      endingTitle: '什麼都不做的聚會'
     },
     c: {
       ja: 'そんな仕事[しごと]があるの？',
@@ -259,13 +277,15 @@ registerChatScript({
       ja: 'もう毎日[まいにち]やってるよ。\n……お金[かね]、もらってないけど。',
       zh: '我每天都在做了。\n……不過沒有領到錢。',
       end: true,
-      ending: 'unpaid_researcher'
+      ending: 'unpaid_researcher',
+      endingTitle: '無薪研究員'
     },
     c2: {
       ja: 'それ、僕[ぼく]だよ。\nもうプロだったんだね。',
       zh: '那就是我啊。\n原來我早就是職業級的了呢。',
       end: true,
-      ending: 'professional_salted'
+      ending: 'professional_salted',
+      endingTitle: '職業級鹹魚'
     }
   }
 });

@@ -1631,11 +1631,13 @@
             <button id="chatClose" class="chat-close" type="button" aria-label="關閉聊天" title="關閉">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14.5 6-6 6 6 6" /></svg>
             </button>
-            <span id="chatHeadAvatar" class="chat-avatar chat-head-avatar"></span>
-            <div class="chat-head-text">
-              <strong id="chatHeadName"></strong>
-              <span><span id="chatHeadJapanese" lang="ja"></span><span id="chatHeadStatus" class="chat-head-status"></span></span>
-            </div>
+            <button id="chatProfileToggle" class="chat-head-profile" type="button" aria-expanded="false" aria-controls="chatProfile" title="角色資料：看過的結局、重看這一話">
+              <span id="chatHeadAvatar" class="chat-avatar chat-head-avatar"></span>
+              <span class="chat-head-text">
+                <strong id="chatHeadName"></strong>
+                <span><span id="chatHeadJapanese" lang="ja"></span><span id="chatHeadStatus" class="chat-head-status"></span></span>
+              </span>
+            </button>
             <button id="chatAppearanceToggle" class="chat-appearance-toggle" type="button" aria-expanded="false" aria-controls="chatAppearance" aria-label="聊天外觀" title="聊天外觀">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
@@ -1652,6 +1654,7 @@
               <button id="chatReset" class="chat-reset" type="button">清除聊天紀錄</button>
             </div>
           </div>
+          <div id="chatProfile" class="chat-appearance chat-profile hidden" aria-label="角色資料"></div>
           <div id="chatContacts" class="chat-contacts" aria-label="聊天對象"></div>
           <div id="chatLog" class="chat-log" aria-live="polite"></div>
           <div id="chatChoices" class="chat-choices"></div>

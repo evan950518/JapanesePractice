@@ -663,7 +663,16 @@
       - 要新增卡片類型：AI 魚波形卡（固定資料的 SVG，附文字替代）、精靈願望紙條（翻面、可直接展開背面、摺痕）、幽靈舊信閱讀卡（可展開／收合的全文）與新舊字跡並排卡。各自是 `createChatCard` 的一種 `type`，不影響舊劇本。
       - 贈禮收藏要擴充：目前「特殊收藏」只會用信紙顯示 `letter`；簽名卡、車票不是信，需要加分類（紀念品／世界遺物／特殊漂流瓶）與非信件的檢視方式。
       - 「未取得可日後重玩補領」要等「重看這一話」完成。
-    - 「重看這一話」（重玩不同分支）使用者本來就有計畫，等六位角色的第五話都完成後再做（使用者決定）；**整理第五話劇本時一併實作**（使用者交代，2026-11-27）。在那之前，錯過 `c4` 只能用「清除聊天紀錄」重來；贈禮不受清除影響。
+    - 「重看這一話」已在第五話時實作，見下方「重看這一話與結局紀錄」。
+- **重看這一話與結局紀錄**（2026-11-28，使用者交代在第五話一併實作）：
+  - **角色資料頁**：點標題列的頭像或名字打開（`#chatProfile`，和外觀面板同樣蓋在對話上，兩個面板一次只開一個，`setChatPanel`）；還沒認識的角色按鈕停用，不透露有幾話。列出收到過的每一話：標題、「看過 / 全部」結局數、每個結局一顆標籤（看過的顯示中文結局名稱，沒看過的「？？？」，目前紀錄裡的那個加框），以及「重看這一話」；最上方是總計，底下註明還有幾話沒收到（使用者決定放在聊天裡的角色資料頁）。
+  - **結局名稱**：第四、五話用來源的 `endingTitle`；第 1～3 話原本沒有，由助理依台詞補上（140 個節點，使用者可再改）。幾個節點共用同一個 `ending` 代號時只算一個結局（`getChatScriptEndings`），30 話共 295 種結局。
+  - **看過的結局**存在 `kana-chat-endings-v1`，和贈禮一樣不受「清除聊天紀錄」影響。開始記錄前聊完的對話，在載入時從聊天紀錄補記（`backfillChatEndings`）。
+  - **重看**（使用者決定「蓋掉就蓋掉」）：那一話的紀錄換成新的一次，日期改成今天、移到對話最後面，分隔線標「（重看）」，聊完後新的結局也記進清單。贈禮以 id 去重，已收過的直接顯示已收藏。
+    - 入口：角色資料頁，以及聊完的每一話「對話結束」分隔線上的小按鈕。按一次先變成「再按一次開始重看」，4 秒內再按才開始，免得誤按蓋掉紀錄。
+    - 只有這位角色沒有其他還沒聊完的對話時才能重看（同一位角色一次只有一段進行中的對話）。
+    - 重看是使用者自己開始的，不亮紅點、不算「今天的訊息」；每天派送照舊，只是**正在重看的角色當天先跳過**（避免同一位角色同時有兩段沒聊完的對話），重看完當天仍可能收到新訊息。
+    - 重看結束時底部提示「重看結束：結局名稱」。
 - **特殊呈現**（2026-11-25，節點的選用欄位，寫法在 `sunglasses-fish.js` 開頭註解；沒寫就是一般泡泡與選項，所以舊劇本不受影響）：
   - `system`：置中的系統訊息框（等寬字＋中文小字），`tone` 決定顏色（info／warning 橘／error 紅／ok 綠，深色模式各有配色），`position` 放在台詞前或後（預設後）。台詞後的系統訊息跳出後就接著顯示選項，不等動畫。用在 AI 魚第三話：`b2` HUMOR OVERFLOW、`g1` SYSTEM REBOOT COMPLETE（在台詞前）、`g2` FATAL ERROR / HUMOR MODULE OFFLINE。
   - `effect: 'glitch'`：該節點新出現的泡泡與系統訊息抖動一次（約 0.6 秒，只用位移、傾斜與紅藍色差，不改亮度、不閃爍）；回頭看紀錄時不播；系統設定減少動態效果時不播，文字照常顯示。
@@ -787,7 +796,8 @@
 | `kana-fishing-records-v1` | 釣魚紀錄：各魚種次數與第一次／最近釣到日期、拋竿與空竿次數（鍵名在 `js/fishing.js`） |
 | `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種 |
 | `kana-drift-bottles-v1` | 漂流瓶紀錄：`{ found, letters: { 信件 id: { count, firstFound } } }`（鍵名在 `js/drift-bottle.js`） |
-| `kana-chat-state-v2` | 聊天紀錄（v1 是測試期紀錄，載入時刪除）：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
+| `kana-chat-state-v2` | 聊天紀錄（v1 是測試期紀錄，載入時刪除）：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`replay: true` 表示是重看的那一次；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
 | `kana-chat-prefs-v1` | 聊天外觀：`{ layout, font, speed, translation, furigana }` |
+| `kana-chat-endings-v1` | 聊天看過的結局：`{ 劇本 id: ['結局代號', …] }`；清除聊天紀錄不會刪（鍵名在 `js/chat.js`） |
 | `kana-chat-gifts-v1` | 聊天角色送的贈禮（特殊收藏）：`{ 贈禮 id: { receivedOn: 'YYYY-MM-DD' } }`；清除聊天紀錄、漂流瓶重置收藏都不會刪（鍵名在 `js/chat.js`） |
 | `kana-pond-life-v1` | 青蛙與鴨子紀錄：`{ frogs, ducks }`，嚇跑的次數（鍵名在 `js/pond-life.js`） |

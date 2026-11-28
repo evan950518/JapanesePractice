@@ -45,37 +45,43 @@ registerChatScript({
       ja: '水[みず]は何[なに]も急[いそ]がないよ。\nここにいる間[あいだ]、あなたも急[いそ]がなくていい。',
       zh: '水不會趕時間。\n待在這裡的時候，你也不必著急。',
       end: true,
-      ending: 'quiet_rest'
+      ending: 'quiet_rest',
+      endingTitle: '不必著急的地方'
     },
     name_end: {
       ja: '名前[なまえ]は、湖[みずうみ]が呼[よ]ぶ音[おと]みたいなもの。\n今[いま]は「湖[みずうみ]の精霊[せいれい]」でいいよ。また会[あ]おうね。',
       zh: '名字就像湖水呼喚時的聲音。\n現在叫我「湖之精靈」就可以了。下次見喔。',
       end: true,
-      ending: 'quiet_rest'
+      ending: 'quiet_rest',
+      endingTitle: '不必著急的地方'
     },
     rest_end: {
       ja: 'うん。休[やす]むと、心[こころ]にも水[みず]が戻[もど]る気[き]がするの。\n話[はな]してくれてありがとう。',
       zh: '嗯。休息的時候，感覺心裡也重新有了水。\n謝謝你告訴我。',
       end: true,
-      ending: 'quiet_rest'
+      ending: 'quiet_rest',
+      endingTitle: '不必著急的地方'
     },
     spirit_rest_end: {
       ja: '私[わたし]は夜[よる]に休[やす]むよ。月[つき]が水[みず]に映[うつ]る時[とき]、静[しず]かになるの。\nあなたも休[やす]めますように。',
       zh: '我在夜裡休息。月亮映在水面上的時候，湖就安靜下來了。\n希望你也能好好休息。',
       end: true,
-      ending: 'quiet_rest'
+      ending: 'quiet_rest',
+      endingTitle: '不必著急的地方'
     },
     fish_yes_end: {
       ja: 'すごいね。じゃあ、今度[こんど]いっしょに泳[およ]ごう。\n……あ、岸[きし]まで来[こ]られる？',
       zh: '好厲害。那下次一起游泳吧。\n……啊，你能游到岸邊嗎？',
       end: true,
-      ending: 'playful_fish'
+      ending: 'playful_fish',
+      endingTitle: '一起游泳吧'
     },
     fish_no_end: {
       ja: 'ふふ、そうだと思[おも]った。\n人間[にんげん]でも魚[さかな]でも、ここではゆっくりしてね。',
       zh: '呵呵，我就猜到了。\n不管是人類還是魚，在這裡都可以慢慢休息喔。',
       end: true,
-      ending: 'playful_fish'
+      ending: 'playful_fish',
+      endingTitle: '一起游泳吧'
     }
   }
 });
@@ -110,13 +116,15 @@ registerChatScript({
       ja: 'でも、魚[さかな]はみんな泳[およ]げるよ？\nあ、人間[にんげん]のための学校[がっこう]にしようか！',
       zh: '可是魚本來就會游泳呀？\n啊，那就開一間給人類的學校吧！',
       end: true,
-      ending: 'swimming_school'
+      ending: 'swimming_school',
+      endingTitle: '給人類的游泳學校'
     },
     japanese_school_ending: {
       ja: 'いいね！最初[さいしょ]の言葉[ことば]は「こんにちは」にしよう！',
       zh: '好啊！第一個詞就學「你好」吧！',
       end: true,
-      ending: 'japanese_school'
+      ending: 'japanese_school',
+      endingTitle: '第一個詞是「你好」'
     },
     branch_2: {
       ja: 'それなら、魚[さかな]たちも学校[がっこう]に来[き]てくれるかな？',
@@ -130,13 +138,15 @@ registerChatScript({
       ja: 'じゃあ、寝[ね]ながら授業[じゅぎょう]を受[う]けられるようにしよう！',
       zh: '那就設計成可以一邊睡覺一邊上課吧！',
       end: true,
-      ending: 'dream_school'
+      ending: 'dream_school',
+      endingTitle: '邊睡邊上課的學校'
     },
     everyone_school_ending: {
       ja: 'うん。誰[だれ]でも来[こ]られる場所[ばしょ]にしたいな。',
       zh: '嗯。我想讓它成為任何人都能來的地方。',
       end: true,
-      ending: 'everyone_school'
+      ending: 'everyone_school',
+      endingTitle: '誰都能來的學校'
     },
     branch_3: {
       ja: '試験[しけん]？そういえば、試験[しけん]という名前[なまえ]の魚[さかな]がいるよ。\n人間[にんげん]はその魚[さかな]が怖[こわ]いの？',
@@ -150,13 +160,15 @@ registerChatScript({
       ja: 'じゃあ、湖[みずうみ]の学校[がっこう]には試験[しけん]を作[つく]らないね。',
       zh: '那湖泊學校就不要設置考試了喔。',
       end: true,
-      ending: 'no_exams'
+      ending: 'no_exams',
+      endingTitle: '沒有考試的學校'
     },
     courage_ending: {
       ja: 'そうなんだ。怖[こわ]いものにも立[た]ち向[む]かえるんだね。',
       zh: '原來如此。即使是害怕的事物，也能勇敢面對呢。',
       end: true,
-      ending: 'courage'
+      ending: 'courage',
+      endingTitle: '面對害怕的勇氣'
     }
   }
 });
@@ -192,13 +204,15 @@ registerChatScript({
       ja: 'それなら、今夜[こんや]の月[つき]も忘[わす]れないね。\nなんだかうれしいな。',
       zh: '那樣的話，今晚的月亮也不會被忘記呢。\n總覺得有點開心呢。',
       end: true,
-      ending: 'moon_memory'
+      ending: 'moon_memory',
+      endingTitle: '不會被忘記的月亮'
     },
     a2: {
       ja: '…………。\n波[なみ]の音[おと]が聞[き]こえるよ。\n答[こた]えてくれたのかもしれないね。',
       zh: '…………。\n聽得到水波的聲音喔。\n說不定它已經回答了呢。',
       end: true,
-      ending: 'lake_answer'
+      ending: 'lake_answer',
+      endingTitle: '水波的回答'
     },
     b: {
       ja: 'うん！夜[よる]でも魚[さかな]たちの顔[かお]がよく見[み]えるね。\nそういえば、月[つき]が丸[まる]い夜[よる]だけ現[あらわ]れる魚[さかな]がいるよ。',
@@ -212,13 +226,15 @@ registerChatScript({
       ja: '月[つき]の光[ひかり]を集[あつ]めたみたいな魚[さかな]だよ。\nでも、近[ちか]づくとすぐにいなくなるの。',
       zh: '是一隻像是聚集了月光的魚喔。\n不過一靠近就會立刻消失。',
       end: true,
-      ending: 'full_moon_fish'
+      ending: 'full_moon_fish',
+      endingTitle: '月光聚成的魚'
     },
     b2: {
       ja: 'そうかも！月[つき]が寂[さび]しくないように、会[あ]いに来[く]るのかな。',
       zh: '也許喔！或許是為了不讓月亮寂寞，才來見它的呢。',
       end: true,
-      ending: 'moon_friend'
+      ending: 'moon_friend',
+      endingTitle: '不讓月亮寂寞'
     },
     c: {
       ja: '月[つき]って、何[なに]を食[た]べるのかな？\n釣[つ]るには餌[えさ]が必要[ひつよう]だよね？',
@@ -233,13 +249,15 @@ registerChatScript({
       ja: 'きれいな釣[つ]り竿[ざお]になりそう！\nでも、星[ほし]も空[そら]に帰[かえ]してあげようね。',
       zh: '感覺會變成一支很漂亮的魚竿！\n不過也要讓星星回到天空喔。',
       end: true,
-      ending: 'starlight_rod'
+      ending: 'starlight_rod',
+      endingTitle: '星光魚竿'
     },
     c2: {
       ja: 'お月見[つきみ]のお団子[だんご]だね！\n月[つき]を釣[つ]るより、一緒[いっしょ]に食[た]べたいな。',
       zh: '是賞月用的糰子呢！\n比起把月亮釣起來，我更想一起吃糰子呢。',
       end: true,
-      ending: 'moon_viewing'
+      ending: 'moon_viewing',
+      endingTitle: '賞月糰子'
     },
     c3: {
       ja: 'バナナって、細[ほそ]い月[つき]に似[に]ているね。',
@@ -253,13 +271,15 @@ registerChatScript({
       ja: 'じゃあ、空[そら]に返[かえ]してあげないと！\n……どうやって？',
       zh: '那得把它送回天空才行！\n……該怎麼做呢？',
       end: true,
-      ending: 'banana_launch'
+      ending: 'banana_launch',
+      endingTitle: '送香蕉回天空'
     },
     c5: {
       ja: 'ふふっ。おいしい月[つき]だね。',
       zh: '呵呵。是美味的月亮呢。',
       end: true,
-      ending: 'eat_moon'
+      ending: 'eat_moon',
+      endingTitle: '美味的月亮'
     },
     d: {
       ja: '月[つき]はどんな味[あじ]がするんだろう？',
@@ -273,13 +293,15 @@ registerChatScript({
       ja: 'じゃあ、満月[まんげつ]の日[ひ]は大[おお]きなチーズが見[み]られるね！',
       zh: '那滿月的日子就能看到一大塊起司呢！',
       end: true,
-      ending: 'cheese_moon'
+      ending: 'cheese_moon',
+      endingTitle: '起司滿月'
     },
     d2: {
       ja: '空[そら]に大[おお]きなプリンが浮[う]かんでいるの？\nなんだか、お腹[なか]がすいてきたよ。',
       zh: '天空中漂浮著一個大布丁嗎？\n總覺得肚子開始餓了呢。',
       end: true,
-      ending: 'pudding_universe'
+      ending: 'pudding_universe',
+      endingTitle: '天空中的大布丁'
     }
   }
 });

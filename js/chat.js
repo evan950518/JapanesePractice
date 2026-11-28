@@ -104,7 +104,8 @@ function isChatCharacterUnlocked(character) {
 
 // 「認識了」＝ 對方至少有一段話完整送達（第一話開頭就是自我介紹）。之前一律以「？？？」表示。
 function isChatCharacterKnown(character, state = loadChatState()) {
-  return Object.values(state.conversations).some((conversation) => conversation.characterId === character.id && conversation.log.some((entry) => entry.type === 'in'));
+  return Object.values(state.conversations).some((conversation) => conversation.characterId === character.id
+    && (conversation.replay || conversation.log.some((entry) => entry.type === 'in')));
 }
 
 // locked：還沒達成條件；ready：條件達成、還沒傳訊息或訊息還沒看；known：已經認識。
@@ -128,14 +129,19 @@ function getNextChatScript(characterId, state) {
   return getChatScriptsOf(characterId).find((script) => !state.conversations[script.id]) || null;
 }
 
+// 每天派送的、還沒聊完的對話（重看中的不算，不會擋住每天的新訊息）。
 function getOpenChatConversation(state) {
-  const entry = Object.entries(state.conversations).find(([, conversation]) => !conversation.done);
+  const entry = Object.entries(state.conversations).find(([, conversation]) => !conversation.done && !conversation.replay);
   return entry ? { scriptId: entry[0], ...entry[1] } : null;
 }
 
-// 有還沒送達的訊息（新對話、或上次離開時角色還在輸入）。
+// 有還沒送達的訊息（新對話、或上次離開時角色還在輸入）。重看是使用者自己開始的，不亮紅點。
 function isChatConversationUnread(conversation) {
-  return Boolean(conversation && !conversation.done && !conversation.delivered);
+  return Boolean(conversation && !conversation.done && !conversation.delivered && !conversation.replay);
+}
+
+function hasChatReplayInProgress(state, characterId) {
+  return Object.values(state.conversations).some((conversation) => conversation.characterId === characterId && conversation.replay && !conversation.done);
 }
 
 function hasUnreadChat() {
@@ -149,7 +155,10 @@ function ensureTodayChat() {
   const today = getLocalDateKey(new Date());
   if (getOpenChatConversation(state) || state.lastPickDate === today) return state;
 
-  const candidates = getChatCharacters().filter((character) => isChatCharacterUnlocked(character) && getNextChatScript(character.id, state));
+  // 正在重看某一話的角色今天先跳過，免得同一位角色同時有兩段沒聊完的對話。
+  const candidates = getChatCharacters().filter((character) => isChatCharacterUnlocked(character)
+    && getNextChatScript(character.id, state)
+    && !hasChatReplayInProgress(state, character.id));
   if (!candidates.length) return state;
 
   // 盡量不和上一位重複；還沒聊過的角色機率加倍。
@@ -794,6 +803,236 @@ function createChatGiftCard(card) {
   return { element, play };
 }
 
+// ---- 看過的結局與重看這一話 ----
+// 看過的結局另外存（{ 劇本 id: ['結局代號', …] }），和贈禮一樣，清除聊天紀錄也保留。
+// 重看：把那一話的紀錄換成新的一次（使用者決定「蓋掉就蓋掉」），移到最後面重新聊；贈禮以 id 去重，不會重複領。
+const chatEndingsKey = 'kana-chat-endings-v1';
+
+function loadChatEndings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(chatEndingsKey));
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function recordChatEndings(entries) {
+  const endings = loadChatEndings();
+  let changed = false;
+  entries.forEach(([scriptId, ending]) => {
+    if (!ending) return;
+    const list = endings[scriptId] || (endings[scriptId] = []);
+    if (!list.includes(ending)) {
+      list.push(ending);
+      changed = true;
+    }
+  });
+  if (!changed) return;
+  try {
+    localStorage.setItem(chatEndingsKey, JSON.stringify(endings));
+  } catch (error) {
+    console.error('無法儲存聊天結局紀錄。', error);
+  }
+}
+
+// 開始記錄前就聊完的對話：把目前紀錄裡的結局補記進來。
+function backfillChatEndings() {
+  recordChatEndings(Object.entries(loadChatState().conversations)
+    .filter(([, conversation]) => conversation.done)
+    .map(([scriptId, conversation]) => [scriptId, conversation.ending]));
+}
+
+// 一話的所有結局（依節點順序；幾個節點共用同一個結局代號時只算一個）。
+function getChatScriptEndings(script) {
+  const endings = new Map();
+  Object.entries(script.nodes).forEach(([key, node]) => {
+    if (!node.end) return;
+    const code = node.ending || key;
+    if (!endings.has(code)) endings.set(code, node.endingTitle || code);
+  });
+  return [...endings].map(([code, title]) => ({ code, title }));
+}
+
+// 可以重看：這一話聊完了，而且這位角色沒有其他還沒聊完的對話。
+function canReplayChatScript(scriptId, state = loadChatState()) {
+  const conversation = state.conversations[scriptId];
+  if (!conversation?.done) return false;
+  return !Object.values(state.conversations).some((item) => item.characterId === conversation.characterId && !item.done);
+}
+
+function replayChatScript(scriptId) {
+  const script = getChatScript(scriptId);
+  const state = loadChatState();
+  if (!script || !canReplayChatScript(scriptId, state)) return;
+  const conversation = state.conversations[scriptId];
+  state.conversations[scriptId] = {
+    characterId: conversation.characterId,
+    date: getLocalDateKey(new Date()),
+    startedAt: Date.now(),
+    cursor: script.start,
+    delivered: false,
+    log: [],
+    done: false,
+    replay: true
+  };
+  saveChatState(state);
+  chatView.characterId = conversation.characterId;
+  setChatPanel(null);
+  renderChat();
+}
+
+// 「重看這一話」按鈕：按一次先變成確認，4 秒內再按一次才開始（避免誤按蓋掉紀錄）。
+function createChatReplayButton(scriptId, className = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `chat-replay ${className}`.trim();
+  const idle = '↻ 重看這一話';
+  button.textContent = idle;
+  let timer = 0;
+  button.addEventListener('click', () => {
+    if (!button.classList.contains('is-confirming')) {
+      button.classList.add('is-confirming');
+      button.textContent = '再按一次開始重看';
+      button.title = '這一話的聊天紀錄會換成重看的內容；看過的結局與贈禮都會保留。';
+      timer = window.setTimeout(() => {
+        button.classList.remove('is-confirming');
+        button.textContent = idle;
+        button.removeAttribute('title');
+      }, 4000);
+      return;
+    }
+    window.clearTimeout(timer);
+    replayChatScript(scriptId);
+  });
+  return button;
+}
+
+// 對話結束的分隔線；可以重看時附上按鈕。
+function createChatEndDivider(scriptId, state = loadChatState()) {
+  const divider = createChatDivider('對話結束');
+  divider.classList.add('chat-divider--end');
+  if (canReplayChatScript(scriptId, state)) divider.appendChild(createChatReplayButton(scriptId, 'chat-replay--inline'));
+  return divider;
+}
+
+// ---- 角色資料頁：每一話看過的結局（沒看過的顯示「？？？」）與重看按鈕 ----
+
+function renderChatProfile() {
+  const panel = document.getElementById('chatProfile');
+  const character = getChatCharacter(chatView.characterId);
+  if (!panel || !character) return;
+  const state = loadChatState();
+  const endingsSeen = loadChatEndings();
+  panel.replaceChildren();
+
+  const head = document.createElement('div');
+  head.className = 'chat-profile-head';
+  head.appendChild(createChatAvatar(character, 'chat-profile-avatar'));
+  const names = document.createElement('div');
+  names.className = 'chat-profile-names';
+  const name = document.createElement('strong');
+  name.textContent = character.name;
+  const japanese = document.createElement('span');
+  japanese.lang = 'ja';
+  japanese.textContent = character.japanese || '';
+  names.append(name, japanese);
+  head.appendChild(names);
+
+  const scripts = getChatScriptsOf(character.id);
+  const received = scripts.filter((script) => state.conversations[script.id]);
+  let seenTotal = 0;
+  let total = 0;
+  const list = document.createElement('ol');
+  list.className = 'chat-profile-episodes';
+  received.forEach((script) => {
+    const conversation = state.conversations[script.id];
+    const endings = getChatScriptEndings(script);
+    const seen = new Set(endingsSeen[script.id] || []);
+    const seenCount = endings.filter((ending) => seen.has(ending.code)).length;
+    seenTotal += seenCount;
+    total += endings.length;
+
+    const item = document.createElement('li');
+    item.className = 'chat-profile-episode';
+    const title = document.createElement('div');
+    title.className = 'chat-profile-episode-head';
+    const number = document.createElement('span');
+    number.className = 'chat-profile-number';
+    number.textContent = `第 ${script.order} 話`;
+    const label = document.createElement('strong');
+    label.textContent = script.title;
+    const count = document.createElement('span');
+    count.className = 'chat-profile-count';
+    count.textContent = `${seenCount} / ${endings.length}`;
+    count.setAttribute('aria-label', `看過 ${seenCount} 個結局，共 ${endings.length} 個`);
+    title.append(number, label, count);
+
+    const chips = document.createElement('ul');
+    chips.className = 'chat-profile-endings';
+    endings.forEach((ending) => {
+      const chip = document.createElement('li');
+      const isSeen = seen.has(ending.code);
+      chip.className = isSeen ? 'is-seen' : '';
+      chip.textContent = isSeen ? ending.title : '？？？';
+      if (conversation.done && conversation.ending === ending.code) {
+        chip.classList.add('is-current');
+        chip.title = '目前聊天紀錄裡的結局';
+      }
+      chips.appendChild(chip);
+    });
+    item.append(title, chips);
+
+    if (!conversation.done) {
+      const status = document.createElement('span');
+      status.className = 'chat-profile-status';
+      status.textContent = conversation.replay ? '重看中…' : '聊天中…';
+      item.appendChild(status);
+    } else if (canReplayChatScript(script.id, state)) {
+      item.appendChild(createChatReplayButton(script.id));
+    } else {
+      const status = document.createElement('span');
+      status.className = 'chat-profile-status';
+      status.textContent = '先聊完目前的對話，才能重看';
+      item.appendChild(status);
+    }
+    list.appendChild(item);
+  });
+
+  const summary = document.createElement('span');
+  summary.className = 'chat-profile-total';
+  summary.textContent = `結局 ${seenTotal} / ${total}`;
+  head.appendChild(summary);
+  panel.append(head, list);
+
+  const rest = scripts.length - received.length;
+  const note = document.createElement('p');
+  note.className = 'chat-profile-note';
+  note.textContent = (rest > 0 ? `還有 ${rest} 話還沒收到。` : '')
+    + '重看會把那一話的聊天紀錄換成新的；看過的結局和收到的贈禮都會保留。';
+  panel.appendChild(note);
+}
+
+// 標題列下方的兩個面板（外觀、角色資料）一次只開一個；name 為 null 時都關掉。
+function setChatPanel(name) {
+  const panels = { appearance: ['chatAppearance', 'chatAppearanceToggle'], profile: ['chatProfile', 'chatProfileToggle'] };
+  const head = document.getElementById('chatHead');
+  Object.entries(panels).forEach(([key, [panelId, toggleId]]) => {
+    const panel = document.getElementById(panelId);
+    const open = key === name;
+    if (open) {
+      panel.style.top = `${head.offsetTop + head.offsetHeight}px`;
+      if (key === 'profile') renderChatProfile();
+    }
+    panel.classList.toggle('hidden', !open);
+    document.getElementById(toggleId).setAttribute('aria-expanded', String(open));
+  });
+}
+
+function isChatPanelOpen(name) {
+  return !document.getElementById(name === 'profile' ? 'chatProfile' : 'chatAppearance').classList.contains('hidden');
+}
+
 // 投票：node.vote = { title, zh, counter, candidates: [{ choice, name, zh, icon, votes }] }。
 // 每個候選人對應節點裡的一個選項；票數是劇本寫好的固定結果（原本的票＋使用者那一票），不是真的計票。
 function getChatVote(node) {
@@ -1002,8 +1241,7 @@ function handleChatClosed() {
   chatView.token += 1;
   chatView.busy = false;
   window.clearInterval(chatClockTimer);
-  document.getElementById('chatAppearance').classList.add('hidden');
-  document.getElementById('chatAppearanceToggle').setAttribute('aria-expanded', 'false');
+  setChatPanel(null);
   updateChatReminders();
 }
 
@@ -1096,7 +1334,7 @@ function renderChatTranscript(log, character, conversations) {
   conversations.forEach((conversation) => {
     const script = getChatScript(conversation.scriptId);
     if (!script) return;
-    log.appendChild(createChatDivider(`${formatChatDate(conversation.date)} · ${script.title}`));
+    log.appendChild(createChatDivider(`${formatChatDate(conversation.date)} · ${script.title}${conversation.replay ? '（重看）' : ''}`));
     group = null;
     conversation.log.forEach((entry) => {
       const node = script.nodes[entry.node];
@@ -1131,7 +1369,7 @@ function renderChatTranscript(log, character, conversations) {
       }
     });
     if (conversation.done) {
-      log.appendChild(createChatDivider('對話結束'));
+      log.appendChild(createChatEndDivider(conversation.scriptId));
       group = null;
     }
   });
@@ -1216,6 +1454,12 @@ function renderChat() {
   const status = getChatCharacterStatus(character, state);
   document.querySelector('.chat-head-text').classList.remove('is-revealing');
   setChatHeadNames(character, status === 'known');
+  // 角色資料頁只給認識的角色（還沒認識時不透露有幾話、幾個結局）。
+  document.getElementById('chatProfileToggle').disabled = status !== 'known';
+  if (isChatPanelOpen('profile')) {
+    if (status === 'known') renderChatProfile();
+    else setChatPanel(null);
+  }
   const conversations = getChatConversationsOf(state, character.id);
 
   // 還沒認識、也還沒有訊息：顯示提示（未達成條件給解鎖提示；已達成只說有人想聊，不說是誰）。
@@ -1354,13 +1598,18 @@ async function deliverChatNode(conversation, character) {
     }
   });
   chatView.busy = false;
+  if (node.end) recordChatEndings([[conversation.scriptId, saved.ending]]);
   if (!wasKnown) revealChatCharacter(character);
   updateChatReminders();
   renderChatContacts(loadChatState());
+  if (isChatPanelOpen('profile')) renderChatProfile();
   if (node.end) {
-    log.appendChild(createChatDivider('對話結束'));
+    log.appendChild(createChatEndDivider(conversation.scriptId));
+    const ending = getChatScriptEndings(getChatScript(conversation.scriptId)).find((item) => item.code === saved.ending);
     const hasMore = Boolean(getNextChatScript(character.id, loadChatState()));
-    setChatFooterNote(hasMore ? '今天的對話結束了，之後可能還會再傳訊息來喔。' : '目前沒有新的對話了，敬請期待後續劇情。');
+    setChatFooterNote(saved.replay
+      ? `重看結束：${ending?.title || ''}。點標題列的頭像可以看看過的結局。`
+      : hasMore ? '今天的對話結束了，之後可能還會再傳訊息來喔。' : '目前沒有新的對話了，敬請期待後續劇情。');
     scrollChatToBottom(); // 底部提示出現後對話區變矮，最後才捲，免得最後一則被擋住
     return;
   }
@@ -1505,13 +1754,11 @@ function setupChatAppearance() {
     });
   });
 
-  const toggle = document.getElementById('chatAppearanceToggle');
-  const panel = document.getElementById('chatAppearance');
-  toggle.addEventListener('click', () => {
-    const head = document.getElementById('chatHead');
-    panel.style.top = `${head.offsetTop + head.offsetHeight}px`;
-    const open = panel.classList.toggle('hidden') === false;
-    toggle.setAttribute('aria-expanded', String(open));
+  document.getElementById('chatAppearanceToggle').addEventListener('click', () => {
+    setChatPanel(isChatPanelOpen('appearance') ? null : 'appearance');
+  });
+  document.getElementById('chatProfileToggle').addEventListener('click', () => {
+    setChatPanel(isChatPanelOpen('profile') ? null : 'profile');
   });
 
   const resetDialog = document.getElementById('chatResetDialog');
@@ -1541,6 +1788,7 @@ function setupChat() {
   });
   setupChatAppearance();
   applyChatPrefs();
+  backfillChatEndings();
   const contacts = document.getElementById('chatContacts');
   contacts.addEventListener('scroll', updateChatContactsFade, { passive: true });
   // 滑鼠滾輪（上下）在聯絡人列上改成左右捲動。

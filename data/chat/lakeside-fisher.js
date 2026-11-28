@@ -54,49 +54,57 @@ registerChatScript({
       ja: 'じゃあ、今度[こんど]は向[む]こう岸[ぎし]まで行[い]ってみるといいよ。\n足元[あしもと]に気[き]をつけてね。',
       zh: '那下次可以試著走到對岸看看。\n小心腳邊喔。',
       end: true,
-      ending: 'lake_visit'
+      ending: 'lake_visit',
+      endingTitle: '走到對岸看看'
     },
     stay_end: {
       ja: 'それもいいね。急[いそ]がなくていい場所[ばしょ]だから。\nまた会[あ]ったら、釣[つ]りの話[はなし]をしよう。',
       zh: '那也很好。這裡不需要趕時間。\n下次見面再聊釣魚吧。',
       end: true,
-      ending: 'lake_visit'
+      ending: 'lake_visit',
+      endingTitle: '走到對岸看看'
     },
     first_fishing_end: {
       ja: '最初[さいしょ]は、竿[さお]を持[も]って待[ま]つだけで十分[じゅうぶん]だよ。\n焦[あせ]らず楽[たの]しんで。',
       zh: '第一次的話，拿著釣竿等著就很足夠了。\n別著急，好好享受吧。',
       end: true,
-      ending: 'lake_visit'
+      ending: 'lake_visit',
+      endingTitle: '走到對岸看看'
     },
     fishing_end: {
       ja: '慣[な]れているんだね。釣[つ]れた魚[さかな]の話[はなし]も、いつか聞[き]かせてよ。\nよい一日[いちにち]を。',
       zh: '你滿熟練的嘛。有機會也跟我說說你釣到的魚吧。\n祝你今天愉快。',
       end: true,
-      ending: 'lake_visit'
+      ending: 'lake_visit',
+      endingTitle: '走到對岸看看'
     },
     daily_end: {
       ja: '毎日[まいにち]か。魚[さかな]も、君[きみ]が来[く]るのを待[ま]っているかもしれないね。\nまた湖[みずうみ]で。',
       zh: '每天都聊啊。說不定魚也在等你來呢。\n湖邊再見。',
       end: true,
-      ending: 'fish_story'
+      ending: 'fish_story',
+      endingTitle: '等你來的魚'
     },
     doubt_end: {
       ja: '私[わたし]も最初[さいしょ]は信[しん]じなかったよ。\nでも、あの声[こえ]は今[いま]も覚[おぼ]えている。',
       zh: '我一開始也不相信。\n不過，我到現在還記得那個聲音。',
       end: true,
-      ending: 'fish_story'
+      ending: 'fish_story',
+      endingTitle: '等你來的魚'
     },
     mystery_end: {
       ja: 'よく見[み]えなかったんだ。黒[くろ]い眼鏡[めがね]をかけていたような……。\nいや、気[き]のせいかもしれないね。',
       zh: '我沒看清楚。好像戴著黑色眼鏡……\n不，也可能只是我看錯了。',
       end: true,
-      ending: 'mystery_fish'
+      ending: 'mystery_fish',
+      endingTitle: '戴黑眼鏡的魚？'
     },
     believe_end: {
       ja: 'そうかもしれないね。あんなに大[おお]きな声[こえ]だったから。\nまた会[あ]ったら確[たし]かめてみるよ。',
       zh: '或許吧，牠的聲音那麼大。\n下次遇見牠，我再確認看看。',
       end: true,
-      ending: 'mystery_fish'
+      ending: 'mystery_fish',
+      endingTitle: '戴黑眼鏡的魚？'
     }
   }
 });
@@ -131,13 +139,15 @@ registerChatScript({
       ja: 'ははは、二[ふた]つそろったら履[は]いてみようかな。',
       zh: '哈哈哈，湊成一雙的話，或許可以穿穿看。',
       end: true,
-      ending: 'shoe_shop'
+      ending: 'shoe_shop',
+      endingTitle: '湊成一雙'
     },
     fish_shoes_ending: {
       ja: '魚[さかな]に足[あし]があったら面白[おもしろ]いね。',
       zh: '魚要是有腳就有趣了呢。',
       end: true,
-      ending: 'fish_shoes'
+      ending: 'fish_shoes',
+      endingTitle: '魚的鞋子'
     },
     branch_2: {
       ja: '宝物[たからもの]かどうか分[わ]からないけど、小[ちい]さな瓶[びん]を見[み]つけたんだ。',
@@ -151,13 +161,15 @@ registerChatScript({
       ja: '古[ふる]い紙[かみ]が入[はい]っていたよ。でも、文字[もじ]は読[よ]めなかった。',
       zh: '裡面有張舊紙，但字已經看不清楚了。',
       end: true,
-      ending: 'faded_letter'
+      ending: 'faded_letter',
+      endingTitle: '看不清的舊紙'
     },
     sealed_secret_ending: {
       ja: 'そうだね。不思議[ふしぎ]なものには気[き]をつけないと。',
       zh: '也是呢。遇到奇怪的東西得小心點。',
       end: true,
-      ending: 'sealed_secret'
+      ending: 'sealed_secret',
+      endingTitle: '小心奇怪的東西'
     },
     branch_3: {
       ja: 'カエルは釣[つ]れなかったけど、桟橋[さんばし]の近[ちか]くでよく鳴[な]いているよ。',
@@ -171,13 +183,15 @@ registerChatScript({
       ja: '毎晩[まいばん]練習[れんしゅう]しているみたいだね。',
       zh: '牠好像每天晚上都在練習呢。',
       end: true,
-      ending: 'singer'
+      ending: 'singer',
+      endingTitle: '夜晚的練習'
     },
     future_friend_ending: {
       ja: '今度[こんど]会[あ]ったら、声[こえ]をかけてみるといいよ。',
       zh: '下次遇見牠時，可以試著打聲招呼喔。',
       end: true,
-      ending: 'future_friend'
+      ending: 'future_friend',
+      endingTitle: '下次打聲招呼'
     }
   }
 });
@@ -212,13 +226,15 @@ registerChatScript({
       ja: 'そうしよう。温[あたた]かいお茶[ちゃ]でも飲[の]もうかな。\n雨[あめ]の音[おと]を聞[き]くのも悪[わる]くないね。',
       zh: '就這麼辦吧。來喝點熱茶好了。\n聽聽雨聲也挺不錯的呢。',
       end: true,
-      ending: 'rainy_rest'
+      ending: 'rainy_rest',
+      endingTitle: '雨天的熱茶'
     },
     a2: {
       ja: '魚[さかな]はもう水[みず]の中[なか]だからね。\nでも、傘[かさ]を持[も]った魚[さかな]がいたら見[み]てみたいな。',
       zh: '畢竟魚本來就在水裡嘛。\n不過如果有拿雨傘的魚，還真想看看呢。',
       end: true,
-      ending: 'fish_umbrella'
+      ending: 'fish_umbrella',
+      endingTitle: '拿雨傘的魚'
     },
     b: {
       ja: '小雨[こさめ]ならね。でも、雷[かみなり]が鳴[な]ったらすぐ帰[かえ]るよ。\nそういえば、雨[あめ]の日[ひ]にしか見[み]たことがない魚[さかな]がいるんだ。',
@@ -240,19 +256,22 @@ registerChatScript({
       ja: 'まだ一度[いちど]もないんだ。\n見[み]つけるだけでも難[むずか]しいからね。',
       zh: '一次都沒有呢。\n光是找到牠就很困難了。',
       end: true,
-      ending: 'rare_rain_visitor'
+      ending: 'rare_rain_visitor',
+      endingTitle: '難得一見的雨天訪客'
     },
     b3: {
       ja: 'うん。いつか君[きみ]にも見[み]せたいな。',
       zh: '嗯。真希望有一天也能讓你看看。',
       end: true,
-      ending: 'raindrop_fish'
+      ending: 'raindrop_fish',
+      endingTitle: '想讓你看看的魚'
     },
     b4: {
       ja: 'ははは。この湖[みずうみ]なら、あり得[え]るかもね。',
       zh: '哈哈哈。如果是這座湖，說不定真的有可能呢。',
       end: true,
-      ending: 'rain_incarnate'
+      ending: 'rain_incarnate',
+      endingTitle: '雨的化身'
     },
     c: {
       ja: 'この湖[みずうみ]には不思議[ふしぎ]なことが多[おお]いからなあ。\n誰[だれ]が雨[あめ]を降[ふ]らせたと思[おも]う？',
@@ -267,19 +286,22 @@ registerChatScript({
       ja: '精霊[せいれい]にも天気[てんき]の都合[つごう]があるのかな。\n今度[こんど]会[あ]ったら聞[き]いてみよう。',
       zh: '精靈或許也有天氣方面的考量吧。\n下次遇到牠再問問吧。',
       end: true,
-      ending: 'weather_mystery'
+      ending: 'weather_mystery',
+      endingTitle: '精靈的天氣考量'
     },
     c2: {
       ja: 'あのカエル、そんなにすごい歌手[かしゅ]だったのか。\n次[つぎ]は晴[は]れの歌[うた]をお願[ねが]いしようかな。',
       zh: '原來那隻青蛙是這麼厲害的歌手啊。\n下次請牠唱首晴天之歌好了。',
       end: true,
-      ending: 'frog_forecast'
+      ending: 'frog_forecast',
+      endingTitle: '青蛙天氣預報'
     },
     c3: {
       ja: 'おや、そうだったのか！\nじゃあ、次[つぎ]は晴[は]れをお願[ねが]いするよ。',
       zh: '哎呀，原來是這樣啊！\n那下次就麻煩你讓天空放晴啦。',
       end: true,
-      ending: 'weather_controller'
+      ending: 'weather_controller',
+      endingTitle: '讓天空放晴的人'
     }
   }
 });

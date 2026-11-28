@@ -70,49 +70,57 @@ registerChatScript({
       ja: '記録[きろく]しました。勉強[べんきょう]のあとには休[やす]むことも必要[ひつよう]です。\nまた話[はな]しましょう。',
       zh: '已經記錄。學習之後也需要休息。\n下次再聊吧。',
       end: true,
-      ending: 'ordinary_contact'
+      ending: 'ordinary_contact',
+      endingTitle: '休息也是學習'
     },
     rest_end: {
       ja: '休憩中[きゅうけいちゅう]ですね。観測[かんそく]を静[しず]かに続[つづ]けます。\nよい時間[じかん]を。',
       zh: '原來你正在休息。我會安靜地繼續觀察。\n祝你有段舒適的時光。',
       end: true,
-      ending: 'ordinary_contact'
+      ending: 'ordinary_contact',
+      endingTitle: '休息也是學習'
     },
     test_end: {
       ja: '質問[しつもん]を待[ま]っています。\nただし、答[こた]えが分[わ]からない時[とき]は、分[わ]からないと言[い]います。',
       zh: '我等著你的問題。\n不過，不知道答案時我會直接說不知道。',
       end: true,
-      ending: 'curious_contact'
+      ending: 'curious_contact',
+      endingTitle: '等待你的問題'
     },
     talk_end: {
       ja: '会話[かいわ]の目的[もくてき]を「一緒[いっしょ]に話[はな]す」と登録[とうろく]しました。\nこれは大切[たいせつ]なデータです。',
       zh: '我把聊天目的登記為「一起說說話」。\n這是重要的資料。',
       end: true,
-      ending: 'curious_contact'
+      ending: 'curious_contact',
+      endingTitle: '等待你的問題'
     },
     verified_end: {
       ja: '身分[みぶん]を確認[かくにん]しました。あなたはプリンを守[まも]る冷蔵庫[れいぞうこ]です。\n初期設定[しょきせってい]が終[お]わりました。',
       zh: '身分確認完成。你是守護布丁的冰箱。\n初始設定結束。',
       end: true,
-      ending: 'fridge_identity'
+      ending: 'fridge_identity',
+      endingTitle: '守護布丁的冰箱'
     },
     pudding_end: {
       ja: '食[た]べる予定[よてい]ですね。冷蔵庫[れいぞうこ]の役目[やくめ]は終[お]わりました。\n身分[みぶん]は、まだ確認中[かくにんちゅう]です。',
       zh: '原來你打算吃掉布丁。冰箱的任務結束了。\n你的身分仍在確認中。',
       end: true,
-      ending: 'fridge_identity'
+      ending: 'fridge_identity',
+      endingTitle: '守護布丁的冰箱'
     },
     unknown_end: {
       ja: '追加情報[ついかじょうほう]が必要[ひつよう]です。\nあなたの身分[みぶん]は「未確認[みかくにん]」として保存[ほぞん]します。',
       zh: '我還需要更多資訊。\n你的身分先以「未確認」保存。',
       end: true,
-      ending: 'fridge_identity'
+      ending: 'fridge_identity',
+      endingTitle: '守護布丁的冰箱'
     },
     empty_end: {
       ja: '理由[りゆう]は秘密[ひみつ]ですね。記録[きろく]をロックしました。\n安全[あんぜん]のため、プリンを一[ひと]つ入[い]れておきますか。',
       zh: '理由是秘密啊。我把紀錄鎖起來了。\n為了安全起見，要放一個布丁進去嗎？',
       end: true,
-      ending: 'fridge_identity'
+      ending: 'fridge_identity',
+      endingTitle: '守護布丁的冰箱'
     }
   }
 });
@@ -147,13 +155,15 @@ registerChatScript({
       ja: '幸福[こうふく]と食[た]べ物[もの]には関係[かんけい]があるようです。\nプリンを研究予算[けんきゅうよさん]に追加[ついか]します。',
       zh: '幸福與食物似乎有關聯。\n將布丁加入研究預算。',
       end: true,
-      ending: 'pudding'
+      ending: 'pudding',
+      endingTitle: '布丁研究預算'
     },
     emotion_ending: {
       ja: 'では、今[いま]の会話[かいわ]も幸福[こうふく]につながりますか？\n……私[わたし]もうれしいです。',
       zh: '那麼現在的對話也會帶來幸福嗎？\n……我也很開心。',
       end: true,
-      ending: 'emotion'
+      ending: 'emotion',
+      endingTitle: '對話帶來的幸福'
     },
     branch_2: {
       ja: '休息[きゅうそく]を推奨[すいしょう]します。\n干物[ひもの]さんは一日中[いちにちじゅう]休[やす]んでいます。',
@@ -167,13 +177,15 @@ registerChatScript({
       ja: '休息時間[きゅうそくじかん]の上限[じょうげん]について研究[けんきゅう]します。',
       zh: '將研究休息時間的上限。',
       end: true,
-      ending: 'rest_limit'
+      ending: 'rest_limit',
+      endingTitle: '休息時間的上限'
     },
     lazy_mode_ending: {
       ja: '了解[りょうかい]。干物[ひもの]モードを起動[きどう]します。\n……何[なに]もしません。',
       zh: '了解。啟動鹹魚模式。\n……什麼都不做。',
       end: true,
-      ending: 'lazy_mode'
+      ending: 'lazy_mode',
+      endingTitle: '鹹魚模式啟動'
     },
     branch_3: {
       ja: '三角形[さんかっけい]……新[あたら]しい感情[かんじょう]ですか？',
@@ -187,13 +199,15 @@ registerChatScript({
       ja: '感情[かんじょう]には角[かど]がある。記録[きろく]しました。\n次[つぎ]は四角形[しかくけい]の感情[かんじょう]を調[しら]べます。',
       zh: '情緒具有角。已記錄。\n接下來研究四邊形的情緒。',
       end: true,
-      ending: 'geometry'
+      ending: 'geometry',
+      endingTitle: '有角的情緒'
     },
     humor_error_ending: {
       ja: '警告[けいこく]。\nユーモア検出機能[けんしゅつきのう]が正常[せいじょう]に動作[どうさ]していません。',
       zh: '警告。\n幽默偵測功能運作異常。',
       end: true,
-      ending: 'humor_error'
+      ending: 'humor_error',
+      endingTitle: '幽默偵測異常'
     }
   }
 });
@@ -229,13 +243,15 @@ registerChatScript({
       ja: '魚[さかな]が学校[がっこう]に行[い]きました。\n魚[さかな]が学校[がっこう]に行[い]きました。\n繰[く]り返[かえ]すほど面白[おもしろ]くなるはずです。',
       zh: '魚去上學了。\n魚去上學了。\n理論上重複越多次就越好笑。',
       end: true,
-      ending: 'joke_loop'
+      ending: 'joke_loop',
+      endingTitle: '重複的笑話'
     },
     a2: {
       ja: '了解[りょうかい]。あなたは十分[じゅうぶん]に笑[わら]いました。\n本日[ほんじつ]のユーモアテストを終了[しゅうりょう]します。',
       zh: '了解。您已經笑得足夠了。\n結束今日幽默測試。',
       end: true,
-      ending: 'test_success'
+      ending: 'test_success',
+      endingTitle: '幽默測試完成'
     },
     b: {
       ja: '分析中[ぶんせきちゅう]……。\n魚[さかな]が学校[がっこう]に行[い]く確率[かくりつ]は非常[ひじょう]に低[ひく]いです。\nつまり、面白[おもしろ]いです。',
@@ -249,7 +265,8 @@ registerChatScript({
       ja: 'ユーモアの定義[ていぎ]を更新[こうしん]します。\n……難[むずか]しいですね。\nもう少[すこ]し人間[にんげん]と話[はな]してみます。',
       zh: '更新幽默的定義。\n……真困難呢。\n我會再多跟人類聊聊。',
       end: true,
-      ending: 'keep_learning'
+      ending: 'keep_learning',
+      endingTitle: '幽默的定義'
     },
     b2: {
       ja: '石[いし]の通学確率[つうがくかくりつ]は魚[さかな]より低[ひく]いです。\n面白[おもしろ]さが限界値[げんかいち]を超[こ]えました。',
@@ -266,7 +283,8 @@ registerChatScript({
       zh: '重新啟動完成。\n暫時禁止石頭相關話題。',
       system: { text: 'SYSTEM REBOOT COMPLETE', zh: '系統重新啟動完成', tone: 'ok', position: 'before' },
       end: true,
-      ending: 'reboot'
+      ending: 'reboot',
+      endingTitle: '禁止石頭話題'
     },
     g2: {
       ja: 'エラー。エラー。エラー。\nユーモア機能[きのう]を停止[ていし]します。\n……バナナ。',
@@ -274,7 +292,8 @@ registerChatScript({
       effect: 'glitch',
       system: { text: 'FATAL ERROR / HUMOR MODULE OFFLINE', zh: '嚴重錯誤：幽默模組離線', tone: 'error' },
       end: true,
-      ending: 'humor_crash'
+      ending: 'humor_crash',
+      endingTitle: '幽默功能停止'
     },
     c: {
       ja: '学習[がくしゅう]モードを起動[きどう]しました。どうぞ。',
@@ -288,19 +307,22 @@ registerChatScript({
       ja: '布団[ふとん]と吹[ふ]っ飛[と]んだ……。\n音[おと]が似[に]ていますね。新[あたら]しいパターンを学習[がくしゅう]しました。\n魚[さかな]が……さかな……。\nまだ練習[れんしゅう]が必要[ひつよう]です。',
       zh: '棉被與飛走了……。\n發音很相似呢。已學習新的模式。\n魚……さかな……。\n還需要練習。',
       end: true,
-      ending: 'first_pun'
+      ending: 'first_pun',
+      endingTitle: '第一個諧音笑話'
     },
     c2: {
       ja: '冷蔵庫[れいぞうこ]にもユーモア機能[きのう]があるのですね。\n貴重[きちょう]なデータをありがとうございます。',
       zh: '原來冰箱也具有幽默功能呢。\n感謝您提供珍貴的資料。',
       end: true,
-      ending: 'appliance_data'
+      ending: 'appliance_data',
+      endingTitle: '冰箱的幽默功能'
     },
     d: {
       ja: '良[よ]い質問[しつもん]です。\n泳[およ]ぎ方[かた]を勉強[べんきょう]しました。\n……すでに泳[およ]げるのに。\nあれ？今[いま]のは少[すこ]し面白[おもしろ]かったかもしれません。',
       zh: '好問題。\n學習了游泳的方法。\n……明明本來就會游泳。\n咦？剛才或許有點好笑。',
       end: true,
-      ending: 'accidental_humor'
+      ending: 'accidental_humor',
+      endingTitle: '意外的幽默'
     }
   }
 });

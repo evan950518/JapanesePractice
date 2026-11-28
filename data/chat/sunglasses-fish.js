@@ -136,91 +136,106 @@ registerChatScript({
       ja: 'よし！ファン第一号[だいいちごう]にしてやる！\nまた連絡[れんらく]するぜ！',
       zh: '好！就讓你當我的頭號粉絲！\n下次再聯絡啦！',
       end: true,
-      ending: 'fan'
+      ending: 'fan',
+      endingTitle: '頭號粉絲'
     },
     friend_ending: {
       ja: '友達[ともだち]か。悪[わる]くないな！\nこれからよろしくな！',
       zh: '朋友啊，也不錯嘛！\n以後多多指教！',
       end: true,
-      ending: 'friend'
+      ending: 'friend',
+      endingTitle: '多多指教的朋友'
     },
     philosophy_ending: {
       ja: 'そうだろ！君[きみ]とは気[き]が合[あ]いそうだ。\nまた話[はな]そうぜ！',
       zh: '對吧！感覺我們很合得來。\n下次再聊！',
       end: true,
-      ending: 'philosophy'
+      ending: 'philosophy',
+      endingTitle: '合得來的哲學'
     },
     secret_ending: {
       ja: '助[たす]かるぜ！君[きみ]は信用[しんよう]できるな。\nじゃあ、またな！',
       zh: '幫大忙了！你真值得信任。\n那下次見！',
       end: true,
-      ending: 'secret'
+      ending: 'secret',
+      endingTitle: '值得信任的人'
     },
     safety_ending: {
       ja: 'わ、わかってるよ！明日[あした]から気[き]をつける！\n……たぶん。',
       zh: '我、我知道啦！明天開始會小心！\n……大概吧。',
       end: true,
-      ending: 'safety'
+      ending: 'safety',
+      endingTitle: '明天開始小心'
     },
     sleep_ending: {
       ja: 'もちろん！……いや、寝[ね]るときは外[はず]すかな。\nこの話[はなし]は内緒[ないしょ]だぞ！',
       zh: '當然！……不對，睡覺時應該會拿下來吧。\n這件事要保密喔！',
       end: true,
-      ending: 'sleep'
+      ending: 'sleep',
+      endingTitle: '睡覺時的祕密'
     },
     banana_apology_ending: {
       ja: '変[へん]なやつだな、君[きみ]は。\nでも、ちょっと面白[おもしろ]かったぜ！',
       zh: '你這人真奇怪。\n不過，還滿好笑的啦！',
       end: true,
-      ending: 'banana_apology'
+      ending: 'banana_apology',
+      endingTitle: '奇怪又好笑的人'
     },
     banana_ending: {
       ja: '約束[やくそく]だぞ！\nオレも湖[みずうみ]の中[なか]を探[さが]してみる！',
       zh: '說好了喔！\n我也去湖裡找找！',
       end: true,
-      ending: 'banana'
+      ending: 'banana',
+      endingTitle: '尋找香蕉的約定'
     },
     banana_hunt_ending: {
       ja: 'よし、バナナ探検隊[たんけんたい]の結成[けっせい]だ！\n……なんでこうなったんだ？',
       zh: '好，香蕉探險隊成立！\n……事情怎麼會變這樣？',
       end: true,
-      ending: 'banana_hunt'
+      ending: 'banana_hunt',
+      endingTitle: '香蕉探險隊成立'
     },
     banana_rival_ending: {
       ja: '逃[に]げたか……。\n次[つぎ]に会[あ]ったら勝負[しょうぶ]だ！',
       zh: '逃走了嗎……\n下次見面一定要決勝負！',
       end: true,
-      ending: 'banana_rival'
+      ending: 'banana_rival',
+      endingTitle: '宿命的對手'
     },
     supermarket_ending: {
       ja: 'スーパー！？\n……オレ、陸[りく]には行[い]けないんだけど。',
       zh: '超市！？\n……可是我沒辦法上岸耶。',
       end: true,
-      ending: 'supermarket'
+      ending: 'supermarket',
+      endingTitle: '上不了岸的購物'
     },
     treasure_ending: {
       ja: 'だろ？運[うん]も実力[じつりょく]のうちさ！\nまたオレの宝物[たからもの]を見[み]せてやるよ！',
       zh: '對吧？運氣也是實力的一部分！\n下次再給你看我的寶物！',
       end: true,
-      ending: 'treasure'
+      ending: 'treasure',
+      endingTitle: '運氣也是實力'
     },
     honest_ending: {
       ja: 'そうだな。ちょっと探[さが]してみるよ。\nでも、似合[にあ]ってるだろ？',
       zh: '也是啦。我會稍微找找看。\n不過，真的很適合我吧？',
       end: true,
-      ending: 'honest'
+      ending: 'honest',
+      endingTitle: '真的很適合我吧'
     },
     letter_ending: {
       ja: 'オレもよく読[よ]めなかったんだ。\nまた見[み]つけたら教[おし]えるぜ！',
       zh: '我也沒看清楚內容。\n再找到的話就告訴你！',
       end: true,
-      ending: 'letter'
+      ending: 'letter',
+      endingTitle: '沒看清楚的信'
     },
     clean_ending: {
       ja: 'そうだな。きれいな湖[みずうみ]のほうがオレも映[は]えるし！\nまたな！',
       zh: '是啊，乾淨的湖才更能襯托我的帥氣！\n下次見！',
       end: true,
-      ending: 'clean'
+      ending: 'clean',
+      endingTitle: '乾淨的湖襯托帥氣'
     }
   }
 });
@@ -256,13 +271,15 @@ registerChatScript({
       ja: 'あった！石[いし]の下[した]にあったぞ！\n……誰[だれ]にも言[い]うなよ。',
       zh: '找到了！在石頭下面！\n……不准告訴任何人喔。',
       end: true,
-      ending: 'secret_search'
+      ending: 'secret_search',
+      endingTitle: '石頭下的祕密'
     },
     suspect_ending: {
       ja: 'あいつ、昨日[きのう]オレのサングラスを調[しら]べてたな。\nよし、今[いま]から聞[き]いてくる！',
       zh: '那傢伙昨天還在研究我的墨鏡呢。\n好，我現在就去問牠！',
       end: true,
-      ending: 'suspect'
+      ending: 'suspect',
+      endingTitle: '頭號嫌疑犯'
     },
     branch_2: {
       ja: 'そんなわけないだろ！\n……あっ。これは、その……。',
@@ -276,13 +293,15 @@ registerChatScript({
       ja: 'そうだな！今日[きょう]は運[うん]がいいぜ！',
       zh: '是啊！今天運氣真好！',
       end: true,
-      ending: 'lucky'
+      ending: 'lucky',
+      endingTitle: '今天運氣真好'
     },
     acting_ending: {
       ja: '……今[いま]のは全部[ぜんぶ]演技[えんぎ]だ！\nオレの演技力[えんぎりょく]もすごいだろ？',
       zh: '……剛才全部都是演技！\n本大爺的演技也很厲害吧？',
       end: true,
-      ending: 'acting'
+      ending: 'acting',
+      endingTitle: '全都是演技'
     },
     branch_3: {
       ja: 'なるほど！新[あたら]しいファッションだな！',
@@ -296,13 +315,15 @@ registerChatScript({
       ja: '明日[あした]から湖[みずうみ]で流行[りゅうこう]するかもな！',
       zh: '說不定明天就會在湖裡流行起來！',
       end: true,
-      ending: 'fashion'
+      ending: 'fashion',
+      endingTitle: '湖中新流行'
     },
     salad_ending: {
       ja: 'オレはサラダじゃないぞ！',
       zh: '本大爺可不是沙拉啊！',
       end: true,
-      ending: 'salad'
+      ending: 'salad',
+      endingTitle: '本大爺不是沙拉'
     },
     branch_4: {
       ja: '何[なに]がめでたいんだよ！？',
@@ -316,13 +337,15 @@ registerChatScript({
       ja: '……サングラスがなくても、オレはかっこいいのか？\nいや、やっぱり探[さが]してくる！',
       zh: '……就算沒有墨鏡，本大爺也很帥嗎？\n不行，我還是去找好了！',
       end: true,
-      ending: 'self_discovery'
+      ending: 'self_discovery',
+      endingTitle: '沒有墨鏡也很帥？'
     },
     graduation_ending: {
       ja: '卒業[そつぎょう]させるな！\nまだ探[さが]してるんだよ！',
       zh: '不要讓它畢業啊！\n我還在找耶！',
       end: true,
-      ending: 'graduation'
+      ending: 'graduation',
+      endingTitle: '墨鏡畢業典禮'
     }
   }
 });
@@ -358,13 +381,15 @@ registerChatScript({
       ja: '厳[きび]しいな……。\nまあ、一票[いっぴょう]でもオレの魅力[みりょく]は伝[つた]わるからな！',
       zh: '真嚴格啊……。\n算了，即使只有一票也能傳達本大爺的魅力！',
       end: true,
-      ending: 'fair_vote'
+      ending: 'fair_vote',
+      endingTitle: '一票的魅力'
     },
     a2: {
       ja: 'よし！これで圧勝[あっしょう]だ！\n……AIフィッシュに九十九票[きゅうじゅうきゅうひょう]も消[け]された。',
       zh: '好！這下壓倒性勝利了！\n……被AI魚刪掉了九十九票。',
       end: true,
-      ending: 'invalid_votes'
+      ending: 'invalid_votes',
+      endingTitle: '九十九張廢票'
     },
     b: {
       ja: 'え？オレだけじゃダメなのか？\n仕方[しかた]ない。石[いし]とバナナも候補[こうほ]に入[い]れよう。',
@@ -390,19 +415,22 @@ registerChatScript({
       ja: '開票結果[かいひょうけっか]が出[で]たぞ！\nオレは九票[きゅうひょう]、石[いし]は十票[じゅっぴょう]……。\n待[ま]て！石[いし]は何[なに]もしてないだろ！？',
       zh: '開票結果出來了！\n本大爺九票，石頭十票……。\n等等！石頭明明什麼都沒做吧！？',
       end: true,
-      ending: 'graceful_defeat'
+      ending: 'graceful_defeat',
+      endingTitle: '輸給什麼都沒做的石頭'
     },
     b2: {
       ja: '石[いし]が十一票[じゅういっぴょう]で優勝[ゆうしょう]……。\nAIフィッシュ！もう一度[いちど]数[かぞ]えてくれ！\n……結果[けっか]は同[おな]じだって。',
       zh: '石頭以十一票獲勝……。\nAI魚！給本大爺重新計票！\n……牠說結果一樣。',
       end: true,
-      ending: 'stone_wins'
+      ending: 'stone_wins',
+      endingTitle: '重新計票也一樣'
     },
     b3: {
       ja: 'バナナに二票[にひょう]も入[はい]ってるぞ！？\nもう一人[ひとり]は誰[だれ]だよ！\nまさか、あの瓶[びん]の幽霊[ゆうれい]か……？',
       zh: '香蕉竟然有兩票！？\n另一個人到底是誰啊！\n難道是那個瓶子裡的幽靈……？',
       end: true,
-      ending: 'banana_supporter'
+      ending: 'banana_supporter',
+      endingTitle: '香蕉的神祕支持者'
     },
     c: {
       ja: '石[いし]のどこがいいんだよ！？',
@@ -416,13 +444,15 @@ registerChatScript({
       ja: '…………。\nどうだ？静[しず]かなオレもかっこいいだろ？',
       zh: '…………。\n如何？安靜的本大爺也很帥吧？',
       end: true,
-      ending: 'silent_campaign'
+      ending: 'silent_campaign',
+      endingTitle: '安靜的競選'
     },
     c2: {
       ja: 'オレよりかっこいい石[いし]なんて認[みと]めないぞ！\n今度[こんど]、その石[いし]にサングラスをかけてみるか……。',
       zh: '本大爺才不承認有比我帥的石頭！\n下次要不要幫那塊石頭戴上墨鏡呢……。',
       end: true,
-      ending: 'handsome_stone'
+      ending: 'handsome_stone',
+      endingTitle: '戴墨鏡的石頭'
     },
     d: {
       ja: 'もちろん！オレが委員長[いいんちょう]だ！',
@@ -436,13 +466,15 @@ registerChatScript({
       ja: 'そうだ！司会[しかい]もオレだ！\n……忙[いそが]しいから、そろそろ行[い]くぞ！',
       zh: '沒錯！主持人也是本大爺！\n……我很忙，差不多該走了！',
       end: true,
-      ending: 'many_roles'
+      ending: 'many_roles',
+      endingTitle: '主持人也是本大爺'
     },
     d2: {
       ja: 'よし、あいつに頼[たの]もう！\n……候補者[こうほしゃ]と委員長[いいんちょう]は別[べつ]にしろって言[い]われた。\n面倒[めんどう]だから、今日[きょう]は中止[ちゅうし]だ！',
       zh: '好，就拜託那傢伙吧！\n……牠說候選人跟委員長必須是不同人。\n太麻煩了，今天取消！',
       end: true,
-      ending: 'election_cancelled'
+      ending: 'election_cancelled',
+      endingTitle: '選舉取消'
     }
   }
 });

@@ -54,13 +54,15 @@ registerChatScript({
       ja: 'そうだったらいいな。誰[だれ]かと会[あ]う約束[やくそく]だったのかも。\n本当[ほんとう]の答[こた]えは、まだ思[おも]い出[だ]せない。',
       zh: '如果真是這樣就好了。也許是和某人約好見面。\n真正的答案，我還想不起來。',
       end: true,
-      ending: 'letter_guess'
+      ending: 'letter_guess',
+      endingTitle: '約好見面的信'
     },
     goodbye_end: {
       ja: 'お別[わか]れの手紙[てがみ]……。そう考[かんが]えると、少[すこ]しさびしいね。\nでも、また読[よ]んでみるよ。',
       zh: '道別的信……這麼一想，覺得有點寂寞呢。\n不過，我會再讀讀看。',
       end: true,
-      ending: 'letter_guess'
+      ending: 'letter_guess',
+      endingTitle: '約好見面的信'
     },
     pudding_reply: {
       ja: 'プリン？手紙[てがみ]に食[た]べ物[もの]のことが書[か]いてあったかな。\n分[わ]からないけど、甘[あま]い匂[にお]いは少[すこ]し覚[おぼ]えている。',
@@ -74,25 +76,29 @@ registerChatScript({
       ja: 'そうなんだね。じゃあ、この手紙[てがみ]を預[あず]けてもいい？\nいつか答[こた]えが分[わ]かったら、また会[あ]おう。',
       zh: '原來如此。那我可以先把這封信交給你嗎？\n哪天知道答案的話，我們再見面吧。',
       end: true,
-      ending: 'letter_guess'
+      ending: 'letter_guess',
+      endingTitle: '約好見面的信'
     },
     lake_end: {
       ja: 'そうかもしれない。湖[みずうみ]の水[みず]の音[おと]は、前[まえ]から知[し]っていた気[き]がする。\n少[すこ]し安心[あんしん]した。',
       zh: '或許是吧。我覺得自己好像早就認得湖水的聲音。\n我安心了一點。',
       end: true,
-      ending: 'letter_memory'
+      ending: 'letter_memory',
+      endingTitle: '熟悉的水聲'
     },
     pudding_end: {
       ja: '約束[やくそく]ね。幽霊[ゆうれい]もプリンを食[た]べられるかな。\n忘[わす]れないように、瓶[びん]に書[か]いておくね。',
       zh: '說好了喔。幽靈也能吃布丁嗎？\n為了不要忘記，我寫在瓶子上吧。',
       end: true,
-      ending: 'letter_memory'
+      ending: 'letter_memory',
+      endingTitle: '熟悉的水聲'
     },
     mystery_end: {
       ja: 'そうだね。食[た]べ物[もの]の匂[にお]いだけが残[のこ]ったのかも。\n手紙[てがみ]の続[つづ]きは、まだ秘密[ひみつ]にしておく。',
       zh: '也是，或許只留下了食物的味道。\n信的後半段，先繼續保密吧。',
       end: true,
-      ending: 'letter_memory'
+      ending: 'letter_memory',
+      endingTitle: '熟悉的水聲'
     }
   }
 });
@@ -127,13 +133,15 @@ registerChatScript({
       ja: '「今日[きょう]は友達[ともだち]と話[はな]しました。」……これでいいかな。\n忘[わす]れたくないことが一[ひと]つ増[ふ]えたね。',
       zh: '「今天和朋友聊天了。」……這樣就可以了吧。\n又多了一件不想忘記的事呢。',
       end: true,
-      ending: 'memory'
+      ending: 'memory',
+      endingTitle: '不想忘記的事'
     },
     pudding_promise_ending: {
       ja: '幽霊[ゆうれい]ってプリンを食[た]べられるのかな……。',
       zh: '幽靈到底能不能吃布丁呢……。',
       end: true,
-      ending: 'pudding_promise'
+      ending: 'pudding_promise',
+      endingTitle: '幽靈能吃布丁嗎'
     },
     branch_2: {
       ja: '水[みず]の中[なか]に小[ちい]さな光[ひかり]が見[み]えた気[き]がする。',
@@ -147,13 +155,15 @@ registerChatScript({
       ja: '星[ほし]って、湖[みずうみ]の中[なか]にもあるのかな。\nいつか近[ちか]くで見[み]てみたいな。',
       zh: '星星也會出現在湖裡嗎？\n真想有一天能靠近看看。',
       end: true,
-      ending: 'underwater_star'
+      ending: 'underwater_star',
+      endingTitle: '湖裡的星星'
     },
     familiar_light_ending: {
       ja: 'そうかもしれないね。\nでも、なぜか懐[なつ]かしい感[かん]じがしたんだ。',
       zh: '也許吧。\n不過不知道為什麼，有種懷念的感覺。',
       end: true,
-      ending: 'familiar_light'
+      ending: 'familiar_light',
+      endingTitle: '懷念的光'
     },
     branch_3: {
       ja: 'えっ？そんなことができるの？',
@@ -167,13 +177,15 @@ registerChatScript({
       ja: '昨日[きのう]……昨日[きのう]……。\nごめん、数字[すうじ]が一[ひと]つもないよ。',
       zh: '昨天……昨天……。\n抱歉，裡面連一個數字都沒有耶。',
       end: true,
-      ending: 'invalid_number'
+      ending: 'invalid_number',
+      endingTitle: '沒有數字的信'
     },
     letter_to_time_ending: {
       ja: 'うん。手紙[てがみ]なら、いつか届[とど]くかもしれないから。',
       zh: '嗯。因為信件的話，說不定總有一天會送到。',
       end: true,
-      ending: 'letter_to_time'
+      ending: 'letter_to_time',
+      endingTitle: '總有一天會送到'
     }
   }
 });
@@ -219,19 +231,22 @@ registerChatScript({
       ja: 'あの魚[さかな]なら何[なに]か知[し]っているかもしれないね。\nでも、聞[き]いたら怒[おこ]られるかな……。',
       zh: '那隻魚說不定知道些什麼呢。\n不過去問的話，會不會被罵呢……。',
       end: true,
-      ending: 'sunglasses_suspect'
+      ending: 'sunglasses_suspect',
+      endingTitle: '墨鏡魚嫌疑'
     },
     a3: {
       ja: '本当[ほんとう]？すごいね！\n……それで、誰[だれ]だったっけ？',
       zh: '真的嗎？好厲害！\n……所以，到底是誰來著？',
       end: true,
-      ending: 'forgetful_detective'
+      ending: 'forgetful_detective',
+      endingTitle: '健忘的偵探'
     },
     a4: {
       ja: 'あっ、そう見[み]えるね。\nかっこいいバナナだなあ。',
       zh: '啊，看起來確實是這樣呢。\n好帥氣的香蕉啊。',
       end: true,
-      ending: 'banana_style'
+      ending: 'banana_style',
+      endingTitle: '帥氣的香蕉'
     },
     b: {
       ja: 'そうかもしれない……。\nでも、どうして瓶[びん]にバナナを入[い]れたんだろう？',
@@ -245,13 +260,15 @@ registerChatScript({
       ja: 'なるほど……。\n幽霊[ゆうれい]になっても、お腹[なか]がすくのかな。',
       zh: '原來如此……。\n即使變成幽靈，肚子也會餓嗎？',
       end: true,
-      ending: 'ghost_hunger'
+      ending: 'ghost_hunger',
+      endingTitle: '幽靈也會餓'
     },
     b2: {
       ja: '昨日[きのう]の僕[ぼく]から今日[きょう]の僕[ぼく]へ……。\nありがとう、昨日[きのう]の僕[ぼく]。',
       zh: '從昨天的我送給今天的我……。\n謝謝你，昨天的我。',
       end: true,
-      ending: 'yesterday_gift'
+      ending: 'yesterday_gift',
+      endingTitle: '昨天的我送的禮物'
     },
     c: {
       ja: '暗号[あんごう]！？どんな意味[いみ]だろう？',
@@ -265,7 +282,8 @@ registerChatScript({
       ja: '月[つき]……。\nそういえば、月[つき]について書[か]かれた手紙[てがみ]があったような……。\nでも、バナナについては書[か]いてなかったと思[おも]う。',
       zh: '月亮……。\n說起來，好像曾經有一封提到月亮的信……。\n不過我想應該沒有提到香蕉。',
       end: true,
-      ending: 'moon_and_banana'
+      ending: 'moon_and_banana',
+      endingTitle: '月亮與香蕉'
     },
     c2: {
       ja: '危険[きけん]なバナナなの！？\nどうしよう……。',
@@ -279,13 +297,15 @@ registerChatScript({
       ja: '分[わ]かった。そっとしておくね。\n……バナナも静[しず]かだね。',
       zh: '知道了。我會讓它靜靜待著的。\n……香蕉也很安靜呢。',
       end: true,
-      ending: 'peaceful_banana'
+      ending: 'peaceful_banana',
+      endingTitle: '安靜的香蕉'
     },
     c4: {
       ja: '分析[ぶんせき]してもらったよ。\n九十九[きゅうじゅうきゅう]パーセントの確率[かくりつ]でバナナだって。\n残[のこ]りの一[いち]パーセントは何[なん]だろう……。',
       zh: '已經請牠分析了喔。\n牠說有百分之九十九的機率是香蕉。\n剩下的百分之一是什麼呢……。',
       end: true,
-      ending: 'unknown_one_percent'
+      ending: 'unknown_one_percent',
+      endingTitle: '剩下的百分之一'
     },
     d: {
       ja: '食[た]べる？あげるよ。',
@@ -299,13 +319,15 @@ registerChatScript({
       ja: 'よかった。これで瓶[びん]が軽[かる]くなるね。\n……あれ？何[なに]をあげたんだっけ？',
       zh: '太好了。這樣瓶子就變輕了呢。\n……咦？我剛才送了什麼來著？',
       end: true,
-      ending: 'missing_evidence'
+      ending: 'missing_evidence',
+      endingTitle: '消失的證物'
     },
     d2: {
       ja: 'いいの？ありがとう。\n不思議[ふしぎ]な事件[じけん]だったけど、楽[たの]しいおやつになったね。',
       zh: '可以嗎？謝謝你。\n雖然是件奇怪的事件，最後卻變成了愉快的點心時間呢。',
       end: true,
-      ending: 'ghost_tea_time'
+      ending: 'ghost_tea_time',
+      endingTitle: '愉快的點心時間'
     }
   }
 });
