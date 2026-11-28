@@ -356,7 +356,7 @@ function renderDriftBottleDex() {
   container.appendChild(grid);
 
   // 特殊收藏：聊天角色送的贈禮，背卡不同；不算進上面的收集進度，也沒收到時整區不顯示（不預告怎麼拿）。
-  // 「重置收藏」只清漂流瓶的信，不會清掉贈禮（目前還沒有重玩單一話的功能，清掉就拿不回來）。
+  // 「重置收藏」只清漂流瓶的信，不會清掉贈禮（清掉的話要重看那一話、走到同一個結局才拿得回來）。
   const gifts = getCollectedChatGifts();
   if (gifts.length) {
     const section = document.createElement('section');
