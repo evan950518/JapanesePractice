@@ -1,0 +1,138 @@
+// 練習出題與隨機抽樣的回歸測試（規格：docs/features.md「練習」「出題與摘要」「時鐘」「星期與日子」「今日詞卡」「今日運勢」「釣魚」）。
+// - 練習分頁 buildQuestionPool／buildChoices：各種假名類型、音類、題型、詞語範圍組合下，題目不含沒勾的音類、選項含正解、不重複、
+//   數量 = min(4, 候選數)、純聽力／看音辨字不放同音（羅馬拼音相同）的選項；混合題型單字符與詞語各 5 題。
+// - 主題加權出題 pickWeightedTopicQuestions：第一題被抽中的機率 = 權重 ÷ 權重和（權重 1/(次數+1)，最近答錯 ×2），誤差 < 4 個標準差。
+// - 時鐘練習：選項 4 個且只有一個正解；星期與日子：選說法、星期推算只有一個正解。
+// - 今日詞卡：同一天同一張、數字詞不連續兩天、長期比例；運勢：等級分數對照沒有缺口；釣魚：稀有度抽樣比例與出沒條件。
+// - 「已知問題」區塊對應健檢報告 C 的發現；修好之前這幾項會失敗。
+// 執行：node tests/logic/practice-and-sampling.test.mjs（約 1 分鐘）
+import { runLogicTest } from './check.mjs';
+
+await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
+  const r = await page.evaluate(() => {
+    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+    const setValue = (id, v) => { document.getElementById(id).value = v; };
+    const features = ['includeVoiced', 'includeHalfVoiced', 'includeLongVowel', 'includeSokuon', 'includeYoon', 'includeSpecial'];
+    const practice = [];
+    for (const family of ['hiragana', 'katakana']) for (const allOn of [true, false]) for (const mode of ['listen', 'read', 'hear']) for (const type of ['char', 'word']) for (const src of ['all', 'topics']) {
+      const radio = document.querySelector(`input[name="kanaFamily"][value="${family}"]`);
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      features.forEach((id) => { document.getElementById(id).checked = allOn; });
+      setValue('questionMode', mode); setValue('questionType', type); setValue('questionWordSource', src);
+      const pool = buildQuestionPool();
+      const enabled = getEnabledFeatures();
+      const sound = new Map(pool.map((p) => [p.answer, norm(p.altAnswer)]));
+      pool.forEach((q) => {
+        if (!q.features.every((f) => enabled.has(f))) practice.push(['feature', family, q.answer]);
+        const choices = buildChoices(q, pool);
+        const correct = mode === 'read' ? q.altAnswer : q.answer;
+        const candidates = new Set(pool.filter((p) => p.kind === q.kind).map((p) => (mode === 'read' ? p.altAnswer : p.answer)));
+        if (!choices.includes(correct) || new Set(choices).size !== choices.length || choices.length < Math.min(4, candidates.size)) practice.push(['choices', q.answer, choices]);
+        if (mode !== 'read' && choices.some((c) => c !== correct && sound.get(c) === norm(q.altAnswer))) practice.push(['homophone', q.answer, choices]);
+      });
+    }
+    document.querySelector('input[name="kanaFamily"][value="hiragana"]').checked = true;
+    setValue('questionMode', 'mixed'); setValue('questionType', 'mixed'); setValue('questionWordSource', 'all');
+    let mixedOk = true;
+    for (let i = 0; i < 50; i += 1) { startPractice(); if (state.questionList.filter((q) => q.kind === 'char').length !== 5 || state.questionList.length !== 10) mixedOk = false; }
+    document.getElementById('practiceCard').classList.add('hidden');
+
+    const qs = Array.from({ length: 12 }, (_, i) => ({ topic: 'T', topicLesson: 'L', japanese: `w${i}` }));
+    const stats = new Map([['T::L::w1', { count: 1, lastCorrect: false }], ['T::L::w2', { count: 1, lastCorrect: true }], ['T::L::w3', { count: 3, lastCorrect: true }], ['T::L::w4', { count: 9, lastCorrect: true }]]);
+    const weights = qs.map((q) => getTopicQuestionWeight(q, stats));
+    const W = weights.reduce((a, b) => a + b, 0);
+    const N = 40000;
+    const first = Array(12).fill(0);
+    for (let i = 0; i < N; i += 1) {
+      const keyed = qs.map((q) => ({ q, key: Math.random() ** (1 / getTopicQuestionWeight(q, stats)) })).sort((a, b) => b.key - a.key);
+      first[qs.indexOf(keyed[0].q)] += 1;
+    }
+    const zScores = first.map((c, i) => { const p = weights[i] / W; return (c / N - p) / Math.sqrt(p * (1 - p) / N); });
+    const inclusion = Array(12).fill(0);
+    for (let i = 0; i < 5000; i += 1) pickWeightedTopicQuestions(qs, 6, stats).forEach((q) => { inclusion[qs.indexOf(q)] += 1; });
+
+    const clockBad = [];
+    for (const hourMode of ['12', '24']) {
+      timeToolState.hourMode = hourMode;
+      for (let i = 0; i < 3000; i += 1) {
+        const q = buildClockPracticeQuestion(['read', 'listen'][i % 2]);
+        const correctCount = q.type === 'read' ? q.choices.filter((c) => q.accepted.has(c)).length : q.choices.filter((c) => isClockPracticeCorrect(q, c)).length;
+        if (q.choices.length !== 4 || correctCount !== 1) clockBad.push([hourMode, q.type, q.hour, q.minute]);
+      }
+    }
+    // 已知問題 C-01：24 小時制撥時鐘差 12 小時也判對
+    timeToolState.hourMode = '24';
+    const q24 = { ...buildClockPracticeQuestion('set'), hour: 19, minute: 30, withPeriod: false };
+    const set24Wrong = isClockPracticeCorrect(q24, { hour: 7, minute: 30 });
+    timeToolState.hourMode = '12';
+
+    const daysBad = [];
+    for (let i = 0; i < 2000; i += 1) {
+      ['expression', 'relative', 'listen'].forEach((type) => { const q = buildTimeDaysQuestion(type); if (q.choices.filter((c) => c.correct).length !== 1 || q.choices.length !== 4) daysBad.push(type); });
+    }
+    const pastWithMasu = new Set();
+    for (let i = 0; i < 2000; i += 1) {
+      const q = buildTimeDaysQuestion('particle');
+      if (/^(おととい|きのう|けさ|夕べ)（/.test(q.promptJapanese) && /ます。$/.test(q.promptJapanese)) pastWithMasu.add(q.promptJapanese);
+    }
+
+    const pool = getDailyWordPool();
+    let st = { date: '', key: '', seen: [] };
+    let numbers = 0; let consecutive = 0; let prev = null;
+    const D = 20000;
+    for (let i = 0; i < D; i += 1) {
+      const { word, seen } = pickDailyWord(st, pool);
+      st = { date: `d${i}`, key: word.key, seen };
+      if (word.source === 'numbers') { numbers += 1; if (prev?.source === 'numbers') consecutive += 1; }
+      prev = word;
+    }
+    localStorage.removeItem('kana-daily-word-v1');
+    const sameDay = getDailyWord(new Date(2026, 10, 29, 8)).key === getDailyWord(new Date(2026, 10, 29, 23, 59)).key;
+
+    const tiers = [];
+    for (let s = 3; s <= 15; s += 1) tiers.push(window.fortuneData.fortuneTiers.filter((t) => s >= t.min && s <= t.max).length);
+    const levelOf = (s) => window.fortuneData.fortuneTiers.find((t) => s >= t.min && s <= t.max).name;
+
+    const fishing = [];
+    for (const [timeOfDay, lunarDay, weather] of [['day', 5, 'clear'], ['night', 1, 'rain']]) {
+      Object.assign(fishingState, { timeOfDay, lunarDay, weather });
+      const available = window.fishData.fish.filter(isFishAvailable);
+      const rarities = window.fishData.rarities.filter((rarity) => available.some((f) => f.rarity === rarity.id));
+      const total = rarities.reduce((s, rarity) => s + rarity.weight, 0);
+      const counts = {};
+      const M = 60000;
+      let outside = 0;
+      for (let i = 0; i < M; i += 1) { const f = pickFishingFish(); counts[f.rarity] = (counts[f.rarity] || 0) + 1; if (!available.includes(f)) outside += 1; }
+      rarities.forEach((rarity) => {
+        const p = rarity.weight / total;
+        const z = ((counts[rarity.id] || 0) / M - p) / Math.sqrt(p * (1 - p) / M);
+        if (Math.abs(z) > 4) fishing.push([timeOfDay, rarity.id, z.toFixed(1)]);
+      });
+      if (outside) fishing.push([timeOfDay, 'outside', outside]);
+    }
+    return {
+      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), set24Wrong,
+      daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4),
+      numberShare: numbers / D, consecutive, sameDay, poolSize: pool.length,
+      tiers, levels: [3, 5, 6, 7, 8, 9, 10, 11, 12, 15].map(levelOf), fishing,
+      moonBright: Array.from({ length: 30 }, (_, i) => i + 1).filter((day) => getFishingMoonLight(day) > 0.85)
+    };
+  });
+  check('練習：題目不含沒勾的音類、選項含正解、不重複、數量足夠、不放同音選項', r.practice.length === 0, r.practice);
+  check('練習：混合題型單字符、詞語各 5 題', r.mixedOk);
+  check('加權出題：第一題抽中機率符合 權重 ÷ 權重和（|z| < 4）', r.zScores.every((z) => Math.abs(z) < 4), r.zScores.map((z) => z.toFixed(1)));
+  const [unseen, wrong1, right1, right3, right9] = [r.inclusion[0], r.inclusion[1], r.inclusion[2], r.inclusion[3], r.inclusion[4]];
+  check('加權出題：沒考過 ≈ 答錯 1 次 > 答對 1 次 > 答對 3 次 > 答對 9 次', Math.abs(unseen - wrong1) < 300 && wrong1 > right1 && right1 > right3 && right3 > right9, r.inclusion);
+  check('時鐘練習：看時鐘選念法、聽語音選時間 4 個選項、只有一個正解', r.clockBad.length === 0, r.clockBad);
+  check('星期與日子：選說法、星期推算、聽星期 4 個選項、只有一個正解', r.daysBad.length === 0, r.daysBad);
+  check('今日詞卡：詞卡池 440 個、同一天同一張、數字詞不連續兩天', r.poolSize === 440 && r.sameDay && r.consecutive === 0, r);
+  check('今日詞卡：數字詞長期比例約 1/8（每 1/7 機率但不連續）', Math.abs(r.numberShare - 0.125) < 0.01, r.numberShare);
+  check('運勢：3～15 分每個分數剛好對到一個等級', r.tiers.every((n) => n === 1), r.tiers);
+  check('運勢：等級對照 大凶 3–5、凶 6–7、末吉 8、小吉 9、中吉 10、吉 11、大吉 12–15', JSON.stringify(r.levels) === JSON.stringify(['大凶', '大凶', '凶', '凶', '末吉', '小吉', '中吉', '吉', '大吉', '大吉']), r.levels);
+  check('釣魚：稀有度抽樣比例符合權重（|z| < 4），不會抽到不符出沒條件的魚', r.fishing.length === 0, r.fishing);
+  check('月相：十五日最亮，月光倒影的日子連續且包含 13～18 日', [13, 14, 15, 16, 17, 18].every((d) => r.moonBright.includes(d)), r.moonBright);
+  console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
+  check('[C-01] 24 小時制撥時鐘：題目 十九時半，撥到 7:30 應判錯', r.set24Wrong === false, r.set24Wrong);
+  check('[C-04] 要不要加に：過去的日子（おととい、きのう、けさ、夕べ）不該配「〜ます」', r.pastWithMasu.length === 0, r.pastWithMasu);
+}, { hash: '#/practice' });

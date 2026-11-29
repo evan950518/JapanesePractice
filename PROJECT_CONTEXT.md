@@ -68,7 +68,7 @@
 
 ## 檔案結構
 
-資料夾規則（英文命名）：網頁程式放最外層，從 `app.js` 拆出的系統程式放 `js/`；使用者會自行編輯的資料放 `data/`；主題資料放 `data/topics/`；圖示放 `assets/`；說明文件放 `docs/`；講義放 `materials/`。新增檔案時，要同步修改 `index.html` 的載入路徑。
+資料夾規則（英文命名）：網頁程式放最外層，從 `app.js` 拆出的系統程式放 `js/`；使用者會自行編輯的資料放 `data/`；主題資料放 `data/topics/`；圖示放 `assets/`；說明文件放 `docs/`；測試放 `tests/`；講義放 `materials/`。新增檔案時，要同步修改 `index.html` 的載入路徑。
 
 | 檔案 | 內容 |
 |---|---|
@@ -115,6 +115,8 @@
 | `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
 | `docs/chatgpt/` | ChatGPT 維護的創作知識庫（`README.md` 為入口）；只讀不改，見工作約定的「創作知識庫」。 |
 | `docs/features.md` | 各系統的詳細規格、設計決定與 localStorage 鍵名表（不自動載入，需要時才讀）。 |
+| `docs/health-check-2026-11-29.md` | 全站健檢報告：發現清單、待使用者決定事項、測試基準。下次健檢以它對照。 |
+| `tests/` | 無頭 Chrome 測試（不需安裝套件，Node 24＋Chrome）：`node tests/run-all.mjs` 全跑（約 20 分鐘），用法見 `tests/README.md`。`lib/browser.mjs` 是共用工具；各面向一個資料夾（runtime、structure、logic、integration、timing、content）。改到某系統後跑相關的測試；新增教材後跑 `content`。 |
 | `materials/大家的日本語1-5課.pdf` | 第 1～5 課補充生字與文法講義，主題資料的來源（不進 git）。 |
 | `materials/講義假名階段.pdf` | 假名階段講義；前兩頁是招呼語主題的來源（不進 git）。 |
 | `materials/大家的日本語第01課-單字.pdf`、`第02課-單字.pdf` | 第 1、2 課單字講義（不進 git）。 |
