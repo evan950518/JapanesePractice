@@ -665,7 +665,10 @@ function createClockChoiceButton(label, value, isJapanese) {
 
 function isClockPracticeCorrect(question, answer) {
   if (question.type === 'read') return question.accepted.has(answer);
-  const sameHour = question.withPeriod ? answer.hour === question.hour : answer.hour % 12 === question.hour % 12;
+  // 有午前／午後、或 24 小時制（念法本身分得出 7 時和 19 時）時要比對完整的小時；
+  // 12 小時制又沒有午前／午後時念法分不出上下午，只看幾點。
+  const fullHour = question.withPeriod || question.reading.hourMode === '24';
+  const sameHour = fullHour ? answer.hour === question.hour : answer.hour % 12 === question.hour % 12;
   return sameHour && answer.minute === question.minute;
 }
 

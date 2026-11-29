@@ -42,7 +42,9 @@ const majorExamState = {
   elapsed: 0,
   sessionStart: null,
   sessions: 1,
-  resultIndex: -1
+  resultIndex: -1,
+  // 這個分頁最後讀到或寫入的暫存版本（暫存的 savedAt）；被動存檔時用來判斷別的分頁有沒有改過。
+  draftSavedAt: null
 };
 
 const toMajorExamKatakana = (text) => text.replace(/[ぁ-ゖ]/gu, (char) => String.fromCharCode(char.charCodeAt(0) + 0x60));
@@ -330,16 +332,26 @@ function getMajorExamElapsed() {
 }
 
 // 暫存作答：每次作答都存，關掉分頁也不會掉。
-function saveMajorExamDraft() {
+// passive：關視窗、關分頁這類不是使用者在作答的存檔。這時如果暫存已經被刪掉（交卷或放棄重考，可能在別的分頁），
+// 或別的分頁存過比較新的作答，就不寫，免得把已交卷的考卷寫回暫存，或用舊作答蓋掉新的。
+function saveMajorExamDraft({ passive = false } = {}) {
   if (!majorExamState.exam || majorExamState.submitted) return;
   const drafts = loadMajorExamDrafts();
+  const stored = drafts[majorExamState.exam.id];
+  if (passive) {
+    if (!stored && majorExamState.draftSavedAt) return;
+    if (stored && (Number(stored.savedAt) || 0) > (majorExamState.draftSavedAt || 0)) return;
+  }
+  const savedAt = Date.now();
   drafts[majorExamState.exam.id] = {
     questions: serializeMajorExamQuestions(majorExamState.questions),
     startedAt: majorExamState.startedAt,
     elapsed: getMajorExamElapsed(),
-    sessions: majorExamState.sessions
+    sessions: majorExamState.sessions,
+    savedAt
   };
   saveMajorExamStore(majorExamDraftsKey, drafts);
+  majorExamState.draftSavedAt = savedAt;
 }
 
 function removeMajorExamDraft(examId) {
@@ -765,6 +777,7 @@ function startMajorExam(exam, { fresh = false } = {}) {
   majorExamState.reviewing = false;
   majorExamState.resultIndex = -1;
   majorExamState.date = null;
+  majorExamState.draftSavedAt = draft ? Number(draft.savedAt) || 0 : null;
   if (draft && Array.isArray(draft.questions)) {
     majorExamState.questions = draft.questions;
     majorExamState.startedAt = draft.startedAt;
@@ -1000,7 +1013,7 @@ function setupMajorExam() {
     if (!majorExamState.submitted && majorExamState.sessionStart) {
       majorExamState.elapsed = getMajorExamElapsed();
       majorExamState.sessionStart = null;
-      saveMajorExamDraft();
+      saveMajorExamDraft({ passive: true });
     }
     dialog.close();
   };
@@ -1016,7 +1029,10 @@ function setupMajorExam() {
     renderMajorExamDirectory();
     updateMajorExamReminder();
   });
-  window.addEventListener('pagehide', saveMajorExamDraft);
+  // 關分頁、重新整理時只在大考視窗開著時存（關視窗時已經存過；之後按了放棄重考，不能再寫回來）。
+  window.addEventListener('pagehide', () => {
+    if (majorExamState.sessionStart) saveMajorExamDraft({ passive: true });
+  });
   document.getElementById('submitMajorExam').addEventListener('click', requestSubmitMajorExam);
   document.getElementById('retakeMajorExam').addEventListener('click', () => startMajorExam(majorExamState.exam, { fresh: true }));
   document.getElementById('majorExamBody').addEventListener('keydown', (event) => {

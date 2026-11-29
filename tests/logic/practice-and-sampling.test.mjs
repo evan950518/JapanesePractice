@@ -65,7 +65,13 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
     timeToolState.hourMode = '24';
     const q24 = { ...buildClockPracticeQuestion('set'), hour: 19, minute: 30, withPeriod: false };
     const set24Wrong = isClockPracticeCorrect(q24, { hour: 7, minute: 30 });
+    const set24Right = isClockPracticeCorrect(q24, { hour: 19, minute: 30 });
     timeToolState.hourMode = '12';
+    // 12 小時制：沒有午前／午後時只看幾點（規格），有午前／午後時要分上下午。
+    const q12 = { ...buildClockPracticeQuestion('set'), hour: 19, minute: 30, withPeriod: false };
+    q12.reading = { ...q12.reading, hourMode: '12' };
+    const set12NoPeriod = isClockPracticeCorrect(q12, { hour: 7, minute: 30 });
+    const set12PeriodWrong = isClockPracticeCorrect({ ...q12, withPeriod: true }, { hour: 7, minute: 30 });
 
     const daysBad = [];
     for (let i = 0; i < 2000; i += 1) {
@@ -112,7 +118,7 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
       if (outside) fishing.push([timeOfDay, 'outside', outside]);
     }
     return {
-      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), set24Wrong,
+      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
       daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4),
       numberShare: numbers / D, consecutive, sameDay, poolSize: pool.length,
       tiers, levels: [3, 5, 6, 7, 8, 9, 10, 11, 12, 15].map(levelOf), fishing,
@@ -134,5 +140,8 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('月相：十五日最亮，月光倒影的日子連續且包含 13～18 日', [13, 14, 15, 16, 17, 18].every((d) => r.moonBright.includes(d)), r.moonBright);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
   check('[C-01] 24 小時制撥時鐘：題目 十九時半，撥到 7:30 應判錯', r.set24Wrong === false, r.set24Wrong);
+  check('[logic-clock-set-24-right] 24 小時制撥時鐘：題目 十九時半，撥到 19:30 判對', r.set24Right === true, r.set24Right);
+  check('[logic-clock-set-12-noperiod] 12 小時制沒有午前／午後：十九時半撥到 7:30 判對（念法分不出上下午）', r.set12NoPeriod === true, r.set12NoPeriod);
+  check('[logic-clock-set-12-period] 12 小時制有午前／午後：午後七時半撥到 7:30 判錯', r.set12PeriodWrong === false, r.set12PeriodWrong);
   check('[C-04] 要不要加に：過去的日子（おととい、きのう、けさ、夕べ）不該配「〜ます」', r.pastWithMasu.length === 0, r.pastWithMasu);
 }, { hash: '#/practice' });

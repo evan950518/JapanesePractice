@@ -1,32 +1,119 @@
 {
   "baseline": "2026-11-29 健檢（commit b8734f6 的網站程式），docs/health-checks/2026-11-29.md",
   "note": "已知失敗：每筆是某個測試檔的一種 ✗ 行。有 id 時比對「[id]」，否則比對 match 字串。修好一個問題時，在同一個 commit 刪掉對應的項目。summaryPatterns 是測試最後的彙總行，不另外比對。",
-  "summaryPatterns": ["項有成長"],
+  "summaryPatterns": [
+    "項有成長"
+  ],
   "knownFailures": [
-    { "file": "content/topics.test.mjs", "issue": "F-01", "match": "漢字寫法的日子詞" },
-    { "file": "content/topics.test.mjs", "issue": "F-02", "match": "實質重複" },
-    { "file": "content/topics.test.mjs", "issue": "F-03", "match": "句型要附 1～3 個 examples" },
-    { "file": "content/topics.test.mjs", "issue": "F-04", "match": "數字主題每日詞彙和單字卡不一致" },
-    { "file": "integration/corrupt-storage.test.mjs", "issue": "D-02", "match": "kana-practice-attempts-v1 = [null]：init 中斷" },
-    { "file": "integration/reminders.test.mjs", "issue": "D-04", "match": "紅點同步亮起" },
-    { "file": "integration/reminders.test.mjs", "issue": "D-04", "match": "紅點同步消失" },
-    { "file": "integration/reminders.test.mjs", "issue": "D-03", "match": "失效的未完成對話不會擋住每天的新對話" },
-    { "file": "logic/exam-grading.test.mjs", "issue": "C-02", "id": "C-02" },
-    { "file": "logic/exam-grading.test.mjs", "issue": "C-06", "id": "C-06" },
-    { "file": "logic/exam-grading.test.mjs", "issue": "C-07", "id": "C-07" },
-    { "file": "logic/practice-and-sampling.test.mjs", "issue": "R3", "id": "C-01" },
-    { "file": "logic/practice-and-sampling.test.mjs", "issue": "C-04", "id": "C-04" },
-    { "file": "runtime/dialog-keyboard.test.mjs", "issue": "A-06", "match": "majorExamDialog：" },
-    { "file": "runtime/layout-overflow.test.mjs", "issue": "A-02", "match": "grammar-search-row" },
-    { "file": "runtime/layout-overflow.test.mjs", "issue": "A-02", "match": "topic-lesson-tabs" },
-    { "file": "structure/resource-growth.test.mjs", "issue": "B-01", "match": "聊天：關閉後同一工作內重開" },
-    { "file": "timing/major-exam-draft.test.mjs", "issue": "R2", "match": "重新整理後暫存不應復活" },
-    { "file": "timing/major-exam-draft.test.mjs", "issue": "R2", "match": "B 關掉後不應把已交卷的暫存寫回來" },
-    { "file": "timing/major-exam-draft.test.mjs", "issue": "E-05", "match": "時間倒退後作答秒數不為負" },
-    { "file": "timing/midnight.test.mjs", "issue": "E-02", "match": "跨日沒重新整理，visitDates" },
-    { "file": "timing/multi-tab.test.mjs", "issue": "E-03", "match": "兩個分頁改不同設定都保留" },
-    { "file": "timing/multi-tab.test.mjs", "issue": "E-03", "match": "另一個分頁用舊畫面回覆" },
-    { "file": "timing/usage-tracking.test.mjs", "issue": "D-08", "match": "留下未來時間的計時鎖時仍能計時" },
-    { "file": "timing/weather-network.test.mjs", "issue": "E-04", "match": "請求一直沒回應時" }
+    {
+      "file": "content/topics.test.mjs",
+      "issue": "F-01",
+      "match": "漢字寫法的日子詞"
+    },
+    {
+      "file": "content/topics.test.mjs",
+      "issue": "F-02",
+      "match": "實質重複"
+    },
+    {
+      "file": "content/topics.test.mjs",
+      "issue": "F-03",
+      "match": "句型要附 1～3 個 examples"
+    },
+    {
+      "file": "content/topics.test.mjs",
+      "issue": "F-04",
+      "match": "數字主題每日詞彙和單字卡不一致"
+    },
+    {
+      "file": "integration/corrupt-storage.test.mjs",
+      "issue": "D-02",
+      "match": "kana-practice-attempts-v1 = [null]：init 中斷"
+    },
+    {
+      "file": "integration/reminders.test.mjs",
+      "issue": "D-04",
+      "match": "紅點同步亮起"
+    },
+    {
+      "file": "integration/reminders.test.mjs",
+      "issue": "D-04",
+      "match": "紅點同步消失"
+    },
+    {
+      "file": "integration/reminders.test.mjs",
+      "issue": "D-03",
+      "match": "失效的未完成對話不會擋住每天的新對話"
+    },
+    {
+      "file": "logic/exam-grading.test.mjs",
+      "issue": "C-02",
+      "id": "C-02"
+    },
+    {
+      "file": "logic/exam-grading.test.mjs",
+      "issue": "C-06",
+      "id": "C-06"
+    },
+    {
+      "file": "logic/exam-grading.test.mjs",
+      "issue": "C-07",
+      "id": "C-07"
+    },
+    {
+      "file": "logic/practice-and-sampling.test.mjs",
+      "issue": "C-04",
+      "id": "C-04"
+    },
+    {
+      "file": "runtime/dialog-keyboard.test.mjs",
+      "issue": "A-06",
+      "match": "majorExamDialog："
+    },
+    {
+      "file": "runtime/layout-overflow.test.mjs",
+      "issue": "A-02",
+      "match": "grammar-search-row"
+    },
+    {
+      "file": "runtime/layout-overflow.test.mjs",
+      "issue": "A-02",
+      "match": "topic-lesson-tabs"
+    },
+    {
+      "file": "structure/resource-growth.test.mjs",
+      "issue": "B-01",
+      "match": "聊天：關閉後同一工作內重開"
+    },
+    {
+      "file": "timing/major-exam-draft.test.mjs",
+      "issue": "E-05",
+      "match": "時間倒退後作答秒數不為負"
+    },
+    {
+      "file": "timing/midnight.test.mjs",
+      "issue": "E-02",
+      "match": "跨日沒重新整理，visitDates"
+    },
+    {
+      "file": "timing/multi-tab.test.mjs",
+      "issue": "E-03",
+      "match": "兩個分頁改不同設定都保留"
+    },
+    {
+      "file": "timing/multi-tab.test.mjs",
+      "issue": "E-03",
+      "match": "另一個分頁用舊畫面回覆"
+    },
+    {
+      "file": "timing/usage-tracking.test.mjs",
+      "issue": "D-08",
+      "match": "留下未來時間的計時鎖時仍能計時"
+    },
+    {
+      "file": "timing/weather-network.test.mjs",
+      "issue": "E-04",
+      "match": "請求一直沒回應時"
+    }
   ]
 }
