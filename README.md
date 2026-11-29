@@ -29,7 +29,7 @@
 | `data/` | 詞彙、主題、公告、成就、魚種、聊天劇本等資料 |
 | `assets/` | 圖示、圖片與字型 |
 | `docs/features.md` | 各功能的詳細規格 |
-| `tests/` | 無頭瀏覽器測試（Node 24 以上＋Chrome，不需安裝套件）：`node tests/run-all.mjs` |
+| `tests/` | 無頭瀏覽器測試（Node 24 以上＋Chrome，不需安裝套件）：`node tests/run-all.mjs`，說明見 `tests/README.md` |
 
 ## 第三方素材
 

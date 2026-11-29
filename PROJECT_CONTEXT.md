@@ -52,6 +52,11 @@
 - 發現創作文件與實際程式碼或 `data/` 內容不一致時，向使用者回報差異，不自行改寫創作文件；已上線內容仍以程式碼與 `data/chat/` 為準。
 - 技術實作資訊照舊由 Claude Code 維護在本文件與 `docs/features.md` 等技術文件，不寫進 `docs/chatgpt/`。
 
+### 健檢與測試
+- 改到某系統後跑 `tests/README.md` 對照表中的相關測試，一輪工作結束、commit 前跑 `node tests/run-all.mjs --quick`；結果只看「新失敗」（已知失敗記在 `tests/baseline.json`）。
+- 修健檢發現的問題時：先讀報告中該問題的段落，修完更新報告最後的「修復追蹤」表（日期、commit、測試結果），並在同一個 commit 從 `tests/baseline.json` 移除對應的已知失敗。
+- 要做健檢（L2 增量或 L3 全面）時，先讀 `docs/health-check-guide.md`。
+
 ### 內容規則
 - 每個詞條都要有**專屬且不重複**的例句（`example`），只用第 1–2 課程度的句型，盡量使用《大家的日本語》人物。
 - 各課的例句、句型例句與隨機例句樣板**不能出現該課之後才教的單字或句型**（使用者決定，2026-11-28；例如第 4 課樣板曾用到第 5 課的「友達」）。
@@ -115,8 +120,9 @@
 | `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
 | `docs/chatgpt/` | ChatGPT 維護的創作知識庫（`README.md` 為入口）；只讀不改，見工作約定的「創作知識庫」。 |
 | `docs/features.md` | 各系統的詳細規格、設計決定與 localStorage 鍵名表（不自動載入，需要時才讀）。 |
-| `docs/health-check-2026-11-29.md` | 全站健檢報告：發現清單、待使用者決定事項、測試基準。下次健檢以它對照。 |
-| `tests/` | 無頭 Chrome 測試（不需安裝套件，Node 24＋Chrome）：`node tests/run-all.mjs` 全跑（約 20 分鐘），用法見 `tests/README.md`。`lib/browser.mjs` 是共用工具；各面向一個資料夾（runtime、structure、logic、integration、timing、content）。改到某系統後跑相關的測試；新增教材後跑 `content`。 |
+| `docs/health-check-guide.md` | 健檢指南：分級（L1 日常／L2 增量／L3 全面）與啟動條件、Agent 分工與交叉驗證、報告格式、問題編號與修復追蹤規則（健檢或修健檢問題時才讀）。 |
+| `docs/health-checks/` | 歷次健檢報告（`2026-11-29.md` 是第一次全面健檢）；各問題的處理狀態以報告最後的「修復追蹤」表為準。 |
+| `tests/` | 無頭 Chrome 測試（不需安裝套件，Node 24＋Chrome）：`node tests/run-all.mjs`（全部約 15 分鐘，`--quick` 約 2 分鐘），會和 `tests/baseline.json` 的已知失敗比對。各面向一個資料夾，`audit/` 是健檢用的稽核腳本；用法、改到哪個檔該跑哪些測試、寫測試的規則見 `tests/README.md`。 |
 | `materials/大家的日本語1-5課.pdf` | 第 1～5 課補充生字與文法講義，主題資料的來源（不進 git）。 |
 | `materials/講義假名階段.pdf` | 假名階段講義；前兩頁是招呼語主題的來源（不進 git）。 |
 | `materials/大家的日本語第01課-單字.pdf`、`第02課-單字.pdf` | 第 1、2 課單字講義（不進 git）。 |

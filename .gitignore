@@ -10,3 +10,6 @@ desktop.ini
 Thumbs.db
 .DS_Store
 *.tmp
+
+# 測試每次執行的結果（健檢時才把基準寫進 tests/baseline.json）
+tests/results/
