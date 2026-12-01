@@ -90,6 +90,22 @@ try {
     check('失效的未完成對話不會擋住每天的新對話', r.open !== 'renamed_old_script' && r.last === '2026-11-29', JSON.stringify(r));
     await page.close();
   }
+  // 聊天：劇本還在，但進度指向的節點已被改名（D-03 的延伸）
+  {
+    const now = Date.parse('2026-11-29T10:00:00+08:00');
+    const page = await browser.newPage({ hash: '#/topics', now });
+    const scriptId = await page.evaluate(() => window.chatData.scripts.find((script) => script.characterId === 'sunglasses_fish').id);
+    const chat = { conversations: { [scriptId]: { characterId: 'sunglasses_fish', date: '2026-11-21', startedAt: now - 8e8, cursor: 'renamed_node', delivered: false, log: [], done: false } }, lastPickDate: '2026-11-21', lastCharacterId: 'sunglasses_fish' };
+    await page.evaluate((value) => localStorage.setItem('kana-chat-state-v2', JSON.stringify(value)), chat);
+    await page.reload();
+    const r = await page.evaluate((id) => {
+      const state = loadChatState();
+      const open = getOpenChatConversation(state);
+      return { open: open ? `${open.scriptId}/${open.cursor}` : null, staleUnread: isChatConversationUnread({ scriptId: id, ...state.conversations[id] }), last: state.lastPickDate };
+    }, scriptId);
+    check('[D-03-node] 進度節點不存在的對話不算未完成、不亮紅點，當天照常派送新對話', !r.open?.endsWith('/renamed_node') && !r.staleUnread && r.last === '2026-11-29', JSON.stringify(r));
+    await page.close();
+  }
   // 網址
   {
     const page = await browser.newPage({ hash: '#/topics/minna-lesson-2' });

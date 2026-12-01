@@ -129,15 +129,24 @@ function getNextChatScript(characterId, state) {
   return getChatScriptsOf(characterId).find((script) => !state.conversations[script.id]) || null;
 }
 
+// 沒聊完的對話要劇本與進度節點都還在才算數（健檢 D-03）：劇本或節點被改名、刪掉時，
+// 這段對話接不下去，不能擋住每天的新對話，也不亮紅點。
+function isChatConversationAlive(scriptId, conversation) {
+  return Boolean(getChatScript(scriptId)?.nodes?.[conversation.cursor]);
+}
+
 // 每天派送的、還沒聊完的對話（重看中的不算，不會擋住每天的新訊息）。
 function getOpenChatConversation(state) {
-  const entry = Object.entries(state.conversations).find(([, conversation]) => !conversation.done && !conversation.replay);
+  const entry = Object.entries(state.conversations).find(([scriptId, conversation]) => !conversation.done && !conversation.replay
+    && isChatConversationAlive(scriptId, conversation));
   return entry ? { scriptId: entry[0], ...entry[1] } : null;
 }
 
 // 有還沒送達的訊息（新對話、或上次離開時角色還在輸入）。重看是使用者自己開始的，不亮紅點。
+// conversation 要帶 scriptId（getChatConversationsOf 的結果）。
 function isChatConversationUnread(conversation) {
-  return Boolean(conversation && !conversation.done && !conversation.delivered && !conversation.replay);
+  return Boolean(conversation && !conversation.done && !conversation.delivered && !conversation.replay
+    && isChatConversationAlive(conversation.scriptId, conversation));
 }
 
 function hasChatReplayInProgress(state, characterId) {
@@ -145,7 +154,7 @@ function hasChatReplayInProgress(state, characterId) {
 }
 
 function hasUnreadChat() {
-  return Object.values(loadChatState().conversations).some(isChatConversationUnread);
+  return Object.entries(loadChatState().conversations).some(([scriptId, conversation]) => isChatConversationUnread({ scriptId, ...conversation }));
 }
 
 // 每天最多一段新對話：還有沒聊完的就繼續那段（不累積）；今天已經來過就不再挑。

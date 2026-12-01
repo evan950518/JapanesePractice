@@ -360,7 +360,7 @@ function setupSiteNav() {
   updateSiteNavCurrent();
 
   const observer = new MutationObserver(updateSiteNavDots);
-  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements'), document.getElementById('chatToggle')].forEach((element) => {
+  [document.getElementById('navTabList'), document.getElementById('otherTabAchievements'), document.getElementById('statsTabUsage'), document.getElementById('chatToggle')].forEach((element) => {
     observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   updateSiteNavDots();

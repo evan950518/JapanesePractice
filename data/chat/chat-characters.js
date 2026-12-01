@@ -78,6 +78,8 @@ window.chatData = {
 };
 
 // 劇本檔用這個函式登記自己。
+// 劇本 id 與節點 id 上線後不要改名或刪除：使用者的聊天進度用它們記錄，改了之後那段對話會接不下去
+// （網站會略過接不下去的對話，不會卡住每天的新對話，但那段的進度就斷了）。要改內容就改節點裡的文字。
 function registerChatScript(script) {
   window.chatData.scripts.push(script);
 }

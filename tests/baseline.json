@@ -26,21 +26,6 @@
       "match": "數字主題每日詞彙和單字卡不一致"
     },
     {
-      "file": "integration/reminders.test.mjs",
-      "issue": "D-04",
-      "match": "紅點同步亮起"
-    },
-    {
-      "file": "integration/reminders.test.mjs",
-      "issue": "D-04",
-      "match": "紅點同步消失"
-    },
-    {
-      "file": "integration/reminders.test.mjs",
-      "issue": "D-03",
-      "match": "失效的未完成對話不會擋住每天的新對話"
-    },
-    {
       "file": "logic/exam-grading.test.mjs",
       "issue": "C-02",
       "id": "C-02"
