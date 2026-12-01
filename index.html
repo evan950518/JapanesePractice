@@ -1777,6 +1777,21 @@
       </div>
     </dialog>
 
+    <dialog id="storageFullDialog" class="announcement-dialog fortune-reset-dialog" aria-labelledby="storageFullTitle">
+      <form class="announcement-form" method="dialog">
+        <header class="announcement-dialog-header">
+          <div>
+            <p class="daily-word-eyebrow">儲存空間</p>
+            <h2 id="storageFullTitle">瀏覽器的儲存空間已滿</h2>
+          </div>
+        </header>
+        <p class="fortune-reset-message">剛才有紀錄沒能存進這台裝置，之後的進度也可能存不進去。可以到「統計」清除練習紀錄，或在使用時間、聊天、各圖鑑重置不需要的紀錄，騰出空間。</p>
+        <div class="announcement-dialog-actions">
+          <button id="closeStorageFull" class="secondary-button" type="submit">知道了</button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="data/daily-words.js"></script>
     <script src="data/topics/number-topic.js"></script>
     <script src="data/topics/greetings-topic.js"></script>
@@ -1801,6 +1816,8 @@
     <script src="data/chat/lakeside-fisher.js"></script>
     <script src="data/chat/lake-spirit.js"></script>
     <script src="data/chat/bottle-ghost.js"></script>
+    <script src="js/storage-notice.js"></script>
+    <script src="js/practice-history.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/announcement.js"></script>
     <script src="js/exam.js"></script>

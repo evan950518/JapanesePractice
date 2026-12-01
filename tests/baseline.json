@@ -26,11 +26,6 @@
       "match": "數字主題每日詞彙和單字卡不一致"
     },
     {
-      "file": "integration/corrupt-storage.test.mjs",
-      "issue": "D-02",
-      "match": "kana-practice-attempts-v1 = [null]：init 中斷"
-    },
-    {
       "file": "integration/reminders.test.mjs",
       "issue": "D-04",
       "match": "紅點同步亮起"

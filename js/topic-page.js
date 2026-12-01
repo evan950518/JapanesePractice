@@ -22,11 +22,11 @@ function getSelectedTopicLesson() {
 // 單元分頁：取代早期的下拉選單；每顆膠囊帶一個熟悉度小圓點（顏色門檻同目錄）。
 function renderTopicLessonTabs() {
   const tabs = document.getElementById('topicLessonTabs');
-  const history = loadPracticeHistory().filter((attempt) => attempt.topic === activeTopic.id);
+  const counts = getTopicAttemptCounts();
   const selected = getSelectedTopicLesson();
   const locked = tabs.classList.contains('is-locked');
   tabs.replaceChildren(...activeTopic.lessons.map((lesson) => {
-    const familiarity = getTopicFamiliarity(history.filter((attempt) => attempt.topicLesson === lesson.id));
+    const familiarity = getTopicFamiliarity(getTopicCounts(counts, activeTopic.id, lesson.id));
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `topic-lesson-tab is-${familiarity.level}`;
@@ -67,8 +67,7 @@ function setTopicLessonTabsLocked(locked) {
 }
 
 function renderTopicOverviewFamiliarity() {
-  const attempts = loadPracticeHistory().filter((attempt) => attempt.topic === activeTopic.id);
-  const familiarity = getTopicFamiliarity(attempts);
+  const familiarity = getTopicFamiliarity(getTopicCounts(getTopicAttemptCounts(), activeTopic.id));
   const label = document.createElement('span');
   label.className = `topic-directory-familiarity is-${familiarity.level}`;
   label.textContent = familiarity.total >= 5 ? `${familiarity.label} · 共 ${familiarity.total} 題` : familiarity.label;
@@ -408,9 +407,8 @@ function createTopicMarker(topic) {
 }
 
 // 熟悉度規則和統計頁相同：未滿 5 題算「累積中」，之後依答對率分成熟悉／學習中／建議複習。
-function getTopicFamiliarity(attempts) {
-  const total = attempts.length;
-  const correct = attempts.filter((attempt) => attempt.correct).length;
+// counts：{ total, correct }，由 getTopicCounts(getTopicAttemptCounts(), …) 取得（含彙整的舊紀錄）。
+function getTopicFamiliarity({ total, correct }) {
   const accuracy = total ? Math.round((correct / total) * 100) : 0;
   if (!total) return { total, accuracy, progress: 0, level: 'none', label: '尚未練習' };
   if (total < 5) return { total, accuracy, progress: Math.round((total / 5) * 100), level: 'pending', label: `累積中 · ${total} / 5 題` };
@@ -472,9 +470,9 @@ function openTopic(topic, lessonId) {
   document.getElementById('numberLessonTitle').focus();
 }
 
-function createTopicDirectoryCard(topic, history, examResults) {
+function createTopicDirectoryCard(topic, counts, examResults) {
   const termCount = topic.lessons.reduce((count, lesson) => count + lesson.items.length, 0);
-  const familiarity = getTopicFamiliarity(history.filter((attempt) => attempt.topic === topic.id));
+  const familiarity = getTopicFamiliarity(getTopicCounts(counts, topic.id));
   const scores = (examResults[topic.id] || []).map((result) => result.score);
 
   const button = document.createElement('button');
@@ -507,14 +505,14 @@ function createTopicDirectoryCard(topic, history, examResults) {
   return button;
 }
 
-function renderTopicContinueCard(history) {
+function renderTopicContinueCard(counts) {
   const container = document.getElementById('topicContinue');
   const visit = loadTopicLastVisit();
   container.replaceChildren();
   container.classList.toggle('hidden', !visit);
   if (!visit) return;
   const { topic, lesson } = visit;
-  const familiarity = getTopicFamiliarity(history.filter((attempt) => attempt.topic === topic.id && attempt.topicLesson === lesson.id));
+  const familiarity = getTopicFamiliarity(getTopicCounts(counts, topic.id, lesson.id));
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -539,9 +537,9 @@ function renderTopicContinueCard(history) {
 // 目錄每次回到主題首頁時重畫，熟悉度、考卷成績與「繼續學習」才會是最新的。
 function renderTopicDirectory() {
   const directory = document.getElementById('topicDirectory');
-  const history = loadPracticeHistory().filter((attempt) => attempt.topic);
+  const counts = getTopicAttemptCounts();
   const examResults = loadTopicExamResults();
-  renderTopicContinueCard(history);
+  renderTopicContinueCard(counts);
   directory.replaceChildren(...topicDirectoryGroups.map((group) => {
     const topics = topicModules.filter((topic) => (topic.group || 'basic') === group.id);
     const section = document.createElement('section');
@@ -556,7 +554,7 @@ function renderTopicDirectory() {
     heading.append(title, count);
     const grid = document.createElement('div');
     grid.className = 'topic-directory-grid';
-    grid.append(...topics.map((topic) => createTopicDirectoryCard(topic, history, examResults)));
+    grid.append(...topics.map((topic) => createTopicDirectoryCard(topic, counts, examResults)));
     section.append(heading, grid);
     return section;
   }).filter((section) => section.querySelector('.topic-directory-card')));
@@ -576,9 +574,12 @@ function getTopicWordKey(topicId, lessonId, word) {
   return `${topicId}::${lessonId}::${word}`;
 }
 
-function getTopicWordPracticeStats(history) {
-  const stats = new Map();
-  history.forEach((attempt) => {
+// 每個詞練了幾次、上次有沒有答對（含彙整的舊紀錄）。
+function getTopicWordPracticeStats() {
+  const stats = new Map(Object.entries(loadPracticeSummary().words)
+    .filter(([, value]) => Array.isArray(value))
+    .map(([key, [count, lastCorrect]]) => [key, { count, lastCorrect: Boolean(lastCorrect) }]));
+  loadPracticeHistory().forEach((attempt) => {
     if (!attempt.topic || !attempt.topicLesson) return;
     let word;
     try {
@@ -633,7 +634,7 @@ function startTopicPractice(includeAllLessons = false) {
     }
     selectedQuestions = [...generated.values()];
   } else {
-    selectedQuestions = pickWeightedTopicQuestions(questionPool, 10, getTopicWordPracticeStats(loadPracticeHistory()));
+    selectedQuestions = pickWeightedTopicQuestions(questionPool, 10, getTopicWordPracticeStats());
   }
   const mixedDirections = [
     ...Array(Math.floor(selectedQuestions.length / 2)).fill('ja-to-zh'),
@@ -686,7 +687,7 @@ function renderTopicQuestion() {
       : completedLesson.title;
     document.getElementById('topicSessionNote').textContent = `「${completedLabel}」熟悉度已更新。`;
     renderTopicSessionSummary();
-    renderTopicStatistics(loadPracticeHistory());
+    renderTopicStatistics(getTopicAttemptCounts());
     recordPracticeSessionComplete('topic', topicPracticeState.answers, topicPracticeState.sessionStartedAt);
     return;
   }

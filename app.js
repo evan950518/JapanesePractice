@@ -342,7 +342,6 @@ const sampleWords = [
   { answer: 'たのしい', romaji: 'tanoshii', meaning: '快樂' }
 ];
 
-const practiceHistoryKey = 'kana-practice-attempts-v1';
 const otherTabVisitedDateKey = 'kana-other-tab-visited-date-v1';
 const topicExamplesVisibleKey = 'kana-topic-examples-visible-v1';
 const furiganaVisibleKey = 'kana-furigana-visible-v1';
@@ -1048,15 +1047,14 @@ function renderSentenceChinese(template, values) {
     .replace(/([㐀-鿿])(\d)/gu, '$1 $2');
 }
 
-function renderTopicStatistics(history) {
+// counts 是 getTopicAttemptCounts() 的結果（含彙整的舊紀錄）。
+function renderTopicStatistics(counts) {
   const container = document.getElementById('topicStatistics');
   if (!container) return;
   container.innerHTML = '';
 
   const newTopics = loadStoredStringSet(newTopicStatsKey);
-  const createFamiliarityRow = (label, attempts, isOverall = false, progressLabel = label, isNew = false) => {
-    const correct = attempts.filter((attempt) => attempt.correct).length;
-    const total = attempts.length;
+  const createFamiliarityRow = (label, { total, correct }, isOverall = false, progressLabel = label, isNew = false) => {
     const accuracy = total ? Math.round((correct / total) * 100) : 0;
     const status = total === 0
       ? '尚未開始'
@@ -1120,14 +1118,12 @@ function renderTopicStatistics(history) {
     groupHeader.append(title, unitCount);
     group.appendChild(groupHeader);
 
-    const topicAttempts = history.filter((attempt) => attempt.topic === topic.id);
-    group.appendChild(createFamiliarityRow('總熟悉度', topicAttempts, true, `${topic.title}整體`, newTopics.has(topic.id)));
+    group.appendChild(createFamiliarityRow('總熟悉度', getTopicCounts(counts, topic.id), true, `${topic.title}整體`, newTopics.has(topic.id)));
 
     const lessonList = document.createElement('div');
     lessonList.className = 'topic-stat-subunits';
     topic.lessons.forEach((lesson) => {
-      const lessonAttempts = topicAttempts.filter((attempt) => attempt.topicLesson === lesson.id);
-      lessonList.appendChild(createFamiliarityRow(lesson.title, lessonAttempts));
+      lessonList.appendChild(createFamiliarityRow(lesson.title, getTopicCounts(counts, topic.id, lesson.id)));
     });
     group.appendChild(lessonList);
 
@@ -1476,37 +1472,6 @@ function renderSessionSummary() {
   });
 }
 
-function loadPracticeHistory() {
-  try {
-    const history = JSON.parse(localStorage.getItem(practiceHistoryKey) || '[]');
-    return Array.isArray(history) ? history : [];
-  } catch {
-    return [];
-  }
-}
-
-function getQuestionId(question) {
-  return JSON.stringify([
-    question.topic || null,
-    question.topicLesson || null,
-    question.kind || null,
-    question.family || null,
-    (question.topic ? question.japanese ?? question.answer : question.answer ?? question.japanese) ?? null,
-    question.direction || question.mode || null
-  ]);
-}
-
-function getLatestQuestionAttempt(question) {
-  const questionId = getQuestionId(question);
-  const history = loadPracticeHistory();
-
-  for (let index = history.length - 1; index >= 0; index -= 1) {
-    if (history[index].questionId === questionId) return history[index];
-  }
-
-  return null;
-}
-
 function updatePreviousMissBadge(question, badgeId) {
   const previousAttempt = getLatestQuestionAttempt(question);
   document.getElementById(badgeId).classList.toggle(
@@ -1538,9 +1503,10 @@ function markNewTopicStats(topicId) {
 
 function savePracticeAttempt(question, correct, selectedAnswer) {
   state.practiceVisitAnswered = true;
-  const history = loadPracticeHistory();
-  const isFirstTopicAttempt = Boolean(question.topic) && !history.some((attempt) => attempt.topic === question.topic);
-  history.push({
+  const isFirstTopicAttempt = Boolean(question.topic) &&
+    !loadPracticeHistory().some((attempt) => attempt.topic === question.topic) &&
+    !loadPracticeSummary().topics[question.topic];
+  const saved = appendPracticeAttempt({
     timestamp: Date.now(),
     correct,
     questionId: getQuestionId(question),
@@ -1555,12 +1521,7 @@ function savePracticeAttempt(question, correct, selectedAnswer) {
     features: question.features || [],
     kanaTargets: question.kanaTargets || []
   });
-
-  try {
-    localStorage.setItem(practiceHistoryKey, JSON.stringify(history));
-  } catch {
-    return;
-  }
+  if (!saved) return;
   if (isFirstTopicAttempt) markNewTopicStats(question.topic);
   checkAchievements();
 }
@@ -1613,10 +1574,13 @@ function renderStatistics() {
   const selectedKind = document.getElementById('statsQuestionType').value;
   const selectedFamily = document.getElementById('statsKanaFamily').value;
   const cutoff = selectedPeriod === '7d' ? Date.now() - 7 * 24 * 60 * 60 * 1000 : 0;
+  // 「全部」期間要加上彙整的舊紀錄（摘要都是 7 天以前的，近 7 天只看明細）
+  const summary = cutoff ? createEmptyPracticeSummary() : loadPracticeSummary();
   const periodAttempts = allAttempts.filter((attempt) => attempt.timestamp >= cutoff);
   const dateRange = document.getElementById('statsDateRange');
-  if (periodAttempts.length) {
+  if (periodAttempts.length || summary.total) {
     const timestamps = periodAttempts.map((attempt) => attempt.timestamp);
+    if (Number.isFinite(summary.firstTime)) timestamps.push(summary.firstTime);
     const dateFormatter = new Intl.DateTimeFormat('zh-TW', {
       year: 'numeric',
       month: '2-digit',
@@ -1624,31 +1588,35 @@ function renderStatistics() {
     });
     const firstDate = dateFormatter.format(new Date(Math.min(...timestamps)));
     const lastDate = dateFormatter.format(new Date(Math.max(...timestamps)));
+    const archivedNote = summary.total ? `（較早的 ${summary.total} 題已彙整）` : '';
     dateRange.textContent = firstDate === lastDate
-      ? `統計區間：${firstDate}`
-      : `統計區間：${firstDate} 至 ${lastDate}`;
+      ? `統計區間：${firstDate}${archivedNote}`
+      : `統計區間：${firstDate} 至 ${lastDate}${archivedNote}`;
   } else {
     dateRange.textContent = '統計區間：目前沒有答題紀錄';
   }
-  const topicAttempts = periodAttempts.filter((attempt) => attempt.topic);
-  renderTopicStatistics(topicAttempts);
+  const topicCounts = getTopicAttemptCounts({ since: cutoff });
+  renderTopicStatistics(topicCounts);
+  const hasTopicAttempts = topicModules.some((topic) => getTopicCounts(topicCounts, topic.id).total > 0);
   // 練習分頁考到的主題詞彙（用讀音出題）也算進來；主題頁的作答和修正前沒有假名資料的舊紀錄不算。
-  const isKanaPractice = (attempt) => !attempt.topic ||
-    (['listen', 'read', 'hear'].includes(attempt.mode) && (attempt.kanaTargets || []).length > 0);
   const attempts = allAttempts.filter((attempt) => (
     attempt.timestamp >= cutoff &&
-    isKanaPractice(attempt) &&
+    isKanaPracticeAttempt(attempt) &&
     (selectedKind === 'all' || attempt.kind === selectedKind) &&
-    (selectedFamily === 'all' || (attempt.kanaFamily || attempt.family) === selectedFamily)
+    (selectedFamily === 'all' || getAttemptKanaFamily(attempt) === selectedFamily)
   ));
+  const archived = cutoff
+    ? { total: 0, correct: 0, features: new Map(), kana: new Map(), confusions: new Map() }
+    : getSummaryKanaStats(selectedKind, selectedFamily);
   const empty = document.getElementById('statsEmpty');
   const content = document.getElementById('statsContent');
-  document.getElementById('clearStatistics').disabled = allAttempts.length === 0;
+  document.getElementById('clearStatistics').disabled = !hasPracticeRecords();
 
-  if (!attempts.length) {
-    empty.textContent = topicAttempts.length
+  const totalCount = attempts.length + archived.total;
+  if (!totalCount) {
+    empty.textContent = hasTopicAttempts
       ? '目前沒有符合條件的常規練習紀錄；主題熟悉度顯示於下方。'
-      : allAttempts.length
+      : hasPracticeRecords()
       ? '目前篩選條件下沒有答題紀錄。'
       : '尚無答題紀錄。完成練習後，統計會顯示在這裡。';
     empty.classList.remove('hidden');
@@ -1658,12 +1626,15 @@ function renderStatistics() {
 
   empty.classList.add('hidden');
   content.classList.remove('hidden');
-  const correctCount = attempts.filter((attempt) => attempt.correct).length;
-  document.getElementById('overallAccuracy').textContent = `${Math.round((correctCount / attempts.length) * 100)}%`;
-  document.getElementById('overallCount').textContent = `${correctCount} / ${attempts.length}`;
+  const correctCount = attempts.filter((attempt) => attempt.correct).length + archived.correct;
+  document.getElementById('overallAccuracy').textContent = `${Math.round((correctCount / totalCount) * 100)}%`;
+  document.getElementById('overallCount').textContent = `${correctCount} / ${totalCount}`;
 
-  const featureCounts = new Map(statisticFeatures.map((feature) => [feature.key, { correct: 0, total: 0 }]));
-  const kanaCounts = new Map();
+  const featureCounts = new Map(statisticFeatures.map((feature) => [feature.key, {
+    correct: archived.features.get(feature.key)?.correct || 0,
+    total: archived.features.get(feature.key)?.total || 0
+  }]));
+  const kanaCounts = new Map([...archived.kana].map(([kana, count]) => [kana, { ...count }]));
 
   attempts.forEach((attempt) => {
     [...new Set(attempt.features || [])].forEach((feature) => {
@@ -1688,25 +1659,19 @@ function renderStatistics() {
     '目前沒有符合條件的音類紀錄。'
   );
   renderKanaStatistics(document.getElementById('kanaStatistics'), kanaCounts, selectedFamily);
-  renderSpecialConfusions(attempts, selectedFamily);
+  renderSpecialConfusions(attempts, selectedFamily, archived.confusions);
 }
 
-// 特殊音最常選錯的組合（題目 → 選了什麼），只看答錯的特殊音題，最多列 5 組。
-function renderSpecialConfusions(attempts, selectedFamily) {
+// 特殊音最常選錯的組合（題目 → 選了什麼），只看答錯的特殊音題，最多列 5 組。archived 是摘要中彙整的組合。
+function renderSpecialConfusions(attempts, selectedFamily, archived = new Map()) {
   const section = document.getElementById('specialConfusionSection');
   section.classList.toggle('hidden', selectedFamily === 'hiragana');
-  const counts = new Map();
+  const counts = new Map([...archived].map(([key, entry]) => [key, { ...entry }]));
   attempts.forEach((attempt) => {
-    if (attempt.correct || typeof attempt.selectedAnswer !== 'string' || !(attempt.features || []).includes('special')) return;
-    let answer;
-    let mode;
-    try {
-      [, , , , answer, mode] = JSON.parse(attempt.questionId);
-    } catch {
-      return;
-    }
-    const key = `${answer}\u0000${attempt.selectedAnswer}`;
-    const entry = counts.get(key) || { answer, selected: attempt.selectedAnswer, read: mode === 'read', count: 0 };
+    const confusion = getSpecialConfusion(attempt);
+    if (!confusion) return;
+    const key = `${confusion.answer}\u0000${confusion.selected}`;
+    const entry = counts.get(key) || { ...confusion, count: 0 };
     entry.count += 1;
     counts.set(key, entry);
   });
@@ -1832,11 +1797,11 @@ function renderKanaStatistics(container, kanaCounts, selectedFamily) {
 }
 
 function clearPracticeHistory() {
-  if (!loadPracticeHistory().length) return;
+  if (!hasPracticeRecords()) return;
   if (!window.confirm('確定清除這台裝置儲存的所有練習統計嗎？')) return;
 
   try {
-    localStorage.removeItem(practiceHistoryKey);
+    clearPracticeRecords();
     localStorage.removeItem(newTopicStatsKey);
   } catch {
     return;
@@ -2322,8 +2287,9 @@ function initializeAchievementCounters() {
   const existing = loadAchievementCounters();
   if (existing.initialized) return;
   const history = loadPracticeHistory();
-  const kanaAttempts = history.filter((attempt) => !attempt.topic).length;
-  const topicAttempts = history.length - kanaAttempts;
+  const summary = loadPracticeSummary();
+  const kanaAttempts = history.filter((attempt) => !attempt.topic).length + summary.kanaTotal;
+  const topicAttempts = history.length + summary.total - kanaAttempts;
   const collection = loadFortuneCollection();
   const collectionHas = (prefix) => [...collection].some((key) => key.startsWith(`${prefix}::`));
   let savedAnnouncements = 0;
@@ -2344,27 +2310,30 @@ function initializeAchievementCounters() {
 }
 
 function computeAchievementValues() {
+  // 練習紀錄的數值都是「彙整的舊紀錄（summary）＋明細」
   const history = loadPracticeHistory();
+  const summary = loadPracticeSummary();
   const counters = loadAchievementCounters();
   const kanaAttempts = history.filter((attempt) => !attempt.topic);
   const hasFeature = (attempt, features) => (attempt.features || []).some((feature) => features.includes(feature));
+  const totalCorrect = history.filter((attempt) => attempt.correct).length + summary.correct;
 
-  let streak = 0;
-  let longestStreak = 0;
+  let streak = summary.streak;
+  let longestStreak = summary.longestStreak;
   history.forEach((attempt) => {
     streak = attempt.correct ? streak + 1 : 0;
     longestStreak = Math.max(longestStreak, streak);
   });
 
-  const days = [...new Set(history.map((attempt) => getLocalDateKey(new Date(attempt.timestamp))))].sort();
+  const days = getPracticeDateKeys();
   const longestDayStreak = getLongestDateStreak(days);
   const visitDates = [...new Set([...(counters.visitDates || []), ...days])].sort();
 
-  const topicAttemptsOf = (topic) => history.filter((attempt) => attempt.topic === topic.id);
-  const topicsStarted = topicModules.filter((topic) => topicAttemptsOf(topic).length).length;
+  const topicCounts = getTopicAttemptCounts();
+  const topicsStarted = topicModules.filter((topic) => getTopicCounts(topicCounts, topic.id).total).length;
   const masteredTopics = topicModules.filter((topic) => {
-    const attempts = topicAttemptsOf(topic);
-    return attempts.length >= 20 && attempts.filter((attempt) => attempt.correct).length / attempts.length >= 0.8;
+    const { total, correct } = getTopicCounts(topicCounts, topic.id);
+    return total >= 20 && correct / total >= 0.8;
   }).length;
 
   const collection = loadFortuneCollection();
@@ -2378,13 +2347,13 @@ function computeAchievementValues() {
 
   return {
     kanaSessions: counters.kanaSessions || 0,
-    kanaAnswered: kanaAttempts.length,
-    kanaCorrect: kanaAttempts.filter((attempt) => attempt.correct).length,
-    voicedAnswered: kanaAttempts.filter((attempt) => hasFeature(attempt, ['voiced', 'halfVoiced'])).length,
-    yoonAnswered: kanaAttempts.filter((attempt) => hasFeature(attempt, ['yoon'])).length,
-    totalAnswered: history.length,
-    totalCorrect: history.filter((attempt) => attempt.correct).length,
-    totalWrong: history.filter((attempt) => !attempt.correct).length,
+    kanaAnswered: kanaAttempts.length + summary.kanaTotal,
+    kanaCorrect: kanaAttempts.filter((attempt) => attempt.correct).length + summary.kanaCorrect,
+    voicedAnswered: kanaAttempts.filter((attempt) => hasFeature(attempt, ['voiced', 'halfVoiced'])).length + summary.voiced,
+    yoonAnswered: kanaAttempts.filter((attempt) => hasFeature(attempt, ['yoon'])).length + summary.yoon,
+    totalAnswered: history.length + summary.total,
+    totalCorrect,
+    totalWrong: history.length + summary.total - totalCorrect,
     longestStreak,
     perfectSessions: counters.perfectSessions || 0,
     activeDays: days.length,
@@ -2441,7 +2410,7 @@ function recordSiteVisit() {
   const today = getLocalDateKey(new Date());
   updateAchievementCounters((counters) => {
     const visits = new Set(counters.visitDates || []);
-    loadPracticeHistory().forEach((attempt) => visits.add(getLocalDateKey(new Date(attempt.timestamp))));
+    getPracticeDateKeys().forEach((day) => visits.add(day));
     visits.add(today);
     counters.visitDates = [...visits].sort();
   });

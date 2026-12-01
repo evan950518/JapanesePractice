@@ -388,26 +388,7 @@ function createUsageBadge(iconName, label) {
   return icon;
 }
 
-function estimatePracticeDays() {
-  // 使用時間系統啟用前的日子：依每題作答時間推估當天最早活動時刻與練習時長
-  const byDate = {};
-  const attempts = loadPracticeHistory()
-    .filter((attempt) => Number.isFinite(attempt.timestamp))
-    .sort((first, second) => first.timestamp - second.timestamp);
-  let previous = null;
-  attempts.forEach((attempt) => {
-    const date = new Date(attempt.timestamp);
-    const key = getLocalDateKey(date);
-    const day = byDate[key] || (byDate[key] = { firstOpen: date.getHours() * 60 + date.getMinutes(), tabs: {} });
-    const tab = attempt.topic ? 'topics' : 'practice';
-    const gap = previous && getLocalDateKey(new Date(previous)) === key ? (attempt.timestamp - previous) / 1000 : Infinity;
-    // 相鄰兩題間隔 5 分鐘內算連續作答；新的一段先算 10 秒
-    day.tabs[tab] = (day.tabs[tab] || 0) + (gap <= 300 ? gap : 10);
-    previous = attempt.timestamp;
-  });
-  return byDate;
-}
-
+// 使用時間系統啟用前的日子，依練習紀錄推估（estimatePracticeDays 在 js/practice-history.js，含彙整的舊紀錄）
 function getUsageHistory(record, dateKeys) {
   const estimated = estimatePracticeDays();
   const visits = new Set(loadAchievementCounters().visitDates || []);
