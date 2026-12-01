@@ -2223,6 +2223,8 @@ button {
 
 .grammar-page {
   display: grid;
+  /* minmax(0, 1fr)：讓搜尋列在 320px 窄螢幕也能縮，釘選按鈕不被切掉（健檢 A-02） */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -2310,6 +2312,8 @@ button {
 
 .grammar-toolbar {
   display: grid;
+  /* 可橫向捲動的課別篩選很寬；不設 minmax(0, 1fr) 時欄寬會被撐開，窄螢幕整頁溢出（健檢 A-02） */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px 16px;
   background: color-mix(in srgb, var(--panel) 92%, transparent);
@@ -3622,8 +3626,9 @@ rt {
 
   .topic-lesson-tabs {
     flex-wrap: nowrap;
-    margin: 0 -16px;
-    padding: 2px 16px 6px;
+    /* 往外延伸到外框邊緣；外框內距 14px，超過會讓整頁水平溢出（健檢 A-02） */
+    margin: 0 -14px;
+    padding: 2px 14px 6px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -8005,6 +8010,8 @@ body,
 .vocab-entry-head,
 .vocab-entry-body {
   display: grid;
+  /* 「九万九千九百九十九」這類長詞在 320px 時才能換行，不撐開整頁（健檢 A-02） */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 3px;
   min-width: 0;
@@ -8026,6 +8033,7 @@ body,
 }
 
 .vocab-entry-japanese {
+  min-width: 0;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.45;

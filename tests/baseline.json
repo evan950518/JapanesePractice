@@ -51,16 +51,6 @@
       "match": "majorExamDialog："
     },
     {
-      "file": "runtime/layout-overflow.test.mjs",
-      "issue": "A-02",
-      "match": "grammar-search-row"
-    },
-    {
-      "file": "runtime/layout-overflow.test.mjs",
-      "issue": "A-02",
-      "match": "topic-lesson-tabs"
-    },
-    {
       "file": "structure/resource-growth.test.mjs",
       "issue": "B-01",
       "match": "聊天：關閉後同一工作內重開"
