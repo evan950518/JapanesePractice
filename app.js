@@ -2259,15 +2259,18 @@ function saveJsonObject(storageKey, value) {
 function loadAchievementState() {
   const state = loadJsonObject(achievementStateKey) || {};
   return {
-    unlocked: state.unlocked && typeof state.unlocked === 'object' ? state.unlocked : {},
-    unseen: Array.isArray(state.unseen) ? state.unseen : []
+    // 解鎖時間要是數字，否則顯示日期時會丟出 Invalid time value（健檢 D-02）
+    unlocked: filterObjectEntries(state.unlocked, (time) => Number.isFinite(time)),
+    unseen: Array.isArray(state.unseen) ? state.unseen.filter((id) => typeof id === 'string') : []
   };
 }
 
 function loadAchievementCounters() {
   const counters = loadJsonObject(achievementCountersKey) || {};
-  counters.flags = counters.flags && typeof counters.flags === 'object' ? counters.flags : {};
-  counters.fortuneDrawsByDate = counters.fortuneDrawsByDate && typeof counters.fortuneDrawsByDate === 'object' ? counters.fortuneDrawsByDate : {};
+  counters.flags = isPlainObject(counters.flags) ? counters.flags : {};
+  counters.fortuneDrawsByDate = filterObjectEntries(counters.fortuneDrawsByDate, (count) => Number.isFinite(count));
+  if (counters.categoryDraws !== undefined && !isPlainObject(counters.categoryDraws)) counters.categoryDraws = {};
+  if (counters.visitDates !== undefined) counters.visitDates = Array.isArray(counters.visitDates) ? counters.visitDates.filter(isDateKeyString) : [];
   return counters;
 }
 
@@ -3039,33 +3042,43 @@ function renderStatsSubtab() {
   else renderStatistics();
 }
 
+// 每個系統各自初始化：其中一個因資料損壞等原因丟出例外時，記在 console，其他系統照常啟動（健檢 D-02）。
+// 快速前往依賴網址紀錄，所以 setupRouter 失敗時 setupSiteNav 仍會執行，只是目前位置可能不會標示。
 function init() {
-  buildChart('hiragana');
-  setupTabs();
-  setupDailyFortune();
-  setupFortuneCollection();
-  setupChartType();
-  setupThemeToggle();
-  setupNavToggle();
-  setupSettings();
-  setupFuriganaToggle();
-  setupAnnouncementTicker();
-  setupDailyWord();
-  setupKanaStrokeDialog();
-  setupTopics();
-  setupGrammarList();
-  setupVocabIndex();
-  setupTimeTool();
-  setupTopicExam();
-  setupMajorExam();
-  setupPracticeControls();
-  setupStatisticsControls();
-  setupUsageTracking();
-  setupFishing();
-  setupChat();
-  setupAchievements();
-  setupRouter();
-  setupSiteNav();
+  [
+    () => buildChart('hiragana'),
+    setupTabs,
+    setupDailyFortune,
+    setupFortuneCollection,
+    setupChartType,
+    setupThemeToggle,
+    setupNavToggle,
+    setupSettings,
+    setupFuriganaToggle,
+    setupAnnouncementTicker,
+    setupDailyWord,
+    setupKanaStrokeDialog,
+    setupTopics,
+    setupGrammarList,
+    setupVocabIndex,
+    setupTimeTool,
+    setupTopicExam,
+    setupMajorExam,
+    setupPracticeControls,
+    setupStatisticsControls,
+    setupUsageTracking,
+    setupFishing,
+    setupChat,
+    setupAchievements,
+    setupRouter,
+    setupSiteNav
+  ].forEach((setup) => {
+    try {
+      setup();
+    } catch (error) {
+      console.error(`初始化失敗：${setup.name || 'buildChart'}`, error);
+    }
+  });
 }
 
 init();

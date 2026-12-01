@@ -459,6 +459,7 @@
 
 ### 儲存空間不足提示
 - 2026-12-01 新增（健檢 R1），程式在 `js/storage-notice.js`（最早載入）。任何系統的 `localStorage.setItem` 因空間不足失敗時，跳出網站風格的提示視窗 `#storageFullDialog`（使用者決定不用瀏覽器內建的 `alert`：不會讓頁面停住、跟著深色模式，也不會被瀏覽器的「不再顯示」關掉），每次開網頁最多一次。
+- 同一個檔案也放讀取時共用的型別檢查 `isPlainObject`、`filterObjectEntries`、`isDateKeyString`（見下一段）。
 - 做法是包住 `Storage.prototype.setItem`，各系統不用個別修改；錯誤照樣丟給原本的呼叫端。會自己處理失敗的地方（練習紀錄先彙整再重試）用 `withStorageNoticeSuppressed` 包住，重試成功就不提示。
 - 統計頁頂端有「練習統計／考卷／使用時間」小分頁（`.stats-subtab`，沿用 `.other-subtab` 樣式；「其他」分頁的小分頁程式只選 `#other` 內的按鈕，避免互相干擾）。
 
@@ -779,6 +780,10 @@
 - 五十音表的平／片假名等選擇、篩選條件、練習進度都不記在網址。
 
 ## 瀏覽器儲存（localStorage）
+
+- **讀到壞資料時**（健檢 D-02，2026-12-01）：各系統的讀取函式除了檢查最外層型別，也會濾掉內層壞掉的項目（例如陣列裡的 `null`、成績不是數字、聊天對話缺 `log`），用 `js/storage-notice.js` 的 `isPlainObject`、`filterObjectEntries`、`isDateKeyString`。濾掉的結果不立刻寫回，等該系統下次正常存檔才覆蓋。新增讀取函式時照這個方式做。
+- **初始化隔離**：`app.js` 的 `init` 逐一呼叫各系統的 `setup…`，每個各自包 try/catch；其中一個丟出例外時記在 console，其他系統照常啟動。新增系統時把 setup 加進同一個清單。
+- 測試：`tests/integration/corrupt-inner.test.mjs`（健檢時會讓 init 中斷的 14 種情況），完整 51 種在 `tests/audit/corrupt-storage-inner.mjs`。
 
 鍵名定義在 `app.js` 開頭（成就的兩個在成就區段；練習紀錄的兩個在 `js/practice-history.js`）；設定、考卷、釣魚的鍵名在各自的 `js/` 檔案。
 

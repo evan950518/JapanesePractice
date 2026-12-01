@@ -471,7 +471,10 @@ function buildTopicExam(topic) {
 function loadTopicExamResults() {
   try {
     const parsed = JSON.parse(localStorage.getItem(topicExamResultsKey) || '{}');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    // 每個主題是成績陣列，只留分數是數字的紀錄（健檢 D-02）
+    return Object.fromEntries(Object.entries(isPlainObject(parsed) ? parsed : {})
+      .filter(([, results]) => Array.isArray(results))
+      .map(([topicId, results]) => [topicId, results.filter((result) => isPlainObject(result) && Number.isFinite(result.score))]));
   } catch {
     return {};
   }
@@ -486,7 +489,7 @@ function saveTopicExamResults(results) {
 function loadTopicExamReviews() {
   try {
     const parsed = JSON.parse(localStorage.getItem(topicExamReviewsKey) || '[]');
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter((review) => isPlainObject(review) && Array.isArray(review.questions)) : [];
   } catch {
     return [];
   }

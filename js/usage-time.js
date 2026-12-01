@@ -31,15 +31,18 @@ const usageTracker = {
 
 function loadUsageRecord() {
   const record = loadJsonObject(usageRecordKey) || {};
-  record.days = record.days && typeof record.days === 'object' ? record.days : {};
+  // 只留日期格式的鍵與物件；內層欄位型別錯的交給 getUsageDay 修正（健檢 D-02）
+  record.days = filterObjectEntries(record.days, (day, key) => isDateKeyString(key) && isPlainObject(day));
+  Object.keys(record.days).forEach((key) => getUsageDay(record, key));
   return record;
 }
 
 function getUsageDay(record, dateKey) {
   const day = record.days[dateKey] || {};
-  day.tabs = day.tabs && typeof day.tabs === 'object' ? day.tabs : {};
-  day.idle = day.idle || 0;
-  day.hours = Array.isArray(day.hours) && day.hours.length === 24 ? day.hours : Array(24).fill(0);
+  day.tabs = filterObjectEntries(day.tabs, (seconds) => Number.isFinite(seconds));
+  day.idle = Number.isFinite(day.idle) ? day.idle : 0;
+  if (day.firstOpen !== undefined && !Number.isFinite(day.firstOpen)) delete day.firstOpen;
+  day.hours = Array.isArray(day.hours) && day.hours.length === 24 ? day.hours.map((seconds) => (Number.isFinite(seconds) ? seconds : 0)) : Array(24).fill(0);
   record.days[dateKey] = day;
   return day;
 }

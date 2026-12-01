@@ -80,7 +80,7 @@
 | `index.html` | 頁面結構、各功能區塊與對話框；依序載入資料檔與 `app.js`。 |
 | `styles.css` | 網站樣式（含深色模式、動畫）。 |
 | `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
-| `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗。最早載入（排在所有 `js/` 檔案之前）。 |
+| `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）。最早載入（排在所有 `js/` 檔案之前）。 |
 | `js/practice-history.js` | 練習紀錄：明細、超過 5,000 筆時把舊紀錄彙整成摘要、記憶體快取；熟悉度、練習天數、使用時間推估等「摘要＋明細」的合計函式。排在 `js/storage-notice.js` 之後、`js/settings.js` 之前載入。 |
 | `js/settings.js` | 設定對話框：日文語音、音量、語速、試播、跑馬燈速度、大喇叭翻頁模式、大喇叭固定在頂端、今日詞卡自動跳出、釣魚天氣；全域 `siteSettings`；所有語音播放都經過它的 `speakJapanese`。排在 `app.js` 之前載入。 |
 | `js/announcement.js` | 大喇叭：公告跑馬燈、手動插播、今日一詞、系統公告入口 `broadcastAnnouncement`（成就、彩蛋、稀有魚、考卷滿分）。排在 `js/settings.js` 之後、`app.js` 之前載入。 |

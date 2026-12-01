@@ -53,3 +53,18 @@ function showStorageFullNotice() {
   guardedSetItem.storageNoticeGuard = true;
   proto.setItem = guardedSetItem;
 })();
+
+// 讀取 localStorage 時共用的型別檢查（健檢 D-02）：外部寫壞的內層資料（例如 [null]、該是陣列的地方是數字）
+// 在讀取時就濾掉，不讓某個系統的初始化丟出例外。濾掉的結果不立刻寫回，等該系統下次正常存檔時才覆蓋。
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+// 只留下 keep(value, key) 為真的項目。
+function filterObjectEntries(object, keep) {
+  return Object.fromEntries(Object.entries(isPlainObject(object) ? object : {}).filter(([key, value]) => keep(value, key)));
+}
+
+function isDateKeyString(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}

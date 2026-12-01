@@ -148,9 +148,15 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('[logic-clock-set-12-period] 12 小時制有午前／午後：午後七時半撥到 7:30 判錯', r.set12PeriodWrong === false, r.set12PeriodWrong);
   check('[C-04] 要不要加に：過去的日子（おととい、きのう、けさ、夕べ）不該配「〜ます」', r.pastWithMasu.length === 0, r.pastWithMasu);
   check('[logic-days-particle-sentence] 要不要加に：其他日子不配「〜ました」、早上不配「寝ます」、晚上不配「起きます」', r.tenseOrVerbBad.length === 0, r.tenseOrVerbBad);
+  // 週曆條只顯示前後兩天，和今天是星期幾有關；用頁面的「假設今天」位移讓今天變成星期日再檢查
   const weekdays = await page.evaluate(() => {
+    const shift = timeDaysState.shift;
+    timeDaysState.shift = (7 - new Date().getDay()) % 7;
     renderTimeDayStrip();
-    return [...document.querySelectorAll('.time-day-date-weekday')].map((element) => element.textContent);
+    const labels = [...document.querySelectorAll('.time-day-date-weekday')].map((element) => element.textContent);
+    timeDaysState.shift = shift;
+    renderTimeDayStrip();
+    return labels;
   });
   check('[A-11] 星期與日子週曆條：星期天縮寫成「週日」，不是「週天」', weekdays.includes('週日') && !weekdays.includes('週天'), weekdays);
 }, { hash: '#/practice' });

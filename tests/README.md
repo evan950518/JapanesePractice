@@ -30,7 +30,7 @@ node tests/logic/generators.test.mjs   # 單一檔案
 | 一輪工作結束、commit 前 | `--quick` |
 | 新增教材（`data/topics/`） | `content`，加上 `logic` |
 | 改了聊天劇本 | `content/chat`、`integration/reminders` |
-| 改了 localStorage 格式 | `integration`，必要時加跑 `audit/legacy-*` |
+| 改了 localStorage 格式或讀取函式 | `integration`（含 `corrupt-inner`），必要時加跑 `audit/legacy-*`、`audit/corrupt-storage-inner` |
 | 健檢、大型重構後、公開 repo 前 | 全部 |
 
 | 改到的檔案 | 相關測試 |

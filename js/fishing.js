@@ -115,7 +115,7 @@ const fishingSpriteCache = new Map();
 function loadFishingRecords() {
   const records = loadJsonObject(fishingRecordsKey) || {};
   return {
-    fish: records.fish && typeof records.fish === 'object' ? records.fish : {},
+    fish: filterObjectEntries(records.fish, isPlainObject),
     casts: records.casts || 0,
     misses: records.misses || 0
   };

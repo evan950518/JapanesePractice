@@ -31,7 +31,13 @@ function loadPracticeHistory() {
   let history = [];
   try {
     const parsed = JSON.parse(raw || '[]');
-    if (Array.isArray(parsed)) history = parsed.filter((attempt) => attempt && typeof attempt === 'object');
+    if (Array.isArray(parsed)) {
+      history = parsed.filter(isPlainObject);
+      history.forEach((attempt) => {
+        if (!Array.isArray(attempt.features)) attempt.features = [];
+        if (!Array.isArray(attempt.kanaTargets)) attempt.kanaTargets = [];
+      });
+    }
   } catch {}
   practiceHistoryCache = { raw, history };
   return history;

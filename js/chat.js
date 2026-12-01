@@ -63,8 +63,13 @@ function getChatScriptsOf(characterId) {
 
 function loadChatState() {
   const saved = loadJsonObject(chatStateKey) || {};
+  // 對話與紀錄的內層壞掉（null、缺 log）時略過那一筆，不讓聊天整個起不來（健檢 D-02）
+  const conversations = filterObjectEntries(saved.conversations, isPlainObject);
+  Object.values(conversations).forEach((conversation) => {
+    conversation.log = Array.isArray(conversation.log) ? conversation.log.filter(isPlainObject) : [];
+  });
   return {
-    conversations: saved.conversations && typeof saved.conversations === 'object' ? saved.conversations : {},
+    conversations,
     lastPickDate: saved.lastPickDate || '',
     lastCharacterId: saved.lastCharacterId || ''
   };
@@ -241,6 +246,7 @@ function formatChatTime(timestamp) {
 }
 
 function formatChatDate(dateKey) {
+  if (!isDateKeyString(dateKey)) return '';
   const [, month, day] = dateKey.split('-').map(Number);
   return `${month} 月 ${day} 日`;
 }
@@ -1568,7 +1574,7 @@ function renderChatTranscript(log, character, conversations) {
   conversations.forEach((conversation) => {
     const script = getChatScript(conversation.scriptId);
     if (!script) return;
-    log.appendChild(createChatDivider(`${formatChatDate(conversation.date)} · ${script.title}${conversation.replay ? '（重看）' : ''}`));
+    log.appendChild(createChatDivider(`${[formatChatDate(conversation.date), script.title].filter(Boolean).join(' · ')}${conversation.replay ? '（重看）' : ''}`));
     group = null;
     conversation.log.forEach((entry) => {
       const node = script.nodes[entry.node];

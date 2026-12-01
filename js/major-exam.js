@@ -323,9 +323,22 @@ function saveMajorExamStore(key, value) {
   } catch {}
 }
 
-const loadMajorExamResults = () => loadMajorExamStore(majorExamResultsKey, {});
-const loadMajorExamReviews = () => loadMajorExamStore(majorExamReviewsKey, []);
-const loadMajorExamDrafts = () => loadMajorExamStore(majorExamDraftsKey, {});
+// 內層壞掉的紀錄在讀取時略過（健檢 D-02）。暫存作答的題目格式複雜，用實際計數試一次，丟出例外就不接著寫。
+const loadMajorExamResults = () => Object.fromEntries(Object.entries(loadMajorExamStore(majorExamResultsKey, {}))
+  .filter(([, results]) => Array.isArray(results))
+  .map(([examId, results]) => [examId, results.filter((result) => isPlainObject(result) && Number.isFinite(result.score))]));
+const loadMajorExamReviews = () => loadMajorExamStore(majorExamReviewsKey, [])
+  .filter((review) => isPlainObject(review) && typeof review.examId === 'string' && Array.isArray(review.questions));
+const loadMajorExamDrafts = () => filterObjectEntries(loadMajorExamStore(majorExamDraftsKey, {}), (draft) => {
+  if (!isPlainObject(draft) || !Array.isArray(draft.questions) || !draft.questions.every(isPlainObject)) return false;
+  try {
+    countMajorExamAnswers(draft.questions);
+    countMajorExamFields(draft.questions);
+    return true;
+  } catch {
+    return false;
+  }
+});
 
 function getMajorExamElapsed() {
   return majorExamState.elapsed + (majorExamState.sessionStart ? Date.now() - majorExamState.sessionStart : 0);
