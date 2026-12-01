@@ -89,11 +89,6 @@
       "file": "timing/usage-tracking.test.mjs",
       "issue": "D-08",
       "match": "留下未來時間的計時鎖時仍能計時"
-    },
-    {
-      "file": "timing/weather-network.test.mjs",
-      "issue": "E-04",
-      "match": "請求一直沒回應時"
     }
   ]
 }

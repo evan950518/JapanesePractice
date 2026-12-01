@@ -677,6 +677,11 @@ const fishingWeatherNames = {
 const fishingCloudTracks = [[0, 12, 0.8], [70, 22, 0.5], [130, 7, 0.6], [35, 28, 0.4], [165, 17, 0.7], [100, 3, 0.3]];
 const fishingPaletteCache = new Map();
 let fishingWeatherRequest = null;
+// 天氣請求逾時（健檢 E-04）：網路一直沒回應時，15 秒後放棄並維持晴天；使用者按「重新定位」或剛打開開關時，
+// 直接取消還在等的請求重新查詢。fishingWeatherRequestId 讓被取消的舊請求不會蓋掉新結果。
+const fishingWeatherTimeoutMs = 15000;
+let fishingWeatherRequestId = 0;
+let fishingWeatherAbort = null;
 let fishingWeatherAttemptAt = -Infinity;
 
 function getFishingWeatherKind(code) {
@@ -1018,8 +1023,14 @@ function refreshFishingWeather(force = false, relocate = false) {
     applyFishingWeatherCache(cache);
     return;
   }
-  if (fishingWeatherRequest || (!force && performance.now() - fishingWeatherAttemptAt < fishingWeatherRetryMs)) return;
+  if (fishingWeatherRequest && !force) return;
+  if (!force && performance.now() - fishingWeatherAttemptAt < fishingWeatherRetryMs) return;
+  if (fishingWeatherRequest) fishingWeatherAbort?.abort();
   fishingWeatherAttemptAt = performance.now();
+  const requestId = ++fishingWeatherRequestId;
+  const abort = new AbortController();
+  fishingWeatherAbort = abort;
+  const isCurrent = () => requestId === fishingWeatherRequestId;
   const savedLocation = relocate ? null : loadFishingLocation();
   if (!savedLocation && !navigator.geolocation) {
     setFishingWeather('clear', '這個瀏覽器無法定位，維持晴天。');
@@ -1043,13 +1054,23 @@ function refreshFishingWeather(force = false, relocate = false) {
       }
       return location;
     });
+  // 查天氣這段另外計時（定位有自己的 15 秒逾時；授權視窗等使用者回應的時間不算）
+  const withTimeout = (promise) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      abort.abort();
+      reject(new Error('timeout'));
+    }, fishingWeatherTimeoutMs);
+    abort.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
   fishingWeatherRequest = locating
-    .then(({ latitude, longitude }) => fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code`))
+    .then(({ latitude, longitude }) => withTimeout(fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=weather_code`, { signal: abort.signal })))
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     })
     .then((data) => {
+      if (!isCurrent()) return;
       const code = Number(data?.current?.weather_code);
       if (!Number.isFinite(code)) throw new Error('沒有天氣代碼');
       const newCache = { code, fetchedAt: Date.now() };
@@ -1059,12 +1080,14 @@ function refreshFishingWeather(force = false, relocate = false) {
       if (siteSettings.fishingWeather) applyFishingWeatherCache(newCache);
     })
     .catch((error) => {
-      if (!siteSettings.fishingWeather) return;
+      if (!isCurrent() || !siteSettings.fishingWeather) return;
       const denied = error && error.code === 1;
       setFishingWeather('clear', denied ? '沒有定位權限，維持晴天。可在瀏覽器網址列左側允許位置存取。' : '無法取得天氣（可能沒有網路），暫時維持晴天。');
     })
     .finally(() => {
+      if (!isCurrent()) return;
       fishingWeatherRequest = null;
+      fishingWeatherAbort = null;
     });
 }
 

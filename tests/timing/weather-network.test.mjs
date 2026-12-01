@@ -2,7 +2,7 @@
 // 情境：成功、網路失敗、HTTP 500、回傳格式錯誤、定位被拒、定位逾時、請求一直沒回應（逾時）。
 // 每個情境都打開設定裡的「釣魚天氣」開關，檢查：沒有例外、狀態文字合理、天氣退回晴天、
 // 請求次數有限（不無限重試）；「一直沒回應」時，按「重新定位」應該能重新查詢（不會永遠卡在「正在取得…」）。
-// 執行：node tests/timing/weather-network.test.mjs（約 25 秒）
+// 執行：node tests/timing/weather-network.test.mjs（約 45 秒）
 import { launchBrowser, sleep } from '../lib/browser.mjs';
 
 const browser = await launchBrowser();
@@ -69,6 +69,16 @@ try {
     const retry = await page.evaluate(() => ({ status: document.getElementById('settingsWeatherStatus')?.textContent, fetches: window.__fetchCalls, pending: Boolean(fishingWeatherRequest) }));
     check(retry.fetches > first.fetches, '請求一直沒回應時，按「重新定位」能重新查詢',
       `狀態「${first.status}」，按重新定位後 fetch 次數 ${first.fetches} → ${retry.fetches}，請求仍卡著=${retry.pending}（fetch 沒有逾時，fishingWeatherRequest 永遠不會清掉）`);
+    await page.close();
+  }
+
+  // 一直沒回應、使用者也不動：15 秒後放棄，維持晴天並顯示無法取得（健檢 E-04）
+  {
+    const page = await browser.newPage({ hash: '#/other/fishing', initScript: makeInit('hang', 'ok') });
+    await page.evaluate(() => { const s = document.getElementById('settings-fishingWeather'); s.checked = true; s.dispatchEvent(new Event('change')); });
+    await sleep(16500);
+    const r = await page.evaluate(() => ({ status: document.getElementById('settingsWeatherStatus')?.textContent, weather: fishingState.weather, pending: Boolean(fishingWeatherRequest) }));
+    check(!r.pending && r.weather === 'clear' && /無法取得天氣/.test(r.status), '[E-04-timeout] 請求 15 秒沒回應就放棄、維持晴天', JSON.stringify(r));
     await page.close();
   }
 } finally {
