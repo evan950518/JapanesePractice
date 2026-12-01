@@ -2419,6 +2419,21 @@ function recordSiteVisit() {
   });
 }
 
+// 網頁開著跨過午夜、或從背景回來時已經是新的一天，也要把新的一天記進 visitDates（健檢 E-02）。
+// 只在網頁顯示中時記，放在背景跨日不算開網站。跨日後其他系統要不要跟著更新（「其他」分頁紅點、
+// 今日詞卡自動跳出，健檢 E-07）還沒決定，要做時接在這裡。
+let siteVisitDateKey = '';
+
+function checkSiteDayChange() {
+  if (document.visibilityState === 'hidden') return;
+  const today = getLocalDateKey(new Date());
+  if (today === siteVisitDateKey) return;
+  const isNewDay = siteVisitDateKey !== '';
+  siteVisitDateKey = today;
+  recordSiteVisit();
+  if (isNewDay) checkAchievements();
+}
+
 function recordSentenceRefresh() {
   const now = Date.now();
   sentenceRefreshTimes.push(now);
@@ -2784,7 +2799,9 @@ function setupAchievements() {
     if (state.currentTab === 'other' && state.otherSubtab === 'achievements') clearUnseenAchievements();
   });
 
-  recordSiteVisit();
+  checkSiteDayChange();
+  setInterval(checkSiteDayChange, 5000);
+  document.addEventListener('visibilitychange', checkSiteDayChange);
   initializeAchievementCounters();
   checkAchievements({ backfill: true });
   updateAchievementReminders();

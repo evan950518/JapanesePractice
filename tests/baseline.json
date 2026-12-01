@@ -41,11 +41,6 @@
       "match": "時間倒退後作答秒數不為負"
     },
     {
-      "file": "timing/midnight.test.mjs",
-      "issue": "E-02",
-      "match": "跨日沒重新整理，visitDates"
-    },
-    {
       "file": "timing/multi-tab.test.mjs",
       "issue": "E-03",
       "match": "兩個分頁改不同設定都保留"
