@@ -78,9 +78,12 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
       ['expression', 'relative', 'listen'].forEach((type) => { const q = buildTimeDaysQuestion(type); if (q.choices.filter((c) => c.correct).length !== 1 || q.choices.length !== 4) daysBad.push(type); });
     }
     const pastWithMasu = new Set();
+    const tenseOrVerbBad = new Set();
     for (let i = 0; i < 2000; i += 1) {
       const q = buildTimeDaysQuestion('particle');
       if (/^(おととい|きのう|けさ|夕べ)（/.test(q.promptJapanese) && /ます。$/.test(q.promptJapanese)) pastWithMasu.add(q.promptJapanese);
+      if (!/^(おととい|きのう|けさ|夕べ)（/.test(q.promptJapanese) && /ました。$/.test(q.promptJapanese)) tenseOrVerbBad.add(q.promptJapanese);
+      if (/^(けさ|毎朝)（）寝/.test(q.promptJapanese.replace('　', '')) || /^(今晩|夕べ|毎晩)（）起き/.test(q.promptJapanese.replace('　', ''))) tenseOrVerbBad.add(q.promptJapanese);
     }
 
     const pool = getDailyWordPool();
@@ -119,7 +122,7 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
     }
     return {
       practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
-      daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4),
+      daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4), tenseOrVerbBad: [...tenseOrVerbBad].slice(0, 4),
       numberShare: numbers / D, consecutive, sameDay, poolSize: pool.length,
       tiers, levels: [3, 5, 6, 7, 8, 9, 10, 11, 12, 15].map(levelOf), fishing,
       moonBright: Array.from({ length: 30 }, (_, i) => i + 1).filter((day) => getFishingMoonLight(day) > 0.85)
@@ -144,6 +147,7 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('[logic-clock-set-12-noperiod] 12 小時制沒有午前／午後：十九時半撥到 7:30 判對（念法分不出上下午）', r.set12NoPeriod === true, r.set12NoPeriod);
   check('[logic-clock-set-12-period] 12 小時制有午前／午後：午後七時半撥到 7:30 判錯', r.set12PeriodWrong === false, r.set12PeriodWrong);
   check('[C-04] 要不要加に：過去的日子（おととい、きのう、けさ、夕べ）不該配「〜ます」', r.pastWithMasu.length === 0, r.pastWithMasu);
+  check('[logic-days-particle-sentence] 要不要加に：其他日子不配「〜ました」、早上不配「寝ます」、晚上不配「起きます」', r.tenseOrVerbBad.length === 0, r.tenseOrVerbBad);
   const weekdays = await page.evaluate(() => {
     renderTimeDayStrip();
     return [...document.querySelectorAll('.time-day-date-weekday')].map((element) => element.textContent);

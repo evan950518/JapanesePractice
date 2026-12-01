@@ -484,35 +484,40 @@ function buildTimeDaysQuestion(type) {
   if (type === 'particle') {
     // 具體的時刻要加に；おととい～あさって、けさ、今晩、毎朝 等不加。星期可加可不加，不出。
     const useTime = Math.random() < 0.5;
+    // 句子的時態跟著日子走（おととい、きのう、けさ、夕べ 用「〜ました」），動詞也配合時段：
+    // 早上不配「寝ます」、晚上不配「起きます」（健檢 C-04）。
     let target;
     let lessonId;
     if (useTime) {
       const reading = getClockReading(randomInteger(5, 11) + (Math.random() < 0.5 ? 0 : 12), [0, 30, 15, 10][randomInteger(0, 3)], { withPeriod: false });
-      target = { text: reading.kanji, kana: reading.kana, needsNi: true };
+      target = { text: reading.kanji, kana: reading.kana, needsNi: true, tense: 'future', period: null };
       lessonId = 'clock-time';
     } else {
-      const words = [...timeRelativeDays, timeEveryDay].map((day) => ({ text: day.text, kana: day.kana, lessonId: day.id === 'mai' ? 'times-of-day' : 'days' }))
+      const words = [...timeRelativeDays, timeEveryDay].map((day) => ({ text: day.text, kana: day.kana, tense: day.tense, period: null, lessonId: day.id === 'mai' ? 'times-of-day' : 'days' }))
         .concat(['kyou-asa', 'kyou-ban', 'kinou-ban', 'mai-asa', 'mai-ban'].map((id) => {
           const [dayId, periodId] = id.split('-');
           const cell = getTimeCell(dayId, periodId);
-          return { text: cell.text, kana: cell.kana, lessonId: 'times-of-day' };
+          return { text: cell.text, kana: cell.kana, tense: cell.tense, period: periodId, lessonId: 'times-of-day' };
         }));
       const word = shuffleArray(words)[0];
       target = { ...word, needsNi: false };
       lessonId = word.lessonId;
     }
-    const verb = shuffleArray([['起き', '起床'], ['寝', '睡覺'], ['勉強し', '念書'], ['働き', '工作']])[0];
+    const verbs = [['起き', '起床'], ['寝', '睡覺'], ['勉強し', '念書'], ['働き', '工作']]
+      .filter(([verb]) => !(target.period === 'asa' && verb === '寝') && !(target.period === 'ban' && verb === '起き'));
+    const verb = shuffleArray(verbs)[0];
+    const ending = target.tense === 'past' ? 'ました' : 'ます';
     return {
       ...base,
       topicLesson: lessonId,
       japanese: target.text,
       prompt: '括號裡要不要加「に」？',
-      promptJapanese: `${target.text}（　）${verb[0]}ます。`,
+      promptJapanese: `${target.text}（　）${verb[0]}${ending}。`,
       choices: [
         { label: '加「に」', ja: false, correct: target.needsNi },
         { label: '不加', ja: false, correct: !target.needsNi }
       ],
-      answerLabel: target.needsNi ? `${target.text}に${verb[0]}ます。` : `${target.text}、${verb[0]}ます。`,
+      answerLabel: target.needsNi ? `${target.text}に${verb[0]}${ending}。` : `${target.text}、${verb[0]}${ending}。`,
       explanation: target.needsNi
         ? '具體的時刻（幾點幾分）是動作發生的時間點，要加「に」。'
         : '「おととい～あさって、けさ、今晩、毎朝、毎晩、毎日」等不是具體的時間點，不加「に」。（星期則是可加可不加。）'
