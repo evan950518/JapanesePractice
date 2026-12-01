@@ -96,7 +96,7 @@ const minnaLessonOneTopic = {
         { japanese: '社員', category: null, reading: 'しゃいん', accent: 1, romaji: 'shain', meaning: '公司職員（和公司名一起使用）', example: { japanese: 'ミラーさんはIMCの社員です。', romaji: 'Miraa-san wa IMC no shain desu.', meaning: '米勒先生是 IMC 公司的職員。' } },
         { japanese: '銀行員', reading: 'ぎんこういん', accent: 3, romaji: 'ginkouin', meaning: '銀行行員', example: { japanese: 'あの方は銀行員です。', romaji: 'Ano kata wa ginkouin desu.', meaning: '那位是銀行行員。' } },
         { japanese: '公務員', reading: 'こうむいん', accent: 3, romaji: 'koumuin', meaning: '公務員', example: { japanese: 'あの人は公務員です。', romaji: 'Ano hito wa koumuin desu.', meaning: '那個人是公務員。' } },
-        { japanese: '医者', reading: 'いしゃ', accent: 0, romaji: 'isha', meaning: '醫生', example: { japanese: 'わたしは医者じゃありません。', romaji: 'Watashi wa isha ja arimasen.', meaning: '我不是醫生。' } },
+        { japanese: '医者', reading: 'いしゃ', accent: 0, romaji: 'isha', meaning: '醫生', example: { japanese: 'ワンさんは医者です。', romaji: 'Wan-san wa isha desu.', meaning: '王先生是醫生。' } },
         { japanese: '研究者', reading: 'けんきゅうしゃ', accent: 3, romaji: 'kenkyuusha', meaning: '研究人員', example: { japanese: 'イーさんは研究者です。', romaji: 'Ii-san wa kenkyuusha desu.', meaning: '李小姐是研究人員。' } },
         { japanese: 'エンジニア', reading: 'エンジニア', accent: 3, romaji: 'enjinia', meaning: '工程師', example: { japanese: 'ラオさんはインドのエンジニアです。', romaji: 'Rao-san wa Indo no enjinia desu.', meaning: '拉奧先生是印度的工程師。' } },
         { japanese: '専攻', category: null, reading: 'せんこう', accent: 0, romaji: 'senkou', meaning: '專攻、主修', example: { japanese: 'イーさんの専攻は何ですか。', romaji: 'Ii-san no senkou wa nan desu ka.', meaning: '李小姐的主修是什麼？' } },
@@ -133,7 +133,7 @@ const minnaLessonOneTopic = {
         }
       ],
       items: [
-        { japanese: '〜人', category: null, reading: '〜じん', romaji: '~jin', meaning: '表示國籍的接尾詞', example: { japanese: 'わたしは台湾人です。', romaji: 'Watashi wa Taiwanjin desu.', meaning: '我是台灣人。' } },
+        { japanese: '〜人', category: null, reading: '〜じん', romaji: '~jin', meaning: '表示國籍的接尾詞', example: { japanese: 'テレサちゃんはブラジル人です。', romaji: 'Teresa-chan wa Burajirujin desu.', meaning: '德蕾莎是巴西人。' } },
         { japanese: 'アメリカ', reading: 'アメリカ', accent: 0, romaji: 'amerika', meaning: '美國', example: { japanese: 'ミラーさんはアメリカ人です。', romaji: 'Miraa-san wa Amerikajin desu.', meaning: '米勒先生是美國人。' } },
         { japanese: 'イギリス', reading: 'イギリス', accent: 0, romaji: 'igirisu', meaning: '英國', example: { japanese: 'ワット先生はイギリス人です。', romaji: 'Watto sensei wa Igirisujin desu.', meaning: '瓦特老師是英國人。' } },
         { japanese: 'インド', reading: 'インド', accent: 1, romaji: 'indo', meaning: '印度', example: { japanese: 'グプタさんはインド人です。', romaji: 'Guputa-san wa Indojin desu.', meaning: '古普塔先生是印度人。' } },

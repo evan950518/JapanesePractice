@@ -208,7 +208,8 @@ function renderTimeDayStrip() {
     // 手機上只留日期（曜日漢字已在上面），週幾的中文用 CSS 隱藏。
     const weekdayZh = document.createElement('span');
     weekdayZh.className = 'time-day-date-weekday';
-    weekdayZh.textContent = weekday.zh.replace('星期', '週');
+    // 「星期天」縮成「週日」，不是「週天」（健檢 A-11）
+    weekdayZh.textContent = weekday.zh.replace('星期', '週').replace('週天', '週日');
     if (timeDaysState.shift) dateText.append(weekdayZh);
     else {
       dateText.classList.add('has-date');

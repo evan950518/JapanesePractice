@@ -171,7 +171,7 @@ const numberTopic = {
   ],
   dailyWords: [
     {
-      word: '十', reading: 'じゅう', romaji: 'juu', meaning: '十',
+      word: '十', reading: 'じゅう', romaji: 'juu', meaning: '10',
       example: { japanese: '十まで数えてください。', romaji: 'Juu made kazoete kudasai.', meaning: '請數到十。' }
     },
     {

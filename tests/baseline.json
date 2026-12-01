@@ -7,23 +7,8 @@
   "knownFailures": [
     {
       "file": "content/topics.test.mjs",
-      "issue": "F-01",
-      "match": "漢字寫法的日子詞"
-    },
-    {
-      "file": "content/topics.test.mjs",
-      "issue": "F-02",
-      "match": "實質重複"
-    },
-    {
-      "file": "content/topics.test.mjs",
       "issue": "F-03",
       "match": "句型要附 1～3 個 examples"
-    },
-    {
-      "file": "content/topics.test.mjs",
-      "issue": "F-04",
-      "match": "數字主題每日詞彙和單字卡不一致"
     },
     {
       "file": "logic/exam-grading.test.mjs",

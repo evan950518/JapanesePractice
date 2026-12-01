@@ -20,7 +20,7 @@ const minnaLessonFourTopic = {
           note: '「ます」表示現在的習慣或未來要做的事，「ません」是否定。',
           examples: [
             { japanese: '今晩12時半に寝ます。', romaji: 'Konban juuniji han ni nemasu.', meaning: '今晚 12 點半睡覺。' },
-            { japanese: '明日6時に起きません。8時に起きます。', romaji: 'Ashita rokuji ni okimasen. Hachiji ni okimasu.', meaning: '明天不是 6 點起床，是 8 點起床。' }
+            { japanese: 'あした6時に起きません。8時に起きます。', romaji: 'Ashita rokuji ni okimasen. Hachiji ni okimasu.', meaning: '明天不是 6 點起床，是 8 點起床。' }
           ]
         },
         {
@@ -30,8 +30,8 @@ const minnaLessonFourTopic = {
           meaning: '（過去）做了……。／沒有做……。',
           note: '「ました」表示過去做了，「ませんでした」表示過去沒有做。',
           examples: [
-            { japanese: '昨日の晩、8時から10時まで日本語を勉強しました。', romaji: 'Kinou no ban, hachiji kara juuji made nihongo o benkyou shimashita.', meaning: '昨天晚上從 8 點到 10 點讀了日語。' },
-            { japanese: '昨日働きませんでした。休みました。', romaji: 'Kinou hatarakimasen deshita. Yasumimashita.', meaning: '昨天沒有工作，休息了。' }
+            { japanese: 'きのうの晩、8時から10時まで日本語を勉強しました。', romaji: 'Kinou no ban, hachiji kara juuji made nihongo o benkyou shimashita.', meaning: '昨天晚上從 8 點到 10 點讀了日語。' },
+            { japanese: 'きのう働きませんでした。休みました。', romaji: 'Kinou hatarakimasen deshita. Yasumimashita.', meaning: '昨天沒有工作，休息了。' }
           ]
         }
       ],

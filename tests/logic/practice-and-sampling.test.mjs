@@ -144,4 +144,9 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('[logic-clock-set-12-noperiod] 12 小時制沒有午前／午後：十九時半撥到 7:30 判對（念法分不出上下午）', r.set12NoPeriod === true, r.set12NoPeriod);
   check('[logic-clock-set-12-period] 12 小時制有午前／午後：午後七時半撥到 7:30 判錯', r.set12PeriodWrong === false, r.set12PeriodWrong);
   check('[C-04] 要不要加に：過去的日子（おととい、きのう、けさ、夕べ）不該配「〜ます」', r.pastWithMasu.length === 0, r.pastWithMasu);
+  const weekdays = await page.evaluate(() => {
+    renderTimeDayStrip();
+    return [...document.querySelectorAll('.time-day-date-weekday')].map((element) => element.textContent);
+  });
+  check('[A-11] 星期與日子週曆條：星期天縮寫成「週日」，不是「週天」', weekdays.includes('週日') && !weekdays.includes('週天'), weekdays);
 }, { hash: '#/practice' });

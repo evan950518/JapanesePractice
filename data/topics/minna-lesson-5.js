@@ -30,7 +30,7 @@ const minnaLessonFiveTopic = {
           note: '疑問詞後面加「も」再接否定，表示全部否定。「どこへも」的「へ」可以省略，但「も」不能省略。',
           examples: [
             { japanese: '「日曜日、どこへ行きましたか。」「どこへも行きませんでした。」', romaji: '"Nichiyoubi, doko e ikimashita ka." "Doko e mo ikimasen deshita."', meaning: '「星期天去了哪裡？」「哪裡都沒去。」' },
-            { japanese: '「昨日何を勉強しましたか。」「何も勉強しませんでした。」', romaji: '"Kinou nani o benkyou shimashita ka." "Nani mo benkyou shimasen deshita."', meaning: '「昨天讀了什麼？」「什麼都沒讀。」' }
+            { japanese: '「きのう何を勉強しましたか。」「何も勉強しませんでした。」', romaji: '"Kinou nani o benkyou shimashita ka." "Nani mo benkyou shimasen deshita."', meaning: '「昨天讀了什麼？」「什麼都沒讀。」' }
           ]
         }
       ],
