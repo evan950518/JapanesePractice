@@ -374,6 +374,7 @@
 
 - 程式在 `js/settings.js`。右上角齒輪按鈕（在今日詞卡按鈕右邊）開啟「偏好設定」對話框，分「語音」「大喇叭」「今日詞卡」「釣魚」四區。
 - 設定存在全域 `siteSettings`（`kana-settings-v1`），`app.js` 直接讀取；跑馬燈速度改變時發出 `settingschange` 事件。
+- 存檔時只寫這次改的那一項（`saveSiteSettings(key)`），其他項目以儲存中的為準，同時開兩個分頁各改不同設定時不會互相蓋掉（健檢 E-03，2026-12-01）。另一個分頁的畫面不會即時更新，重新整理後才會看到。
 - **所有語音播放都經過 `speakJapanese`**（`app.js` 的 `playText` 先記錄播放次數再呼叫它）；音高 1.1 固定。
 - **日文語音**：下拉選單列出瀏覽器提供的日文語音（線上語音標「（線上）」），另有「自動」。下方顯示實際使用的語音。
   - 「自動」依序找名稱含 Google、Natural、Online 的日文語音，都沒有才交給瀏覽器。理由：2026-10 電腦安裝日文輸入法後多了本機 Microsoft 日文語音（Ayumi 等），Chrome 會把它們排在 Google 日本語前面而改用，聲音變得生硬。
@@ -651,6 +652,7 @@
   - 「清除聊天紀錄」：確認對話框後刪除 `kana-chat-state-v2`，角色從第一次見面重新開始，外觀設定保留。
 - **紀錄重置**：測試期的紀錄存在 `kana-chat-state-v1`，使用者要求重置，改用 `kana-chat-state-v2`，載入時刪掉 v1（`chatLegacyStateKeys`）。之後要再整批重置也照這個做法換鍵名。
 - **進度保存**：對話存成 `{ cursor, delivered, log }`。角色那段話全部送出後才記為已送達；中途離開或重畫，下次會重播那一段。使用者的選擇在點下時就存。
+  - 寫入前比對儲存中的 `cursor`、`delivered` 是否還和畫面一致（`updateChatConversation` 的 `expected`），不一致代表另一個分頁已經往下聊了，這次不寫、照儲存的進度重畫，避免同一則訊息記兩次或記下不屬於當時節點的回覆（健檢 E-03，2026-12-01）。
 - **紅點**：有還沒送達的訊息時，右上角聊天按鈕亮紅點；看到訊息後熄滅。
 - **劇本寫法**（`data/chat/`，檔案開頭有註解）：
   - `chat-characters.js`：角色清單（`id`、`name`、`japanese`、`avatar`、`tagline`、`unlock`、`lockedHint`）與 `registerChatScript`。

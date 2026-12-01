@@ -41,16 +41,6 @@
       "match": "時間倒退後作答秒數不為負"
     },
     {
-      "file": "timing/multi-tab.test.mjs",
-      "issue": "E-03",
-      "match": "兩個分頁改不同設定都保留"
-    },
-    {
-      "file": "timing/multi-tab.test.mjs",
-      "issue": "E-03",
-      "match": "另一個分頁用舊畫面回覆"
-    },
-    {
       "file": "timing/usage-tracking.test.mjs",
       "issue": "D-08",
       "match": "留下未來時間的計時鎖時仍能計時"

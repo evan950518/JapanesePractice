@@ -1738,10 +1738,13 @@ function renderChat() {
 
 // ---- 對話流程 ----
 
-function updateChatConversation(scriptId, update) {
+// expected：畫面上看到的進度（cursor、delivered）。同時開兩個分頁時，另一個分頁可能已經往下聊了；
+// 儲存中的進度和畫面不一致就不寫，回傳 null，由呼叫端用最新進度重畫（健檢 E-03）。
+function updateChatConversation(scriptId, update, expected = null) {
   const state = loadChatState();
   const conversation = state.conversations[scriptId];
   if (!conversation) return null;
+  if (expected && (conversation.cursor !== expected.cursor || Boolean(conversation.delivered) !== expected.delivered)) return null;
   update(conversation);
   saveChatState(state);
   return { scriptId, ...conversation };
@@ -1836,8 +1839,13 @@ async function deliverChatNode(conversation, character) {
       item.ending = node.ending || conversation.cursor;
       item.finishedAt = Date.now();
     }
-  });
+  }, { cursor: conversation.cursor, delivered: false });
   chatView.busy = false;
+  if (!saved) {
+    // 另一個分頁已經送達或往下聊了：照儲存的進度重畫
+    renderChat();
+    return;
+  }
   if (node.end) recordChatEndings([[conversation.scriptId, saved.ending]]);
   if (!wasKnown) revealChatCharacter(character);
   updateChatReminders();
@@ -1915,7 +1923,13 @@ async function sendChatChoice(conversation, character, choice, row) {
     item.log.push({ type: 'out', node: item.cursor, choice: choice.id, at });
     item.cursor = choice.next;
     item.delivered = false;
-  });
+  }, { cursor: conversation.cursor, delivered: true });
+  if (!saved) {
+    // 畫面是舊的（另一個分頁已經回覆過），這個選項不記，照儲存的進度重畫
+    chatView.busy = false;
+    renderChat();
+    return;
+  }
 
   try {
     await chatWait(loadChatPrefs().speed === 'instant' ? 0 : 220, token);

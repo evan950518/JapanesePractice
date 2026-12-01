@@ -36,9 +36,18 @@ function loadSiteSettings() {
   return settings;
 }
 
-function saveSiteSettings() {
+// 只寫這次改的設定，其他的以儲存中的為準：同時開兩個分頁時，A 分頁改的音量不會被 B 分頁整包寫回蓋掉（健檢 E-03）。
+function saveSiteSettings(...keys) {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(siteSettings));
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    } catch {}
+    const merged = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : { ...siteSettings };
+    keys.forEach((key) => {
+      merged[key] = siteSettings[key];
+    });
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
   } catch {}
 }
 
@@ -134,7 +143,7 @@ function setupSettings() {
     input.addEventListener('input', () => {
       siteSettings[key] = Number(input.value);
       output.textContent = format(siteSettings[key]);
-      saveSiteSettings();
+      saveSiteSettings(key);
       onChange();
     });
   };
@@ -147,7 +156,7 @@ function setupSettings() {
 
   voiceSelect.addEventListener('change', () => {
     siteSettings.voiceURI = voiceSelect.value;
-    saveSiteSettings();
+    saveSiteSettings('voiceURI');
     renderVoiceNote();
     restartCurrentSpeech();
   });
@@ -162,7 +171,7 @@ function setupSettings() {
     input.checked = siteSettings[key];
     input.addEventListener('change', () => {
       siteSettings[key] = input.checked;
-      saveSiteSettings();
+      saveSiteSettings(key);
       document.dispatchEvent(new CustomEvent('settingschange', { detail: { key } }));
     });
   });
