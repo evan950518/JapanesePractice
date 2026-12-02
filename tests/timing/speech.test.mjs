@@ -2,7 +2,7 @@
 //  1. 一開始沒有任何日文語音（getVoices 回傳空陣列）→ 播放仍送出 lang=ja-JP、不指定 voice、沒有例外；設定顯示「找不到日文語音」。
 //  2. getVoices 延遲載入（之後觸發 voiceschanged）→ 「自動」改用 Google 日文語音；先前存的 voiceURI 載入後生效。
 //  3. 連按播放 5 次 → 每次先 cancel 再 speak，不會排隊累積。
-//  4. 播放中切換分頁、關掉考卷／圖鑑以外的畫面：記錄是否停止（規格只寫了試播在關設定時停止，這裡只印出現況）。
+//  4. 播放中切換畫面（網址或點分頁按鈕）要停止語音；同一個畫面內的點擊不停（健檢 E-08）。
 // 執行：node tests/timing/speech.test.mjs（約 8 秒）
 import { launchBrowser, sleep } from '../lib/browser.mjs';
 
@@ -59,7 +59,19 @@ try {
   await page.evaluate(() => { location.hash = '#/other/fishing'; });
   await sleep(200);
   const afterNav = await page.evaluate((count) => window.__speech.log.slice(count).map((e) => e.op), n);
-  console.log(`  （資訊）播放中切換分頁後的語音操作：${JSON.stringify(afterNav)}（空陣列＝沒有停止，繼續念完）`);
+  check(afterNav.includes('cancel'), '[E-08] 播放中用網址切換畫面時停止語音', JSON.stringify(afterNav));
+  await page.evaluate(() => playText('ながい ぶんしょう です。'));
+  const m = await page.evaluate(() => window.__speech.log.length);
+  await page.click('.tab-button[data-tab="practice"]');
+  await sleep(200);
+  const afterClick = await page.evaluate((count) => window.__speech.log.slice(count).map((e) => e.op), m);
+  check(afterClick.includes('cancel'), '[E-08] 播放中點分頁按鈕切換畫面時停止語音', JSON.stringify(afterClick));
+  await page.evaluate(() => playText('みじかい'));
+  const k = await page.evaluate(() => window.__speech.log.length);
+  await page.evaluate(() => document.querySelector('main h1, h1').click());
+  await sleep(200);
+  const sameScreen = await page.evaluate((count) => window.__speech.log.slice(count).map((e) => e.op), k);
+  check(sameScreen.length === 0, '[E-08] 同一個畫面內的點擊不會停止語音', JSON.stringify(sameScreen));
   check(page.errors.length === 0, '沒有例外', JSON.stringify(page.errors));
   await page.close();
 } finally {

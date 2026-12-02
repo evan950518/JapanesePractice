@@ -340,8 +340,9 @@ const loadMajorExamDrafts = () => filterObjectEntries(loadMajorExamStore(majorEx
   }
 });
 
+// 這次開著的時間在電腦時間往回調過時當 0，不讓作答時間變成負數（健檢 E-05）。
 function getMajorExamElapsed() {
-  return majorExamState.elapsed + (majorExamState.sessionStart ? Date.now() - majorExamState.sessionStart : 0);
+  return Math.max(0, majorExamState.elapsed) + (majorExamState.sessionStart ? Math.max(0, Date.now() - majorExamState.sessionStart) : 0);
 }
 
 // 暫存作答：每次作答都存，關掉分頁也不會掉。

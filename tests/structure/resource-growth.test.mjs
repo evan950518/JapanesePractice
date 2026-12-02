@@ -86,7 +86,7 @@ try {
   if (probe.ids < 100 || probe.elementAdds < 50) { failed++; console.log('✗ 監聽紀錄沒有生效'); }
 
   async function scenario(name, rounds, step, warm = 2) {
-    for (let i = 0; i < warm; i++) await step(i); // 暖身：第一次開啟時的延遲初始化不算
+    for (let i = 0; i < warm; i++) await step(i, true); // 暖身：第一次開啟時的延遲初始化不算
     await sleep(300);
     const before = await measure(page);
     for (let i = 0; i < rounds; i++) await step(i);
@@ -167,9 +167,11 @@ try {
   });
   // 暖身先把每個畫面走過一次（各畫面第一次進入時才建立內容），再量之後的 ROUTE_ROUNDS 次
   const routeRounds = Math.max(ROUTE_ROUNDS, routes.length * 2);
-  await scenario(`切換畫面與主題（${routes.length} 個畫面輪流）`, routeRounds, async (i) => {
+  // 暖身每個畫面多等一下：只等 15ms 時，較重的畫面（例如單字索引）第一次建立可能被下一個網址蓋過，
+  // 延到正式量測時才建立，被誤算成每輪成長（2026-12-02 偶發失敗兩次）。
+  await scenario(`切換畫面與主題（${routes.length} 個畫面輪流）`, routeRounds, async (i, warmup) => {
     await page.evaluate((r) => { location.hash = r; }, routes[i % routes.length]);
-    await sleep(15);
+    await sleep(warmup ? 250 : 15);
   }, routes.length);
   await scenario('進出釣魚分頁', FISHING_ROUNDS, async () => {
     await page.evaluate(() => { location.hash = '#/other/fishing'; });

@@ -78,6 +78,10 @@ function getDailyWord(date) {
   const state = loadDailyWordState();
   const stored = state.date === dateKey && pool.find((item) => item.key === state.key);
   if (stored) return stored;
+  // 電腦時間往回調（今天比上次抽詞的日期早）：沿用上次的詞，不重抽也不改紀錄，
+  // 調回來之後才不會同一天換詞（健檢 E-06，2026-12-02 使用者決定）。
+  const previous = isDateKeyString(state.date) && state.date > dateKey && pool.find((item) => item.key === state.key);
+  if (previous) return previous;
   const { word, seen } = pickDailyWord(state, pool);
   saveDailyWordState({ date: dateKey, key: word.key, seen });
   return word;
@@ -96,9 +100,28 @@ function getDailyWordExample(word) {
   };
 }
 
+let openDailyWordDialog = null;
+let dailyWordAutoOpenPending = false;
+
+// 設定開著、今天還沒關過今日詞卡就自動打開。載入網頁時呼叫，網頁開著跨過午夜時也由 checkSiteDayChange 呼叫
+// （健檢 E-07，2026-12-02 使用者決定）；別的對話框開著時先記下，等它關掉後的下一次檢查再開，不打斷作答。
+function autoOpenDailyWord() {
+  dailyWordAutoOpenPending = false;
+  if (!openDailyWordDialog || !siteSettings.dailyWordAutoOpen) return;
+  let dismissedDate = null;
+  try {
+    dismissedDate = localStorage.getItem(dailyWordDismissedDateKey);
+  } catch {}
+  if (dismissedDate === getLocalDateKey(new Date())) return;
+  if (document.querySelector('dialog[open]')) {
+    dailyWordAutoOpenPending = true;
+    return;
+  }
+  openDailyWordDialog();
+}
+
 function setupDailyWord() {
   const dialog = document.getElementById('dailyWordDialog');
-  const today = new Date();
   let currentWord = null;
   let currentExample = null;
 
@@ -147,12 +170,6 @@ function setupDailyWord() {
     if (event.target === dialog) dialog.close();
   });
 
-  if (!siteSettings.dailyWordAutoOpen) return;
-  try {
-    if (localStorage.getItem(dailyWordDismissedDateKey) !== getLocalDateKey(today)) {
-      openDailyWord();
-    }
-  } catch {
-    openDailyWord();
-  }
+  openDailyWordDialog = openDailyWord;
+  autoOpenDailyWord();
 }

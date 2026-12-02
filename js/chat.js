@@ -70,7 +70,7 @@ function loadChatState() {
   });
   return {
     conversations,
-    lastPickDate: saved.lastPickDate || '',
+    lastPickDate: isDateKeyString(saved.lastPickDate) ? saved.lastPickDate : '',
     lastCharacterId: saved.lastCharacterId || ''
   };
 }
@@ -182,7 +182,8 @@ function hasUnreadChat() {
 function ensureTodayChat() {
   const state = loadChatState();
   const today = getLocalDateKey(new Date());
-  if (getOpenChatConversation(state) || state.lastPickDate === today) return state;
+  // lastPickDate 比今天晚表示電腦時間往回調過，不再派送（健檢 E-06）。日期字串可以直接比大小。
+  if (getOpenChatConversation(state) || state.lastPickDate >= today) return state;
 
   // 正在重看某一話的角色今天先跳過，免得同一位角色同時有兩段沒聊完的對話。
   const candidates = getChatCharacters().filter((character) => isChatCharacterUnlocked(character)

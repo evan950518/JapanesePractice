@@ -116,14 +116,25 @@ function navigateToRoute(route) {
 function goToRoute(route) {
   navigateToRoute(route);
   applyRoute(`#${route}`);
+  noteRouteChange(getCurrentRoute());
   document.title = getRouteTitle();
   window.scrollTo({ top: 0 });
+}
+
+// 上一次的畫面；換畫面時停止語音（健檢 E-08）。點擊換畫面不一定觸發 hashchange，所以在 syncRoute 也比對。
+let routerLastRoute = '';
+
+function noteRouteChange(route) {
+  if (routerLastRoute && route !== routerLastRoute) stopJapaneseSpeech();
+  routerLastRoute = route;
 }
 
 // 把網址更新成目前畫面。
 function syncRoute() {
   document.title = getRouteTitle();
-  navigateToRoute(getCurrentRoute());
+  const route = getCurrentRoute();
+  noteRouteChange(route);
+  navigateToRoute(route);
 }
 
 function setupRouter() {
@@ -132,6 +143,7 @@ function setupRouter() {
   if (location.hash) applyRoute(location.hash);
   const initial = getCurrentRoute();
   if (location.hash.replace(/^#/, '') !== initial) location.replace(`#${initial}`);
+  routerLastRoute = initial;
   document.title = getRouteTitle();
 
   // 等這次點擊的所有處理都跑完再比對（按鈕的處理器可能會再開別的畫面）。
@@ -146,6 +158,7 @@ function setupRouter() {
     }
     applyRoute(location.hash);
     const route = getCurrentRoute();
+    noteRouteChange(route);
     if (location.hash.replace(/^#/, '') !== route) location.replace(`#${route}`);
     document.title = getRouteTitle();
     window.scrollTo({ top: 0 });

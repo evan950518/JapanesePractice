@@ -97,6 +97,12 @@ function speakJapanese(text, offset = 0) {
   window.speechSynthesis.speak(utterance);
 }
 
+// 切換畫面時停止正在念的語音（健檢 E-08，2026-12-02 使用者決定；由 js/router.js 呼叫）。
+function stopJapaneseSpeech() {
+  currentSpeech = null;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
 function restartCurrentSpeech() {
   if (currentSpeech) speakJapanese(currentSpeech.text, currentSpeech.offset);
 }

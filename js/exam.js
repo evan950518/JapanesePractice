@@ -1087,7 +1087,8 @@ function submitTopicExam() {
   list.push({
     date: topicExamState.date,
     ...getTopicExamScoreFields(),
-    seconds: Math.round((Date.now() - topicExamState.startedAt) / 1000),
+    // 電腦時間往回調過時算不出作答時間，記成未知（顯示「—」，也不算閃電交卷；健檢 E-05）。
+    seconds: Date.now() >= topicExamState.startedAt ? Math.round((Date.now() - topicExamState.startedAt) / 1000) : null,
     answered: countTopicExamAnswers(),
     overrides: 0,
     ...(topicExamState.noListening ? { noListening: true } : {})

@@ -74,6 +74,72 @@ try {
     check(!hidden.includes('2027-01-01') && shown.includes('2027-01-01'), '[E-02-hidden] 背景跨日不記，切回網頁時記下新的一天', JSON.stringify({ hidden, shown }));
     await page.close();
   }
+
+  // 4. [E-07] 跨日時「其他」分頁紅點亮起、今日詞卡自動跳出；跨日當下有別的對話框開著時，等它關掉再跳
+  {
+    const page = await browser.newPage({
+      load: false, now: '2026-12-31T23:59:55+08:00',
+      storage: {
+        'kana-settings-v1': { dailyWordAutoOpen: true },
+        'kana-daily-word-dismissed-date-v1': '2026-12-31',
+        'kana-other-tab-visited-date-v1': '2026-12-31',
+      },
+    });
+    await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Taipei' });
+    await page.goto('#/practice');
+    const state = () => page.evaluate(() => ({
+      dot: !document.querySelector('.tab-button[data-tab="other"] .tab-reminder-dot').classList.contains('hidden'),
+      dailyWord: document.getElementById('dailyWordDialog').open,
+    }));
+    const before = await state();
+    await page.evaluate(() => document.getElementById('settingsToggle').click());
+    await sleep(11000);
+    const whileSettings = await state();
+    await page.evaluate(() => document.getElementById('settingsDialog').close());
+    await sleep(6000);
+    const after = await state();
+    check(!before.dot && !before.dailyWord && whileSettings.dot, '[E-07] 跨日後「其他」分頁的每日紅點亮起', JSON.stringify({ before, whileSettings }));
+    check(!whileSettings.dailyWord && after.dailyWord, '[E-07] 跨日時設定視窗開著，今日詞卡等它關掉才自動跳出', JSON.stringify({ whileSettings, after }));
+    if (page.errors.length) check(false, '沒有錯誤', JSON.stringify(page.errors));
+    await page.close();
+  }
+
+  // 5. [E-06] 電腦時間往回調一天又調回來：今日詞卡同一天不換詞、聊天不多派送對話
+  // [D-05] 重置成就時保留開網站的日期
+  {
+    const page = await browser.newPage({
+      load: false, now: '2026-12-02T10:00:00+08:00',
+      storage: { 'kana-fishing-records-v1': { casts: 10, misses: 0, fish: {} } },
+    });
+    await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Taipei' });
+    await page.goto('#/practice');
+    const snapshot = () => page.evaluate(() => {
+      const word = getDailyWord(new Date()).key;
+      ensureTodayChat();
+      const chat = loadChatState();
+      return { word, conversations: Object.keys(chat.conversations).length, lastPickDate: chat.lastPickDate };
+    });
+    const first = await snapshot();
+    // 把今天的對話標成聊完，否則沒聊完的對話本來就會擋住新對話，測不出時間倒退的問題
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('kana-chat-state-v2'));
+      Object.values(raw.conversations).forEach((conversation) => { conversation.done = true; });
+      localStorage.setItem('kana-chat-state-v2', JSON.stringify(raw));
+    });
+    await page.setNow(Date.parse('2026-12-01T10:00:00+08:00'));
+    const rolledBack = await snapshot();
+    await page.setNow(Date.parse('2026-12-02T10:05:00+08:00'));
+    const restored = await snapshot();
+    check(rolledBack.word === first.word && restored.word === first.word, '[E-06] 時間往回調再調回來，今日詞卡同一天不換詞', JSON.stringify({ first, rolledBack, restored }));
+    check(rolledBack.conversations === first.conversations && restored.conversations === first.conversations, '[E-06] 時間往回調時聊天不多派送對話', JSON.stringify({ first, rolledBack, restored }));
+
+    const visitsBefore = await page.evaluate(() => loadAchievementCounters().visitDates || []);
+    await page.evaluate(() => document.getElementById('confirmAchievementReset').click());
+    const visitsAfter = await page.evaluate(() => loadAchievementCounters().visitDates || []);
+    check(visitsBefore.length > 0 && JSON.stringify(visitsAfter) === JSON.stringify(visitsBefore), '[D-05] 重置成就時保留開網站的日期', JSON.stringify({ visitsBefore, visitsAfter }));
+    if (page.errors.length) check(false, '沒有錯誤', JSON.stringify(page.errors));
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

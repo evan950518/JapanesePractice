@@ -2444,18 +2444,28 @@ function recordSiteVisit() {
 }
 
 // 網頁開著跨過午夜、或從背景回來時已經是新的一天，也要把新的一天記進 visitDates（健檢 E-02）。
-// 只在網頁顯示中時記，放在背景跨日不算開網站。跨日後其他系統要不要跟著更新（「其他」分頁紅點、
-// 今日詞卡自動跳出，健檢 E-07）還沒決定，要做時接在這裡。
+// 只在網頁顯示中時記，放在背景跨日不算開網站。跨日時一併更新「其他」分頁的每日紅點、自動打開今日詞卡（健檢 E-07）。
 let siteVisitDateKey = '';
 
 function checkSiteDayChange() {
   if (document.visibilityState === 'hidden') return;
+  // 跨日時有別的對話框開著，今日詞卡先等；之後每次檢查看看能不能開了。
+  if (dailyWordAutoOpenPending) autoOpenDailyWord();
   const today = getLocalDateKey(new Date());
   if (today === siteVisitDateKey) return;
   const isNewDay = siteVisitDateKey !== '';
   siteVisitDateKey = today;
   recordSiteVisit();
-  if (isNewDay) checkAchievements();
+  if (!isNewDay) return;
+  checkAchievements();
+  // 跨日當下正在看「其他」分頁，就算今天看過了，不亮紅點。
+  if (state.currentTab === 'other') {
+    try {
+      localStorage.setItem(otherTabVisitedDateKey, today);
+    } catch {}
+  }
+  updateOtherTabReminder();
+  autoOpenDailyWord();
 }
 
 function recordSentenceRefresh() {
@@ -2813,7 +2823,9 @@ function setupAchievements() {
   });
   document.getElementById('confirmAchievementReset').addEventListener('click', () => {
     saveJsonObject(achievementStateKey, { unlocked: {}, unseen: [] });
-    saveJsonObject(achievementCountersKey, { initialized: true, flags: {}, fortuneDrawsByDate: {} });
+    // 開網站的日期不是成就本身，使用時間的每日紀錄與故障背卡也用得到，重置成就時保留（健檢 D-05，2026-12-02 使用者決定）。
+    const { visitDates } = loadAchievementCounters();
+    saveJsonObject(achievementCountersKey, { initialized: true, flags: {}, fortuneDrawsByDate: {}, ...(visitDates ? { visitDates } : {}) });
     resetDialog.close();
     updateAchievementReminders();
     checkAchievements({ backfill: true });
