@@ -102,6 +102,23 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
     }
     localStorage.removeItem('kana-daily-word-v1');
     const sameDay = getDailyWord(new Date(2026, 10, 29, 8)).key === getDailyWord(new Date(2026, 10, 29, 23, 59)).key;
+    // [F-07] 依課程進度挑選：沒練習時只有招呼語；練過第 2 課時只到第 2 課（含數字、招呼語、第 1 課）
+    const followProgress = siteSettings.dailyWordFollowProgress;
+    siteSettings.dailyWordFollowProgress = true;
+    const history = localStorage.getItem('kana-practice-attempts-v1');
+    const summary = localStorage.getItem('kana-practice-summary-v1');
+    localStorage.removeItem('kana-practice-attempts-v1'); localStorage.removeItem('kana-practice-summary-v1');
+    const progressEmpty = [...new Set(getDailyWordProgressPool(pool).map((item) => item.source))];
+    const lesson2 = topicModules.find((topic) => topic.id === 'minna-lesson-2');
+    savePracticeAttempt({ ...lesson2.lessons[0].items[0], kind: 'topic', family: 'topic', topic: 'minna-lesson-2', topicLesson: lesson2.lessons[0].id, direction: 'ja-to-zh' }, true, 'x');
+    const progressLesson2 = [...new Set(getDailyWordProgressPool(pool).map((item) => item.source))].sort();
+    siteSettings.dailyWordFollowProgress = false;
+    const progressOff = getDailyWordProgressPool(pool).length === pool.length;
+    siteSettings.dailyWordFollowProgress = followProgress;
+    localStorage.removeItem('kana-practice-attempts-v1');
+    if (history !== null) localStorage.setItem('kana-practice-attempts-v1', history);
+    if (summary !== null) localStorage.setItem('kana-practice-summary-v1', summary);
+   
 
     const tiers = [];
     for (let s = 3; s <= 15; s += 1) tiers.push(window.fortuneData.fortuneTiers.filter((t) => s >= t.min && s <= t.max).length);
@@ -125,7 +142,7 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
       if (outside) fishing.push([timeOfDay, 'outside', outside]);
     }
     return {
-      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), familiarity39of49: getTopicFamiliarity({ total: 49, correct: 39 }), familiarity40of50: getTopicFamiliarity({ total: 50, correct: 40 }), colloquialWrong: colloquialWrong.slice(0, 3), midnightNoPeriod: midnightNoPeriod.slice(0, 3), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
+      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), progressEmpty, progressLesson2, progressOff, familiarity39of49: getTopicFamiliarity({ total: 49, correct: 39 }), familiarity40of50: getTopicFamiliarity({ total: 50, correct: 40 }), colloquialWrong: colloquialWrong.slice(0, 3), midnightNoPeriod: midnightNoPeriod.slice(0, 3), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
       daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4), tenseOrVerbBad: [...tenseOrVerbBad].slice(0, 4),
       numberShare: numbers / D, consecutive, sameDay, poolSize: pool.length,
       tiers, levels: [3, 5, 6, 7, 8, 9, 10, 11, 12, 15].map(levelOf), fishing,
@@ -139,13 +156,14 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('加權出題：沒考過 ≈ 答錯 1 次 > 答對 1 次 > 答對 3 次 > 答對 9 次', Math.abs(unseen - wrong1) < 300 && wrong1 > right1 && right1 > right3 && right3 > right9, r.inclusion);
   check('時鐘練習：看時鐘選念法、聽語音選時間 4 個選項、只有一個正解', r.clockBad.length === 0, r.clockBad);
   check('星期與日子：選說法、星期推算、聽星期 4 個選項、只有一個正解', r.daysBad.length === 0, r.daysBad);
-  check('今日詞卡：詞卡池 440 個、同一天同一張、數字詞不連續兩天', r.poolSize === 440 && r.sameDay && r.consecutive === 0, r);
+  check('今日詞卡：詞卡池 415 個（重複詞已合併）、同一天同一張、數字詞不連續兩天', r.poolSize === 415 && r.sameDay && r.consecutive === 0, r);
   check('今日詞卡：數字詞長期比例約 1/8（每 1/7 機率但不連續）', Math.abs(r.numberShare - 0.125) < 0.01, r.numberShare);
   check('運勢：3～15 分每個分數剛好對到一個等級', r.tiers.every((n) => n === 1), r.tiers);
   check('運勢：等級對照 大凶 3–5、凶 6–7、末吉 8、小吉 9、中吉 10、吉 11、大吉 12–15', JSON.stringify(r.levels) === JSON.stringify(['大凶', '大凶', '凶', '凶', '末吉', '小吉', '中吉', '吉', '大吉', '大吉']), r.levels);
   check('釣魚：稀有度抽樣比例符合權重（|z| < 4），不會抽到不符出沒條件的魚', r.fishing.length === 0, r.fishing);
   check('月相：十五日最亮，月光倒影的日子連續且包含 13～18 日', [13, 14, 15, 16, 17, 18].every((d) => r.moonBright.includes(d)), r.moonBright);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
+  check('[F-07] 今日詞卡依課程進度：沒練習只出招呼語、練到第 2 課只到第 2 課、關閉時用整個詞卡池', JSON.stringify(r.progressEmpty) === '["greetings"]' && JSON.stringify(r.progressLesson2) === JSON.stringify(['greetings', 'minna-lesson-1', 'minna-lesson-2', 'numbers']) && r.progressOff, [r.progressEmpty, r.progressLesson2, r.progressOff]);
   check('[C-08] 熟悉度顯示和門檻一致：39/49 顯示 79%「學習中」，40/50 顯示 80%「熟悉」', r.familiarity39of49.accuracy === 79 && r.familiarity39of49.level === 'ok' && r.familiarity40of50.level === 'good', [r.familiarity39of49.label, r.familiarity40of50.label]);
   check('[C-10] 時鐘題的錯誤選項不用口語也會用的念法（ななじ、〜はちふん、〜よんふん）', r.colloquialWrong.length === 0, r.colloquialWrong);
   check('[C-03] 12 小時制沒有午前／午後時不出 0 點題，選項也沒有「れいじ」', r.midnightNoPeriod.length === 0, r.midnightNoPeriod);

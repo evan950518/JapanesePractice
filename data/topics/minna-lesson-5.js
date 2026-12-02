@@ -57,7 +57,7 @@ const minnaLessonFiveTopic = {
           note: '「で」表示手段、方法、工具。「歩いて」是動詞變化形，後面不加「で」。班次要用「の」連接。',
           examples: [
             { japanese: '「何で台中へ行きますか。」「自転車で行きます。」', romaji: '"Nan de Taichuu e ikimasu ka." "Jitensha de ikimasu."', meaning: '「怎麼去台中？」「騎腳踏車去。」' },
-            { japanese: '6時の電車で行きます。', romaji: 'Rokuji no densha de ikimasu.', meaning: '搭 6 點的電車去。' }
+            { japanese: '六時の電車で行きます。', romaji: 'Rokuji no densha de ikimasu.', meaning: '搭 6 點的電車去。' }
           ]
         }
       ],
@@ -87,8 +87,8 @@ const minnaLessonFiveTopic = {
           meaning: '……在第……號月台。',
           note: '說明電車停在第幾號月台，問句用「何番線ですか」。',
           examples: [
-            { japanese: '「急行は何番線ですか。」「5番線です。」', romaji: '"Kyuukou wa nanbansen desu ka." "Gobansen desu."', meaning: '「快車在第幾號月台？」「第 5 號月台。」' },
-            { japanese: '新幹線は14番線です。', romaji: 'Shinkansen wa juuyonbansen desu.', meaning: '新幹線在第 14 號月台。' }
+            { japanese: '「急行は何番線ですか。」「五番線です。」', romaji: '"Kyuukou wa nanbansen desu ka." "Gobansen desu."', meaning: '「快車在第幾號月台？」「第 5 號月台。」' },
+            { japanese: '新幹線は十四番線です。', romaji: 'Shinkansen wa juuyonbansen desu.', meaning: '新幹線在第 14 號月台。' }
           ]
         }
       ],
@@ -144,9 +144,9 @@ const minnaLessonFiveTopic = {
           meaning: '在……（時間）去……。',
           note: '「に」接在絕對時間（幾點、幾月幾日）後面；相對時間（来週、去年、きのう等）和時段不加「に」。星期幾可加可不加；相對時間加上數字時要加「に」。',
           examples: [
-            { japanese: '9月15日に学校へ行きました。', romaji: 'Kugatsu juugonichi ni gakkou e ikimashita.', meaning: '9 月 15 日去了學校。' },
+            { japanese: '九月十五日に学校へ行きました。', romaji: 'Kugatsu juugonichi ni gakkou e ikimashita.', meaning: '9 月 15 日去了學校。' },
             { japanese: '来週、うちへ帰ります。', romaji: 'Raishuu, uchi e kaerimasu.', meaning: '下星期回家。' },
-            { japanese: '来月の6日に国へ帰ります。', romaji: 'Raigetsu no muika ni kuni e kaerimasu.', meaning: '下個月 6 號回國。' }
+            { japanese: '来月の二十日に国へ帰ります。', romaji: 'Raigetsu no hatsuka ni kuni e kaerimasu.', meaning: '下個月 20 號回國。' }
           ]
         }
       ],
@@ -181,8 +181,8 @@ const minnaLessonFiveTopic = {
         }
       ],
       items: [
-        { japanese: '〜年', reading: '〜ねん', romaji: '~nen', meaning: '……年', example: { japanese: 'カリナさんは2023年に日本へ来ました。', romaji: 'Karina-san wa nisen nijuusan nen ni Nihon e kimashita.', meaning: '卡麗娜小姐 2023 年來到日本。' } },
-        { japanese: '何年', reading: 'なんねん', accent: 1, romaji: 'nannen', meaning: '幾年', example: { japanese: '「何年に大学へ来ましたか。」「2024年です。」', romaji: '"Nannen ni daigaku e kimashita ka." "Nisen nijuuyo nen desu."', meaning: '「哪一年來大學的？」「2024 年。」' } },
+        { japanese: '〜年', reading: '〜ねん', romaji: '~nen', meaning: '……年', example: { japanese: 'カリナさんは二千二十三年に日本へ来ました。', romaji: 'Karina-san wa nisen nijuusan nen ni Nihon e kimashita.', meaning: '卡麗娜小姐 2023 年來到日本。' } },
+        { japanese: '何年', reading: 'なんねん', accent: 1, romaji: 'nannen', meaning: '幾年', example: { japanese: '「何年に大学へ来ましたか。」「二千二十四年です。」', romaji: '"Nannen ni daigaku e kimashita ka." "Nisen nijuuyo nen desu."', meaning: '「哪一年來大學的？」「2024 年。」' } },
         { japanese: '〜月', reading: '〜がつ', romaji: '~gatsu', meaning: '……月', example: { japanese: '試験は七月です。', romaji: 'Shiken wa shichigatsu desu.', meaning: '考試在 7 月。' } },
         { japanese: '何月', reading: 'なんがつ', accent: 1, romaji: 'nangatsu', meaning: '幾月', example: { japanese: '「夏休みは何月からですか。」「八月からです。」', romaji: '"Natsuyasumi wa nangatsu kara desu ka." "Hachigatsu kara desu."', meaning: '「暑假從幾月開始？」「從 8 月開始。」' } },
         { japanese: 'いつ', reading: 'いつ', accent: 1, romaji: 'itsu', meaning: '什麼時候', example: { japanese: '「いつ大阪へ行きますか。」「来週行きます。」', romaji: '"Itsu Oosaka e ikimasu ka." "Raishuu ikimasu."', meaning: '「什麼時候去大阪？」「下星期去。」' } },

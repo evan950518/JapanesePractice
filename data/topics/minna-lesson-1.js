@@ -177,7 +177,7 @@ const minnaLessonOneTopic = {
           note: '在「何歳ですか」前加上詢問對象。',
           examples: [
             { japanese: '陳さんは何歳ですか。', romaji: 'Chin-san wa nansai desu ka.', meaning: '陳先生／小姐幾歲？' },
-            { japanese: '「テレーザさんは何歳ですか。」「9歳です。」', romaji: '"Tereeza-san wa nansai desu ka." "Kyuusai desu."', meaning: '「特蕾莎幾歲？」「9 歲。」' }
+            { japanese: '「テレーザさんは何歳ですか。」「九歳です。」', romaji: '"Tereeza-san wa nansai desu ka." "Kyuusai desu."', meaning: '「特蕾莎幾歲？」「9 歲。」' }
           ]
         }
       ],

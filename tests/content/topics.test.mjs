@@ -18,6 +18,9 @@ const report = createReporter('主題資料與今日詞卡');
 const data = await loadSiteData({ sentenceSamples: 80 });
 if (data.pageErrors.length) report.fail('頁面錯誤', JSON.stringify(data.pageErrors));
 
+// features.md「高低音」列為不標的詞（台灣地名與校名、助詞、感嘆詞、沒把握的地名、母の日、句子片段；句子片段是健檢 F-09）
+const documentedNoAccentWords = new Set(['新竹', '清華', 'タイペイ', '台南', '高雄', '失礼ですが', 'そうです', 'そうじゃありません', 'も', 'の', 'あのう', 'あ', 'ジャカルタ', 'バンコク', 'じゃ', '母の日']);
+
 // ---- 已人工判斷不是問題的「超前用詞」：`主題 id|詞|例句片段` ----
 const allowLaterWords = new Set([
   // （空：目前沒有已確認的誤判。發現誤判時把「主題|詞|例句片段」加在這裡並註明理由。）
@@ -65,7 +68,7 @@ for (const topic of data.topics) {
         const morae = toHiragana(item.reading).replace(/[ゃゅょぁぃぅぇぉゎ]/g, '').length;
         if (!Number.isInteger(item.accent) || item.accent < 0 || item.accent > morae) report.fail('accent 超出拍數範圍', `${where} accent=${item.accent}，${morae} 拍`);
         if (!kanaOnly.test(item.reading)) report.warn('有 accent 但讀音含假名以外的字元（程式不會標）', where);
-      } else if (lessonOf(topic.id) >= 1 && kanaOnly.test(item.reading)) {
+      } else if (lessonOf(topic.id) >= 1 && kanaOnly.test(item.reading) && !documentedNoAccentWords.has(item.japanese)) {
         report.warn('第 1～5 課讀音只有假名卻沒有 accent（features.md「高低音」列了不標的類別，請確認屬於哪一類）', where);
       }
       if (words.has(item.japanese)) report.fail('同一主題內重複詞條', `${topic.id}「${item.japanese}」：${words.get(item.japanese)} 與 ${lesson.id}`);
@@ -88,7 +91,9 @@ for (const topic of data.topics) {
         if (hasBlank) report.warn('標成固定說法但文字看起來有空格', where);
       } else {
         if (pattern.type !== undefined) report.fail('patterns.type 只能是 phrase 或省略', `${where} type=${pattern.type}`);
-        if (!Array.isArray(pattern.examples) || pattern.examples.length < 1 || pattern.examples.length > 3) report.fail('句型要附 1～3 個 examples', `${where}（${pattern.examples ? pattern.examples.length : 0} 個）`);
+        // allowManyExamples：使用者同意的例外（對照用的例句，最多 5 句；健檢 F-03）
+        const maxExamples = pattern.allowManyExamples ? 5 : 3;
+        if (!Array.isArray(pattern.examples) || pattern.examples.length < 1 || pattern.examples.length > maxExamples) report.fail(`句型要附 1～${maxExamples} 個 examples`, `${where}（${pattern.examples ? pattern.examples.length : 0} 個）`);
         for (const example of pattern.examples || []) for (const key of ['japanese', 'romaji', 'meaning']) if (!isString(example[key])) report.fail('句型例句欄位缺少', `${where} ${JSON.stringify(example)}`);
         if (!hasBlank) report.warn('沒有 type: phrase，但文字看不出空格（確認是不是固定說法）', where);
       }
@@ -205,7 +210,8 @@ for (const sentence of sentences.filter((s) => s.topic !== 'daily' && s.text)) {
     const key = `${sentence.topic}|${text}|${sentence.text}`;
     if ([...allowLaterWords].some((entry) => key.startsWith(entry.split('|').slice(0, 2).join('|')) && sentence.text.includes(entry.split('|')[2]))) continue;
     const message = `${describe(sentence)}：「${sentence.text}」用到第 ${first} 課的「${form.word}」（比對字串「${text}」）`;
-    if (lesson === 0) report.warn('數字／招呼語主題用到第 1 課以後的詞（這兩個基礎主題排在第 1 課前，是否適用「不得超前」規格未定義）', message);
+    // 數字、招呼語是基礎主題，不適用「不得超前」（健檢 F-06，2026-12-02 使用者決定）
+    if (lesson === 0) continue;
     else if (form.short) report.warn('超前用詞（短詞，可能誤判）', message);
     else report.fail('例句／樣板用到該課之後才教的單字', message);
   }
@@ -215,7 +221,7 @@ for (const sentence of sentences.filter((s) => s.topic !== 'daily' && lessonOf(s
   let masked = sentence.text;
   for (const [text, first] of formList) if (first <= lessonOf(sentence.topic) && /ま[すしせ]/.test(text)) masked = masked.split(text).join('■');
   masked = masked.replace(/(じゃ|では)ありません/g, '■'); // 第 1 課名詞否定
-  if (/ま(す|した|せん)/.test(masked)) report.warn(lessonOf(sentence.topic) === 0 ? '數字／招呼語主題用到第 1 課以後的詞（這兩個基礎主題排在第 1 課前，是否適用「不得超前」規格未定義）' : '第 1～3 課句子出現 ます形（第 4 課才教；扣掉詞條固定說法後仍有）', `${describe(sentence)}：${sentence.text}`);
+  if (/ま(す|した|せん)/.test(masked) && lessonOf(sentence.topic) !== 0) report.warn('第 1～3 課句子出現 ます形（第 4 課才教；扣掉詞條固定說法後仍有）', `${describe(sentence)}：${sentence.text}`);
 }
 // 第 4 課起 きのう、あした等卡片只寫假名，「本課例句與樣板也改用假名」（features.md「各課內容」第 4 課；第 5 課的ことし同理）
 const kanaOnlyDayWords = /明日|昨日|今日|今朝|一昨日|明後日|今年/;
@@ -224,7 +230,7 @@ for (const sentence of sentences.filter((s) => lessonOf(s.topic) >= 4 && lessonO
 }
 // 網站的數字寫法是漢數字（features.md「各課內容」第 5 課：日期卡片用漢數字，和網站其他數字寫法一致）
 for (const sentence of sentences.filter((s) => s.text)) {
-  if (/[0-9０-９]/.test(sentence.text.replace(/[A-Za-z]+[0-9]*/g, ''))) report.warn('例句用阿拉伯數字（網站其他地方用漢數字；例句是否也要統一，規格未明寫）', `${describe(sentence)}：${sentence.text}`);
+  if (/[0-9０-９]/.test(sentence.text.replace(/[A-Za-z]+[0-9]*/g, ''))) report.fail('例句用阿拉伯數字（日文一律寫漢數字，健檢 F-05）', `${describe(sentence)}：${sentence.text}`);
 }
 // 隨機例句的內建詞庫也有教到的課別（features.md「隨機例句」）
 const builtInLesson = { name: 0, age: 0, price: 0, fiveDigitPrice: 0, floor: 3, timeMorning: 4, timeDay: 4, timeNight: 4, clock: 4, date: 5, platform: 5 };
@@ -361,10 +367,10 @@ for (const [index, item] of data.dailyWords.entries()) {
 }
 const poolWords = new Map();
 for (const entry of data.dailyWordPool) poolWords.set(entry.word, [...(poolWords.get(entry.word) || []), entry.source]);
-for (const [word, sources] of poolWords) if (sources.length > 1) report.warn('同一個詞在詞卡池出現多次（不同來源各算一張）', `「${word}」：${sources.join('、')}`);
+for (const [word, sources] of poolWords) if (sources.length > 1) report.fail('同一個詞在詞卡池出現多次（應合併成一張，健檢 F-08）', `「${word}」：${sources.join('、')}`);
 for (const entry of data.dailyWordPool) if (!entry.example) report.fail('詞卡池裡沒有例句的詞', `${entry.key}`);
-console.log(`詞卡池 ${data.dailyWordPool.length} 張（features.md 寫 440）；數字主題 ${numberItemCount} 張（寫 71）`);
+console.log(`詞卡池 ${data.dailyWordPool.length} 張（features.md 寫 415）；數字主題 ${numberItemCount} 張（寫 71）`);
 if (numberItemCount !== 71) report.warn('數字主題詞數和 features.md 不同', `${numberItemCount}`);
-if (data.dailyWordPool.length !== 440) report.warn('詞卡池數量和 features.md 不同', `${data.dailyWordPool.length}`);
+if (data.dailyWordPool.length !== 415) report.warn('詞卡池數量和 features.md 不同', `${data.dailyWordPool.length}`);
 
 report.finish();

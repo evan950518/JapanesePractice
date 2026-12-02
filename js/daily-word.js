@@ -11,7 +11,8 @@ let dailyWordPoolCache = null;
 // localStorage 不能用時，至少讓同一次開網頁內維持同一張。
 let dailyWordMemoryState = null;
 
-// 詞卡池：daily-words.js、主題的每日詞彙、主題單元詞彙（和主題每日詞彙重複的不重算）。
+// 詞卡池：主題的每日詞彙、主題單元詞彙、daily-words.js。同一個詞只收一次（健檢 F-08，2026-12-02 使用者決定），
+// 優先留主題的版本（有課別，「依課程進度挑選」用得到），順序是主題每日詞彙 → 各主題單元（依 topicModules 順序）→ daily-words.js。
 // source 是來源（daily 或主題 id），key 用來記錄抽過哪些詞，新增單字也不會打亂紀錄。
 function getDailyWordPool() {
   if (dailyWordPoolCache) return dailyWordPoolCache;
@@ -29,12 +30,28 @@ function getDailyWordPool() {
       source: topic.id
     })));
   const entries = [
-    ...dailyWords.map((item) => ({ ...item, source: 'daily' })),
     ...topicModules.flatMap((topic) => (topic.dailyWords || []).map((item) => ({ ...item, source: topic.id }))),
-    ...topicLessonWords
+    ...topicLessonWords,
+    ...dailyWords.map((item) => ({ ...item, source: 'daily' }))
   ];
-  dailyWordPoolCache = entries.map((item) => ({ ...item, key: `${item.source}:${item.word}` }));
+  const seenWords = new Set();
+  dailyWordPoolCache = entries
+    .filter((item) => !seenWords.has(item.word) && seenWords.add(item.word))
+    .map((item) => ({ ...item, key: `${item.source}:${item.word}` }));
   return dailyWordPoolCache;
+}
+
+// 設定「依課程進度挑選」（預設關閉，健檢 F-07，2026-12-02 使用者決定）：只從練習過的最後一個主題為止
+// （依 topicModules 順序）和招呼語裡抽；什麼都還沒練習時只出招呼語。daily-words.js 沒有課別，這時不抽。
+const dailyWordStarterTopicId = 'greetings';
+
+function getDailyWordProgressPool(pool) {
+  if (!siteSettings.dailyWordFollowProgress) return pool;
+  const counts = getTopicAttemptCounts();
+  const lastPracticed = topicModules.reduce((last, topic, index) => (getTopicCounts(counts, topic.id).total > 0 ? index : last), -1);
+  const allowed = new Set([dailyWordStarterTopicId, ...topicModules.slice(0, lastPracticed + 1).map((topic) => topic.id)]);
+  const filtered = pool.filter((item) => allowed.has(item.source));
+  return filtered.length ? filtered : pool;
 }
 
 function loadDailyWordState() {
@@ -76,13 +93,16 @@ function getDailyWord(date) {
   const pool = getDailyWordPool();
   const dateKey = getLocalDateKey(date);
   const state = loadDailyWordState();
-  const stored = state.date === dateKey && pool.find((item) => item.key === state.key);
+  // 合併重複詞之後，今天抽到的詞可能換了來源（key 不同）：用詞本身找回來，當天才不會換詞。
+  const findStored = () => pool.find((item) => item.key === state.key)
+    || pool.find((item) => item.word === String(state.key || '').split(':').slice(1).join(':'));
+  const stored = state.date === dateKey && findStored();
   if (stored) return stored;
   // 電腦時間往回調（今天比上次抽詞的日期早）：沿用上次的詞，不重抽也不改紀錄，
   // 調回來之後才不會同一天換詞（健檢 E-06，2026-12-02 使用者決定）。
-  const previous = isDateKeyString(state.date) && state.date > dateKey && pool.find((item) => item.key === state.key);
+  const previous = isDateKeyString(state.date) && state.date > dateKey && findStored();
   if (previous) return previous;
-  const { word, seen } = pickDailyWord(state, pool);
+  const { word, seen } = pickDailyWord(state, getDailyWordProgressPool(pool));
   saveDailyWordState({ date: dateKey, key: word.key, seen });
   return word;
 }

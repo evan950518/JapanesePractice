@@ -31,7 +31,7 @@ const minnaLessonThreeTopic = {
           note: '用於找地方、人或物。',
           examples: [
             { japanese: '「トイレはどこですか。」「そこです。」', romaji: '"Toire wa doko desu ka." "Soko desu."', meaning: '「廁所在哪裡？」「在那裡。」' },
-            { japanese: '「ATMはどこですか。」「このビルの1階です。」', romaji: '"ATM wa doko desu ka." "Kono biru no ikkai desu."', meaning: '「ATM 在哪裡？」「在這棟大樓的 1 樓。」' }
+            { japanese: '「ATMはどこですか。」「このビルの一階です。」', romaji: '"ATM wa doko desu ka." "Kono biru no ikkai desu."', meaning: '「ATM 在哪裡？」「在這棟大樓的 1 樓。」' }
           ]
         },
         {
@@ -112,8 +112,8 @@ const minnaLessonThreeTopic = {
           meaning: '……在幾樓？',
           note: '詢問樓層，回答時說「〜階です」。',
           examples: [
-            { japanese: '「会議室は何階ですか。」「5階です。」', romaji: '"Kaigishitsu wa nangai desu ka." "Gokai desu."', meaning: '「會議室在幾樓？」「在 5 樓。」' },
-            { japanese: '「食堂は何階ですか。」「地下1階です。」', romaji: '"Shokudou wa nangai desu ka." "Chika ikkai desu."', meaning: '「餐廳在幾樓？」「在地下 1 樓。」' }
+            { japanese: '「会議室は何階ですか。」「五階です。」', romaji: '"Kaigishitsu wa nangai desu ka." "Gokai desu."', meaning: '「會議室在幾樓？」「在 5 樓。」' },
+            { japanese: '「食堂は何階ですか。」「地下一階です。」', romaji: '"Shokudou wa nangai desu ka." "Chika ikkai desu."', meaning: '「餐廳在幾樓？」「在地下 1 樓。」' }
           ]
         }
       ],
@@ -178,7 +178,7 @@ const minnaLessonThreeTopic = {
           meaning: '……賣場在哪裡？',
           note: '在百貨公司找賣場。',
           examples: [
-            { japanese: '「ネクタイ売り場は何階ですか。」「2階です。」', romaji: '"Nekutai uriba wa nangai desu ka." "Nikai desu."', meaning: '「領帶賣場在幾樓？」「在 2 樓。」' },
+            { japanese: '「ネクタイ売り場は何階ですか。」「二階です。」', romaji: '"Nekutai uriba wa nangai desu ka." "Nikai desu."', meaning: '「領帶賣場在幾樓？」「在 2 樓。」' },
             { japanese: 'すみません、靴売り場はどこですか。', romaji: 'Sumimasen, kutsu uriba wa doko desu ka.', meaning: '不好意思，鞋子賣場在哪裡？' }
           ]
         }
@@ -203,8 +203,8 @@ const minnaLessonThreeTopic = {
           meaning: '……多少錢？',
           note: '金額唸法：百在 300 與「何百」讀「びゃく」，600、800 讀「ぴゃく」並有促音，其他讀「ひゃく」。100、1,000 前面沒有其他位數時不唸「いち」，例如 1,105 円讀「せんひゃくごえん」，11,105 円讀「いちまんいっせんひゃくごえん」。400 讀「よんひゃく」，700、7,000 讀「なな」，不用「しち」。其他請參考課本附錄。',
           examples: [
-            { japanese: '「このネクタイはいくらですか。」「1,500円です。」', romaji: '"Kono nekutai wa ikura desu ka." "Sen gohyaku en desu."', meaning: '「這條領帶多少錢？」「1,500 日圓。」' },
-            { japanese: '「その靴はいくらですか。」「8,600円です。」', romaji: '"Sono kutsu wa ikura desu ka." "Hassen roppyaku en desu."', meaning: '「那雙鞋多少錢？」「8,600 日圓。」' }
+            { japanese: '「このネクタイはいくらですか。」「千五百円です。」', romaji: '"Kono nekutai wa ikura desu ka." "Sen gohyaku en desu."', meaning: '「這條領帶多少錢？」「1,500 日圓。」' },
+            { japanese: '「その靴はいくらですか。」「八千六百円です。」', romaji: '"Sono kutsu wa ikura desu ka." "Hassen roppyaku en desu."', meaning: '「那雙鞋多少錢？」「8,600 日圓。」' }
           ]
         }
       ],
