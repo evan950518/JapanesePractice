@@ -393,10 +393,13 @@ function scrollToVocabRow(kana) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: getTarget(), behavior: reduceMotion ? 'auto' : 'smooth' });
   // 平滑捲動距離很長時，有些瀏覽器停的位置會差一點；捲完再校正一次。
-  window.addEventListener('scrollend', () => {
+  // Safari 沒有 scrollend 事件，改成等平滑捲動大致結束後校正（健檢 A-07）。
+  const correct = () => {
     const target = getTarget();
     if (Math.abs(window.scrollY - target) > 2) window.scrollTo({ top: target, behavior: 'auto' });
-  }, { once: true });
+  };
+  if ('onscrollend' in window) window.addEventListener('scrollend', correct, { once: true });
+  else window.setTimeout(correct, reduceMotion ? 0 : 900);
 }
 
 function renderVocabIndex() {

@@ -797,6 +797,7 @@ select {
 
 .site-nav-drawer::backdrop {
   background: rgba(15, 23, 32, 0.35);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
 
@@ -1107,6 +1108,7 @@ select {
 
 .announcement-dialog::backdrop {
   background: rgba(10, 18, 22, 0.52);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
 
@@ -1224,6 +1226,7 @@ select {
 .daily-word-dialog::backdrop {
   opacity: 0;
   background: rgba(10, 18, 22, 0.52);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   transition: opacity 360ms ease;
 }
@@ -2335,6 +2338,7 @@ button {
   position: sticky;
   top: 10px;
   z-index: 30;
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -3044,6 +3048,7 @@ rt {
   font-size: max(0.5em, 0.62rem);
   font-weight: 500;
   letter-spacing: 0;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -3129,6 +3134,7 @@ rt {
 
 .topic-sentence-second.is-covered #topicSentenceSecond {
   filter: blur(6px);
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -3140,6 +3146,7 @@ rt {
   border: 1px dashed var(--border);
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel) 55%, transparent);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   color: var(--muted);
   font-size: 0.9rem;
@@ -5131,6 +5138,7 @@ body,
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--panel) 45%, transparent);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   content: "";
 }
@@ -6426,7 +6434,10 @@ body,
   }
 }
 
+/* 支援 popover 的瀏覽器放在最上層；不支援的（Safari 16 以前）照樣固定在右上角，不會掉到頁面中段（健檢 A-07）。 */
 .achievement-toasts[popover] {
+  position: fixed;
+  z-index: 1000;
   inset: auto;
   top: calc(env(safe-area-inset-top, 0px) + 88px);
   right: 20px;
@@ -6448,6 +6459,7 @@ body,
   border: 1px solid color-mix(in srgb, var(--warning) 50%, var(--border));
   border-radius: 14px;
   background: color-mix(in srgb, var(--panel) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow);
   color: var(--text);
@@ -8297,6 +8309,7 @@ body,
   height: auto;
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -8386,6 +8399,7 @@ body,
   background: color-mix(in srgb, var(--panel) 82%, transparent);
   border-radius: 50%;
   font-weight: 600;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -8408,6 +8422,7 @@ body,
   background: var(--card-bg);
   border-radius: 8px;
   text-shadow: 0 0 14px var(--muted);
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -9489,6 +9504,7 @@ body,
 
 .chat-dialog::backdrop {
   background: rgba(15, 22, 32, 0.45);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
 
