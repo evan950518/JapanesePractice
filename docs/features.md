@@ -410,7 +410,7 @@
 - 其他系統呼叫 `broadcastAnnouncement(text, tone)`，排進和手動插播同一個佇列（`announcementPriorityQueue`）。
 - **不立刻切入**，等目前這則播完（使用者決定，留點餘韻）；同時有好幾則就依序播。
 - **不算進「插播次數」成就**（`announcementsInserted` 只算手動插播，使用者決定）。
-- 播放時在 `.announcement-marquee` 設 `data-tone`，底色與特效寫在 `styles.css`（共通流光；部分加星芒、外光暈或流動漸層），深色模式各一組顏色；「減少動態效果」時關閉動畫。
+- 播放時在 `.announcement-marquee` 設 `data-tone`，底色與特效寫在 `styles.css`（共通流光；部分加星芒、外光暈或流動漸層），深色模式各一組顏色；「減少動態效果」時關閉動畫。流光（`announcement-shine`，大考卡片也共用）用 `transform` 移動 250% 寬的偽元素，不用 `background-position`，閒置時不必每格重算樣式（健檢 A-04：主題目錄閒置 CPU 約 72 → 1.4 ms/秒）；父層要 `overflow: hidden`。
 - 觸發時機與 tone：
 
 | 觸發 | 位置 | tone | 樣式 |
