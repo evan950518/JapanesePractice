@@ -31,6 +31,10 @@
 | `docs/features.md` | 各功能的詳細規格 |
 | `tests/` | 無頭瀏覽器測試（Node 24 以上＋Chrome，不需安裝套件）：`node tests/run-all.mjs`，說明見 `tests/README.md` |
 
+## 授權
+
+本專案保留所有權利（見 `LICENSE`）；下列第三方素材依各自的授權。
+
 ## 第三方素材
 
 - 假名筆順資料：[KanjiVG](https://kanjivg.tagaini.net)，作者 Ulrich Apel，授權 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。

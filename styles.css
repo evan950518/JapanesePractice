@@ -9,6 +9,9 @@
   --primary-dark: #1f4db8;
   /* 主色當文字用：比 --primary 深一點，在白底與淺灰底都有 4.5:1 以上（健檢 A-03） */
   --primary-text: #2a64d8;
+  /* 主色當底色（按鈕、選中的分頁）：比 --primary 深一階，白字對比 5.3:1 以上（健檢 A-03，使用者決定改底色） */
+  --primary-fill: #2a64d8;
+  --primary-fill-hover: #1f4db8;
   --warning-text: #8a5a00;
   --danger-text: #b83838;
   --on-primary: #ffffff;
@@ -52,6 +55,8 @@
   --primary-dark: #397764;
   /* 深色模式主色當文字用：比 --primary 亮，在面板與卡片底色上有 5.8:1 以上（健檢 A-03） */
   --primary-text: #78c2ab;
+  --primary-fill: #397764;
+  --primary-fill-hover: #2e6656;
   --warning-text: var(--warning);
   --danger-text: #ff9b93;
   --on-primary: #f5fffa;
@@ -1198,13 +1203,13 @@ select {
 
 .announcement-submit {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-color: var(--primary) !important;
   font-weight: 600;
 }
 
 .announcement-submit:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 .daily-word-dialog[open] {
@@ -1507,7 +1512,7 @@ select {
 }
 
 .settings-switch:checked {
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .settings-switch:checked::after {
@@ -1538,7 +1543,7 @@ select {
   display: block;
   width: var(--progress, 0%);
   height: 100%;
-  background: var(--primary);
+  background: var(--primary-fill);
   border-radius: inherit;
   transition: width 600ms ease;
 }
@@ -1632,7 +1637,7 @@ button {
 }
 
 .tab-button.active {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   border-color: var(--primary);
   box-shadow: 0 3px 10px rgba(36, 83, 156, 0.2);
@@ -1701,7 +1706,7 @@ button {
 }
 
 .chart-type-switch .other-subtab:has(input:checked) {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 
@@ -2088,7 +2093,7 @@ button {
 }
 
 .topic-directory-familiarity.is-pending::before {
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .topic-directory-familiarity.is-good::before {
@@ -2195,7 +2200,7 @@ button {
   aspect-ratio: 1;
   place-items: center;
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-radius: 12px;
 }
 
@@ -2383,12 +2388,12 @@ button {
 
 .grammar-pin-button[aria-pressed="true"] {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-color: var(--primary);
 }
 
 .grammar-pin-button[aria-pressed="true"]:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
   border-color: var(--primary-dark);
 }
 
@@ -2458,12 +2463,12 @@ button {
 
 .grammar-topic-chip[aria-pressed="true"] {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-color: var(--primary);
 }
 
 .grammar-topic-chip[aria-pressed="true"]:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
   border-color: var(--primary-dark);
 }
 
@@ -2912,7 +2917,7 @@ button {
 
 .topic-outline-button:hover {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .topic-view-switches {
@@ -2978,7 +2983,7 @@ button {
 }
 
 .topic-lesson-tab.is-pending::before {
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .topic-lesson-tab.is-good::before {
@@ -3000,12 +3005,12 @@ button {
 
 .topic-lesson-tab[aria-selected="true"] {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-color: var(--primary);
 }
 
 .topic-lesson-tab[aria-selected="true"]:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
   border-color: var(--primary-dark);
 }
 
@@ -3405,12 +3410,12 @@ rt {
   margin-top: 16px;
   padding: 11px 18px;
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   font-weight: 600;
 }
 
 .topic-start-button:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 .topic-practice-actions {
@@ -3610,7 +3615,7 @@ rt {
 
 .choice-card:has(input:checked),
 .check-item:has(input:checked) {
-  background: var(--primary);
+  background: var(--primary-fill);
   border-color: var(--primary);
   color: var(--on-primary);
   box-shadow: var(--selected-shadow);
@@ -3665,14 +3670,14 @@ rt {
 
 #startPractice,
 .secondary-button {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   font-weight: 600;
 }
 
 #startPractice:hover,
 .secondary-button:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 .practice-card {
@@ -3910,13 +3915,13 @@ rt {
 
 #restartPractice {
   justify-self: start;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   font-weight: 600;
 }
 
 #restartPractice:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 .stats-panel {
@@ -4312,7 +4317,7 @@ rt {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--primary);
+  background: var(--primary-fill);
   transition: width 240ms ease;
 }
 
@@ -4425,7 +4430,7 @@ body,
   padding: 10px 22px;
   border: 0;
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   font-weight: 700;
   cursor: pointer;
@@ -4434,7 +4439,7 @@ body,
 
 .fortune-draw-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
   box-shadow: var(--hover-shadow);
 }
 
@@ -6156,7 +6161,7 @@ body,
 }
 
 .other-subtab.active {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 
@@ -7003,7 +7008,7 @@ body,
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--primary-fill);
   transform: translate(-50%, -50%);
 }
 
@@ -8041,7 +8046,7 @@ body,
   width: 38px;
   height: 38px;
   color: var(--panel);
-  background: var(--primary);
+  background: var(--primary-fill);
   border-radius: 10px;
   font-size: 1.25rem;
   font-weight: 800;
@@ -8483,7 +8488,7 @@ body,
 .time-segmented button[aria-pressed="true"],
 .time-segmented button[aria-pressed="true"]:hover:not(:disabled) {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .time-clock-controls button:disabled,
@@ -8765,7 +8770,7 @@ body,
   flex: none;
   justify-self: start;
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   font-weight: 600;
 }
 
@@ -8773,7 +8778,7 @@ body,
 #timePracticeRestart:hover,
 .time-practice-confirm:hover,
 .time-practice-next:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 .time-practice-question,
@@ -9014,7 +9019,7 @@ body,
 
 .time-tabs button[aria-selected="true"] {
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .time-tabs button:focus-visible {
@@ -9026,12 +9031,12 @@ body,
   flex: none;
   justify-self: start;
   color: var(--on-primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   font-weight: 600;
 }
 
 .time-practice-start:hover {
-  background: var(--primary-dark);
+  background: var(--primary-fill-hover);
 }
 
 /* ---------- 星期與日子 ---------- */
@@ -9634,7 +9639,7 @@ body,
   --chat-in-bg: var(--panel);
   --chat-in-text: var(--text);
   --chat-in-border: var(--border);
-  --chat-out-bg: var(--primary);
+  --chat-out-bg: var(--primary-fill);
   --chat-out-text: var(--on-primary);
   --chat-out-border: transparent;
   --chat-radius: 18px;
@@ -10110,7 +10115,7 @@ body,
 
 .chat-option.active {
   border-color: var(--primary);
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
 }
 

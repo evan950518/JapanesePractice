@@ -1,0 +1,26 @@
+Copyright (c) 2026 tankcat. All rights reserved.
+
+本專案的程式碼、文字內容、圖片與資料（以下第三方素材除外）保留所有權利。
+未經作者書面同意，不得複製、修改、散布或用於其他用途。
+
+The code, text, images, and data in this project are all rights reserved,
+except for the third-party materials listed below. No part may be copied,
+modified, distributed, or reused without the author's written permission.
+
+第三方素材（各自依原授權，不適用上述保留條款）
+Third-party materials (each under its own license, not covered by the above):
+
+- data/kana-strokes.js
+  假名筆順資料，取自 KanjiVG（作者 Ulrich Apel），
+  授權 Creative Commons Attribution-ShareAlike 3.0（CC BY-SA 3.0）。
+  https://kanjivg.tagaini.net
+  https://creativecommons.org/licenses/by-sa/3.0/
+  此檔案（含修改）依 CC BY-SA 3.0 散布。
+
+- assets/fonts/MochiyPopOne-Regular.ttf
+  Mochiy Pop One，SIL Open Font License 1.1，見 assets/fonts/MochiyPopOne-OFL.txt。
+
+- assets/fonts/jf-openhuninn-2.1.ttf
+  jf open 粉圓（justfont），SIL Open Font License 1.1，見 assets/fonts/jf-openhuninn-LICENSE.txt；
+  其中漢字部分衍生自 Kosugi Maru（MOTOYA），Apache License 2.0。
+  https://www.apache.org/licenses/LICENSE-2.0

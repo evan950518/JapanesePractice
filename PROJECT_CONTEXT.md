@@ -80,7 +80,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `index.html` | 頁面結構、各功能區塊與對話框；依序載入資料檔與 `app.js`。 |
-| `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；`--primary`、`--danger` 只當底色與框線。 |
+| `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；主色當底色（按鈕、選中的分頁、聊天自己的泡泡）用 `--primary-fill`／`--primary-fill-hover`（比主色深一階，白字對比 5.1:1 以上，使用者決定改底色，2026-12-02）；`--primary` 只當框線、圖示與點綴。 |
 | `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
 | `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）。最早載入（排在所有 `js/` 檔案之前）。 |
 | `js/practice-history.js` | 練習紀錄：明細、超過 5,000 筆時把舊紀錄彙整成摘要、記憶體快取；熟悉度、練習天數、使用時間推估等「摘要＋明細」的合計函式。排在 `js/storage-notice.js` 之後、`js/settings.js` 之前載入。 |
@@ -121,6 +121,7 @@
 | `assets/avatars/` | 聊天角色頭像（例如 `sunglasses-fish.png`，256×256）。 |
 | `assets/chat/` | 聊天中角色傳來的照片與贈禮圖（例如 `bottle-banana.png`，劇本節點的 `image`；`gift-letter-to-today.png` 是贈禮圖）。 |
 | `assets/fonts/` | 聊天「圓體」用的字型檔（Mochiy Pop One、jf open 粉圓）與授權檔（SIL OFL）。 |
+| `LICENSE` | 保留所有權利（使用者決定，2026-12-02）；列出依原授權的第三方素材（筆順資料 CC BY-SA 3.0、字型 OFL／Apache-2.0）。新增第三方素材時一併補上。 |
 | `README.md` | GitHub 首頁的專案說明：功能、使用方式、技術、第三方素材授權。新增大功能或素材時順便更新。 |
 | `CLAUDE.md` | 只有一行 `@PROJECT_CONTEXT.md`，讓新的 Claude Code 對話自動載入本文件；不影響網站。 |
 | `docs/chatgpt/` | ChatGPT 維護的創作知識庫（`README.md` 為入口）；只讀不改，見工作約定的「創作知識庫」。 |
