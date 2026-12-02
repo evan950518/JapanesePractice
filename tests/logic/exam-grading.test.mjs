@@ -88,6 +88,19 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
           doubledMarked: [...doubled.wrong].map((i) => tokens[i].forms[0])
         };
       })(),
+      repeated: (() => {
+        const t = buildExamSentenceLines('{p}さんは[毎晩|まいばん][勉強|べんきょう]します。[私|わたし]も[毎晩|まいばん][勉強|べんきょう]します。', { p: name }).flat();
+        return [
+          '佐藤さんはまいばん勉強します。わたしも毎晩勉強します。',
+          '佐藤さんは毎晩勉強します。私もまいばん勉強します。',
+          '佐藤さんは毎晩勉強します。私も毎晩べんきょうします。',
+          '佐藤さんはまいばんべんきょうします。わたしもまいばん勉強します。'
+        ].map((a) => gradeExamLine(t, a).deduction);
+      })(),
+      repeatedWrong: (() => {
+        const t = buildExamSentenceLines('{p}さんは[毎晩|まいばん][勉強|べんきょう]します。[私|わたし]も[毎晩|まいばん][勉強|べんきょう]します。', { p: name }).flat();
+        return [...gradeExamLine(t, '佐藤さんはまいばん勉強します。わたしも毎日勉強します。').wrong].map((i) => [i, t[i].forms[0]]);
+      })(),
       known: {
         nameAdjacentInsert: [d('佐藤ではありませんさんは先生です'), d('あいうえお佐藤さんは先生です')],
         arabicDigits: w('五十円', '50円'),
@@ -107,6 +120,8 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
   check('單字題：片假名詞寫平假名 0 分、半形片假名算對、只寫假名的詞寫漢字 0 分', e.wordKata[0] === 0 && e.wordKata[1] === 5 && e.wordKanaOnly === 0, e);
   check('[C-02] 私わ佐藤です：姓氏前的助詞寫錯要扣分', r.c02.meParticle === 1, r.c02);
   check('[C-02] 多寫的字標在對的詞：先生ですです→です、はは→は', r.c02.extraMarked.join() === 'です' && r.c02.doubledMarked.join() === 'は', r.c02);
+  check('同一個詞出現兩次、一次寫漢字一次寫假名（まいばん…毎晩）都不扣分', r.repeated.every((x) => x === 0), r.repeated);
+  check('同一個詞出現兩次、只錯第二個：扣分標在第二個毎晩', r.repeatedWrong.length === 1 && r.repeatedWrong[0][1] === '毎晩' && r.repeatedWrong[0][0] > 4, r.repeatedWrong);
   check('大考：題數、配分、讀音與對話不重複、數字 ≤ 99、自我判分滿分', r.major.length === 0, r.major);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
   check('[C-02] 緊鄰姓氏的多寫文字要扣分（佐藤ではありませんさんは先生です、あいうえお佐藤さんは…）', r.known.nameAdjacentInsert.every((x) => x > 0), r.known.nameAdjacentInsert);

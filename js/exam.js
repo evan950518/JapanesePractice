@@ -252,14 +252,40 @@ function gradeExamLineWithAlternatives(line, answer) {
 // 計分的詞數（姓氏、可寫可不寫的詞不算）。
 const countExamScorableTokens = (tokens) => tokens.filter((token) => !token.free && !token.optional).length;
 
+// 同一個詞在句中出現多次（まいばん…毎晩）時，照出現順序配對使用者寫的寫法；
+// 否則每個都會挑到整句中最長的那種寫法，一次漢字一次假名就被誤判。
+// 找到的次數和詞數不同（漏寫或寫錯）時不配對，照一般規則挑。
+function getExamRepeatedTokenWritings(tokens, inputText) {
+  const groups = new Map();
+  tokens.forEach((token, index) => {
+    if (token.forms.length < 2) return;
+    const key = token.forms.join('|');
+    groups.set(key, [...(groups.get(key) || []), index]);
+  });
+  const writings = new Map();
+  groups.forEach((indexes) => {
+    if (indexes.length < 2) return;
+    const forms = [...tokens[indexes[0]].forms].sort((first, second) => second.length - first.length);
+    const found = [];
+    for (let position = 0; position < inputText.length;) {
+      const form = forms.find((candidate) => inputText.startsWith(candidate, position));
+      if (form) found.push(form);
+      position += form ? form.length : 1;
+    }
+    if (found.length === indexes.length) indexes.forEach((tokenIndex, order) => writings.set(tokenIndex, found[order]));
+  });
+  return writings;
+}
+
 // 每個詞挑使用者實際寫的寫法（漢字或假名），再逐字比對，把差異歸到所屬的詞。
 function gradeExamLineTokens(tokens, answer) {
   const input = Array.from(normalizeExamAnswer(answer));
   const inputText = input.join('');
   const expected = [];
   const owners = [];
+  const repeatedWritings = getExamRepeatedTokenWritings(tokens, inputText);
   const writtenTexts = tokens.map((token, tokenIndex) => {
-    const written = token.forms
+    const written = repeatedWritings.get(tokenIndex) || token.forms
       .filter((form) => inputText.includes(form))
       .sort((first, second) => second.length - first.length)[0] || findExamMixedWriting(inputText, token.segments);
     const text = written || token.fallback || token.forms[token.forms.length - 1];
