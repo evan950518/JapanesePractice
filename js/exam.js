@@ -258,15 +258,33 @@ function gradeExamLineTokens(tokens, answer) {
   const inputText = input.join('');
   const expected = [];
   const owners = [];
-  tokens.forEach((token, tokenIndex) => {
+  const writtenTexts = tokens.map((token, tokenIndex) => {
     const written = token.forms
       .filter((form) => inputText.includes(form))
       .sort((first, second) => second.length - first.length)[0] || findExamMixedWriting(inputText, token.segments);
-    Array.from(written || token.fallback || token.forms[token.forms.length - 1]).forEach((character) => {
+    const text = written || token.fallback || token.forms[token.forms.length - 1];
+    Array.from(text).forEach((character) => {
       expected.push(character);
       owners.push(tokenIndex);
     });
+    return text;
   });
+
+  // 多寫的字落在 owners[row - 1] 與 owners[row] 兩個詞之間，要算給相鄰的計分詞，
+  // 不然緊鄰姓氏（不計分）的多寫會被濾掉。兩邊都計分時，優先給含有這個字的詞
+  // （「先生ですです」算給です），否則給前一個詞；兩邊都不計分時找最近的計分詞。
+  const insertionOwner = (row, character) => {
+    const before = row > 0 ? owners[row - 1] : -1;
+    const after = row < owners.length ? owners[row] : -1;
+    const scorable = [before, after].filter((index) => index >= 0 && !tokens[index].free);
+    if (scorable.length) return scorable.find((index) => writtenTexts[index].includes(character)) ?? scorable[0];
+    for (let distance = 1; distance < tokens.length; distance += 1) {
+      const near = [before - distance, (after < 0 ? before : after) + distance]
+        .find((index) => index >= 0 && index < tokens.length && !tokens[index].free);
+      if (near !== undefined) return near;
+    }
+    return Math.max(before, after, 0);
+  };
 
   const rows = expected.length + 1;
   const columns = input.length + 1;
@@ -291,7 +309,7 @@ function gradeExamLineTokens(tokens, answer) {
       wrong.add(owners[row - 1]);
       row -= 1;
     } else {
-      wrong.add(owners[Math.max(row - 1, 0)]);
+      wrong.add(insertionOwner(row, input[column - 1]));
       column -= 1;
     }
   }

@@ -12,11 +12,6 @@
     },
     {
       "file": "logic/exam-grading.test.mjs",
-      "issue": "C-02",
-      "id": "C-02"
-    },
-    {
-      "file": "logic/exam-grading.test.mjs",
       "issue": "C-06",
       "id": "C-06"
     },

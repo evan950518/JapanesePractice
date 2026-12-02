@@ -78,6 +78,16 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
         scorable: countExamScorableTokens(tokens), empty: normalizeExamAnswer('　 。'),
         wordMixed: [w('五十円', 'ごじゅう円'), w('五十円', '五じゅうえん'), w('五十円', '円じゅうえん')], wordKata: [w('テレビ', 'てれび'), w('テレビ', 'ﾃﾚﾋﾞ')], wordKanaOnly: w('かばん', '鞄')
       },
+      c02: (() => {
+        const meTokens = buildExamSentenceLines('[私|わたし]は{p}です。', { p: name }).flat();
+        const extra = gradeExamLine(tokens, '佐藤さんは先生ですです');
+        const doubled = gradeExamLine(tokens, '佐藤さんはは先生です');
+        return {
+          meParticle: gradeExamLine(meTokens, '私わ佐藤です').deduction,
+          extraMarked: [...extra.wrong].map((i) => tokens[i].forms[0]),
+          doubledMarked: [...doubled.wrong].map((i) => tokens[i].forms[0])
+        };
+      })(),
       known: {
         nameAdjacentInsert: [d('佐藤ではありませんさんは先生です'), d('あいうえお佐藤さんは先生です')],
         arabicDigits: w('五十円', '50円'),
@@ -95,6 +105,8 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
   check('只有空白與標點時視為空白', e.empty === '', e.empty);
   check('單字題混寫：ごじゅう円、五じゅうえん 滿分；円じゅうえん 不算全對', e.wordMixed[0] === 5 && e.wordMixed[1] === 5 && e.wordMixed[2] < 5, e.wordMixed);
   check('單字題：片假名詞寫平假名 0 分、半形片假名算對、只寫假名的詞寫漢字 0 分', e.wordKata[0] === 0 && e.wordKata[1] === 5 && e.wordKanaOnly === 0, e);
+  check('[C-02] 私わ佐藤です：姓氏前的助詞寫錯要扣分', r.c02.meParticle === 1, r.c02);
+  check('[C-02] 多寫的字標在對的詞：先生ですです→です、はは→は', r.c02.extraMarked.join() === 'です' && r.c02.doubledMarked.join() === 'は', r.c02);
   check('大考：題數、配分、讀音與對話不重複、數字 ≤ 99、自我判分滿分', r.major.length === 0, r.major);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
   check('[C-02] 緊鄰姓氏的多寫文字要扣分（佐藤ではありませんさんは先生です、あいうえお佐藤さんは…）', r.known.nameAdjacentInsert.every((x) => x > 0), r.known.nameAdjacentInsert);
