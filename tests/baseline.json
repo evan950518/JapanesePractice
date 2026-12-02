@@ -21,24 +21,9 @@
       "id": "C-07"
     },
     {
-      "file": "runtime/dialog-keyboard.test.mjs",
-      "issue": "A-06",
-      "match": "majorExamDialog："
-    },
-    {
-      "file": "structure/resource-growth.test.mjs",
-      "issue": "B-01",
-      "match": "聊天：關閉後同一工作內重開"
-    },
-    {
       "file": "timing/major-exam-draft.test.mjs",
       "issue": "E-05",
       "match": "時間倒退後作答秒數不為負"
-    },
-    {
-      "file": "timing/usage-tracking.test.mjs",
-      "issue": "D-08",
-      "match": "留下未來時間的計時鎖時仍能計時"
     }
   ]
 }

@@ -960,8 +960,15 @@ function getSentenceWordPool(topic) {
 function fillSentencePattern(pattern, pool) {
   const values = {};
   const used = new Set();
-  for (const [key, definition] of Object.entries(pattern.slots)) {
-    const rule = typeof definition === 'object' && !Array.isArray(definition) ? definition : { category: definition };
+  const toRule = (definition) => (typeof definition === 'object' && !Array.isArray(definition) ? definition : { category: definition });
+  const rules = Object.fromEntries(Object.entries(pattern.slots).map(([key, definition]) => [key, toRule(definition)]));
+  const poolWordsOf = (rule) => [].concat(rule.category).flatMap((category) => pool[category] || []);
+  // 被 { after } 參照的欄位不能抽到最後一個（例如星期日），不然後面的欄位沒有更晚的詞可選。
+  const hasLaterWord = (key, word) => Object.values(rules)
+    .filter((rule) => rule.after === key)
+    .every((rule) => poolWordsOf(rule).some((other) => other.japanese !== word.japanese && other.value > word.value));
+  for (const key of Object.keys(pattern.slots)) {
+    const rule = rules[key];
     const generator = [].concat(rule.category).map((category) => sentenceGeneratedWords[category]).find(Boolean);
     // 只能用產生器的類別（詞庫沒有這類詞）一律用產生器。
     const hasPoolWords = [].concat(rule.category).some((category) => (pool[category] || []).length);
@@ -976,7 +983,8 @@ function fillSentencePattern(pattern, pool) {
     const candidates = [].concat(rule.category)
       .flatMap((category) => pool[category] || [])
       .filter((word) => !used.has(word.japanese))
-      .filter((word) => !rule.after || word.value > values[rule.after].value);
+      .filter((word) => !rule.after || word.value > values[rule.after].value)
+      .filter((word) => hasLaterWord(key, word));
     if (!candidates.length) return null;
     const word = candidates[Math.floor(Math.random() * candidates.length)];
     values[key] = word;
@@ -1837,10 +1845,13 @@ function handleAnswer(button, choice) {
     feedback.className = 'feedback error';
   }
 
-  document.getElementById('nextQuestion').classList.remove('hidden');
+  const nextButton = document.getElementById('nextQuestion');
+  nextButton.classList.remove('hidden');
   if (state.questionIndex === state.questionList.length - 1) {
-    document.getElementById('nextQuestion').textContent = '查看本次摘要';
+    nextButton.textContent = '查看本次摘要';
   }
+  // 選項停用後焦點會掉到 body，鍵盤使用者要從頭 Tab；改放到「下一題」（健檢 A-06）。
+  if (document.activeElement === document.body || answerButtons.includes(document.activeElement)) nextButton.focus({ preventScroll: true });
 }
 
 function nextQuestion() {
@@ -2252,7 +2263,7 @@ function saveJsonObject(storageKey, value) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(value));
   } catch (error) {
-    console.error('無法儲存成就資料。', error);
+    console.error(`無法儲存資料（${storageKey}）。`, error);
   }
 }
 
@@ -2265,12 +2276,19 @@ function loadAchievementState() {
   };
 }
 
+// 成就計數器中的數字欄位：讀取時把壞值當 0（健檢 D-06）。新增數字計數器時加進來。
+const achievementCounterNumberKeys = ['announcementsInserted', 'audioPlays', 'drawsWithoutEgg', 'fortuneDraws', 'kanaSessions', 'maxDrawsWithoutEgg', 'maxFortuneDrawsInDayRecord', 'perfectSessions', 'sentenceRefreshes', 'sentenceReveals', 'statsViews', 'topicSessions'];
+
 function loadAchievementCounters() {
   const counters = loadJsonObject(achievementCountersKey) || {};
   counters.flags = isPlainObject(counters.flags) ? counters.flags : {};
   counters.fortuneDrawsByDate = filterObjectEntries(counters.fortuneDrawsByDate, (count) => Number.isFinite(count));
   if (counters.categoryDraws !== undefined && !isPlainObject(counters.categoryDraws)) counters.categoryDraws = {};
   if (counters.visitDates !== undefined) counters.visitDates = Array.isArray(counters.visitDates) ? counters.visitDates.filter(isDateKeyString) : [];
+  if (isPlainObject(counters.categoryDraws)) counters.categoryDraws = filterObjectEntries(counters.categoryDraws, (count) => Number.isFinite(count));
+  achievementCounterNumberKeys.forEach((key) => {
+    if (counters[key] !== undefined) counters[key] = toSafeCount(counters[key]);
+  });
   return counters;
 }
 
@@ -2380,13 +2398,18 @@ function computeAchievementValues() {
     statsViews: counters.statsViews || 0,
     sentenceReveals: counters.sentenceReveals || 0,
     sentenceRefreshes: counters.sentenceRefreshes || 0,
-    achievementsUnlocked: Object.keys(loadAchievementState().unlocked).length,
+    // 只算目前還有定義的成就；已刪除的成就 id 留在存檔裡也不算（健檢 D-07）。
+    achievementsUnlocked: countDefinedUnlockedAchievements(loadAchievementState().unlocked),
     ...getUsageAchievementValues(),
     ...getExamAchievementValues(),
     ...getMajorExamAchievementValues(),
     ...getFishingAchievementValues(),
     flags: counters.flags
   };
+}
+
+function countDefinedUnlockedAchievements(unlocked) {
+  return (window.achievementData?.achievements || []).filter((achievement) => unlocked[achievement.id]).length;
 }
 
 function getLongestDateStreak(sortedDateKeys) {
@@ -2404,7 +2427,7 @@ function getLongestDateStreak(sortedDateKeys) {
 
 function bumpAchievementCounter(name) {
   updateAchievementCounters((counters) => {
-    counters[name] = (counters[name] || 0) + 1;
+    counters[name] = toSafeCount(counters[name]) + 1;
   });
   checkAchievements();
 }

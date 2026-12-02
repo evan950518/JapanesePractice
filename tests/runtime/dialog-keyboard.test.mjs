@@ -52,6 +52,38 @@ try {
     if (problems.length) { failed++; console.log(`✗ ${id}：${problems.join('；')}`); }
     else console.log(`✓ ${id}`);
   }
+  // [A-06] 作答、收竿後焦點不能留在停用的按鈕或掉到 body
+  const activeId = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+  const focusChecks = [];
+  await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); location.hash = '#/practice'; });
+  await sleep(300);
+  await page.click('#startPractice');
+  await sleep(200);
+  await page.evaluate(() => { const b = document.querySelector('#answerOptions button'); b.focus(); b.click(); });
+  focusChecks.push(['練習作答後焦點在「下一題」', 'nextQuestion', await activeId()]);
+  await page.evaluate(() => { const t = topicModules[2]; location.hash = `#/topics/${t.id}/${t.lessons[0].id}`; });
+  await sleep(300);
+  await page.click('#startTopicPractice');
+  await sleep(200);
+  await page.evaluate(() => { const b = document.querySelector('#topicAnswerOptions button'); b.focus(); b.click(); });
+  focusChecks.push(['單元練習作答後焦點在「下一題」', 'nextTopicQuestion', await activeId()]);
+  await page.evaluate(() => { location.hash = '#/other/fishing'; });
+  await sleep(500);
+  await page.evaluate(() => {
+    const action = document.getElementById('fishingAction');
+    action.focus();
+    Object.assign(fishingState, { phase: 'bite', biteFish: fishData.fish[0], biteAt: performance.now(), biteEnd: performance.now() + 60000 });
+    action.click();
+  });
+  await sleep(1500);
+  await page.evaluate(() => document.getElementById('closeFishDetail').click());
+  await sleep(500);
+  focusChecks.push(['收竿、關掉魚卡後焦點回到拋竿按鈕', 'fishingAction', await activeId()]);
+  focusChecks.forEach(([label, expected, actual]) => {
+    if (actual === expected) console.log(`✓ [A-06] ${label}`);
+    else { failed++; console.log(`✗ [A-06] ${label}：焦點在 ${actual}`); }
+  });
+
   if (page.errors.length) { failed++; console.log('錯誤', page.errors); }
 } finally {
   await browser.close();

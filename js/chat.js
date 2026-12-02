@@ -92,19 +92,34 @@ function saveChatPrefs(prefs) {
   saveJsonObject(chatPrefsKey, prefs);
 }
 
+// 解鎖條件的種類：data/chat/chat-characters.js 的 unlock 只能用這裡的鍵。新增種類時加在這裡。
+const chatUnlockChecks = {
+  fish: (fishId) => (loadFishingRecords().fish[fishId]?.count || 0) > 0,
+  casts: (count) => loadFishingRecords().casts >= count,
+  bottles: (count) => loadDriftBottleRecords().found >= count,
+  fullMoon: () => {
+    const lunarDay = getFishingLunarDay(new Date());
+    return lunarDay >= 13 && lunarDay <= 17;
+  }
+};
+const reportedChatUnlockErrors = new Set();
+
 // 解鎖條件寫在 data/chat/chat-characters.js；聊過一次就一直算解鎖（滿月過了也能看紀錄）。
+// 條件種類打錯時角色會一直鎖住，所以在主控台報錯一次（健檢 B-09）。
 function isChatCharacterUnlocked(character) {
   const unlock = character.unlock;
   if (!unlock) return true;
   if (Object.values(loadChatState().conversations).some((conversation) => conversation.characterId === character.id)) return true;
-  if (unlock.fish) return (loadFishingRecords().fish[unlock.fish]?.count || 0) > 0;
-  if (unlock.casts) return loadFishingRecords().casts >= unlock.casts;
-  if (unlock.bottles) return loadDriftBottleRecords().found >= unlock.bottles;
-  if (unlock.fullMoon) {
-    const lunarDay = getFishingLunarDay(new Date());
-    return lunarDay >= 13 && lunarDay <= 17;
+  const [type, value] = Object.entries(unlock)[0] || [];
+  const check = chatUnlockChecks[type];
+  if (!check) {
+    if (!reportedChatUnlockErrors.has(character.id)) {
+      reportedChatUnlockErrors.add(character.id);
+      console.error(`聊天角色「${character.id}」的解鎖條件 ${JSON.stringify(unlock)} 不認得，可用的種類：${Object.keys(chatUnlockChecks).join('、')}。`);
+    }
+    return false;
   }
-  return false;
+  return check(value);
 }
 
 // 「認識了」＝ 對方至少有一段話完整送達（第一話開頭就是自我介紹）。之前一律以「？？？」表示。
@@ -1472,12 +1487,16 @@ function openChat() {
   ensureTodayChat();
   dialog.showModal();
   updateChatPhoneClock();
+  window.clearInterval(chatClockTimer);
   chatClockTimer = window.setInterval(updateChatPhoneClock, 10 * 1000);
   renderChat();
 }
 
 // 關掉時讓進行中的打字動畫作廢；那段話還沒送完的話，下次打開會重播。
+// close 事件是非同步派送的：同一段程式內關掉又打開時，事件到這裡視窗已經重開，
+// 這時不能作廢新的打字動畫或清掉新的計時器（健檢 B-01）。
 function handleChatClosed() {
+  if (document.getElementById('chatDialog').open) return;
   chatView.token += 1;
   chatView.busy = false;
   window.clearInterval(chatClockTimer);

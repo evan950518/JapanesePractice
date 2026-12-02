@@ -3,7 +3,8 @@
 // 手動插播和系統公告（成就、彩蛋、稀有魚、考卷滿分）排進插播佇列，下一輪優先播。
 // 排在 app.js 之前載入：setupAnnouncementTicker 由 app.js 的 init 呼叫；今日一詞用到 js/daily-word.js，播放時才取。
 const savedAnnouncementMessagesKey = 'kana-announcement-messages-v1';
-const announcementMessages = Array.isArray(window.announcementMessages) && window.announcementMessages.length
+// 不叫 announcementMessages：和資料檔的 window.announcementMessages 同名時，資料檔改寫成 const 會讓這裡重複宣告而整個檔案起不來（健檢 B-07）。
+const defaultAnnouncementMessages = Array.isArray(window.announcementMessages) && window.announcementMessages.length
   ? window.announcementMessages
   : [
       '今天也要學一點日文！',
@@ -51,7 +52,7 @@ function setupAnnouncementTicker() {
     console.error('無法讀取已儲存的大喇叭公告。', error);
   }
 
-  const messages = [...announcementMessages, ...savedMessages];
+  const messages = [...defaultAnnouncementMessages, ...savedMessages];
   let previousMessage = '';
   let current = null;
   let animation;

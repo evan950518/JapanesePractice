@@ -42,6 +42,39 @@ try {
     report.check(`D-02-${name}`, init && errors.length === 0, `內層損壞（${name}）時網站完成初始化、走過主要畫面沒有例外`, JSON.stringify({ init, errors }));
     await page.close();
   }
+
+  // [D-06] 計數器是壞值時，加一後要是數字，不能寫回 "abc1"、"NaN1"
+  // [D-07] 「已解鎖成就數」不算已刪除的成就 id
+  {
+    const page = await openPage(browser, {
+      hash: '#/chart', now: T,
+      storage: {
+        'kana-achievement-counters-v1': { initialized: true, flags: {}, fortuneDrawsByDate: {}, statsViews: 'abc', audioPlays: null, categoryDraws: { a: 'x' } },
+        'kana-fishing-records-v1': { fish: { 'f-0': { count: 'abc' } }, casts: 'abc', misses: 'NaN' },
+        'kana-drift-bottles-v1': { found: 'abc', letters: {} },
+        'kana-achievements-v1': { unlocked: { 'deleted-ach-1': T, 'deleted-ach-2': T }, unseen: [] },
+      },
+    });
+    await initCompleted(page);
+    const r = await page.evaluate(() => {
+      bumpAchievementCounter('statsViews');
+      updateFishingRecords((records) => { records.casts += 1; records.misses += 1; });
+      const counters = JSON.parse(localStorage.getItem('kana-achievement-counters-v1'));
+      const fishing = loadFishingRecords();
+      return {
+        statsViews: counters.statsViews,
+        categoryDraws: counters.categoryDraws,
+        casts: fishing.casts,
+        misses: fishing.misses,
+        bottles: loadDriftBottleRecords().found,
+        unlockedValue: computeAchievementValues().achievementsUnlocked,
+        definedUnlocked: achievementData.achievements.filter((a) => loadAchievementState().unlocked[a.id]).length,
+      };
+    });
+    report.check('D-06', r.statsViews === 1 && r.casts === 1 && r.misses === 1 && r.bottles === 0 && !('a' in (r.categoryDraws || {})), '計數器遇到壞值時當 0，加一後寫回數字', JSON.stringify(r));
+    report.check('D-07', r.unlockedValue === r.definedUnlocked, '已解鎖成就數不算已刪除的成就 id', JSON.stringify(r));
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

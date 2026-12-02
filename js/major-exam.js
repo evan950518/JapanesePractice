@@ -702,7 +702,8 @@ function overrideMajorExamQuestion(question) {
   renderMajorExamResult(question);
   renderMajorExamScore();
   const results = loadMajorExamResults();
-  const entry = (results[majorExamState.exam.id] || [])[majorExamState.resultIndex];
+  // 用交卷時間找這次的成績，不用索引（健檢 C-12）。
+  const entry = majorExamState.resultIndex >= 0 ? (results[majorExamState.exam.id] || []).find((item) => item.date === majorExamState.date) : null;
   if (entry) {
     const { score, parts } = getMajorExamTotals();
     Object.assign(entry, { score, parts, overrides: (entry.overrides || 0) + 1 });
@@ -849,6 +850,7 @@ function renderMajorExamDirectory() {
   container.replaceChildren(...majorExams.map((exam) => {
     const card = document.createElement('article');
     card.className = 'major-exam-card';
+    card.dataset.examId = exam.id;
     const draft = drafts[exam.id];
     const list = results[exam.id] || [];
 
@@ -912,6 +914,13 @@ function renderMajorExamDirectory() {
     card.append(copy, side);
     return card;
   }));
+}
+
+// 目錄重畫後原本的按鈕已經不在，對話框關閉時焦點會掉到 body；改放回該份大考的開始按鈕（健檢 A-06）。
+function focusMajorExamStart(exam) {
+  if (!exam || (document.activeElement && document.activeElement !== document.body)) return;
+  const card = [...document.querySelectorAll('#majorExamDirectory .major-exam-card')].find((item) => item.dataset.examId === exam.id);
+  card?.querySelector('.major-exam-start')?.focus({ preventScroll: true });
 }
 
 // 有還沒交卷的大考時，「主題」分頁按鈕顯示紅點。
@@ -1041,6 +1050,7 @@ function setupMajorExam() {
   dialog.addEventListener('close', () => {
     renderMajorExamDirectory();
     updateMajorExamReminder();
+    focusMajorExamStart(majorExamState.exam);
   });
   // 關分頁、重新整理時只在大考視窗開著時存（關視窗時已經存過；之後按了放棄重考，不能再寫回來）。
   window.addEventListener('pagehide', () => {
@@ -1063,11 +1073,13 @@ function setupMajorExam() {
   });
   document.getElementById('cancelMajorExamDiscard').addEventListener('click', () => discardDialog.close());
   document.getElementById('confirmMajorExamDiscard').addEventListener('click', () => {
-    if (majorExamState.pendingDiscard) removeMajorExamDraft(majorExamState.pendingDiscard.id);
+    const exam = majorExamState.pendingDiscard;
+    if (exam) removeMajorExamDraft(exam.id);
     majorExamState.pendingDiscard = null;
     discardDialog.close();
     renderMajorExamDirectory();
     updateMajorExamReminder();
+    focusMajorExamStart(exam);
   });
   [submitDialog, discardDialog].forEach((confirmDialog) => {
     confirmDialog.addEventListener('click', (event) => {

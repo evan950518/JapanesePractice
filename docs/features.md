@@ -209,7 +209,7 @@
   - `[漢字|かな]` 替樣板中固定的漢字標音。
   - `(…)` 是「可寫可不寫」的詞（2026-11-02，使用者決定），例如自我介紹的 `([私|わたし]は)`：例句與語音不顯示，考卷作答時寫了或沒寫都不扣分（寫錯照扣），正確答案以（　）括起來。用在自我介紹的 `([私|わたし]は)`，以及第 4 課日子／時段詞後面的 `(は)`（あした(は)働きません、あさって(は)六時に起きます、けさ(は)…：主題的は可加可不加）。
   - `examAlternatives`（2026-11-28，使用者決定）：同一句的其他語序，陣列，空格與樣板相同，只給考卷判分用，例句卡片不顯示。用在時間詞可以放句首也可以放在「〇〇さんは」後面的句子（例如 `夕べ、{p}さんは…` 與 `{p}さんは夕べ…`），目前是第 4 課的 5 個樣板。
-  - slot 可以是類型字串、類型陣列，或 `{ category, after }`（要晚於另一個 slot；比較的是詞的 `value`，內建時間詞內建，詞條用 `sentenceValue` 指定，例如星期）。
+  - slot 可以是類型字串、類型陣列，或 `{ category, after }`（要晚於另一個 slot；比較的是詞的 `value`，內建時間詞內建，詞條用 `sentenceValue` 指定，例如星期）。被 `after` 參照的 slot 不會抽到沒有更晚選項的詞（例如星期日、最晚的時間），以免樣板填不出來（2026-12-02 修正：第 4 課 6 個樣板原本約 13% 要重抽）。
   - 沒有空格的固定句子也可以放（`slots: {}`）；可以寫成一問一答（「…」「…」）或小情境（自我介紹）。
 - **填空的詞**依「類型」挑選：
   - 子單元可設 `category`，個別詞條可用 `category` 覆蓋（`null` 表示不拿來造句）。
@@ -426,7 +426,7 @@
 | 聊天角色傳來新對話 | `js/chat.js` 的 `ensureTodayChat` | （無） | 一般 |
 | 大考 100 分 | `js/major-exam.js` 的 `submitMajorExam` | `major-exam-perfect` | 靛紫金流動漸層＋星芒＋光暈 |
 
-- 成就補發（`backfill`）不廣播；改判後才變成 100 分也不廣播（使用者決定）。成就公告和右下角通知卡片並存。
+- 成就補發（`backfill`）不廣播；改判後才變成 100 分也不廣播（使用者決定）。成就公告和通知卡片並存。
 - 彩蛋、稀有魚、滿分公告排在同一次動作觸發的成就公告前面。
 
 ## 統計系統
@@ -745,7 +745,7 @@
 - **使用時間成就**：分類「使用時間」，數值 `usageHours`、`maxDailyUsageMinutes`、`maxDailyIdleMinutes`、`idleDominantDays` 由 `getUsageAchievementValues()` 從使用紀錄即時計算。
 - **檢查時機**：每答一題、練完一回、抽籤、插播、切換深色模式、播放發音後呼叫 `checkAchievements()`；使用時間計時中每分鐘也檢查一次。
 - **補發**：第一次載入時，用現有紀錄推估練習回合數（作答題數 ÷ 10）、抽籤與插播次數，並依圖鑑紀錄補上抽中彩蛋的事件，再解鎖已達成的成就，通知合併成一則「成就補發」。日後新增的成就若已達成，也會自動補發。
-- **通知**：右上方滑出半透明橫條（`popover`，疊在對話框之上），約 3.6 秒後收回；點一下跳到成就圖鑑。多則時排隊，超過 2 則就把剩下的合併成一則。
+- **通知**：右上方滑出半透明橫條（`popover`，疊在對話框之上；寬度 ≤600px 時改在畫面底部，不蓋住頁首，健檢 A-12），約 3.6 秒後收回；點一下跳到成就圖鑑。多則時排隊，超過 2 則就把剩下的合併成一則。
 - **紅點**：有未查看的新成就時，「其他」分頁按鈕、「成就」小分頁與圖鑑內的成就卡顯示紅點；離開成就小分頁後清除。
 - **重置**：統計頁「清除紀錄」不會清除成就（使用者決定）。圖鑑有獨立的「重置成就」按鈕，確認後清除成就與成就計數；依練習紀錄就能達成的成就會立即重新解鎖。
 
@@ -788,7 +788,7 @@
 - **初始化隔離**：`app.js` 的 `init` 逐一呼叫各系統的 `setup…`，每個各自包 try/catch；其中一個丟出例外時記在 console，其他系統照常啟動。新增系統時把 setup 加進同一個清單。
 - 測試：`tests/integration/corrupt-inner.test.mjs`（健檢時會讓 init 中斷的 14 種情況），完整 51 種在 `tests/audit/corrupt-storage-inner.mjs`。
 
-鍵名定義在 `app.js` 開頭（成就的兩個在成就區段；練習紀錄的兩個在 `js/practice-history.js`）；設定、考卷、釣魚的鍵名在各自的 `js/` 檔案。
+鍵名定義在使用它的檔案開頭：表格中註明「鍵名在 …」的在該 `js/` 檔案，沒有註明的在 `app.js`（2026-12-02 依程式核對，健檢 D-09）。
 
 | 鍵名 | 內容 |
 |---|---|
@@ -796,12 +796,12 @@
 | `kana-practice-summary-v1` | 練習紀錄摘要：明細超過上限時彙整的舊紀錄（題數、各主題答對、每詞與每題最近對錯、每天推估時間、統計頁數字），鍵名在 `js/practice-history.js` |
 | `kana-practice-theme` | 一般／深色模式（`light`／`dark`）；沒有存值時預設深色（2026-11-25 使用者決定），由 `index.html` 開頭的腳本在畫面出現前套用 |
 | `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
-| `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, announcementFlip, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1） |
-| `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間） |
-| `kana-fishing-location-v1` | 釣魚天氣用的約略座標：`{ latitude, longitude }`（小數點後兩位的字串）；關閉天氣開關時刪除 |
+| `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, announcementFlip, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1）（鍵名在 `js/settings.js`） |
+| `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間）（鍵名在 `js/fishing.js`） |
+| `kana-fishing-location-v1` | 釣魚天氣用的約略座標：`{ latitude, longitude }`（小數點後兩位的字串）；關閉天氣開關時刪除（鍵名在 `js/fishing.js`） |
 | `kana-furigana-visible-v1` | 「顯示標音」開關 |
 | `kana-topic-examples-visible-v1` | 「顯示例句」開關 |
-| `kana-pitch-accent-visible-v1` | 「顯示高低音」開關 |
+| `kana-pitch-accent-visible-v1` | 「顯示高低音」開關（鍵名在 `js/topic-page.js`） |
 | `kana-topic-last-visit-v1` | 主題目錄「繼續學習」：最近打開的主題與單元（`topicId`、`lessonId`、`time`），鍵名在 `js/topic-page.js` |
 | `kana-grammar-examples-visible-v1` | 文法一覽的「顯示例句」開關（預設開啟），鍵名在 `js/grammar-list.js` |
 | `kana-site-nav-collapsed-v1` | 快速前往側欄是否收合成圖示列（`true`／`false`），鍵名在 `js/site-nav.js`，`index.html` 的 `<head>` 也會讀 |
@@ -810,29 +810,29 @@
 | `kana-vocab-examples-visible-v1` | 單字索引的「顯示例句」開關（預設關閉），鍵名在 `js/vocab-index.js` |
 | `kana-vocab-toolbar-pinned-v1` | 單字索引搜尋區塊的釘選（規則同文法一覽），鍵名在 `js/vocab-index.js` |
 | `kana-topic-stats-new-v1` | 統計頁新主題紅點 |
-| `kana-daily-word-dismissed-date-v1` | 今日詞卡當天已關閉的日期 |
-| `kana-daily-word-v1` | 今日詞卡抽詞紀錄：`{ date, key, seen }`（今天的日期與詞、這一輪抽過的詞） |
+| `kana-daily-word-dismissed-date-v1` | 今日詞卡當天已關閉的日期（鍵名在 `js/daily-word.js`） |
+| `kana-daily-word-v1` | 今日詞卡抽詞紀錄：`{ date, key, seen }`（今天的日期與詞、這一輪抽過的詞）（鍵名在 `js/daily-word.js`） |
 | `kana-other-tab-visited-date-v1` | 「其他」分頁每日紅點 |
-| `kana-announcement-messages-v1` | 使用者插播並儲存的公告 |
+| `kana-announcement-messages-v1` | 使用者插播並儲存的公告（鍵名在 `js/announcement.js`） |
 | `kana-fortune-collection-v1` | 運勢圖鑑已解鎖詞條 |
 | `kana-fortune-collection-started-v1` | 運勢圖鑑開始記錄日期 |
 | `kana-fortune-collection-unseen-v1` | 運勢圖鑑未查看清單 |
-| `kana-achievements-v1` | 已解鎖成就與解鎖時間 |
+| `kana-achievements-v1` | 成就狀態：`{ unlocked: { 成就 id: 解鎖時間（毫秒） }, unseen: [還沒在成就頁看過的成就 id] }`（`unseen` 決定紅點）；已刪除的成就 id 留著也不算進「已解鎖成就數」 |
 | `kana-achievement-counters-v1` | 成就計數（事件數據、flag、`visitDates`） |
-| `kana-usage-v1` | 每天的使用時間（分頁、閒置、時段、首次開啟、皇冠） |
-| `kana-usage-comment-v1` | 目前時段的使用時間趣味說明（`{ slot, signature, text }`，特殊背卡存的是樣板） |
-| `kana-usage-event-seen-v1` | 已看過的觀察筆記特殊背卡（`日期:事件`），用來決定紅點 |
-| `kana-usage-lock-v1` | 多分頁計時鎖（只讓一個分頁計時） |
-| `kana-exam-results-v1` | 各主題的考卷成績（日期、分數） |
-| `kana-exam-reviews-v1` | 最近 10 份改完的考卷（題目、作答、判分），供統計頁查看 |
-| `kana-major-exam-results-v1` | 各份大考的成績（分數、各部分、作答時間、作答次數） |
-| `kana-major-exam-reviews-v1` | 最近 10 份改完的大考，供統計頁查看 |
-| `kana-major-exam-drafts-v1` | 還沒交卷的大考（題目、作答、已用時間、作答次數、`savedAt` 存檔時間），用來接著寫 |
+| `kana-usage-v1` | 每天的使用時間（分頁、閒置、時段、首次開啟、皇冠）（鍵名在 `js/usage-time.js`） |
+| `kana-usage-comment-v1` | 目前時段的使用時間趣味說明（`{ slot, signature, text }`，特殊背卡存的是樣板）（鍵名在 `js/usage-time.js`） |
+| `kana-usage-event-seen-v1` | 已看過的觀察筆記特殊背卡（`日期:事件`），用來決定紅點（鍵名在 `js/usage-time.js`） |
+| `kana-usage-lock-v1` | 多分頁計時鎖（只讓一個分頁計時）（鍵名在 `js/usage-time.js`） |
+| `kana-exam-results-v1` | 各主題的考卷成績，每個主題最多 50 筆：`{ 主題 id: [{ date, score, parts: { word, translate, listening? }: [得分, 滿分], seconds, answered, overrides, noListening? }] }`（`date` 是交卷時間，改判時用它找這筆；鍵名在 `js/exam.js`） |
+| `kana-exam-reviews-v1` | 最近 10 份改完的考卷（題目、作答、判分），供統計頁查看（鍵名在 `js/exam.js`） |
+| `kana-major-exam-results-v1` | 各份大考的成績，每份最多 50 筆：`{ 大考 id: [{ date, startedAt, score, parts, seconds, sessions, answered, overrides }] }`（`date` 是交卷時間，改判時用它找這筆；鍵名在 `js/major-exam.js`） |
+| `kana-major-exam-reviews-v1` | 最近 10 份改完的大考，供統計頁查看（鍵名在 `js/major-exam.js`） |
+| `kana-major-exam-drafts-v1` | 還沒交卷的大考（題目、作答、已用時間、作答次數、`savedAt` 存檔時間），用來接著寫（鍵名在 `js/major-exam.js`） |
 | `kana-fishing-records-v1` | 釣魚紀錄：各魚種次數與第一次／最近釣到日期、拋竿與空竿次數（鍵名在 `js/fishing.js`） |
-| `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種 |
+| `kana-fishing-unseen-v1` | 魚類圖鑑未查看的新魚種（鍵名在 `js/fishing.js`） |
 | `kana-drift-bottles-v1` | 漂流瓶紀錄：`{ found, letters: { 信件 id: { count, firstFound } } }`（鍵名在 `js/drift-bottle.js`） |
 | `kana-chat-state-v2` | 聊天紀錄（v1 是測試期紀錄，載入時刪除）：`{ conversations: { 劇本 id: { characterId, date, startedAt, cursor, delivered, log, done, ending, finishedAt } }, lastPickDate, lastCharacterId }`；`replay: true` 表示是重看的那一次；`log` 是 `{ type: 'in'|'out', node, choice, at }`（鍵名在 `js/chat.js`） |
-| `kana-chat-prefs-v1` | 聊天外觀：`{ layout, font, speed, translation, furigana }` |
+| `kana-chat-prefs-v1` | 聊天外觀：`{ layout, font, speed, translation, furigana }`（鍵名在 `js/chat.js`） |
 | `kana-chat-endings-v1` | 聊天看過的結局：`{ 劇本 id: ['結局代號', …] }`；清除聊天紀錄不會刪（鍵名在 `js/chat.js`） |
 | `kana-chat-gifts-v1` | 聊天角色送的贈禮（特殊收藏）：`{ 贈禮 id: { receivedOn: 'YYYY-MM-DD' } }`；清除聊天紀錄、漂流瓶重置收藏都不會刪（鍵名在 `js/chat.js`） |
 | `kana-pond-life-v1` | 青蛙與鴨子紀錄：`{ frogs, ducks }`，嚇跑的次數（鍵名在 `js/pond-life.js`） |

@@ -1647,7 +1647,6 @@ button {
 
 .settings-panel,
 .practice-card,
-.info-panel,
 .stats-panel {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -1899,8 +1898,7 @@ button {
   color: inherit;
 }
 
-.settings-panel,
-.info-panel {
+.settings-panel {
   padding: 20px;
 }
 
@@ -3296,7 +3294,6 @@ rt {
   font-weight: 600;
 }
 
-.number-patterns,
 .number-lesson-patterns {
   min-width: 0;
 }
@@ -3473,8 +3470,7 @@ rt {
   color: var(--muted);
 }
 
-.settings-panel > h2,
-.info-panel > h2 {
+.settings-panel > h2 {
   margin-top: 0;
 }
 
@@ -3908,11 +3904,6 @@ rt {
   background: var(--primary-dark);
 }
 
-.info-panel p {
-  line-height: 1.7;
-  color: var(--text);
-}
-
 .stats-panel {
   padding: 20px;
 }
@@ -4319,7 +4310,6 @@ rt {
 body,
 .settings-panel,
 .practice-card,
-.info-panel,
 .tab-button,
 .theme-toggle,
 .kana-card,
@@ -6497,9 +6487,11 @@ body,
   line-height: 1.4;
 }
 
+/* 窄螢幕：頁首佔滿上方，通知改放畫面底部，不蓋住標題與右上角按鈕（健檢 A-12）。 */
 @media (max-width: 600px) {
   .achievement-toasts[popover] {
-    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
     right: 12px;
   }
 
@@ -9408,10 +9400,6 @@ body,
     font-size: 1.2rem;
   }
 
-  .time-cell-table {
-    border-spacing: 4px;
-  }
-
   /* 手機上一格放不下「おとといの朝」，允許換行，表格才不會被切掉。 */
   .time-cell-table {
     table-layout: fixed;
@@ -10054,7 +10042,7 @@ body,
 }
 
 .chat-appearance-row > span {
-  width: 4.5em;
+  width: 100%;
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -10100,7 +10088,7 @@ body,
 }
 
 .chat-reset {
-  margin-left: auto;
+  margin-left: 0;
   padding: 5px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -11661,14 +11649,6 @@ body,
 @keyframes chat-avatar-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
-}
-
-.chat-appearance-row > span {
-  width: 100%;
-}
-
-.chat-reset {
-  margin-left: 0;
 }
 
 /* 真的手機上：直接佔滿畫面，不畫機身。 */

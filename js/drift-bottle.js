@@ -22,7 +22,7 @@ function loadDriftBottleRecords() {
   try {
     const saved = JSON.parse(localStorage.getItem(driftBottleRecordsKey) || 'null');
     if (saved && typeof saved === 'object') {
-      return { found: Number(saved.found) || 0, letters: saved.letters && typeof saved.letters === 'object' ? saved.letters : {} };
+      return { found: toSafeCount(saved.found), letters: saved.letters && typeof saved.letters === 'object' ? saved.letters : {} };
     }
   } catch {}
   return { found: 0, letters: {} };
@@ -254,7 +254,7 @@ function openDriftBottle() {
   const firstTime = !loadDriftBottleRecords().letters[letter.id];
   const records = updateDriftBottleRecords((saved) => {
     const entry = saved.letters[letter.id] || { count: 0, firstFound: getLocalDateKey(new Date()) };
-    entry.count += 1;
+    entry.count = toSafeCount(entry.count) + 1;
     saved.letters[letter.id] = entry;
     saved.found += 1;
   });

@@ -83,6 +83,30 @@ try {
     check(count === 4, '兩個分頁輪流作答，練習紀錄不互相覆蓋', `${count} 筆`);
     await a.close(); await b.close();
   }
+
+  // 4. [C-12] 考卷改判：A 交卷後，B 也交了 50 份（A 那筆被擠到別的索引），A 再改判要改到自己那筆
+  {
+    const a = await browser.newPage({ hash: '#/topics/minna-lesson-1' });
+    const b = await browser.newPage({ context: a.context, clearStorage: false, hash: '#/topics/minna-lesson-1' });
+    await a.evaluate(() => { startTopicExam(); submitTopicExam(); });
+    await sleep(400);
+    await b.evaluate(() => {
+      for (let i = 0; i < 50; i += 1) {
+        const results = loadTopicExamResults();
+        const list = results['minna-lesson-1'] = (results['minna-lesson-1'] || []).slice(-49);
+        list.splice(list.length - 1, 0, { date: `2026-01-01T00:00:${String(i).padStart(2, '0')}.000Z`, score: 1, parts: {}, overrides: 0 });
+        saveTopicExamResults(results);
+      }
+    });
+    await sleep(400);
+    const r = await a.evaluate(() => {
+      document.querySelector('#topicExamBody .topic-exam-override').click();
+      const list = loadTopicExamResults()['minna-lesson-1'];
+      return { mine: list.find((item) => item.date === topicExamState.date)?.overrides, others: list.filter((item) => item.date !== topicExamState.date && item.overrides).length };
+    });
+    check(r.mine === 1 && r.others === 0, '[C-12] 另一個分頁加了成績後改判，改到的是自己這次的成績', JSON.stringify(r));
+    await a.close(); await b.close();
+  }
 } finally {
   await browser.close();
 }

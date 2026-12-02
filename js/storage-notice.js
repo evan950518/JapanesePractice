@@ -68,3 +68,9 @@ function filterObjectEntries(object, keep) {
 function isDateKeyString(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
+
+// 計數器：不是非負有限數字（例如被寫壞成 "abc"、null、NaN）就當 0，避免字串相加後寫回 "NaN1"（健檢 D-06）。
+function toSafeCount(value) {
+  const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(number) && number >= 0 ? number : 0;
+}

@@ -459,7 +459,7 @@ registerChatScript({
     c2: {
       ja: '返事[へんじ]は「明日[あした]」だそうです。',
       zh: '回覆似乎是「明天」。',
-      system: { text: 'MESSAGE SENT — 干物', zh: '訊息已送出——鹹魚', tone: 'ok', position: 'before' },
+      system: { text: 'MESSAGE SENT — 干物[ひもの]', zh: '訊息已送出——鹹魚', tone: 'ok', position: 'before' },
       end: true,
       ending: 'c2',
       endingTitle: '永遠的明天'
@@ -495,7 +495,7 @@ registerChatScript({
     d2: {
       ja: '図鑑[ずかん]の管理者[かんりしゃ]への報告[ほうこく]は保留[ほりゅう]します。',
       zh: '暫緩向圖鑑管理者報告。',
-      system: { text: 'NEW CATEGORY: 冷蔵庫魚', zh: '新分類：冰箱魚', tone: 'info', position: 'before' },
+      system: { text: 'NEW CATEGORY: 冷蔵庫[れいぞうこ]魚[ぎょ]', zh: '新分類：冰箱魚', tone: 'info', position: 'before' },
       end: true,
       ending: 'd2',
       endingTitle: '未經認證的新物種'

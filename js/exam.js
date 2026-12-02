@@ -513,10 +513,6 @@ function loadTopicExamReviews() {
   }
 }
 
-function findTopicExamReview(topicId, date) {
-  return loadTopicExamReviews().find((review) => review.topicId === topicId && review.date === date);
-}
-
 // 把目前改完的考卷存成紀錄；同一份（主題＋交卷時間）已存在時覆蓋，用於改判後更新。
 function saveTopicExamReview() {
   const tokens = (line) => line.tokens.map((token) => ({ segments: token.segments, free: token.free, optional: token.optional }));
@@ -969,7 +965,8 @@ function getTopicExamScoreFields() {
 function updateStoredTopicExamScore() {
   const results = loadTopicExamResults();
   const list = results[topicExamState.topic.id];
-  const entry = list && list[topicExamState.resultIndex];
+  // 用交卷時間找這次的成績，不用索引：另一個分頁在這期間交卷、舊紀錄被擠掉時索引會錯位（健檢 C-12）。
+  const entry = topicExamState.resultIndex >= 0 && Array.isArray(list) ? list.find((item) => item.date === topicExamState.date) : null;
   if (!entry) return;
   Object.assign(entry, getTopicExamScoreFields());
   entry.overrides = (entry.overrides || 0) + 1;

@@ -116,8 +116,8 @@ function loadFishingRecords() {
   const records = loadJsonObject(fishingRecordsKey) || {};
   return {
     fish: filterObjectEntries(records.fish, isPlainObject),
-    casts: records.casts || 0,
-    misses: records.misses || 0
+    casts: toSafeCount(records.casts),
+    misses: toSafeCount(records.misses)
   };
 }
 
@@ -1513,6 +1513,8 @@ function setFishingPhase(phase, now = performance.now()) {
   fishingState.phaseStart = now;
   const { action } = getFishingElements();
   action.textContent = phase === 'idle' || phase === 'caught' || phase === 'missed' ? '拋竿' : '收竿';
+  // 釣到時按鈕停用、焦點會掉到 body；記下來，圖卡跳出前把焦點放回按鈕，關掉圖卡時才回得來（健檢 A-06）。
+  if (phase === 'caught') fishingState.actionHadFocus = document.activeElement === action;
   action.disabled = phase === 'caught';
 }
 
@@ -1582,7 +1584,10 @@ function updateFishingPhase(now) {
   } else if (phase === 'caught' && fishingState.catchCard && elapsed >= fishingCatchPopupDelayMs) {
     const { fish, count, firstTime } = fishingState.catchCard;
     fishingState.catchCard = null;
-    getFishingElements().action.disabled = false;
+    const { action } = getFishingElements();
+    action.disabled = false;
+    if (fishingState.actionHadFocus && document.activeElement === document.body) action.focus({ preventScroll: true });
+    fishingState.actionHadFocus = false;
     openFishCard(fish, { count, firstTime });
   } else if (phase === 'missed' && elapsed >= fishingReactionMs) {
     setFishingPhase('idle', now);
@@ -1610,7 +1615,7 @@ function handleFishingAction() {
     const records = updateFishingRecords((saved) => {
       const today = getLocalDateKey(new Date());
       const entry = saved.fish[fish.id] || { count: 0, firstCaught: today };
-      entry.count += 1;
+      entry.count = toSafeCount(entry.count) + 1;
       entry.lastCaught = today;
       saved.fish[fish.id] = entry;
     });

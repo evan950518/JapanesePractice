@@ -62,7 +62,9 @@ function addUsageSeconds(value, seconds) {
 function claimUsageLock(now) {
   try {
     const lock = JSON.parse(localStorage.getItem(usageLockKey) || 'null');
-    if (lock && lock.id !== usageTracker.id && now - lock.at < usageTickMs * 2.5) return false;
+    // 鎖的時間在未來（時鐘被往回調過）時當作過期，不然會一直擋住計時（健檢 D-08）。
+    const age = now - lock?.at;
+    if (lock && lock.id !== usageTracker.id && age >= 0 && age < usageTickMs * 2.5) return false;
     localStorage.setItem(usageLockKey, JSON.stringify({ id: usageTracker.id, at: now }));
   } catch {}
   return true;

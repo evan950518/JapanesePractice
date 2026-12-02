@@ -809,7 +809,11 @@ function handleTopicAnswer(button, choice, question, correctChoice) {
     document.getElementById('topicAnswerExampleMeaning').textContent = question.example.meaning;
     document.getElementById('topicAnswerExample').classList.remove('hidden');
   }
-  document.getElementById('nextTopicQuestion').classList.remove('hidden');
+  const nextButton = document.getElementById('nextTopicQuestion');
+  nextButton.classList.remove('hidden');
+  // 選項停用後焦點會掉到 body，改放到「下一題」（健檢 A-06）。
+  const active = document.activeElement;
+  if (active === document.body || document.getElementById('topicAnswerOptions').contains(active)) nextButton.focus({ preventScroll: true });
 }
 
 function nextTopicQuestion() {
