@@ -431,6 +431,8 @@ function createMajorExamChoices(question, number, labelForChoice = (choice) => c
 
 function bindMajorExamInput(input, target, key = 'input') {
   input.value = target[key] || '';
+  // 接著寫的暫存裡有阿拉伯數字時也要提醒；作答框放進畫面後才加得上提示。
+  if (hasExamArabicDigits(input.value)) requestAnimationFrame(() => updateExamDigitHint(input));
   input.addEventListener('input', () => {
     target[key] = input.value;
     saveMajorExamDraft();
@@ -573,7 +575,7 @@ function gradeMajorExamQuestion(question) {
     const answer = normalizeExamAnswer(question.input);
     // 舊的暫存考卷沒有 writings，用題目本身的寫法。
     const writings = question.writings || [[question.japanese, question.reading]];
-    const errors = !answer ? Infinity : isExamMixedWord(answer, writings) ? 0 : Math.min(...question.accepted.map((form) => {
+    const errors = !answer || hasExamArabicDigits(answer) ? Infinity : isExamMixedWord(answer, writings) ? 0 : Math.min(...question.accepted.map((form) => {
       const distance = getExamEditDistance(answer, form);
       return distance >= Array.from(form).length ? Infinity : distance;
     }));

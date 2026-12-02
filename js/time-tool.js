@@ -43,7 +43,7 @@ const clockDigits = [
 // 時：4、7、9 有特別念法（よじ、しちじ、くじ），十幾點、二十幾點也一樣。
 const clockHourOnes = {
   4: { kana: 'よ', romaji: 'yo', naiveKana: 'よん', naiveRomaji: 'yon', note: '4 點念「よじ」，不念「よんじ」。' },
-  7: { kana: 'しち', romaji: 'shichi', naiveKana: 'なな', naiveRomaji: 'nana', note: '7 點念「しちじ」，不念「ななじ」。' },
+  7: { kana: 'しち', romaji: 'shichi', naiveKana: 'なな', naiveRomaji: 'nana', note: '7 點課本念「しちじ」；口語也有人說「ななじ」（不會當成錯誤選項）。' },
   9: { kana: 'く', romaji: 'ku', naiveKana: 'きゅう', naiveRomaji: 'kyuu', note: '9 點念「くじ」，不念「きゅうじ」。' }
 };
 
@@ -52,11 +52,11 @@ const clockMinuteOnes = {
   1: { base: 'い', changed: 'っぷん', romaji: 'ippun', naive: ['いちふん', 'ichifun'], note: 'いち＋ふん → いっぷん（いち 變成促音 いっ，ふん 變成 ぷん）。' },
   2: { base: 'にふん', changed: '', romaji: 'nifun', naive: ['にぷん', 'nipun'] },
   3: { base: 'さん', changed: 'ぷん', romaji: 'sanpun', naive: ['さんふん', 'sanfun'], note: 'さん＋ふん → さんぷん（ん 後面的 ふん 變成 ぷん）。' },
-  4: { base: 'よん', changed: 'ぷん', romaji: 'yonpun', naive: ['よんふん', 'yonfun'], note: 'よん＋ふん → よんぷん（4 分念 よん，ふん 變成 ぷん）。' },
+  4: { base: 'よん', changed: 'ぷん', romaji: 'yonpun', naive: ['よんふん', 'yonfun'], note: 'よん＋ふん → よんぷん（4 分念 よん，ふん 變成 ぷん）；也有人念「よんふん」。' },
   5: { base: 'ごふん', changed: '', romaji: 'gofun', naive: ['ごぷん', 'gopun'] },
   6: { base: 'ろ', changed: 'っぷん', romaji: 'roppun', naive: ['ろくふん', 'rokufun'], note: 'ろく＋ふん → ろっぷん（ろく 變成 ろっ，ふん 變成 ぷん）。' },
   7: { base: 'ななふん', changed: '', romaji: 'nanafun', naive: ['ななぷん', 'nanapun'] },
-  8: { base: 'は', changed: 'っぷん', romaji: 'happun', naive: ['はちふん', 'hachifun'], note: 'はち＋ふん → はっぷん（はち 變成 はっ，ふん 變成 ぷん）。' },
+  8: { base: 'は', changed: 'っぷん', romaji: 'happun', naive: ['はちふん', 'hachifun'], note: 'はち＋ふん → はっぷん（はち 變成 はっ，ふん 變成 ぷん）；口語也常念「はちふん」。' },
   9: { base: 'きゅうふん', changed: '', romaji: 'kyuufun', naive: ['きゅうぷん', 'kyuupun'] }
 };
 const clockPlainMinuteNote = '2、5、7、9 後面的「分」念「ふん」，不變音。';
@@ -205,10 +205,14 @@ function getClockNaiveReadings(hour, minute, options) {
   const period = reading.withPeriod ? reading.segments[0].kana : '';
   const hourKana = hourPart.pieces.map((piece) => piece.text).join('');
   const minuteKana = minutePart ? minutePart.pieces.map((piece) => piece.text).join('') : (minute === 30 && options.han !== false ? 'はん' : '');
+  // ななじ、〜よんふん、〜はちふん 是口語也會用的念法，不拿來當錯誤選項（健檢 C-10，2026-12-02 使用者決定）；
+  // 正解仍只收課本念法。
+  const hourNaive = displayHour % 10 === 7 ? null : hourPart.naive;
+  const minuteNaive = [4, 8].includes(minute % 10) ? null : minutePart?.naive;
   const results = [];
-  if (hourPart.naive) results.push(`${period}${hourPart.naive.kana}${minuteKana}`);
-  if (minutePart?.naive) results.push(`${period}${hourKana}${minutePart.naive.kana}`);
-  if (hourPart.naive && minutePart?.naive) results.push(`${period}${hourPart.naive.kana}${minutePart.naive.kana}`);
+  if (hourNaive) results.push(`${period}${hourNaive.kana}${minuteKana}`);
+  if (minuteNaive) results.push(`${period}${hourKana}${minuteNaive.kana}`);
+  if (hourNaive && minuteNaive) results.push(`${period}${hourNaive.kana}${minuteNaive.kana}`);
   return results;
 }
 
@@ -511,9 +515,14 @@ function getNearbyClockTimes(hour, minute) {
 }
 
 function buildClockPracticeQuestion(type) {
-  const { hour, minute } = pickPracticeClockTime();
+  const picked = pickPracticeClockTime();
+  const { minute } = picked;
   // 12 小時制時約三分之一的題目加上 午前／午後。
   const withPeriod = timeToolState.hourMode === '12' && Math.random() < 0.35;
+  // 12 小時制沒有午前／午後時，時鐘上看不出 0 點和 12 點，0 點一律改出 12 點（健檢 C-03，2026-12-02 使用者決定）。
+  const fixMidnight = (time) => (timeToolState.hourMode === '12' && !withPeriod && time.hour === 0 ? { ...time, hour: 12 } : time);
+  const hour = fixMidnight(picked).hour;
+  const nearbyTimes = () => getNearbyClockTimes(hour, minute).map(fixMidnight);
   const options = { hourMode: timeToolState.hourMode, withPeriod };
   const reading = getClockReading(hour, minute, options);
   const accepted = getAcceptedClockReadings(reading);
@@ -533,13 +542,13 @@ function buildClockPracticeQuestion(type) {
 
   if (type === 'read') {
     const wrong = new Set(getClockNaiveReadings(hour, minute, options));
-    getNearbyClockTimes(hour, minute).forEach((time) => wrong.add(getClockReading(time.hour, time.minute, options).kana));
+    nearbyTimes().forEach((time) => wrong.add(getClockReading(time.hour, time.minute, options).kana));
     const choices = [...wrong].filter((kana) => !accepted.has(kana));
     question.choices = shuffleArray([reading.kana, ...shuffleArray(choices.slice(0, 5)).slice(0, 3)]);
   } else if (type === 'listen') {
     const seen = new Set([formatClockDigital(hour, minute, options.hourMode, reading.withPeriod)]);
     const choices = [];
-    getNearbyClockTimes(hour, minute).forEach((time) => {
+    nearbyTimes().forEach((time) => {
       const label = formatClockDigital(time.hour, time.minute, options.hourMode, reading.withPeriod);
       if (seen.has(label) || choices.length >= 3) return;
       seen.add(label);

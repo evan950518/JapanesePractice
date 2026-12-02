@@ -53,12 +53,16 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
     for (let i = 0; i < 5000; i += 1) pickWeightedTopicQuestions(qs, 6, stats).forEach((q) => { inclusion[qs.indexOf(q)] += 1; });
 
     const clockBad = [];
+    const colloquialWrong = [];
+    const midnightNoPeriod = [];
     for (const hourMode of ['12', '24']) {
       timeToolState.hourMode = hourMode;
       for (let i = 0; i < 3000; i += 1) {
         const q = buildClockPracticeQuestion(['read', 'listen'][i % 2]);
         const correctCount = q.type === 'read' ? q.choices.filter((c) => q.accepted.has(c)).length : q.choices.filter((c) => isClockPracticeCorrect(q, c)).length;
         if (q.choices.length !== 4 || correctCount !== 1) clockBad.push([hourMode, q.type, q.hour, q.minute]);
+        if (q.type === 'read' && q.choices.some((c) => !q.accepted.has(c) && /ななじ|はちふん|よんふん/.test(c))) colloquialWrong.push([hourMode, q.reading.kana, q.choices]);
+        if (hourMode === '12' && !q.withPeriod && (q.hour === 0 || (q.type === 'read' && q.choices.some((c) => c.startsWith('れいじ'))))) midnightNoPeriod.push([q.type, q.hour, q.minute, q.choices]);
       }
     }
     // 已知問題 C-01：24 小時制撥時鐘差 12 小時也判對
@@ -121,7 +125,7 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
       if (outside) fishing.push([timeOfDay, 'outside', outside]);
     }
     return {
-      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
+      practice: practice.slice(0, 5), mixedOk, zScores, inclusion, weights, clockBad: clockBad.slice(0, 5), familiarity39of49: getTopicFamiliarity({ total: 49, correct: 39 }), familiarity40of50: getTopicFamiliarity({ total: 50, correct: 40 }), colloquialWrong: colloquialWrong.slice(0, 3), midnightNoPeriod: midnightNoPeriod.slice(0, 3), set24Wrong, set24Right, set12NoPeriod, set12PeriodWrong,
       daysBad: daysBad.slice(0, 5), pastWithMasu: [...pastWithMasu].slice(0, 4), tenseOrVerbBad: [...tenseOrVerbBad].slice(0, 4),
       numberShare: numbers / D, consecutive, sameDay, poolSize: pool.length,
       tiers, levels: [3, 5, 6, 7, 8, 9, 10, 11, 12, 15].map(levelOf), fishing,
@@ -142,6 +146,9 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
   check('釣魚：稀有度抽樣比例符合權重（|z| < 4），不會抽到不符出沒條件的魚', r.fishing.length === 0, r.fishing);
   check('月相：十五日最亮，月光倒影的日子連續且包含 13～18 日', [13, 14, 15, 16, 17, 18].every((d) => r.moonBright.includes(d)), r.moonBright);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
+  check('[C-08] 熟悉度顯示和門檻一致：39/49 顯示 79%「學習中」，40/50 顯示 80%「熟悉」', r.familiarity39of49.accuracy === 79 && r.familiarity39of49.level === 'ok' && r.familiarity40of50.level === 'good', [r.familiarity39of49.label, r.familiarity40of50.label]);
+  check('[C-10] 時鐘題的錯誤選項不用口語也會用的念法（ななじ、〜はちふん、〜よんふん）', r.colloquialWrong.length === 0, r.colloquialWrong);
+  check('[C-03] 12 小時制沒有午前／午後時不出 0 點題，選項也沒有「れいじ」', r.midnightNoPeriod.length === 0, r.midnightNoPeriod);
   check('[C-01] 24 小時制撥時鐘：題目 十九時半，撥到 7:30 應判錯', r.set24Wrong === false, r.set24Wrong);
   check('[logic-clock-set-24-right] 24 小時制撥時鐘：題目 十九時半，撥到 19:30 判對', r.set24Right === true, r.set24Right);
   check('[logic-clock-set-12-noperiod] 12 小時制沒有午前／午後：十九時半撥到 7:30 判對（念法分不出上下午）', r.set12NoPeriod === true, r.set12NoPeriod);
@@ -159,4 +166,22 @@ await runLogicTest('練習出題與隨機抽樣', async ({ page, check }) => {
     return labels;
   });
   check('[A-11] 星期與日子週曆條：星期天縮寫成「週日」，不是「週天」', weekdays.includes('週日') && !weekdays.includes('週天'), weekdays);
+  // 詞少的單元（第 1 課「回應」只有 2 個詞、第 4 課「助詞」3 個）也要有 4 個不重複的選項
+  const smallLessons = [];
+  for (const hash of ['#/topics/minna-lesson-1/responses', '#/topics/minna-lesson-4/particles']) {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    for (const direction of ['ja-to-zh', 'zh-to-ja']) {
+      smallLessons.push(await page.evaluate((d) => {
+        const select = document.getElementById('topicDirection');
+        if (select) select.value = d;
+        document.querySelectorAll('input[name="topicDirection"]').forEach((radio) => { radio.checked = radio.value === d; });
+        document.getElementById('startTopicPractice').click();
+        const texts = [...document.querySelectorAll('#topicAnswerOptions button')].map((button) => button.textContent);
+        document.getElementById('endTopicPractice')?.click();
+        return { lesson: topicPracticeState.lessonId, texts };
+      }, direction));
+    }
+  }
+  check('[C-09] 詞少的單元也有 4 個不重複的選項（從同主題其他單元或前面的課補）', smallLessons.every((item) => item.texts.length === 4 && new Set(item.texts).size === 4), smallLessons);
 }, { hash: '#/practice' });

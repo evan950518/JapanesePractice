@@ -1063,7 +1063,8 @@ function renderTopicStatistics(counts) {
 
   const newTopics = loadStoredStringSet(newTopicStatsKey);
   const createFamiliarityRow = (label, { total, correct }, isOverall = false, progressLabel = label, isNew = false) => {
-    const accuracy = total ? Math.round((correct / total) * 100) : 0;
+    // 無條件捨去，熟悉的門檻和成就一致（健檢 C-08）。
+    const accuracy = total ? Math.floor((correct / total) * 100) : 0;
     const status = total === 0
       ? '尚未開始'
       : total < 5
@@ -1732,7 +1733,7 @@ function createKanaStatCell(item, kanaCounts) {
   }
 
   const count = kanaCounts.get(item.kana);
-  const accuracy = count ? Math.round((count.correct / count.total) * 100) : null;
+  const accuracy = count ? Math.floor((count.correct / count.total) * 100) : null;
   const level = accuracy === null ? 'none' : accuracy >= 80 ? 'good' : accuracy >= 60 ? 'mid' : 'low';
   cell.classList.add(`level-${level}`);
   const description = count
@@ -2600,7 +2601,8 @@ function recordPracticeSessionComplete(kind, answers, startedAt) {
   const now = new Date();
   const hour = now.getHours();
   const today = getLocalDateKey(now);
-  const period = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'night';
+  // 「一日三餐」的時段：早上 5～12、下午 12～18、晚上 18～24；凌晨 0～5 點不算任何時段（健檢 C-13，2026-12-02 使用者決定）。
+  const period = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : hour >= 18 ? 'night' : null;
   updateAchievementCounters((counters) => {
     const sessionKey = kind === 'kana' ? 'kanaSessions' : 'topicSessions';
     counters[sessionKey] = (counters[sessionKey] || 0) + 1;
@@ -2611,7 +2613,7 @@ function recordPracticeSessionComplete(kind, answers, startedAt) {
     if (hour === 3) counters.flags.krabbyPatty = true;
     if (startedAt && now.getTime() - startedAt > 30 * 60 * 1000) counters.flags.longSession = true;
     const periods = new Set(counters.sessionPeriods?.date === today ? counters.sessionPeriods.periods : []);
-    periods.add(period);
+    if (period) periods.add(period);
     counters.sessionPeriods = { date: today, periods: [...periods] };
     if (periods.size === 3) counters.flags.threeMeals = true;
   });

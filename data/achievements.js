@@ -54,7 +54,7 @@
     lightSwitch 10 秒內切換深色模式 10 次、brianFan 插播含有「Brian」的訊息、
     echo 同一段發音連續播放 10 次、longSession 單次練習超過 30 分鐘、justLooking 進入練習分頁沒作答就離開、
     krabbyPatty 在凌晨 3 點完成一回練習、indecisive 30 秒內按「換一句」20 次、
-    threeMeals 同一天的早上、下午、晚上都完成過練習、quickReel 驚嘆號出現 0.3 秒內收竿並釣到魚
+    threeMeals 同一天的早上（5～12 點）、下午（12～18 點）、晚上（18～24 點）都完成過練習，凌晨不算、quickReel 驚嘆號出現 0.3 秒內收竿並釣到魚
   新的 value 或 flag 需要在 app.js 補上計算方式（搜尋 computeAchievementValues、setAchievementFlag）。
 */
 window.achievementData = {

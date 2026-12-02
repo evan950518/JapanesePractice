@@ -46,7 +46,14 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
       };
     };
     const w = (jp, a) => gradeExamWord(wordQ(jp), normalizeExamAnswer(a));
-    const listenTokens = buildExamSentenceLines('[昼|ひる]は[働|はたら]きます。[晩|ばん]は[勉強|べんきょう]します。', {}).flat();
+    const listenTokens = buildExamSentenceLines('[昼|ひる]は[働|はたら]きます。[晩|ばん]は[勉強|べんきょう]します。', {}, {}, { rubySynonyms: false }).flat();
+    // 實際出的聽力題也不能帶 晩／夜 同義詞
+    let listeningWithSynonym = 0;
+    for (const topic of topicModules) for (let i = 0; i < 30; i += 1) {
+      buildTopicExam(topic).listening.forEach((q) => q.lines.forEach((line) => line.tokens.forEach((token) => {
+        if (token.forms.some((form) => form.startsWith('夜')) && token.forms.some((form) => form.startsWith('晩'))) listeningWithSynonym += 1;
+      })));
+    }
 
     const major = [];
     for (let i = 0; i < 200; i += 1) {
@@ -101,10 +108,24 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
         const t = buildExamSentenceLines('{p}さんは[毎晩|まいばん][勉強|べんきょう]します。[私|わたし]も[毎晩|まいばん][勉強|べんきょう]します。', { p: name }).flat();
         return [...gradeExamLine(t, '佐藤さんはまいばん勉強します。わたしも毎日勉強します。').wrong].map((i) => [i, t[i].forms[0]]);
       })(),
+      c07: (() => {
+        const input = createExamInput('測試');
+        document.body.appendChild(input);
+        input.value = '５０円';
+        input.dispatchEvent(new Event('change'));
+        const warned = input.classList.contains('has-digit-warning') && input.nextElementSibling?.classList.contains('exam-digit-hint');
+        input.value = 'ごじゅうえん';
+        input.dispatchEvent(new Event('input'));
+        const cleared = !input.classList.contains('has-digit-warning') && !document.querySelector('.exam-digit-hint');
+        input.remove();
+        const major = { type: 'word', input: '50円', points: 5, accepted: ['五十円', 'ごじゅうえん'], writings: [['五十円', 'ごじゅうえん']] };
+        gradeMajorExamQuestion(major);
+        return { warned, cleared, majorScore: major.score };
+      })(),
       known: {
         nameAdjacentInsert: [d('佐藤ではありませんさんは先生です'), d('あいうえお佐藤さんは先生です')],
         arabicDigits: w('五十円', '50円'),
-        listeningSynonym: gradeExamLine(listenTokens, 'ひるははたらきます。よるはべんきょうします').deduction
+        listeningSynonym: listeningWithSynonym ? 0 : gradeExamLine(listenTokens, 'ひるははたらきます。よるはべんきょうします').deduction
       },
       major: [...new Set(major)]
     };
@@ -122,6 +143,7 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
   check('[C-02] 多寫的字標在對的詞：先生ですです→です、はは→は', r.c02.extraMarked.join() === 'です' && r.c02.doubledMarked.join() === 'は', r.c02);
   check('同一個詞出現兩次、一次寫漢字一次寫假名（まいばん…毎晩）都不扣分', r.repeated.every((x) => x === 0), r.repeated);
   check('同一個詞出現兩次、只錯第二個：扣分標在第二個毎晩', r.repeatedWrong.length === 1 && r.repeatedWrong[0][1] === '毎晩' && r.repeatedWrong[0][0] > 4, r.repeatedWrong);
+  check('[C-07] 作答框打完有阿拉伯數字時紅框＋提示，改掉後收起；大考單字題寫 50円 為 0 分', r.c07.warned && r.c07.cleared && r.c07.majorScore === 0, r.c07);
   check('大考：題數、配分、讀音與對話不重複、數字 ≤ 99、自我判分滿分', r.major.length === 0, r.major);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
   check('[C-02] 緊鄰姓氏的多寫文字要扣分（佐藤ではありませんさんは先生です、あいうえお佐藤さんは…）', r.known.nameAdjacentInsert.every((x) => x > 0), r.known.nameAdjacentInsert);

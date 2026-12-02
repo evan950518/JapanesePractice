@@ -7265,6 +7265,25 @@ body,
   opacity: 0.85;
 }
 
+/* 作答有阿拉伯數字（健檢 C-07）：紅框＋提示，提示接在作答框後面。 */
+.topic-exam-input.has-digit-warning {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.exam-digit-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.major-exam-blank + .exam-digit-hint {
+  display: inline;
+  margin: 0 4px;
+}
+
 .topic-exam-line {
   display: flex;
   gap: 10px;

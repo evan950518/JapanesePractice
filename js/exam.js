@@ -49,6 +49,10 @@ function normalizeExamAnswer(text) {
   return String(text || '').normalize('NFKC').replace(examIgnoredCharacters, '');
 }
 
+// 阿拉伯數字（含全形）：單字題寫了就 0 分；作答框打完時也會先提醒（健檢 C-07，2026-12-02 使用者決定）。
+const examArabicDigitPattern = /[0-9０-９]/;
+const hasExamArabicDigits = (text) => examArabicDigitPattern.test(String(text || ''));
+
 function createExamToken(forms, segments, free = false) {
   return { forms: [...new Set(forms.map(normalizeExamAnswer).filter(Boolean))], segments, free };
 }
@@ -164,7 +168,8 @@ function getExamSlotSynonyms(pattern, values, pool) {
 
 // 把樣板與填入的詞轉成作答行（對話每個「」一行），每行是一串詞。
 // 樣板裡的 (…) 是可寫可不寫的詞（例如 ([私|わたし]は)），做成 optional 的詞。
-function buildExamSentenceLines(template, values, synonyms = {}) {
+// rubySynonyms：標音詞的同義詞（晩／夜）；聽力題考的是聽到的音，不接受（健檢 C-06，2026-12-02 使用者決定）。
+function buildExamSentenceLines(template, values, synonyms = {}, { rubySynonyms = true } = {}) {
   const lines = [[]];
   const currentLine = () => lines[lines.length - 1];
   let optional = false;
@@ -208,7 +213,7 @@ function buildExamSentenceLines(template, values, synonyms = {}) {
       pattern.lastIndex = lastIndex;
       const segments = [{ text: rubyText, reading: rubyReading, whole: true }];
       if (okurigana) segments.push({ text: okurigana });
-      const synonymGroup = examRubySynonymGroups.find((group) => group.some(([kanji]) => kanji === rubyText));
+      const synonymGroup = rubySynonyms && examRubySynonymGroups.find((group) => group.some(([kanji]) => kanji === rubyText));
       const rubyForms = synonymGroup ? synonymGroup.flat() : [rubyText, rubyReading];
       push(createExamToken(rubyForms.map((form) => form + okurigana), segments));
     }
@@ -394,7 +399,7 @@ function getExamEditDistance(first, second) {
 
 // 和最接近的正確寫法比；錯的字數達到該寫法的字數（例如片假名寫成平假名、整個寫錯）就 0 分。
 function gradeExamWord(question, answer) {
-  if (!answer) return 0;
+  if (!answer || hasExamArabicDigits(answer)) return 0;
   if (isExamMixedWord(answer, question.writings)) return examWordPoints;
   const errors = Math.min(...[...question.accepted].map((form) => {
     const distance = getExamEditDistance(answer, form);
@@ -498,7 +503,7 @@ function buildTopicExam(topic) {
     type: 'listening',
     sentence,
     speech: renderSentenceJapanese(document.createElement('p'), sentence.pattern.ja, sentence.values),
-    lines: [{ tokens: buildExamSentenceLines(sentence.pattern.ja, sentence.values).flat(), prompt: '' }],
+    lines: [{ tokens: buildExamSentenceLines(sentence.pattern.ja, sentence.values, {}, { rubySynonyms: false }).flat(), prompt: '' }],
     choices: buildExamChineseChoices(topic, sentence),
     points: examListeningJapanesePoints + examListeningChinesePoints,
     japaneseScore: 0,
@@ -697,6 +702,8 @@ function renderExamTokens(container, tokens, wrong = new Set()) {
   }));
 }
 
+let examDigitHintCount = 0;
+
 function createExamInput(label) {
   const input = document.createElement('input');
   input.type = 'text';
@@ -705,7 +712,37 @@ function createExamInput(label) {
   input.autocomplete = 'off';
   input.spellcheck = false;
   input.setAttribute('aria-label', label);
+  // 打完（離開作答框）時有阿拉伯數字：外框變紅並提示；改掉數字時馬上收起。
+  input.addEventListener('change', () => updateExamDigitHint(input));
+  input.addEventListener('input', () => {
+    if (input.classList.contains('has-digit-warning') && !hasExamArabicDigits(input.value)) updateExamDigitHint(input);
+  });
   return input;
+}
+
+function updateExamDigitHint(input) {
+  const show = hasExamArabicDigits(input.value);
+  let hint = input.examDigitHint;
+  if (show && !hint) {
+    examDigitHintCount += 1;
+    hint = document.createElement('span');
+    hint.className = 'exam-digit-hint';
+    hint.id = `examDigitHint${examDigitHintCount}`;
+    hint.setAttribute('role', 'alert');
+    hint.textContent = '數字請用漢字或假名，不能用阿拉伯數字（例：五十、ごじゅう）。';
+    input.examDigitHint = hint;
+    input.after(hint);
+  }
+  input.classList.toggle('has-digit-warning', show);
+  if (show) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', hint.id);
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    hint?.remove();
+    input.examDigitHint = null;
+  }
 }
 
 function createExamSection(title, note) {

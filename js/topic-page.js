@@ -408,8 +408,9 @@ function createTopicMarker(topic) {
 
 // 熟悉度規則和統計頁相同：未滿 5 題算「累積中」，之後依答對率分成熟悉／學習中／建議複習。
 // counts：{ total, correct }，由 getTopicCounts(getTopicAttemptCounts(), …) 取得（含彙整的舊紀錄）。
+// 答對率無條件捨去：顯示 80% 時實際也一定達到 80%，和「熟能生巧」成就一致（健檢 C-08，2026-12-02 使用者決定）。
 function getTopicFamiliarity({ total, correct }) {
-  const accuracy = total ? Math.round((correct / total) * 100) : 0;
+  const accuracy = total ? Math.floor((correct / total) * 100) : 0;
   if (!total) return { total, accuracy, progress: 0, level: 'none', label: '尚未練習' };
   if (total < 5) return { total, accuracy, progress: Math.round((total / 5) * 100), level: 'pending', label: `累積中 · ${total} / 5 題` };
   const level = accuracy >= 80 ? 'good' : accuracy >= 60 ? 'ok' : 'low';
@@ -733,6 +734,7 @@ function renderTopicQuestion() {
   }
   const distractors = shuffleArray(questionChoices.filter((choice) => !choices.includes(choice)));
   choices.push(...distractors.slice(0, 4 - choices.length));
+  if (choices.length < 4 && !question.distractors) choices.push(...getTopicFallbackChoices(question, direction, choices, 4 - choices.length));
   const options = shuffleArray(choices);
   const readingByJapanese = new Map(activeTopic.lessons.flatMap((lesson) => lesson.items).map((item) => [item.japanese, item.reading]));
   const optionList = document.getElementById('topicAnswerOptions');
@@ -814,6 +816,24 @@ function handleTopicAnswer(button, choice, question, correctChoice) {
   // 選項停用後焦點會掉到 body，改放到「下一題」（健檢 A-06）。
   const active = document.activeElement;
   if (active === document.body || document.getElementById('topicAnswerOptions').contains(active)) nextButton.focus({ preventScroll: true });
+}
+
+// 詞少的單元湊不滿 4 個選項時，先從同主題的其他單元、再從前面的主題補（不用後面才教的詞）。
+// 和正解意思相同的詞不拿來當干擾項，以免兩個選項都算對（健檢 C-09，2026-12-02 使用者決定）。
+function getTopicFallbackChoices(question, direction, taken, count) {
+  const topicIndex = topicModules.indexOf(activeTopic);
+  const sources = [activeTopic, ...topicModules.slice(0, Math.max(topicIndex, 0)).reverse()];
+  const picked = [];
+  for (const source of sources) {
+    const candidates = shuffleArray(source.lessons.flatMap((lesson) => lesson.items)
+      .filter((item) => item.meaning !== question.meaning && item.japanese !== question.japanese)
+      .map((item) => (direction === 'ja-to-zh' ? item.meaning : item.japanese)));
+    for (const choice of candidates) {
+      if (picked.length >= count) return picked;
+      if (!taken.includes(choice) && !picked.includes(choice)) picked.push(choice);
+    }
+  }
+  return picked;
 }
 
 function nextTopicQuestion() {
