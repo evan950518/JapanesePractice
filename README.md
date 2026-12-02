@@ -35,4 +35,4 @@
 
 - 假名筆順資料：[KanjiVG](https://kanjivg.tagaini.net)，作者 Ulrich Apel，授權 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。
 - 字型 [Mochiy Pop One](https://github.com/fontdasu/Mochiypop)：授權 SIL Open Font License 1.1，見 `assets/fonts/MochiyPopOne-OFL.txt`。
-- 字型 [jf open 粉圓](https://github.com/justfont/open-huninn-font)（justfont）：授權 SIL Open Font License 1.1，見 `assets/fonts/jf-openhuninn-LICENSE.txt`。
+- 字型 [jf open 粉圓](https://github.com/justfont/open-huninn-font)（justfont）：授權 SIL Open Font License 1.1，見 `assets/fonts/jf-openhuninn-LICENSE.txt`。其中漢字部分衍生自 Kosugi Maru（MOTOYA），採 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)。
