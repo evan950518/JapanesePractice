@@ -75,7 +75,10 @@ try {
     await page.click('#drawFortune'); await sleep(3500);
     const c = await dots(page);
     await page.click('#openFortuneCollection'); await sleep(100);
-    await page.evaluate(() => document.getElementById('fortuneCollectionDialog').close()); await sleep(100);
+    await page.evaluate(() => document.getElementById('fortuneCollectionDialog').close());
+    // close 事件是非同步的，頁面忙時（例如瀏覽器剛開的第一頁）會晚到 200ms 以上；等紅點收起再量，最多 2 秒（2026-12-02 偶發誤判）
+    await page.waitFor("localStorage.getItem('kana-fortune-collection-unseen-v1') === null", 2000).catch(() => {});
+    await sleep(50);
     const e = await dots(page);
     check('運勢圖鑑紅點：抽籤後亮、看過後清除', c.fortuneDex && !e.fortuneDex, JSON.stringify({ c: c.fortuneDex, e: e.fortuneDex }));
     check('過程中沒有頁面錯誤', page.errors.length === 0, JSON.stringify(page.errors.slice(0, 2)));
