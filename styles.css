@@ -7,9 +7,13 @@
   --speaker-bg: #eaf1ff;
   --primary: #2f6fed;
   --primary-dark: #1f4db8;
+  /* 主色當文字用：比 --primary 深一點，在白底與淺灰底都有 4.5:1 以上（健檢 A-03） */
+  --primary-text: #2a64d8;
+  --warning-text: #8a5a00;
+  --danger-text: #b83838;
   --on-primary: #ffffff;
   --text: #1b2430;
-  --muted: #627084;
+  --muted: #5a6779;
   --border: #dce5f3;
   --success: #2ca26b;
   --success-bg: rgba(44, 162, 107, 0.12);
@@ -46,6 +50,10 @@
   --speaker-bg: #344443;
   --primary: #4c927e;
   --primary-dark: #397764;
+  /* 深色模式主色當文字用：比 --primary 亮，在面板與卡片底色上有 5.8:1 以上（健檢 A-03） */
+  --primary-text: #78c2ab;
+  --warning-text: var(--warning);
+  --danger-text: #ff9b93;
   --on-primary: #f5fffa;
   --text: #edf3ef;
   --muted: #aab9b3;
@@ -176,7 +184,7 @@ select {
   border-radius: 10px;
   border: 0;
   background: var(--speaker-bg);
-  color: var(--primary);
+  color: var(--primary-text);
   cursor: pointer;
   transition: transform 150ms ease, background-color 240ms ease, box-shadow 240ms ease;
 }
@@ -572,7 +580,7 @@ select {
 .site-nav-button svg {
   width: 20px;
   height: 20px;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .site-nav-button:hover {
@@ -614,7 +622,7 @@ select {
 }
 
 .site-nav-group.is-current .site-nav-icon {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .site-nav-items,
@@ -661,7 +669,7 @@ select {
 
 .site-nav-link[aria-current="page"],
 .site-nav-group-link[aria-current="page"] {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   font-weight: 700;
 }
@@ -884,7 +892,7 @@ select {
   }
 
   .site-nav-rail-toggle:hover {
-    color: var(--primary);
+    color: var(--primary-text);
     background: var(--card-bg);
   }
 
@@ -952,7 +960,7 @@ select {
   }
 
   .site-nav-mini-link.is-current {
-    color: var(--primary);
+    color: var(--primary-text);
     background: var(--speaker-bg);
   }
 
@@ -1163,7 +1171,7 @@ select {
 
 .announcement-error {
   margin: -6px 0 0;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 0.9rem;
 }
 
@@ -1296,7 +1304,7 @@ select {
 .daily-word-play {
   width: 42px;
   height: 42px;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .daily-word-play .speaker-icon {
@@ -1322,7 +1330,7 @@ select {
 
 .daily-word-romaji {
   margin-top: 8px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
 }
 
@@ -1739,7 +1747,7 @@ button {
 
 .kana-card-example {
   margin-top: 4px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
@@ -1884,7 +1892,7 @@ button {
 .kana-stroke-actions svg {
   width: 18px;
   height: 18px;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .kana-stroke-credit {
@@ -1999,7 +2007,7 @@ button {
   width: 42px;
   aspect-ratio: 1;
   place-items: center;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 50%;
   font-size: 1.05rem;
@@ -2100,7 +2108,7 @@ button {
 
 .topic-directory-meta.has-exam {
   padding: 2px 9px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 999px;
   font-weight: 600;
@@ -2118,7 +2126,7 @@ button {
 }
 
 .topic-continue-eyebrow {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -2139,7 +2147,7 @@ button {
 }
 
 .topics-back-button:hover {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .topics-back-button svg {
@@ -2213,7 +2221,7 @@ button {
 
 .grammar-entry-meta {
   padding: 3px 10px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 999px;
   font-size: 0.8rem;
@@ -2244,7 +2252,7 @@ button {
   right: 24px;
   bottom: -38px;
   z-index: -1;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 11rem;
   font-weight: 800;
   line-height: 1;
@@ -2264,7 +2272,7 @@ button {
 }
 
 .grammar-hero-eyebrow {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -2365,7 +2373,7 @@ button {
 }
 
 .grammar-pin-button:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -2440,7 +2448,7 @@ button {
 }
 
 .grammar-topic-chip:hover:not([aria-pressed="true"]) {
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -2480,7 +2488,7 @@ button {
 }
 
 .grammar-type-filter button:hover:not([aria-pressed="true"]) {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .grammar-type-filter button[aria-pressed="true"] {
@@ -2574,7 +2582,7 @@ button {
 
 .grammar-entry-badge {
   padding: 1px 8px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 6px;
   font-size: 0.75rem;
@@ -2649,7 +2657,7 @@ button {
   align-items: center;
   gap: 4px;
   padding: 2px 10px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -2784,7 +2792,7 @@ button {
 
 .topic-eyebrow {
   margin-bottom: 5px !important;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -2892,7 +2900,7 @@ button {
 
 .topic-outline-button {
   padding: 10px 18px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--panel);
   border: 1px solid var(--primary);
   font-weight: 600;
@@ -2982,7 +2990,7 @@ button {
 }
 
 .topic-lesson-tab:hover:not(:disabled):not([aria-selected="true"]) {
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -3139,7 +3147,7 @@ rt {
 }
 
 .topic-sentence-reveal:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -3268,7 +3276,7 @@ rt {
 }
 
 .number-term-romaji {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.9rem;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -3346,7 +3354,7 @@ rt {
 }
 
 .pattern-example-romaji {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.85rem;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -3715,7 +3723,7 @@ rt {
   justify-content: center;
   line-height: 1;
   padding: 0;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .speaker-icon {
@@ -3746,7 +3754,7 @@ rt {
   margin-left: 8px;
   padding: 2px 6px;
   border-radius: 4px;
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3797,7 +3805,7 @@ rt {
 .answer-button.wrong {
   background: var(--danger-bg);
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .feedback-row {
@@ -3819,7 +3827,7 @@ rt {
 }
 
 .feedback.error {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .session-summary {
@@ -3837,7 +3845,7 @@ rt {
 }
 
 .session-score {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 1.1rem;
   font-weight: 700;
   text-align: right;
@@ -3890,7 +3898,7 @@ rt {
 }
 
 .summary-result.wrong {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 #restartPractice {
@@ -3977,7 +3985,7 @@ rt {
 
 .clear-statistics-button:not(:disabled):hover {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .stats-empty {
@@ -4006,7 +4014,7 @@ rt {
 }
 
 .stats-overview-item strong {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
@@ -4349,7 +4357,7 @@ body,
 
 .fortune-eyebrow {
   margin: 0 0 8px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -4435,7 +4443,7 @@ body,
 
 .fortune-error {
   margin: 0 0 18px;
-  color: var(--danger);
+  color: var(--danger-text);
   text-align: center;
 }
 
@@ -4899,7 +4907,7 @@ body,
 }
 
 .fish-weather-romaji {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -4917,7 +4925,7 @@ body,
   padding: 1px 6px;
   border: 1px solid currentColor;
   border-radius: 999px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4974,7 +4982,7 @@ body,
 .fortune-collection-reset {
   min-height: 38px;
   padding: 6px 14px;
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -5335,7 +5343,7 @@ body,
 
 .fish-time {
   margin: 8px 0 0;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -6203,7 +6211,7 @@ body,
 .achievement-section-heading h4 .achievement-icon {
   width: 22px;
   height: 22px;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .achievement-section-heading > span {
@@ -6247,7 +6255,7 @@ body,
   padding: 8px;
   border-radius: 12px;
   background: var(--panel);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .achievement-card.is-unlocked {
@@ -6471,7 +6479,7 @@ body,
 }
 
 .achievement-toast-eyebrow {
-  color: var(--warning);
+  color: var(--warning-text);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -6913,7 +6921,7 @@ body,
 }
 
 .usage-column.is-selected .usage-column-label {
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 700;
 }
 
@@ -7274,7 +7282,7 @@ body,
 .exam-digit-hint {
   display: block;
   margin-top: 4px;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -7303,7 +7311,7 @@ body,
   width: 26px;
   height: 26px;
   margin-top: 2px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 8px;
   font-size: 0.82rem;
@@ -7359,7 +7367,7 @@ body,
 }
 
 .topic-exam-choice.wrong {
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   border-color: var(--danger);
 }
@@ -7378,7 +7386,7 @@ body,
 
 .topic-exam-points {
   margin: 0;
-  color: var(--danger);
+  color: var(--danger-text);
   font-weight: 700;
 }
 
@@ -7406,7 +7414,7 @@ body,
 }
 
 .topic-exam-token.is-wrong {
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   text-decoration: underline wavy var(--danger);
   text-underline-offset: 4px;
@@ -7505,7 +7513,7 @@ body,
 }
 
 .exam-text-low {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 #cancelExamReset {
@@ -7757,7 +7765,7 @@ body,
 }
 
 .major-exam-blank.is-wrong {
-  color: var(--danger);
+  color: var(--danger-text);
   border-color: var(--danger);
 }
 
@@ -7852,7 +7860,7 @@ body,
 }
 
 .special-confusion-selected {
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -7961,7 +7969,7 @@ body,
   width: 32px;
   height: 32px;
   padding: 0;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--control-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -8082,7 +8090,7 @@ body,
 }
 
 .vocab-entry-romaji {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.85rem;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -8140,7 +8148,7 @@ body,
 }
 
 .vocab-example-romaji {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 0.82rem;
 }
 
@@ -8206,7 +8214,7 @@ body,
   gap: 6px;
   margin-top: 10px;
   padding: 6px 14px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border: 1px solid transparent;
   border-radius: 999px;
@@ -8244,7 +8252,7 @@ body,
   justify-self: start;
   margin-top: 14px !important;
   padding: 4px 12px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -8454,7 +8462,7 @@ body,
 
 .time-stepper button:hover:not(:disabled),
 .time-segmented button:hover:not(:disabled) {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .time-segmented button[aria-pressed="true"],
@@ -8471,7 +8479,7 @@ body,
 
 .time-now-button {
   padding: 6px 14px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 999px;
   font-size: 0.88rem;
@@ -8593,7 +8601,7 @@ body,
 .time-reading-kana mark,
 .time-practice-answer-kana mark {
   padding: 0 2px;
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   border-radius: 4px;
   font-weight: 700;
@@ -8777,7 +8785,7 @@ body,
 
 .time-practice-type {
   padding: 2px 10px;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   border-radius: 999px;
   font-size: 0.82rem;
@@ -8812,7 +8820,7 @@ body,
 
 .time-practice-replay {
   justify-self: start;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--speaker-bg);
   font-weight: 600;
 }
@@ -8854,7 +8862,7 @@ body,
 }
 
 .time-practice-choice.is-wrong {
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   border-color: var(--danger);
 }
@@ -8883,7 +8891,7 @@ body,
 }
 
 .time-practice-feedback.is-wrong > strong {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .time-practice-answer {
@@ -8916,7 +8924,7 @@ body,
 }
 
 .time-practice-summary .summary-table td.is-wrong {
-  color: var(--danger);
+  color: var(--danger-text);
   font-weight: 700;
 }
 
@@ -8986,7 +8994,7 @@ body,
 }
 
 .time-tabs button:hover {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .time-tabs button[aria-selected="true"] {
@@ -9140,7 +9148,7 @@ body,
 
 .time-day-weekday {
   margin-top: 4px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 1.6rem;
   font-weight: 800;
 }
@@ -9267,7 +9275,7 @@ body,
 }
 
 .time-cell-button.is-fixed {
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   border: 2px solid var(--danger);
   font-weight: 700;
@@ -9284,7 +9292,7 @@ body,
 
 .time-fixed-legend {
   padding: 0 4px;
-  color: var(--danger);
+  color: var(--danger-text);
   border: 2px solid var(--danger);
   border-radius: 4px;
   font-weight: 700;
@@ -9326,7 +9334,7 @@ body,
 
 .time-cell-fixed-badge {
   padding: 2px 10px;
-  color: var(--danger);
+  color: var(--danger-text);
   background: var(--danger-bg);
   border-radius: 999px;
   font-size: 0.8rem;
@@ -10112,7 +10120,7 @@ body,
   border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 0.82rem;
 }
 

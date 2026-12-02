@@ -79,7 +79,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `index.html` | 頁面結構、各功能區塊與對話框；依序載入資料檔與 `app.js`。 |
-| `styles.css` | 網站樣式（含深色模式、動畫）。 |
+| `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；`--primary`、`--danger` 只當底色與框線。 |
 | `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
 | `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）。最早載入（排在所有 `js/` 檔案之前）。 |
 | `js/practice-history.js` | 練習紀錄：明細、超過 5,000 筆時把舊紀錄彙整成摘要、記憶體快取；熟悉度、練習天數、使用時間推估等「摘要＋明細」的合計函式。排在 `js/storage-notice.js` 之後、`js/settings.js` 之前載入。 |
