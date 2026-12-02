@@ -116,7 +116,8 @@
 | `data/topics/number-topic.js` | 數字主題。 |
 | `data/topics/greetings-topic.js` | 招呼語主題（排在數字與第 1 課之間）。 |
 | `data/topics/minna-lesson-1.js`～`minna-lesson-5.js` | 第 1～5 課主題。新增主題時在 `index.html` 載入，並登記在 `app.js` 的 `topicModules`。 |
-| `assets/icon.png` | 網站圖示。 |
+| `assets/icon.png` | 網站圖示（256×256，米白圓角方塊上的黑色「あ」，深色分頁列也看得到；健檢 A-13）。 |
+| `assets/apple-touch-icon.png` | iPhone／iPad 加到主畫面用的圖示（180×180，不透明方塊，系統自己裁圓角）。 |
 | `assets/avatars/` | 聊天角色頭像（例如 `sunglasses-fish.png`，256×256）。 |
 | `assets/chat/` | 聊天中角色傳來的照片與贈禮圖（例如 `bottle-banana.png`，劇本節點的 `image`；`gift-letter-to-today.png` 是贈禮圖）。 |
 | `assets/fonts/` | 聊天「圓體」用的字型檔（Mochiy Pop One、jf open 粉圓）與授權檔（SIL OFL）。 |
