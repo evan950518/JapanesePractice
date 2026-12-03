@@ -124,7 +124,14 @@ let openDailyWordDialog = null;
 let dailyWordAutoOpenPending = false;
 
 // 設定開著、今天還沒關過今日詞卡就自動打開。載入網頁時呼叫，網頁開著跨過午夜時也由 checkSiteDayChange 呼叫
-// （健檢 E-07，2026-12-02 使用者決定）；別的對話框開著時先記下，等它關掉後的下一次檢查再開，不打斷作答。
+// （健檢 E-07，2026-12-02 使用者決定）；別的對話框開著（考卷、大考…）或練習作答中先記下，等結束後的下一次檢查再開。
+// 練習作答中：下列題目區有一個看得到（結算時會隱藏，切到別的畫面也看不到）。新增練習時加進來。
+const dailyWordBlockingPractices = '#practiceContent, #topicPracticeContent, #timePracticeQuestion, #timeDaysPracticeQuestion';
+
+function isPracticeQuestionVisible() {
+  return [...document.querySelectorAll(dailyWordBlockingPractices)].some((element) => element.getClientRects().length > 0);
+}
+
 function autoOpenDailyWord() {
   dailyWordAutoOpenPending = false;
   if (!openDailyWordDialog || !siteSettings.dailyWordAutoOpen) return;
@@ -133,7 +140,7 @@ function autoOpenDailyWord() {
     dismissedDate = localStorage.getItem(dailyWordDismissedDateKey);
   } catch {}
   if (dismissedDate === getLocalDateKey(new Date())) return;
-  if (document.querySelector('dialog[open]')) {
+  if (document.querySelector('dialog[open]') || isPracticeQuestionVisible()) {
     dailyWordAutoOpenPending = true;
     return;
   }

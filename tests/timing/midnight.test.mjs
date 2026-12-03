@@ -104,6 +104,43 @@ try {
     await page.close();
   }
 
+  // [E-07] 四種練習作答中都不跳出，結束後才跳出（假名、單元練習走完一回合到結算；時鐘、星期按「結束練習」）
+  {
+    const finishRound = (options, next) => `(() => { for (let i = 0; i < 20; i += 1) {
+      const option = [...document.querySelectorAll('${options} button')].find((button) => !button.disabled);
+      if (!option) break; option.click(); document.getElementById('${next}').click(); } })()`;
+    const practices = [
+      ['假名練習', '#/practice', 'startPractice', '#practiceContent', finishRound('#answerOptions', 'nextQuestion')],
+      ['單元練習', '#/topics/minna-lesson-1/responses', 'startTopicPractice', '#topicPracticeContent', finishRound('#topicAnswerOptions', 'nextTopicQuestion')],
+      ['時鐘練習', '#/topics/time', 'timePracticeStart', '#timePracticeQuestion', "document.getElementById('timePracticeQuit').click()"],
+      ['星期練習', '#/topics/time/days', 'timeDaysPracticeStart', '#timeDaysPracticeQuestion', "document.getElementById('timeDaysPracticeQuit').click()"],
+    ];
+    await Promise.all(practices.map(async ([name, hash, start, content, finish]) => {
+      const page = await browser.newPage({
+        load: false, now: '2026-12-31T23:59:55+08:00',
+        storage: { 'kana-settings-v1': { dailyWordAutoOpen: true }, 'kana-daily-word-dismissed-date-v1': '2026-12-31' },
+      });
+      await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Taipei' });
+      await page.goto(hash);
+      await sleep(300);
+      await page.click(`#${start}`);
+      const read = () => page.evaluate((selector) => ({
+        crossed: getLocalDateKey(new Date()) === '2027-01-01',
+        answering: document.querySelector(selector).getClientRects().length > 0,
+        dailyWord: document.getElementById('dailyWordDialog').open,
+      }), content);
+      await sleep(12000);
+      const during = await read();
+      await page.evaluate(finish);
+      await sleep(6000);
+      const after = await read();
+      check(during.crossed && during.answering && !during.dailyWord && !after.answering && after.dailyWord,
+        `[E-07] ${name}作答中跨日不跳出今日詞卡，結束後才跳出`, JSON.stringify({ during, after }));
+      if (page.errors.length) check(false, '沒有錯誤', JSON.stringify(page.errors));
+      await page.close();
+    }));
+  }
+
   // 5. [E-06] 電腦時間往回調一天又調回來：今日詞卡同一天不換詞、聊天不多派送對話
   // [D-05] 重置成就時保留開網站的日期
   {

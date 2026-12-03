@@ -2449,7 +2449,7 @@ let siteVisitDateKey = '';
 
 function checkSiteDayChange() {
   if (document.visibilityState === 'hidden') return;
-  // 跨日時有別的對話框開著，今日詞卡先等；之後每次檢查看看能不能開了。
+  // 跨日時有別的對話框開著或正在練習作答，今日詞卡先等；之後每次檢查看看能不能開了。
   if (dailyWordAutoOpenPending) autoOpenDailyWord();
   const today = getLocalDateKey(new Date());
   if (today === siteVisitDateKey) return;

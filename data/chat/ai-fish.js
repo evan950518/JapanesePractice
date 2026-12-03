@@ -495,7 +495,7 @@ registerChatScript({
     d2: {
       ja: '図鑑[ずかん]の管理者[かんりしゃ]への報告[ほうこく]は保留[ほりゅう]します。',
       zh: '暫緩向圖鑑管理者報告。',
-      system: { text: 'NEW CATEGORY: 冷蔵庫[れいぞうこ]魚[ぎょ]', zh: '新分類：冰箱魚', tone: 'info', position: 'before' },
+      system: { text: 'NEW CATEGORY: 冷蔵庫魚[れいぞうこうお]', zh: '新分類：冰箱魚', tone: 'info', position: 'before' },
       end: true,
       ending: 'd2',
       endingTitle: '未經認證的新物種'

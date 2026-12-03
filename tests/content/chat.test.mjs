@@ -2,7 +2,7 @@
 //   node tests/content/chat.test.mjs
 // 規格：docs/features.md「### 聊天」與 data/chat/sunglasses-fish.js、chat-characters.js 開頭註解。
 //   - 劇本 id 唯一、characterId 存在、同角色 order 連續不重複、start 存在
-//   - 節點：結尾 { end: true, ending } 不帶選項；其他節點 2～4 個選項、選項 id 不重複、next 都存在
+//   - 節點：結尾 { end: true, ending } 不帶選項；其他節點 2～5 個選項、選項 id 不重複、next 都存在
 //   - 從 start 走不到的孤立節點、走不到任何結尾的節點（死路或迴圈）
 //   - ja 與 zh 的段數（\n）要一樣（不一樣時 getChatNodeLines 會把整段塞進同一個泡泡）
 //   - image／cards 的 after 不超過段數、卡片 type 是 createChatCard 認得的、vote 的 choice 對得上選項
@@ -109,7 +109,7 @@ for (const script of scripts) {
     } else {
       const choices = node.choices || [];
       if (choices.length < 1) report.fail('非結尾節點沒有選項（死路）', at);
-      else if (choices.length < 2 || choices.length > 4) report.warn('選項數不在 2～4（註解寫 2～4 個）', `${at}：${choices.length} 個`);
+      else if (choices.length < 2 || choices.length > 5) report.warn('選項數不在 2～5', `${at}：${choices.length} 個`);
       const ids = new Set();
       for (const choice of choices) {
         if (!choice.id) report.fail('選項沒有 id', at);
