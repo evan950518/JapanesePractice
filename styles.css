@@ -1,4 +1,6 @@
-:root {
+/* 預設色調；其他色調在 palettes.css。選擇器多寫 data-palette="default"，是為了設定裡的預覽卡。 */
+:root,
+[data-palette="default"] {
   --bg: #f4f7fc;
   --page-top: #e9f1ff;
   --panel: #ffffff;
@@ -28,6 +30,14 @@
   --hover-shadow: 0 10px 24px rgba(47, 89, 156, 0.14);
   --selected-shadow: 0 5px 14px rgba(47, 111, 237, 0.2);
   --focus-ring: rgba(47, 111, 237, 0.3);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(195, 218, 255, 0.42), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(221, 232, 255, 0.36), transparent 30rem),
+    linear-gradient(180deg, #edf4ff 0%, #f4f7fc 48%, #f6f8fc 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(48, 91, 83, 0.3), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(47, 67, 79, 0.28), transparent 30rem),
+    linear-gradient(180deg, #233238 0%, #171d20 56%, #171d20 100%);
   --usage-chart: #2f6fed;
   --usage-practice: #2ca26b;
   --usage-topics: #e09a2b;
@@ -43,7 +53,8 @@
   --usage-glitch: #3a9a96;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-theme="dark"] [data-palette="default"] {
   color-scheme: dark;
   --bg: #171d20;
   --page-top: #233238;
@@ -117,17 +128,11 @@ body::after {
 }
 
 body::before {
-  background:
-    radial-gradient(ellipse at 8% 4%, rgba(195, 218, 255, 0.42), transparent 34rem),
-    radial-gradient(ellipse at 94% 26%, rgba(221, 232, 255, 0.36), transparent 30rem),
-    linear-gradient(180deg, #edf4ff 0%, #f4f7fc 48%, #f6f8fc 100%);
+  background: var(--page-light);
 }
 
 body::after {
-  background:
-    radial-gradient(ellipse at 8% 4%, rgba(48, 91, 83, 0.3), transparent 34rem),
-    radial-gradient(ellipse at 94% 26%, rgba(47, 67, 79, 0.28), transparent 30rem),
-    linear-gradient(180deg, #233238 0%, #171d20 56%, #171d20 100%);
+  background: var(--page-dark);
   opacity: 0;
 }
 
@@ -1522,6 +1527,104 @@ select {
 .settings-switch:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.palette-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.palette-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  text-align: center;
+  cursor: pointer;
+}
+
+.palette-option:hover {
+  border-color: var(--primary);
+}
+
+.palette-option:has(input:checked) {
+  border-color: var(--primary-text);
+  box-shadow: var(--selected-shadow);
+}
+
+.palette-option:has(input:checked)::after {
+  content: "✓";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.palette-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.palette-preview {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 64px;
+  margin-bottom: 4px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--page-top), var(--bg));
+}
+
+.palette-preview-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.palette-preview-line {
+  width: 70%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.palette-preview-button {
+  width: 46%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--primary-fill);
+}
+
+.palette-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.palette-name rt {
+  font-size: 0.62rem;
+  font-weight: 400;
+}
+
+.palette-meaning {
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 .collection-heading {

@@ -3107,6 +3107,7 @@ function init() {
     setupChartType,
     setupThemeToggle,
     setupNavToggle,
+    setupPalette,
     setupSettings,
     setupFuriganaToggle,
     setupAnnouncementTicker,

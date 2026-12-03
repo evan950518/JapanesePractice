@@ -377,9 +377,15 @@
 
 ## 設定
 
-- 程式在 `js/settings.js`。右上角齒輪按鈕（在今日詞卡按鈕右邊）開啟「偏好設定」對話框，分「語音」「大喇叭」「今日詞卡」「釣魚」四區。
+- 程式在 `js/settings.js`。右上角齒輪按鈕（在今日詞卡按鈕右邊）開啟「偏好設定」對話框，分「外觀」「語音」「大喇叭」「今日詞卡」「釣魚」五區。
 - 設定存在全域 `siteSettings`（`kana-settings-v1`），`app.js` 直接讀取；跑馬燈速度改變時發出 `settingschange` 事件。
 - 存檔時只寫這次改的那一項（`saveSiteSettings(key)`），其他項目以儲存中的為準，同時開兩個分頁各改不同設定時不會互相蓋掉（健檢 E-03，2026-12-01）。另一個分頁的畫面不會即時更新，重新整理後才會看到。
+- **外觀（色調）**（2026-12-04，使用者決定）：清單在 `data/palettes.js`，顏色在 `palettes.css`（標準在 `styles.css` 開頭），畫面在 `js/palette.js`。
+  - 共 7 種：標準（預設）、桜、抹茶、藤、琥珀、海、墨；名稱用日文加標音。色調和深淺分開：`data-palette` 管色調，`data-theme` 管深淺，每種色調都有兩版，共用一個選擇（不做深淺各選一種）。標準不設 `data-palette`，外觀和加入色調前相同。
+  - 選了立即套用；存在 `siteSettings.palette`，`index.html` 開頭先套用避免閃色；儲存的色調不存在時退回標準。
+  - 答對／答錯／警示、統計圖、稀有度、釣魚場景、大喇叭特效、背卡與聊天的湖畔／信紙／像素版面不隨色調改變（顏色有意義或自成配色）。
+  - 預覽卡的 `.palette-preview` 也用 `data-palette` 套自己的顏色，所以每組要列齊全部變數。`--page-light`／`--page-dark` 是頁面背景的兩層，切換深淺時淡入淡出。
+  - 未來構想：條件解鎖的色調，在 `data/palettes.js` 加 `unlock` 欄位；基本 7 種不上鎖。
 - **所有語音播放都經過 `speakJapanese`**（`app.js` 的 `playText` 先記錄播放次數再呼叫它）；音高 1.1 固定。切換畫面（網址改變，含點分頁按鈕）時停止播放（`stopJapaneseSpeech`，由 `js/router.js` 的 `noteRouteChange` 呼叫；同一個畫面內不停，健檢 E-08）。
 - **日文語音**：下拉選單列出瀏覽器提供的日文語音（線上語音標「（線上）」），另有「自動」。下方顯示實際使用的語音。
   - 「自動」依序找名稱含 Google、Natural、Online 的日文語音，都沒有才交給瀏覽器。理由：2026-10 電腦安裝日文輸入法後多了本機 Microsoft 日文語音（Ayumi 等），Chrome 會把它們排在 Google 日本語前面而改用，聲音變得生硬。
@@ -801,7 +807,7 @@
 | `kana-practice-summary-v1` | 練習紀錄摘要：明細超過上限時彙整的舊紀錄（題數、各主題答對、每詞與每題最近對錯、每天推估時間、統計頁數字），鍵名在 `js/practice-history.js` |
 | `kana-practice-theme` | 一般／深色模式（`light`／`dark`）；沒有存值時預設深色（2026-11-25 使用者決定），由 `index.html` 開頭的腳本在畫面出現前套用 |
 | `kana-nav-collapsed-v1` | 最上方分頁按鈕是否收合（`'true'`／`'false'`） |
-| `kana-settings-v1` | 設定：`{ voiceURI, volume, rate, announcementSpeed, announcementFlip, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1）（鍵名在 `js/settings.js`） |
+| `kana-settings-v1` | 設定：`{ palette, voiceURI, volume, rate, announcementSpeed, announcementFlip, announcementSticky, dailyWordAutoOpen, fishingWeather }`（`voiceURI` 空字串表示「自動」，`volume` 為 0–1）（鍵名在 `js/settings.js`） |
 | `kana-fishing-weather-v1` | 釣魚天氣快取：`{ code, fetchedAt }`（WMO 天氣代碼與查詢時間）（鍵名在 `js/fishing.js`） |
 | `kana-fishing-location-v1` | 釣魚天氣用的約略座標：`{ latitude, longitude }`（小數點後兩位的字串）；關閉天氣開關時刪除（鍵名在 `js/fishing.js`） |
 | `kana-furigana-visible-v1` | 「顯示標音」開關 |

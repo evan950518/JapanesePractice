@@ -18,9 +18,15 @@
         if (localStorage.getItem('kana-site-nav-collapsed-v1') === 'true') {
           document.documentElement.dataset.siteNavCollapsed = '';
         }
+        // 色調（js/palette.js）：畫面出現前先套用，避免閃一下預設色。
+        const savedPalette = JSON.parse(localStorage.getItem('kana-settings-v1'))?.palette;
+        if (typeof savedPalette === 'string' && savedPalette !== 'default') {
+          document.documentElement.dataset.palette = savedPalette;
+        }
       } catch {}
     </script>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="palettes.css" />
   </head>
   <body>
     <aside id="siteNavRail" class="site-nav-rail" aria-label="快速前往">
@@ -1240,6 +1246,11 @@
             </svg>
           </button>
         </header>
+        <section class="settings-section" aria-labelledby="settingsAppearanceTitle">
+          <h3 id="settingsAppearanceTitle">外觀</h3>
+          <p id="settingsPaletteNote" class="settings-note">每種色調都有淺色與深色，深淺用右上角的太陽／月亮切換。</p>
+          <div id="paletteOptions" class="palette-options" role="radiogroup" aria-label="色調" aria-describedby="settingsPaletteNote"></div>
+        </section>
         <section class="settings-section" aria-labelledby="settingsSpeechTitle">
           <h3 id="settingsSpeechTitle">語音</h3>
           <label class="settings-field" for="settingsVoice">
@@ -1808,6 +1819,7 @@
     <script src="data/topics/minna-lesson-3.js"></script>
     <script src="data/topics/minna-lesson-4.js"></script>
     <script src="data/topics/minna-lesson-5.js"></script>
+    <script src="data/palettes.js"></script>
     <script src="data/katakana-special.js"></script>
     <script src="data/major-exams.js"></script>
     <script src="data/announcement-messages.js"></script>
@@ -1827,6 +1839,7 @@
     <script src="js/storage-notice.js"></script>
     <script src="js/practice-history.js"></script>
     <script src="js/settings.js"></script>
+    <script src="js/palette.js"></script>
     <script src="js/announcement.js"></script>
     <script src="js/exam.js"></script>
     <script src="js/major-exam.js"></script>

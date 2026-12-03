@@ -1,0 +1,329 @@
+/* 色調：設定「外觀」的選項，每種一組淺色與一組深色變數（預設色調在 styles.css 開頭）。
+   選擇器不限 :root：設定裡的預覽卡也用 data-palette 套自己的顏色，所以每組都要列齊全部變數。
+   答對／答錯／警示、統計圖、稀有度等有意義的顏色不隨色調改變。
+   新增色調：這裡加兩組變數，並登記在 data/palettes.js；文字對比要 4.5:1 以上（tests/audit/palettes.mjs）。
+   --page-light／--page-dark 兩個都寫在淺色那組，因為切換深淺時兩層背景要同時存在才能淡入淡出。 */
+
+/* 桜 */
+[data-palette="sakura"] {
+  --bg: #fcf4f6;
+  --page-top: #fdeaf0;
+  --panel: #fffdfd;
+  --card-bg: #fdf6f8;
+  --control-bg: #fff9fa;
+  --speaker-bg: #fce6ee;
+  --primary: #cf5b86;
+  --primary-dark: #9c3560;
+  --primary-text: #b03a6a;
+  --primary-fill: #b5406f;
+  --primary-fill-hover: #953159;
+  --on-primary: #ffffff;
+  --text: #2e1f26;
+  --muted: #71606a;
+  --border: #f0dbe3;
+  --shadow: 0 12px 32px rgba(156, 53, 96, 0.1);
+  --hover-shadow: 0 10px 24px rgba(156, 53, 96, 0.15);
+  --selected-shadow: 0 5px 14px rgba(207, 91, 134, 0.22);
+  --focus-ring: rgba(207, 91, 134, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(207, 91, 134, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(207, 91, 134, 0.08), transparent 30rem),
+    linear-gradient(180deg, #fdeaf0 0%, #fcf4f6 48%, #fcf4f6 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(148, 72, 107, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(148, 72, 107, 0.14), transparent 30rem),
+    linear-gradient(180deg, #392531 0%, #1f181d 56%, #1f181d 100%);
+}
+
+:root[data-theme="dark"][data-palette="sakura"],
+:root[data-theme="dark"] [data-palette="sakura"] {
+  --bg: #1f181d;
+  --page-top: #392531;
+  --panel: #2c2229;
+  --card-bg: #362a32;
+  --control-bg: #372b33;
+  --speaker-bg: #463440;
+  --primary: #c16f93;
+  --primary-dark: #94486b;
+  --primary-text: #f0a6c3;
+  --primary-fill: #9a4a6f;
+  --primary-fill-hover: #82395b;
+  --on-primary: #fff5f9;
+  --text: #f5ecf0;
+  --muted: #c0adb7;
+  --border: #584350;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(193, 111, 147, 0.25);
+  --focus-ring: rgba(240, 166, 195, 0.36);
+}
+
+/* 抹茶（主色偏黃綠，和「答對」的綠、預設深色的墨綠拉開） */
+[data-palette="matcha"] {
+  --bg: #f5f7ec;
+  --page-top: #e8efd3;
+  --panel: #fefffa;
+  --card-bg: #f7f9ee;
+  --control-bg: #fafcf2;
+  --speaker-bg: #e9f0d4;
+  --primary: #6c8c2b;
+  --primary-dark: #465f14;
+  --primary-text: #4c6a15;
+  --primary-fill: #55731c;
+  --primary-fill-hover: #425b12;
+  --on-primary: #ffffff;
+  --text: #232a18;
+  --muted: #5e6751;
+  --border: #dde4c8;
+  --shadow: 0 12px 32px rgba(70, 95, 20, 0.1);
+  --hover-shadow: 0 10px 24px rgba(70, 95, 20, 0.15);
+  --selected-shadow: 0 5px 14px rgba(108, 140, 43, 0.22);
+  --focus-ring: rgba(108, 140, 43, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(108, 140, 43, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(108, 140, 43, 0.08), transparent 30rem),
+    linear-gradient(180deg, #e8efd3 0%, #f5f7ec 48%, #f5f7ec 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(100, 116, 39, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(100, 116, 39, 0.14), transparent 30rem),
+    linear-gradient(180deg, #2f3420 0%, #1a1c13 56%, #1a1c13 100%);
+}
+
+:root[data-theme="dark"][data-palette="matcha"],
+:root[data-theme="dark"] [data-palette="matcha"] {
+  --bg: #1a1c13;
+  --page-top: #2f3420;
+  --panel: #272a1c;
+  --card-bg: #303423;
+  --control-bg: #323625;
+  --speaker-bg: #414630;
+  --primary: #93a850;
+  --primary-dark: #647427;
+  --primary-text: #bdd077;
+  --primary-fill: #5f6f26;
+  --primary-fill-hover: #4f5d1d;
+  --on-primary: #fbfdf0;
+  --text: #f1f2e6;
+  --muted: #b5b9a2;
+  --border: #4d5238;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(147, 168, 80, 0.25);
+  --focus-ring: rgba(189, 208, 119, 0.36);
+}
+
+/* 藤 */
+[data-palette="fuji"] {
+  --bg: #f6f4fb;
+  --page-top: #ebe5f8;
+  --panel: #ffffff;
+  --card-bg: #f8f6fd;
+  --control-bg: #fbf9ff;
+  --speaker-bg: #ece6fa;
+  --primary: #7f62c8;
+  --primary-dark: #553a9b;
+  --primary-text: #6847b5;
+  --primary-fill: #6c4dba;
+  --primary-fill-hover: #573b9d;
+  --on-primary: #ffffff;
+  --text: #251f33;
+  --muted: #655e76;
+  --border: #e2daf0;
+  --shadow: 0 12px 32px rgba(85, 58, 155, 0.1);
+  --hover-shadow: 0 10px 24px rgba(85, 58, 155, 0.15);
+  --selected-shadow: 0 5px 14px rgba(127, 98, 200, 0.22);
+  --focus-ring: rgba(127, 98, 200, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(127, 98, 200, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(127, 98, 200, 0.08), transparent 30rem),
+    linear-gradient(180deg, #ebe5f8 0%, #f6f4fb 48%, #f6f4fb 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(100, 77, 160, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(100, 77, 160, 0.14), transparent 30rem),
+    linear-gradient(180deg, #2d2740 0%, #1a1822 56%, #1a1822 100%);
+}
+
+:root[data-theme="dark"][data-palette="fuji"],
+:root[data-theme="dark"] [data-palette="fuji"] {
+  --bg: #1a1822;
+  --page-top: #2d2740;
+  --panel: #262231;
+  --card-bg: #2f2a3c;
+  --control-bg: #302c3e;
+  --speaker-bg: #3e3750;
+  --primary: #8f78c9;
+  --primary-dark: #644da0;
+  --primary-text: #bda8f0;
+  --primary-fill: #674fa5;
+  --primary-fill-hover: #563f90;
+  --on-primary: #f9f6ff;
+  --text: #f0edf7;
+  --muted: #b5adc5;
+  --border: #4d4562;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(143, 120, 201, 0.25);
+  --focus-ring: rgba(189, 168, 240, 0.36);
+}
+
+/* 琥珀 */
+[data-palette="kohaku"] {
+  --bg: #faf5ea;
+  --page-top: #f5e8cd;
+  --panel: #fffdf8;
+  --card-bg: #fbf6ea;
+  --control-bg: #fdf9f0;
+  --speaker-bg: #f6e8cc;
+  --primary: #b8762a;
+  --primary-dark: #7d4a10;
+  --primary-text: #8c5414;
+  --primary-fill: #95591a;
+  --primary-fill-hover: #7a4710;
+  --on-primary: #ffffff;
+  --text: #2f2618;
+  --muted: #6c604e;
+  --border: #eadcc2;
+  --shadow: 0 12px 32px rgba(125, 74, 16, 0.1);
+  --hover-shadow: 0 10px 24px rgba(125, 74, 16, 0.15);
+  --selected-shadow: 0 5px 14px rgba(184, 118, 42, 0.22);
+  --focus-ring: rgba(184, 118, 42, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(184, 118, 42, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(184, 118, 42, 0.08), transparent 30rem),
+    linear-gradient(180deg, #f5e8cd 0%, #faf5ea 48%, #faf5ea 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(135, 87, 31, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(135, 87, 31, 0.14), transparent 30rem),
+    linear-gradient(180deg, #362a1d 0%, #1d1813 56%, #1d1813 100%);
+}
+
+:root[data-theme="dark"][data-palette="kohaku"],
+:root[data-theme="dark"] [data-palette="kohaku"] {
+  --bg: #1d1813;
+  --page-top: #362a1d;
+  --panel: #2a231b;
+  --card-bg: #342b21;
+  --control-bg: #362d23;
+  --speaker-bg: #473a2b;
+  --primary: #bd8749;
+  --primary-dark: #87571f;
+  --primary-text: #e3b377;
+  --primary-fill: #87571f;
+  --primary-fill-hover: #704615;
+  --on-primary: #fff9f0;
+  --text: #f5eee3;
+  --muted: #bfb09c;
+  --border: #56483a;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(189, 135, 73, 0.25);
+  --focus-ring: rgba(227, 179, 119, 0.36);
+}
+
+/* 海（淺色是藍綠、深色是深海藍，和預設淺色的藍拉開） */
+[data-palette="umi"] {
+  --bg: #eff8fa;
+  --page-top: #d9f0f4;
+  --panel: #ffffff;
+  --card-bg: #f3fafb;
+  --control-bg: #f7fcfd;
+  --speaker-bg: #dcf1f4;
+  --primary: #14879c;
+  --primary-dark: #075868;
+  --primary-text: #0b6a7c;
+  --primary-fill: #0d7183;
+  --primary-fill-hover: #075b6b;
+  --on-primary: #ffffff;
+  --text: #172a30;
+  --muted: #526970;
+  --border: #cfe4e9;
+  --shadow: 0 12px 32px rgba(7, 88, 104, 0.1);
+  --hover-shadow: 0 10px 24px rgba(7, 88, 104, 0.15);
+  --selected-shadow: 0 5px 14px rgba(20, 135, 156, 0.22);
+  --focus-ring: rgba(20, 135, 156, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(20, 135, 156, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(20, 135, 156, 0.08), transparent 30rem),
+    linear-gradient(180deg, #d9f0f4 0%, #eff8fa 48%, #eff8fa 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(31, 108, 143, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(31, 108, 143, 0.14), transparent 30rem),
+    linear-gradient(180deg, #16304a 0%, #101a26 56%, #101a26 100%);
+}
+
+:root[data-theme="dark"][data-palette="umi"],
+:root[data-theme="dark"] [data-palette="umi"] {
+  --bg: #101a26;
+  --page-top: #16304a;
+  --panel: #182638;
+  --card-bg: #203147;
+  --control-bg: #213348;
+  --speaker-bg: #2a4159;
+  --primary: #3b92b8;
+  --primary-dark: #1f6c8f;
+  --primary-text: #7cc6e6;
+  --primary-fill: #1f6788;
+  --primary-fill-hover: #18556f;
+  --on-primary: #f3fbff;
+  --text: #eaf2f8;
+  --muted: #a4b7c7;
+  --border: #37506a;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(59, 146, 184, 0.25);
+  --focus-ring: rgba(124, 198, 230, 0.36);
+}
+
+/* 墨 */
+[data-palette="sumi"] {
+  --bg: #f5f5f3;
+  --page-top: #e8e8e4;
+  --panel: #ffffff;
+  --card-bg: #f8f8f6;
+  --control-bg: #fafaf8;
+  --speaker-bg: #ebebe7;
+  --primary: #5a5f66;
+  --primary-dark: #2f3338;
+  --primary-text: #3d4248;
+  --primary-fill: #3f444b;
+  --primary-fill-hover: #2c3035;
+  --on-primary: #ffffff;
+  --text: #1c1d1f;
+  --muted: #62646a;
+  --border: #dededa;
+  --shadow: 0 12px 32px rgba(47, 51, 56, 0.1);
+  --hover-shadow: 0 10px 24px rgba(47, 51, 56, 0.15);
+  --selected-shadow: 0 5px 14px rgba(90, 95, 102, 0.22);
+  --focus-ring: rgba(90, 95, 102, 0.34);
+  --page-light:
+    radial-gradient(ellipse at 8% 4%, rgba(90, 95, 102, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(90, 95, 102, 0.08), transparent 30rem),
+    linear-gradient(180deg, #e8e8e4 0%, #f5f5f3 48%, #f5f5f3 100%);
+  --page-dark:
+    radial-gradient(ellipse at 8% 4%, rgba(90, 96, 102, 0.22), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(90, 96, 102, 0.14), transparent 30rem),
+    linear-gradient(180deg, #232527 0%, #121314 56%, #121314 100%);
+}
+
+:root[data-theme="dark"][data-palette="sumi"],
+:root[data-theme="dark"] [data-palette="sumi"] {
+  --bg: #121314;
+  --page-top: #232527;
+  --panel: #1d1f20;
+  --card-bg: #262829;
+  --control-bg: #282a2c;
+  --speaker-bg: #343739;
+  --primary: #8d9499;
+  --primary-dark: #5a6066;
+  --primary-text: #cfd4d8;
+  --primary-fill: #565c62;
+  --primary-fill-hover: #464b50;
+  --on-primary: #ffffff;
+  --text: #eeefef;
+  --muted: #adb1b3;
+  --border: #44484b;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  --selected-shadow: 0 5px 14px rgba(141, 148, 153, 0.25);
+  --focus-ring: rgba(207, 212, 216, 0.36);
+}

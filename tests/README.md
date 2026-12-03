@@ -44,6 +44,7 @@ node tests/logic/generators.test.mjs   # 單一檔案
 | `js/fishing.js`、`js/drift-bottle.js`、`js/pond-life.js` | `timing/weather-network`、`timing/interrupt`、`integration/dataflow` |
 | `js/router.js`、`js/site-nav.js` | `smoke`、`integration/reminders` |
 | `js/settings.js` | `timing/speech`、`timing/multi-tab` |
+| `palettes.css`、`data/palettes.js`、`js/palette.js` | `runtime/palettes`，調顏色時加跑 `audit/palettes` |
 | `styles.css`、`index.html` | `runtime/`、`smoke` |
 | 新增或拆分檔案、改載入順序 | `structure/` |
 

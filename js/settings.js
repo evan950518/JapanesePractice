@@ -1,4 +1,4 @@
-// 設定：語音選擇、音量、語速與試播，大喇叭速度、翻頁模式與固定在頂端，今日詞卡自動跳出與依課程進度挑選，釣魚天氣；所有語音播放都經過 speakJapanese。
+// 設定：色調（畫面在 js/palette.js）、語音選擇、音量、語速與試播，大喇叭速度、翻頁模式與固定在頂端，今日詞卡自動跳出與依課程進度挑選，釣魚天氣；所有語音播放都經過 speakJapanese。
 
 const SETTINGS_KEY = 'kana-settings-v1';
 const SPEECH_TEST_TEXT = 'こんにちは。わたしは マイク・ミラーです。';
@@ -6,6 +6,8 @@ const SPEECH_TEST_TEXT = 'こんにちは。わたしは マイク・ミラー�
 // 都沒有才交給瀏覽器決定。電腦裝了日文輸入法後會多出本機語音，瀏覽器可能改用它們。
 const PREFERRED_VOICE_PATTERNS = [/google/i, /natural/i, /online/i];
 const DEFAULT_SETTINGS = {
+  // 色調 id（data/palettes.js）；深淺另外存在 kana-practice-theme。
+  palette: 'default',
   voiceURI: '', volume: 1, rate: 0.9, announcementSpeed: 1, announcementFlip: false, announcementSticky: true, dailyWordAutoOpen: true,
   // 今日詞卡依課程進度挑選（js/daily-word.js 的 getDailyWordProgressPool），預設關閉。
   dailyWordFollowProgress: false,
@@ -28,6 +30,7 @@ function loadSiteSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     if (saved && typeof saved.voiceURI === 'string') settings.voiceURI = saved.voiceURI;
+    if (saved && PALETTES.some((palette) => palette.id === saved.palette)) settings.palette = saved.palette;
     SETTING_SWITCHES.forEach((key) => {
       if (saved && typeof saved[key] === 'boolean') settings[key] = saved[key];
     });
