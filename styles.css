@@ -22,6 +22,9 @@
   --border: #dce5f3;
   --success: #2ca26b;
   --success-bg: rgba(44, 162, 107, 0.12);
+  --level-good: var(--success);
+  --level-good-bg: var(--success-bg);
+  --level-good-text: var(--success);
   --danger: #d94c4c;
   --danger-bg: rgba(217, 76, 76, 0.09);
   --warning: #efb23c;
@@ -76,6 +79,9 @@
   --border: #40534f;
   --success: #6acb98;
   --success-bg: rgba(106, 203, 152, 0.14);
+  --level-good: var(--success);
+  --level-good-bg: var(--success-bg);
+  --level-good-text: var(--success);
   --danger: #f08078;
   --danger-bg: rgba(240, 128, 120, 0.13);
   --warning: #e9bd67;
@@ -2200,7 +2206,7 @@ button {
 }
 
 .topic-directory-familiarity.is-good::before {
-  background: var(--success);
+  background: var(--level-good);
 }
 
 .topic-directory-familiarity.is-ok::before {
@@ -3090,7 +3096,7 @@ button {
 }
 
 .topic-lesson-tab.is-good::before {
-  background: var(--success);
+  background: var(--level-good);
 }
 
 .topic-lesson-tab.is-ok::before {
@@ -4253,8 +4259,8 @@ rt {
 }
 
 .level-good {
-  background: var(--success-bg);
-  border-color: var(--success);
+  background: var(--level-good-bg);
+  border-color: var(--level-good);
 }
 
 .level-mid {
@@ -7583,7 +7589,7 @@ body,
 
 /* 統計頁：考卷 */
 .stat-fill.exam-level-good {
-  background: var(--success);
+  background: var(--level-good);
 }
 
 .stat-fill.exam-level-ok {
@@ -7625,7 +7631,7 @@ body,
 }
 
 .exam-text-good {
-  color: var(--success);
+  color: var(--level-good-text);
 }
 
 .exam-text-ok {

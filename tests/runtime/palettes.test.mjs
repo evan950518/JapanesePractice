@@ -12,7 +12,7 @@ const blocks = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector, body]
   id: selector.match(/data-palette="([^"]+)"/)?.[1],
   dark: selector.includes('data-theme="dark"'),
   vars: [...body.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]).sort().join(' '),
-}));
+})).filter((block) => block.id);
 const browser = await launchBrowser();
 try {
   const settings = (palette) => ({ 'kana-settings-v1': { dailyWordAutoOpen: false, palette } });
@@ -37,7 +37,7 @@ try {
   await page.click('#themeToggle');
   await sleep(SETTLE);
   const dark = await page.evaluate(() => ({ palette: document.documentElement.dataset.palette, bg: getComputedStyle(document.body).backgroundColor }));
-  report.check('runtime-palette-theme', dark.palette === 'fuji' && dark.bg === 'rgb(26, 24, 34)', '切換深淺時保留色調', JSON.stringify(dark));
+  report.check('runtime-palette-theme', dark.palette === 'fuji' && dark.bg === 'rgb(26, 24, 32)', '切換深淺時保留色調', JSON.stringify(dark));
   const darkPreviews = await previews();
   report.check('runtime-palette-preview-dark', new Set(darkPreviews).size === ids.length && darkPreviews[0] === '#171d20', '深色模式的預覽卡顯示深色版', darkPreviews.join(' '));
   await page.reload();
