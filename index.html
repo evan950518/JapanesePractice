@@ -1246,26 +1246,26 @@
             </svg>
           </button>
         </header>
-        <section class="settings-section" aria-labelledby="settingsAppearanceTitle">
+        <section class="settings-section settings-section--appearance" aria-labelledby="settingsAppearanceTitle">
           <h3 id="settingsAppearanceTitle">外觀</h3>
           <p id="settingsPaletteNote" class="settings-note">每種色調都有淺色與深色，深淺用右上角的太陽／月亮切換。</p>
           <div id="paletteOptions" class="palette-options" role="radiogroup" aria-label="色調" aria-describedby="settingsPaletteNote"></div>
         </section>
-        <section class="settings-section" aria-labelledby="settingsSpeechTitle">
+        <section class="settings-section settings-section--speech" aria-labelledby="settingsSpeechTitle">
           <h3 id="settingsSpeechTitle">語音</h3>
           <label class="settings-field" for="settingsVoice">
             <span>日文語音</span>
             <select id="settingsVoice"></select>
           </label>
           <p id="settingsVoiceNote" class="settings-note"></p>
-          <div class="settings-field">
+          <div class="settings-field settings-field--half">
             <span class="settings-field-label">
               <label for="settings-volume">音量</label>
               <output id="settings-volume-value" for="settings-volume"></output>
             </span>
             <input id="settings-volume" type="range" min="0" max="1" step="0.05" />
           </div>
-          <div class="settings-field">
+          <div class="settings-field settings-field--half">
             <span class="settings-field-label">
               <label for="settings-rate">語速</label>
               <output id="settings-rate-value" for="settings-rate"></output>
@@ -1286,7 +1286,7 @@
             </button>
           </div>
         </section>
-        <section class="settings-section" aria-labelledby="settingsAnnouncementTitle">
+        <section class="settings-section settings-section--announcement" aria-labelledby="settingsAnnouncementTitle">
           <h3 id="settingsAnnouncementTitle">大喇叭</h3>
           <div class="settings-field">
             <span class="settings-field-label">
@@ -1311,7 +1311,7 @@
             <input id="settings-announcementSticky" class="settings-switch" type="checkbox" role="switch" />
           </label>
         </section>
-        <section class="settings-section" aria-labelledby="settingsDailyWordTitle">
+        <section class="settings-section settings-section--daily-word" aria-labelledby="settingsDailyWordTitle">
           <h3 id="settingsDailyWordTitle">今日詞卡</h3>
           <label class="settings-switch-row" for="settings-dailyWordAutoOpen">
             <span>
@@ -1328,7 +1328,7 @@
             <input id="settings-dailyWordFollowProgress" class="settings-switch" type="checkbox" role="switch" />
           </label>
         </section>
-        <section class="settings-section" aria-labelledby="settingsFishingTitle">
+        <section class="settings-section settings-section--fishing" aria-labelledby="settingsFishingTitle">
           <h3 id="settingsFishingTitle">釣魚</h3>
           <label class="settings-switch-row" for="settings-fishingWeather">
             <span>

@@ -1633,6 +1633,58 @@ select {
   font-size: 0.78rem;
 }
 
+/* 寬螢幕的設定視窗加寬（使用者決定，2026-12-04）：色調卡排成一排、音量與語速並排，
+   大喇叭在左欄，今日詞卡與釣魚疊在右欄。畫面不夠寬時維持單欄。 */
+@media (min-width: 900px) {
+  .settings-dialog {
+    width: min(760px, calc(100vw - 28px));
+  }
+
+  .settings-dialog .daily-word-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "appearance appearance"
+      "speech speech"
+      "announcement daily-word"
+      "announcement fishing";
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 32px;
+  }
+
+  .settings-dialog .daily-word-header { grid-area: header; }
+  .settings-section--appearance { grid-area: appearance; }
+  .settings-section--speech { grid-area: speech; }
+  .settings-section--announcement { grid-area: announcement; align-content: start; }
+  .settings-section--daily-word { grid-area: daily-word; }
+  .settings-section--fishing { grid-area: fishing; align-content: start; }
+
+  .settings-dialog .palette-options {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .settings-section--speech {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .settings-field--half {
+    align-content: start;
+  }
+
+  .settings-section--speech > :not(.settings-field--half) {
+    grid-column: 1 / -1;
+  }
+
+  /* 右欄第二區（釣魚）頂端的分隔線與間距照舊；左右兩欄的第一區對齊。 */
+  .settings-section--announcement,
+  .settings-section--daily-word {
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+}
+
 .collection-heading {
   flex: 1 1 auto;
   align-self: stretch;
