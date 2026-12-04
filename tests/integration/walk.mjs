@@ -33,7 +33,7 @@ const closeDialogs = (page) => page.evaluate(() => document.querySelectorAll('di
 export async function walkSite(page, { quick = false } = {}) {
   const log = [];
   const routes = await page.evaluate(() => {
-    const list = ['#/chart', '#/practice', '#/topics', '#/topics/grammar', '#/topics/vocab', '#/topics/time', '#/topics/time/days',
+    const list = ['#/chart', '#/practice', '#/topics', '#/topics/grammar', '#/topics/vocab', '#/topics/time', '#/topics/time/days', '#/topics/time/calendar',
       '#/stats/practice', '#/stats/exam', '#/stats/usage', '#/other/fortune', '#/other/fishing', '#/other/achievements'];
     if (typeof topicModules !== 'undefined') for (const topic of topicModules) list.push(`#/topics/${topic.id}/${topic.lessons[0].id}`);
     return list;

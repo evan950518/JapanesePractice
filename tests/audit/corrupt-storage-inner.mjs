@@ -61,6 +61,7 @@ const cases = {
   'chat-gifts: 不存在贈禮/錯型': { 'kana-chat-gifts-v1': { deleted_gift: { receivedOn: 'x' }, ghost_letter_to_today: null, gift_bottle_seventh_letter: 'abc' } },
   'settings: 超出範圍': { 'kana-settings-v1': { voiceURI: 5, volume: 99, rate: -3, announcementSpeed: 'x', announcementFlip: 'true', dailyWordAutoOpen: false } },
   'time-tool: 錯值': { 'kana-time-tool-v1': { step: 7, hourMode: 12 } },
+  'time-calendar: 錯值': { 'kana-time-calendar-v1': { showReadings: 'yes', birthday: { month: 2, day: 31 } } },
   'other-visited 未來': { 'kana-other-tab-visited-date-v1': '2099-01-01' },
 };
 const browser = await launchBrowser();

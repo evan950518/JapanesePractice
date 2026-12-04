@@ -37,7 +37,7 @@ node tests/logic/generators.test.mjs   # 單一檔案
 |---|---|
 | `js/exam.js`、`js/major-exam.js` | `logic/exam-grading`、`timing/major-exam-draft`、`timing/rapid-clicks` |
 | `js/practice-history.js`、`js/storage-notice.js` | `integration/practice-history`、`integration/dataflow`、`timing/usage-tracking`、`logic/` |
-| `js/time-tool.js`、`js/time-days.js` | `logic/practice-and-sampling`、`logic/generators` |
+| `js/time-tool.js`、`js/time-days.js`、`js/time-calendar.js` | `logic/practice-and-sampling`、`logic/generators` |
 | `app.js` 的練習、數字產生器、成就 | `logic/`、`structure/static-structure`、`integration/dataflow` |
 | `js/usage-time.js` | `timing/usage-tracking`、`timing/midnight`、`integration/reminders` |
 | `js/chat.js`、`data/chat/` | `content/chat`、`timing/multi-tab`、`timing/interrupt`、`integration/reminders` |

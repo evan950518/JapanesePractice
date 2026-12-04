@@ -6,7 +6,7 @@ import { walkSite, initCompleted, openPage } from './walk.mjs';
 
 const keys = `kana-practice-attempts-v1 kana-practice-theme kana-nav-collapsed-v1 kana-settings-v1 kana-fishing-weather-v1 kana-fishing-location-v1
 kana-furigana-visible-v1 kana-topic-examples-visible-v1 kana-pitch-accent-visible-v1 kana-topic-last-visit-v1 kana-grammar-examples-visible-v1
-kana-site-nav-collapsed-v1 kana-time-tool-v1 kana-grammar-toolbar-pinned-v1 kana-vocab-examples-visible-v1 kana-vocab-toolbar-pinned-v1
+kana-site-nav-collapsed-v1 kana-time-tool-v1 kana-time-calendar-v1 kana-grammar-toolbar-pinned-v1 kana-vocab-examples-visible-v1 kana-vocab-toolbar-pinned-v1
 kana-topic-stats-new-v1 kana-daily-word-dismissed-date-v1 kana-daily-word-v1 kana-other-tab-visited-date-v1 kana-announcement-messages-v1
 kana-fortune-collection-v1 kana-fortune-collection-started-v1 kana-fortune-collection-unseen-v1 kana-achievements-v1 kana-achievement-counters-v1
 kana-usage-v1 kana-usage-comment-v1 kana-usage-event-seen-v1 kana-usage-lock-v1 kana-exam-results-v1 kana-exam-reviews-v1

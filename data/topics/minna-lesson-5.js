@@ -165,6 +165,7 @@ const minnaLessonFiveTopic = {
     {
       id: 'years-months-birthdays',
       title: '年、月與生日',
+      timeTool: 'calendar',
       description: '幾年、幾月、什麼時候與生日。',
       note: '月份唸法：4 月讀「しがつ」、7 月讀「しちがつ」、9 月讀「くがつ」。年份照數字唸，例如 2026 年讀「にせんにじゅうろくねん」。',
       patterns: [
@@ -192,6 +193,7 @@ const minnaLessonFiveTopic = {
     {
       id: 'dates',
       title: '日期',
+      timeTool: 'calendar',
       description: '1 號到 10 號、14 號、20 號、24 號，以及幾號。',
       note: '1～10 號、14 號、20 號、24 號有特別的念法，其他照數字加「にち」，例如 15 日讀「じゅうごにち」。1 號以外的特別念法也可以表示天數，例如「ふつか」是 2 號或兩天。',
       patterns: [

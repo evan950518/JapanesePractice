@@ -4,6 +4,8 @@
 // - 隨機題目 generateRandomNumberQuestion：干擾項 3 個、不含正解、不重複；純數字位數比例約 10:20:30:25:15。
 // - 時鐘 getClockReading：0:00～23:59 兩種時制逐分鐘檢查（只含平假名、alternates 不重複且不等於主念法、沒有音變的錯誤念法不會是正解），
 //   抽查 よじ、しちじ、くじ、れいじ、いっぷん、さんぷん、よんぷん、ろっぷん、はっぷん、じゅっぷん／じっぷん、半。
+// - 日期 getDateReading：1～12 月 × 1～31 日（只含平假名、沒有特別念法的錯誤念法不等於正解或也算對的念法），
+//   抽查 しがつ、しちがつ、くがつ、ついたち～とおか、じゅうよっか、はつか、にじゅうよっか、17／19 日的兩種念法、母の日。
 // 執行：node tests/logic/generators.test.mjs（約 10 秒）
 import { runLogicTest } from './check.mjs';
 
@@ -38,7 +40,20 @@ await runLogicTest('念法產生器', async ({ page, check }) => {
         || naive.some((x) => x === rd.kana || alt.includes(x))) clockBad.push(`${hourMode} ${h}:${m}`);
     }
     const c = (h, m, o = { hourMode: '24' }) => getClockReading(h, m, o);
+    const dateBad = [];
+    for (let mo = 1; mo <= 12; mo += 1) for (let d = 1; d <= 31; d += 1) {
+      const rd = getDateReading(mo, d);
+      const alt = rd.alternates.map((a) => a.kana);
+      if (!/^[ぁ-ゖ]+$/u.test(rd.kana) || rd.naive.includes(rd.kana) || rd.naive.some((x) => alt.includes(x)) || alt.includes(rd.kana)) dateBad.push(`${mo}/${d}`);
+    }
     return {
+      dateBad: dateBad.slice(0, 5),
+      months: [4, 7, 9, 10, 11].map((mo) => getDateReading(mo, 11).segments[0].kana),
+      days: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20, 24, 15].map((d) => getDateReading(1, d).segments[1].kana),
+      day17: [getDateReading(1, 17).segments[1].kana, ...getDateReading(1, 17).alternates.map((a) => a.kana)],
+      day29: [getDateReading(1, 29).romaji, ...getDateReading(1, 29).alternates.map((a) => a.romaji)],
+      dateKanji: [getDateReading(12, 24).kanji, getDateReading(10, 31).kanji],
+      mothersDay: [getMothersDay(2026), getMothersDay(2027), getMothersDay(2028)],
       mismatch, badKana: badKana.slice(0, 5), qBad: qBad.slice(0, 5), digits: digits.map((x) => x / N), clockBad: clockBad.slice(0, 5),
       plain: [300, 600, 800, 3000, 8000, 10000, 11000, 1001].map((n) => spot(getPlainNumber, n)),
       age: [1, 8, 10, 20, 30].map((n) => spot(getAgeNumber, n)),
@@ -59,6 +74,12 @@ await runLogicTest('念法產生器', async ({ page, check }) => {
   const expected = [0.1, 0.2, 0.3, 0.25, 0.15];
   check('純數字位數比例約 10:20:30:25:15（誤差 < 1%）', r.digits.every((p, i) => Math.abs(p - expected[i]) < 0.01), r.digits);
   check('時鐘 0:00～23:59 兩種時制的念法不變式', r.clockBad.length === 0, r.clockBad);
+  check('[logic-date-invariants] 日期 1～12 月 × 1～31 日的念法不變式', r.dateBad.length === 0, r.dateBad);
+  check('[logic-date-months] 月：しがつ しちがつ くがつ じゅうがつ じゅういちがつ', JSON.stringify(r.months) === JSON.stringify(['しがつ', 'しちがつ', 'くがつ', 'じゅうがつ', 'じゅういちがつ']), r.months);
+  check('[logic-date-days] 日：ついたち～とおか、じゅうよっか、はつか、にじゅうよっか、じゅうごにち', JSON.stringify(r.days) === JSON.stringify(['ついたち', 'ふつか', 'みっか', 'よっか', 'いつか', 'むいか', 'なのか', 'ようか', 'ここのか', 'とおか', 'じゅうよっか', 'はつか', 'にじゅうよっか', 'じゅうごにち']), r.days);
+  check('[logic-date-alternates] 17／29 日：課本念法為主，另一種也算對', JSON.stringify(r.day17) === JSON.stringify(['じゅうしちにち', 'いちがつじゅうななにち']) && JSON.stringify(r.day29) === JSON.stringify(['ichigatsu nijuukunichi', 'ichigatsu nijuukyuunichi']), [r.day17, r.day29]);
+  check('[logic-date-kanji] 漢數字：十二月二十四日、十月三十一日', JSON.stringify(r.dateKanji) === JSON.stringify(['十二月二十四日', '十月三十一日']), r.dateKanji);
+  check('[logic-date-mothers-day] 母の日：2026/5/10、2027/5/9、2028/5/14', JSON.stringify(r.mothersDay) === JSON.stringify([10, 9, 14]), r.mothersDay);
   check('時：よじ しちじ くじ れいじ じゅうよじ じゅうくじ', JSON.stringify(r.clock) === JSON.stringify(['よじ', 'しちじ', 'くじ', 'れいじ', 'じゅうよじ', 'じゅうくじ']), r.clock);
   check('分：いっぷん さんぷん よんぷん ろっぷん はっぷん じゅっぷん', JSON.stringify(r.minutes) === JSON.stringify(['いちじいっぷん', 'いちじさんぷん', 'いちじよんぷん', 'いちじろっぷん', 'いちじはっぷん', 'いちじじゅっぷん']), r.minutes);
   check('10 分也算對 じっぷん', JSON.stringify(r.ten) === JSON.stringify(['いちじじっぷん']), r.ten);

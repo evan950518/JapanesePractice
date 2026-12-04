@@ -1,7 +1,7 @@
 // 網址紀錄：每個畫面對應一個網址（#/分頁/…），上一頁、下一頁、重新整理與書籤都會回到同一個畫面。
 // 寫入：每次點擊後從畫面狀態算出目前網址，不同就更新；不必修改各系統的按鈕程式。
 // 讀取：網址改變時「按」現有的按鈕或呼叫現有函式切換，成就、紅點等副作用照常發生。
-// 排在 js/time-days.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
+// 排在 js/time-calendar.js 之後、app.js 之前載入；setupRouter 由 app.js 的 init 最後呼叫（要等各系統都設定好）。
 
 const routerTabs = ['chart', 'practice', 'topics', 'stats', 'other'];
 const routerStatsSubtabs = ['practice', 'exam', 'usage'];
@@ -20,7 +20,7 @@ function getCurrentRoute() {
   if (tab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) return '/topics/grammar';
     if (isRouterElementVisible('vocabIndexPage')) return '/topics/vocab';
-    if (isRouterElementVisible('timeToolPage')) return timeToolState.tab === 'days' ? '/topics/time/days' : '/topics/time';
+    if (isRouterElementVisible('timeToolPage')) return timeToolState.tab === 'clock' ? '/topics/time' : `/topics/time/${timeToolState.tab}`;
     if (isRouterElementVisible('numberTopicPage')) return `/topics/${activeTopic.id}/${getSelectedTopicLesson().id}`;
     return '/topics';
   }
@@ -39,7 +39,7 @@ function getRouteTitle() {
   if (state.currentTab === 'topics') {
     if (isRouterElementVisible('grammarListPage')) page = '文法一覽';
     else if (isRouterElementVisible('vocabIndexPage')) page = '單字索引';
-    else if (isRouterElementVisible('timeToolPage')) page = `時間 · ${timeToolState.tab === 'days' ? '星期與日子' : '時鐘'}`;
+    else if (isRouterElementVisible('timeToolPage')) page = `時間 · ${{ clock: '時鐘', days: '星期與日子', calendar: '月曆' }[timeToolState.tab]}`;
     else if (isRouterElementVisible('numberTopicPage')) page = `${activeTopic.title} · ${getSelectedTopicLesson().title}`;
   } else if (state.currentTab === 'stats' || state.currentTab === 'other') {
     const selector = state.currentTab === 'stats' ? '.stats-subtab.active' : '#other .other-subtab.active';
@@ -81,7 +81,7 @@ function applyRoute(hash) {
     return;
   }
   if (sub === 'time') {
-    const tab = detail === 'days' ? 'days' : 'clock';
+    const tab = detail === 'days' || detail === 'calendar' ? detail : 'clock';
     if (!isRouterElementVisible('timeToolPage')) openTimeTool(tab);
     else if (timeToolState.tab !== tab) showTimeToolTab(tab);
     return;

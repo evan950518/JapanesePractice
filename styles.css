@@ -9635,6 +9635,452 @@ body,
   }
 }
 
+/* ---------- 月曆（js/time-calendar.js） ---------- */
+
+.time-calendar-special-legend {
+  color: var(--danger-text);
+  font-weight: 700;
+}
+
+.time-calendar-alternate-legend {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.time-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.time-calendar-main {
+  display: grid;
+  gap: 10px;
+}
+
+.time-calendar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-calendar-nav-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--primary-text);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+}
+
+.time-calendar-nav-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.time-calendar-month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 11em;
+  margin: 0;
+  line-height: 2;
+}
+
+.time-calendar-year {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.time-calendar-month-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.time-calendar-month rt,
+.time-calendar-detail rt,
+.time-birthday-sentence rt,
+.time-calendar-answer rt {
+  color: var(--muted);
+  font-size: 0.5em;
+  font-weight: 500;
+}
+
+.time-calendar-month .daily-word-play,
+.time-calendar-detail .daily-word-play,
+.time-month-item .daily-word-play,
+.time-birthday-sentence .daily-word-play,
+#timeCalendarPracticeFeedback .daily-word-play {
+  width: 32px;
+  height: 32px;
+}
+
+.time-calendar-month .speaker-icon,
+.time-calendar-detail .speaker-icon,
+.time-month-item .speaker-icon,
+.time-birthday-sentence .speaker-icon,
+#timeCalendarPracticeFeedback .speaker-icon {
+  width: 17px;
+  height: 17px;
+}
+
+#timeCalendarToday {
+  margin-left: auto;
+}
+
+.time-calendar-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.time-calendar-grid th {
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* 紅色留給念法特別的日子，所以週末只在表頭標色，日期數字不標。 */
+.time-calendar-grid th.is-sunday {
+  color: var(--danger-text);
+}
+
+.time-calendar-grid th.is-saturday {
+  color: var(--primary-text);
+}
+
+.time-calendar-grid td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.time-calendar-day {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 2px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.time-calendar-day:hover {
+  border-color: var(--primary);
+}
+
+.time-calendar-day[aria-pressed="true"] {
+  background: var(--speaker-bg);
+  box-shadow: var(--selected-shadow);
+}
+
+.time-calendar-day.is-today {
+  border-width: 2px;
+  border-color: var(--primary);
+}
+
+.time-calendar-day-number {
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 念法特別的日子：數字用紅色，有兩種念法的加點狀底線。 */
+.time-calendar-day.is-special .time-calendar-day-number {
+  color: var(--danger-text);
+  font-weight: 800;
+}
+
+.time-calendar-day.is-alternate .time-calendar-day-number {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.time-calendar-day-reading {
+  display: none;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.time-calendar-grid.show-readings .time-calendar-day-reading {
+  display: block;
+}
+
+.time-calendar-day.is-special .time-calendar-day-reading {
+  color: var(--danger-text);
+}
+
+.time-calendar-day-tag {
+  padding: 0 4px;
+  color: var(--primary-text);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.time-calendar-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.time-calendar-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.time-calendar-chip {
+  padding: 2px 10px;
+  color: var(--primary-text);
+  background: var(--speaker-bg);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.time-calendar-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.time-calendar-detail-kanji {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.time-calendar-detail-kanji ruby + ruby {
+  margin-left: 0.15em;
+}
+
+.time-calendar-detail-weekday {
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 600;
+}
+
+.time-calendar-detail-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.time-calendar-notes {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.time-calendar-detail .time-reading-section {
+  gap: 10px;
+}
+
+.time-month-list {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.time-month-item.is-special {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.time-month-item.is-special .time-weekday-hint {
+  color: var(--danger-text);
+}
+
+.time-birthday-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-birthday-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.time-birthday-form select {
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.time-birthday-sentence {
+  display: grid;
+  gap: 2px;
+}
+
+.time-birthday-sentence p {
+  margin: 0;
+}
+
+.time-birthday-sentence .time-sentence-japanese {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  line-height: 2;
+}
+
+.time-birthday-sentence .time-now-button {
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.time-birthday-empty {
+  color: var(--muted);
+}
+
+.time-calendar-pick-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 420px;
+}
+
+.time-calendar-pick-month {
+  padding: 6px 2px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.time-calendar-pick-month[aria-pressed="true"] {
+  color: var(--on-primary);
+  background: var(--primary-fill);
+  border-color: var(--primary-fill);
+}
+
+.time-practice-choices.is-calendar {
+  display: block;
+}
+
+.time-calendar-mini {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 420px;
+}
+
+.time-calendar-mini-head {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.time-calendar-mini-day {
+  padding: 8px 0;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-calendar-mini-day:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.time-calendar-mini-day:disabled {
+  cursor: default;
+}
+
+.time-calendar-mini-day.is-correct {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: var(--success);
+  font-weight: 700;
+}
+
+.time-calendar-mini-day.is-wrong {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.time-calendar-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  line-height: 2;
+}
+
+@media (min-width: 900px) {
+  .time-month-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .time-calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .time-calendar-grid {
+    border-spacing: 2px;
+  }
+
+  .time-calendar-day {
+    min-height: 42px;
+    padding: 4px 1px;
+    border-radius: 8px;
+  }
+
+  .time-calendar-day-number {
+    font-size: 0.95rem;
+  }
+
+  .time-calendar-day-reading {
+    font-size: 0.56rem;
+  }
+
+  .time-calendar-day-tag {
+    padding: 0 2px;
+    font-size: 0.55rem;
+  }
+
+  .time-calendar-pick-months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ---- 聊天（js/chat.js） ---- */
 
 /* 聊天的「圓體」：專案內附的免費字型（SIL OFL，授權檔在 assets/fonts/），選到時才會載入。 */

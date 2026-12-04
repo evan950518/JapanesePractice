@@ -227,6 +227,9 @@ try {
   await go('#/topics/time/days');
   await step('days practice', async () => { await page.evaluate(() => { document.querySelectorAll('#timeDayStrip button, #timeWeekdayList button, #timeCellTable button').forEach((b) => b.click()); document.getElementById('timeDaysRandomShift')?.click(); document.getElementById('timeDaysResetShift')?.click(); }); await runPractice('timeDaysPractice'); });
   await monkey('time days', '#timeToolPage');
+  await go('#/topics/time/calendar');
+  await step('calendar practice', async () => { await page.evaluate(() => { document.querySelectorAll('#timeCalendarGrid button, #timeMonthList button').forEach((b) => b.click()); document.getElementById('timeCalendarShowReadings')?.click(); document.getElementById('timeCalendarNext')?.click(); document.getElementById('timeCalendarPrev')?.click(); document.getElementById('timeCalendarToday')?.click(); document.getElementById('timeBirthdaySave')?.click(); document.getElementById('timeBirthdayClear')?.click(); }); await runPractice('timeCalendarPractice'); });
+  await monkey('time calendar', '#timeToolPage');
 
   // 統計小分頁
   for (const r of ['#/stats/practice', '#/stats/exam', '#/stats/usage']) { await go(r); await monkey(r, '#stats'); }

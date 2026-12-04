@@ -170,7 +170,7 @@ function renderNumberLesson() {
   timeToolButton.classList.toggle('hidden', !lesson.timeTool);
   if (lesson.timeTool) {
     timeToolButton.dataset.tab = lesson.timeTool;
-    timeToolButton.querySelector('span').textContent = lesson.timeTool === 'days' ? '打開星期與日子' : '打開時鐘';
+    timeToolButton.querySelector('span').textContent = { clock: '打開時鐘', days: '打開星期與日子', calendar: '打開月曆' }[lesson.timeTool];
   }
 
   const itemList = document.getElementById('numberLessonItems');

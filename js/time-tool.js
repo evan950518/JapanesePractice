@@ -1,6 +1,6 @@
-// 時間頁：分成「時鐘」與「星期與日子」（js/time-days.js）兩個分頁。
+// 時間頁：分成「時鐘」、「星期與日子」（js/time-days.js）與「月曆」（js/time-calendar.js）三個分頁。
 // 時鐘：拖指針或拉時間軸，顯示該時刻的漢字、假名、羅馬拼音與中文，並標出音變；附時鐘練習。
-// 入口是主題目錄文法一覽旁的卡片，網址 #/topics/time（時鐘）、#/topics/time/days；第 4 課相關單元有捷徑（子單元資料的 timeTool）。
+// 入口是主題目錄文法一覽旁的卡片，網址 #/topics/time（時鐘）、#/topics/time/days、#/topics/time/calendar；第 4、5 課相關單元有捷徑（子單元資料的 timeTool）。
 // 念法由 getClockReading 產生（之後隨機例句、考卷也可以共用）。
 // 練習紀錄記在第 4 課「時刻」子單元（topic: minna-lesson-4、topicLesson: clock-time），熟悉度一起算。
 // 排在 js/grammar-list.js 之後、js/router.js 之前載入；頂層不呼叫其他檔案的函式（setupTimeTool 在 init 呼叫）。
@@ -12,13 +12,21 @@ const timeToolPracticeLength = 10;
 const timeToolTabs = {
   clock: {
     description: '拖動指針或時間軸，看看那個時刻怎麼念；音變的部分會標上顏色。',
+    topicId: 'minna-lesson-4',
     lessonId: 'clock-time',
     lessonLabel: '第 4 課 · 時刻'
   },
   days: {
     description: '星期幾、前天到後天，以及「けさ、今晩、夕べ、毎朝」這些要另外記的說法。',
+    topicId: 'minna-lesson-4',
     lessonId: 'days',
     lessonLabel: '第 4 課 · 前天到後天'
+  },
+  calendar: {
+    description: '幾月幾號怎麼念：月曆上念法特別的日子會標紅，點一天看念法與例句；也可以設定自己的生日。',
+    topicId: 'minna-lesson-5',
+    lessonId: 'dates',
+    lessonLabel: '第 5 課 · 日期'
   }
 };
 
@@ -823,16 +831,19 @@ function showTimeToolTab(tab) {
   if (!timeToolTabs[tab]) tab = 'clock';
   if (tab !== 'clock' && timeToolState.practice) endClockPractice();
   if (tab !== 'days' && timeDaysState.practice) endTimeDaysPractice();
+  if (tab !== 'calendar' && timeCalendarState.practice) endTimeCalendarPractice();
   timeToolState.tab = tab;
   document.querySelectorAll('#timeToolTabs [data-time-tab]').forEach((button) => {
     button.setAttribute('aria-selected', String(button.dataset.timeTab === tab));
   });
   document.getElementById('timeClockPanel').classList.toggle('hidden', tab !== 'clock');
   document.getElementById('timeDaysPanel').classList.toggle('hidden', tab !== 'days');
+  document.getElementById('timeCalendarPanel').classList.toggle('hidden', tab !== 'calendar');
   document.getElementById('timeToolDescription').textContent = timeToolTabs[tab].description;
   document.getElementById('timeLessonLink').textContent = timeToolTabs[tab].lessonLabel;
   if (tab === 'clock') renderTimeTool();
-  else renderTimeDays();
+  else if (tab === 'days') renderTimeDays();
+  else renderTimeCalendar();
 }
 
 function openTimeTool(tab = timeToolState.tab) {
@@ -849,6 +860,7 @@ function openTimeTool(tab = timeToolState.tab) {
 function closeTimeTool() {
   if (timeToolState.practice) endClockPractice();
   if (timeDaysState.practice) endTimeDaysPractice();
+  if (timeCalendarState.practice) endTimeCalendarPractice();
   document.getElementById('timeToolPage').classList.add('hidden');
 }
 
@@ -870,8 +882,9 @@ function setupTimeTool() {
   });
   document.getElementById('timeLessonLink').addEventListener('click', () => {
     closeTimeTool();
-    const topic = topicModules.find((item) => item.id === timeToolPracticeTopic.topicId);
-    if (topic) openTopic(topic, timeToolTabs[timeToolState.tab].lessonId);
+    const tab = timeToolTabs[timeToolState.tab];
+    const topic = topicModules.find((item) => item.id === tab.topicId);
+    if (topic) openTopic(topic, tab.lessonId);
   });
   document.getElementById('numberLessonTimeTool').addEventListener('click', (event) => {
     openTimeTool(event.currentTarget.dataset.tab);
@@ -880,6 +893,7 @@ function setupTimeTool() {
     button.addEventListener('click', () => showTimeToolTab(button.dataset.timeTab));
   });
   setupTimeDays();
+  setupTimeCalendar();
 
   const slider = document.getElementById('timeDaySlider');
   slider.addEventListener('input', () => {

@@ -98,7 +98,8 @@
 | `js/vocab-index.js` | 單字索引：主題目錄入口卡、彙整各主題 `items`（跨主題合併重複詞）、五十音排序與行首跳轉、課別／關鍵字（含寬鬆拼音）篩選。排在 `js/grammar-list.js` 之後、`app.js` 之前載入（`setupVocabIndex` 在 `init` 呼叫）。 |
 | `js/time-tool.js` | 時間頁（主題目錄文法一覽旁的入口卡）與分頁切換；時鐘分頁：時間念法產生器 `getClockReading`、可拖曳的時鐘、時鐘練習（紀錄算進第 4 課「時刻」）。排在 `js/grammar-list.js` 之後載入（`setupTimeTool` 在 `init` 呼叫）。 |
 | `js/time-days.js` | 時間頁的「星期與日子」分頁：週曆條、星期一覽、日子 × 時段表（けさ、今晩、夕べ…）與練習。排在 `js/time-tool.js` 之後、`js/router.js` 之前載入（`setupTimeDays` 由 `setupTimeTool` 呼叫）。 |
-| `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/time-days.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
+| `js/time-calendar.js` | 時間頁的「月曆」分頁（第 5 課日期）：日期念法產生器 `getDateReading`、月曆、月份一覽、我的生日、日期練習（紀錄算進第 5 課「日期」）。排在 `js/time-days.js` 之後、`js/router.js` 之前載入（`setupTimeCalendar` 由 `setupTimeTool` 呼叫）。 |
+| `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/time-calendar.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
 | `js/site-nav.js` | 快速前往：寬螢幕常駐側欄、較窄時的抽屜、目的地清單、工具（右上角按鈕的捷徑）、目前位置與紅點同步。排在 `js/router.js` 之後、`app.js` 之前載入；`setupSiteNav` 在 `init` 的 `setupRouter` 之後呼叫。 |
 | `js/daily-word.js` | 今日詞卡：詞卡池、隨機抽詞（數字詞約一週一次）、詞卡視窗。排在 `app.js` 之前載入（詞卡池等第一次抽詞時才用 `topicModules` 組）。 |
 | `js/usage-time.js` | 使用時間：計時、觀察筆記與特殊背卡（故障／火焰／深夜）與紅點、使用時間頁的圖表與明細。排在 `js/daily-word.js` 之後、`app.js` 之前載入（`setupUsageTracking` 在 `init` 呼叫）。 |
@@ -154,6 +155,7 @@
 | `### 單字索引` | 資料來源與跨主題合併、五十音排序與跳轉列、版面、搜尋規則（平片假名、寬鬆拼音） |
 | `### 時鐘` | 時間頁與分頁、時間念法產生器與兩種念法的處理、時鐘版面、時鐘練習與紀錄 |
 | `### 星期與日子` | 週曆條、星期一覽、日子 × 時段表與固定說法、例句時態、練習題型與紀錄 |
+| `### 月曆` | 日期念法產生器、月曆標記（特別念法、母の日、生日）、月份一覽、我的生日、練習題型與紀錄、第二階段待辦 |
 | `### 出題與摘要` | 加權隨機出題、摘要表格欄位 |
 | `### 標音（振り仮名）` | `<ruby>` 標音規則與顯示位置 |
 | `### 高低音（accent）` | 詞條 `accent` 欄位、標註範圍與不標的詞、詞卡讀音上的高低線 |

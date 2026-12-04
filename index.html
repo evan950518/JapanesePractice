@@ -435,6 +435,7 @@
             <div id="timeToolTabs" class="time-tabs" role="tablist" aria-label="時間">
               <button type="button" role="tab" data-time-tab="clock" aria-selected="true">時鐘</button>
               <button type="button" role="tab" data-time-tab="days" aria-selected="false">星期與日子</button>
+              <button type="button" role="tab" data-time-tab="calendar" aria-selected="false">月曆</button>
             </div>
 
             <div id="timeDaysPanel" class="time-days hidden" role="tabpanel" aria-label="星期與日子">
@@ -513,6 +514,98 @@
                     </table>
                   </div>
                   <button id="timeDaysPracticeRestart" class="time-practice-start" type="button">再練一組</button>
+                </div>
+              </section>
+            </div>
+
+            <div id="timeCalendarPanel" class="time-days time-calendar hidden" role="tabpanel" aria-label="月曆">
+              <section class="time-days-card" aria-labelledby="timeCalendarTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeCalendarTitle">月曆</h3>
+                  <p><span class="time-calendar-special-legend">紅字</span>是念法特別的日子，<span class="time-calendar-alternate-legend">底線</span>是有兩種念法的日子。點一天看念法與例句。</p>
+                </div>
+                <div class="time-calendar-layout">
+                  <div class="time-calendar-main">
+                    <div class="time-calendar-nav">
+                      <button id="timeCalendarPrev" class="time-calendar-nav-button" type="button" aria-label="上個月" title="上個月">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg>
+                      </button>
+                      <p id="timeCalendarMonthLabel" class="time-calendar-month" aria-live="polite"></p>
+                      <button id="timeCalendarNext" class="time-calendar-nav-button" type="button" aria-label="下個月" title="下個月">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg>
+                      </button>
+                      <button id="timeCalendarToday" class="time-now-button" type="button">回到今天</button>
+                    </div>
+                    <table id="timeCalendarGrid" class="time-calendar-grid"></table>
+                    <label class="time-calendar-option"><input id="timeCalendarShowReadings" type="checkbox"> 格子裡顯示念法</label>
+                  </div>
+                  <div id="timeCalendarDetail" class="time-cell-detail time-calendar-detail" aria-live="polite"></div>
+                </div>
+              </section>
+
+              <section class="time-days-card" aria-labelledby="timeMonthListTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeMonthListTitle">月份一覽</h3>
+                  <p>「〜月」大多照數字念，<span class="time-calendar-special-legend">4、7、9 月</span>要注意。</p>
+                </div>
+                <ul id="timeMonthList" class="time-weekday-list time-month-list"></ul>
+              </section>
+
+              <section class="time-days-card" aria-labelledby="timeBirthdayTitle">
+                <div class="time-days-card-head">
+                  <h3 id="timeBirthdayTitle">我的生日</h3>
+                  <p>設定後會在月曆上標出來；只存在這台裝置。</p>
+                </div>
+                <div class="time-birthday-form">
+                  <label>月份 <select id="timeBirthdayMonth"></select></label>
+                  <label>日期 <select id="timeBirthdayDay"></select></label>
+                  <button id="timeBirthdaySave" class="time-practice-start" type="button">儲存</button>
+                  <button id="timeBirthdayClear" class="time-now-button hidden" type="button">清除</button>
+                </div>
+                <div id="timeBirthdaySentence" class="time-birthday-sentence" aria-live="polite"></div>
+              </section>
+
+              <section id="timeCalendarPracticeCard" class="time-practice-card" aria-labelledby="timeCalendarPracticeTitle">
+                <div id="timeCalendarPracticeIntro" class="time-practice-intro">
+                  <div>
+                    <h3 id="timeCalendarPracticeTitle">日期練習</h3>
+                    <p>每回合 10 題：看日期選念法、聽日期、看念法在月曆上找日子，特別念法出得比較多。紀錄算進第 5 課「日期」的熟悉度。</p>
+                  </div>
+                  <button id="timeCalendarPracticeStart" class="time-practice-start" type="button">開始練習</button>
+                </div>
+
+                <div id="timeCalendarPracticeQuestion" class="time-practice-question hidden">
+                  <div class="time-practice-head">
+                    <span id="timeCalendarPracticeProgress" class="time-practice-progress"></span>
+                    <span id="timeCalendarPracticeType" class="time-practice-type"></span>
+                    <button id="timeCalendarPracticeQuit" class="time-practice-quit" type="button">結束練習</button>
+                  </div>
+                  <p id="timeCalendarPracticePrompt" class="time-practice-prompt"></p>
+                  <p id="timeCalendarPracticePromptJapanese" class="time-practice-prompt-reading hidden" lang="ja"></p>
+                  <button id="timeCalendarPracticeReplay" class="time-practice-replay hidden" type="button">再聽一次</button>
+                  <div id="timeCalendarPracticeMonths" class="time-calendar-pick-months hidden" role="group" aria-label="月份"></div>
+                  <div id="timeCalendarPracticeChoices" class="time-practice-choices"></div>
+                  <div id="timeCalendarPracticeFeedback" class="time-practice-feedback hidden" aria-live="polite"></div>
+                  <button id="timeCalendarPracticeNext" class="time-practice-next hidden" type="button">下一題</button>
+                </div>
+
+                <div id="timeCalendarPracticeSummary" class="time-practice-summary hidden">
+                  <h3 id="timeCalendarPracticeScore"></h3>
+                  <div class="summary-table-wrap">
+                    <table class="summary-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">題型</th>
+                          <th scope="col">題目</th>
+                          <th scope="col">正確答案</th>
+                          <th scope="col">你的作答</th>
+                          <th scope="col">結果</th>
+                        </tr>
+                      </thead>
+                      <tbody id="timeCalendarPracticeSummaryRows"></tbody>
+                    </table>
+                  </div>
+                  <button id="timeCalendarPracticeRestart" class="time-practice-start" type="button">再練一組</button>
                 </div>
               </section>
             </div>
@@ -1848,6 +1941,7 @@
     <script src="js/vocab-index.js"></script>
     <script src="js/time-tool.js"></script>
     <script src="js/time-days.js"></script>
+    <script src="js/time-calendar.js"></script>
     <script src="js/router.js"></script>
     <script src="js/site-nav.js"></script>
     <script src="js/fishing.js"></script>
