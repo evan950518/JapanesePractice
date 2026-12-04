@@ -1,6 +1,7 @@
 /* 色調：設定「外觀」的選項，每種一組淺色與一組深色變數（預設色調在 styles.css 開頭）。
    選擇器不限 :root：設定裡的預覽卡也用 data-palette 套自己的顏色，所以每組都要列齊全部變數。
    深色版的彩度壓在標準深色附近（背景約 1.5 倍以內），太鮮會像整片在發亮（使用者決定，2026-12-04）。
+   暖色系（琥珀、抹茶、桜）深色的底色與邊框再減半：同樣彩度下暖色比冷色顯色，會像整片染色。
    --level-good 是「熟悉／80 分以上」的顏色，跟著色調；桜另選淺粉，避免和「建議複習」的紅混淆。
    答對／答錯／警示、統計圖、稀有度等有意義的顏色不隨色調改變。
    新增色調：這裡加兩組變數，並登記在 data/palettes.js；文字對比要 4.5:1 以上（tests/audit/palettes.mjs）。
@@ -35,19 +36,19 @@
     radial-gradient(ellipse at 94% 26%, rgba(207, 91, 134, 0.08), transparent 30rem),
     linear-gradient(180deg, #fdeaf0 0%, #fcf4f6 48%, #fcf4f6 100%);
   --page-dark:
-    radial-gradient(ellipse at 8% 4%, rgba(132, 85, 105, 0.11), transparent 34rem),
-    radial-gradient(ellipse at 94% 26%, rgba(132, 85, 105, 0.07), transparent 30rem),
-    linear-gradient(180deg, #33212c 0%, #1f181d 56%, #1f181d 100%);
+    radial-gradient(ellipse at 8% 4%, rgba(132, 85, 105, 0.07), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(132, 85, 105, 0.045), transparent 30rem),
+    linear-gradient(180deg, #2e242a 0%, #1d191c 56%, #1d191c 100%);
 }
 
 :root[data-theme="dark"][data-palette="sakura"],
 :root[data-theme="dark"] [data-palette="sakura"] {
-  --bg: #1f181d;
-  --page-top: #33212c;
-  --panel: #2c2229;
-  --card-bg: #362a32;
-  --control-bg: #372b33;
-  --speaker-bg: #463440;
+  --bg: #1d191c;
+  --page-top: #2e242a;
+  --panel: #292427;
+  --card-bg: #322c30;
+  --control-bg: #332d31;
+  --speaker-bg: #40373d;
   --primary: #a47287;
   --primary-dark: #845569;
   --primary-text: #d3a5b7;
@@ -56,7 +57,7 @@
   --on-primary: #fff5f9;
   --text: #f3edef;
   --muted: #bcafb6;
-  --border: #584350;
+  --border: #51474d;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
   --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
   --selected-shadow: 0 5px 14px rgba(164, 114, 135, 0.25);
@@ -95,19 +96,19 @@
     radial-gradient(ellipse at 94% 26%, rgba(108, 140, 43, 0.08), transparent 30rem),
     linear-gradient(180deg, #e8efd3 0%, #f5f7ec 48%, #f5f7ec 100%);
   --page-dark:
-    radial-gradient(ellipse at 8% 4%, rgba(103, 113, 70, 0.11), transparent 34rem),
-    radial-gradient(ellipse at 94% 26%, rgba(103, 113, 70, 0.07), transparent 30rem),
-    linear-gradient(180deg, #2a2f1b 0%, #1a1c14 56%, #1a1c14 100%);
+    radial-gradient(ellipse at 8% 4%, rgba(103, 113, 70, 0.07), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(103, 113, 70, 0.045), transparent 30rem),
+    linear-gradient(180deg, #2b2e24 0%, #1a1b18 56%, #1a1b18 100%);
 }
 
 :root[data-theme="dark"][data-palette="matcha"],
 :root[data-theme="dark"] [data-palette="matcha"] {
-  --bg: #1a1c14;
-  --page-top: #2a2f1b;
-  --panel: #272a1c;
-  --card-bg: #303423;
-  --control-bg: #323627;
-  --speaker-bg: #414633;
+  --bg: #1a1b18;
+  --page-top: #2b2e24;
+  --panel: #282922;
+  --card-bg: #31332b;
+  --control-bg: #33352e;
+  --speaker-bg: #42453b;
   --primary: #7d8a58;
   --primary-dark: #677146;
   --primary-text: #afbb87;
@@ -116,7 +117,7 @@
   --on-primary: #fbfdf0;
   --text: #f1f1ea;
   --muted: #b5b8a8;
-  --border: #4d523b;
+  --border: #4e5145;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
   --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
   --selected-shadow: 0 5px 14px rgba(125, 138, 88, 0.25);
@@ -215,19 +216,19 @@
     radial-gradient(ellipse at 94% 26%, rgba(184, 118, 42, 0.08), transparent 30rem),
     linear-gradient(180deg, #f5e8cd 0%, #faf5ea 48%, #faf5ea 100%);
   --page-dark:
-    radial-gradient(ellipse at 8% 4%, rgba(122, 93, 62, 0.11), transparent 34rem),
-    radial-gradient(ellipse at 94% 26%, rgba(122, 93, 62, 0.07), transparent 30rem),
-    linear-gradient(180deg, #312518 0%, #1d1813 56%, #1d1813 100%);
+    radial-gradient(ellipse at 8% 4%, rgba(122, 93, 62, 0.07), transparent 34rem),
+    radial-gradient(ellipse at 94% 26%, rgba(122, 93, 62, 0.045), transparent 30rem),
+    linear-gradient(180deg, #2c2620 0%, #1b1916 56%, #1b1916 100%);
 }
 
 :root[data-theme="dark"][data-palette="kohaku"],
 :root[data-theme="dark"] [data-palette="kohaku"] {
-  --bg: #1d1813;
-  --page-top: #312518;
-  --panel: #2a231b;
-  --card-bg: #342b21;
-  --control-bg: #362d23;
-  --speaker-bg: #473a2b;
+  --bg: #1b1916;
+  --page-top: #2c2620;
+  --panel: #272420;
+  --card-bg: #302c27;
+  --control-bg: #322e29;
+  --speaker-bg: #423b34;
   --primary: #9d7c59;
   --primary-dark: #7a5d3e;
   --primary-text: #ccaf8b;
@@ -236,7 +237,7 @@
   --on-primary: #fff9f0;
   --text: #f3eee8;
   --muted: #bbb1a3;
-  --border: #56483a;
+  --border: #504943;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
   --hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
   --selected-shadow: 0 5px 14px rgba(157, 124, 89, 0.25);
