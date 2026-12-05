@@ -12,7 +12,6 @@ const timeCalendarState = {
   year: 2026,
   month: 1, // 1～12，目前顯示的月份
   selectedDay: 1,
-  showReadings: false,
   birthday: null, // { month, day }
   practice: null
 };
@@ -266,7 +265,6 @@ function loadTimeCalendarSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(timeCalendarSettingsKey) || '{}');
     if (!isPlainObject(saved)) return;
-    if (typeof saved.showReadings === 'boolean') timeCalendarState.showReadings = saved.showReadings;
     if (isValidCalendarBirthday(saved.birthday)) timeCalendarState.birthday = { month: saved.birthday.month, day: saved.birthday.day };
   } catch (error) {
     console.error('無法讀取月曆設定', error);
@@ -275,7 +273,7 @@ function loadTimeCalendarSettings() {
 
 function saveTimeCalendarSettings() {
   try {
-    localStorage.setItem(timeCalendarSettingsKey, JSON.stringify({ showReadings: timeCalendarState.showReadings, birthday: timeCalendarState.birthday }));
+    localStorage.setItem(timeCalendarSettingsKey, JSON.stringify({ birthday: timeCalendarState.birthday }));
   } catch (error) {
     console.error('無法儲存月曆設定', error);
   }
@@ -309,7 +307,6 @@ function renderTimeCalendarGrid() {
   document.getElementById('timeCalendarToday').classList.toggle('hidden', isThisMonth && timeCalendarState.selectedDay === today.getDate());
 
   const table = document.getElementById('timeCalendarGrid');
-  table.classList.toggle('show-readings', timeCalendarState.showReadings);
   const head = document.createElement('thead');
   const headRow = document.createElement('tr');
   // 星期日開頭（日本月曆常見的排法）。
@@ -369,11 +366,7 @@ function createTimeCalendarDayButton(year, month, day, isToday) {
   const number = document.createElement('span');
   number.className = 'time-calendar-day-number';
   number.textContent = day;
-  const kana = document.createElement('span');
-  kana.className = 'time-calendar-day-reading';
-  kana.lang = 'ja';
-  kana.textContent = dayReading.kana;
-  button.append(number, kana);
+  button.append(number);
   events.forEach((event) => {
     const tag = document.createElement('span');
     tag.className = `time-calendar-day-tag is-${event.id}`;
@@ -920,13 +913,6 @@ function goToNextTimeCalendarQuestion() {
 function setupTimeCalendar() {
   loadTimeCalendarSettings();
   resetTimeCalendarToToday();
-  const readingsToggle = document.getElementById('timeCalendarShowReadings');
-  readingsToggle.checked = timeCalendarState.showReadings;
-  readingsToggle.addEventListener('change', () => {
-    timeCalendarState.showReadings = readingsToggle.checked;
-    saveTimeCalendarSettings();
-    renderTimeCalendarGrid();
-  });
   document.getElementById('timeCalendarPrev').addEventListener('click', () => shiftTimeCalendarMonth(-1));
   document.getElementById('timeCalendarNext').addEventListener('click', () => shiftTimeCalendarMonth(1));
   document.getElementById('timeCalendarToday').addEventListener('click', () => {

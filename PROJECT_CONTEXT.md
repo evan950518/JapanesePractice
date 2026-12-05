@@ -80,7 +80,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `index.html` | 頁面結構、各功能區塊與對話框；依序載入資料檔與 `app.js`。 |
-| `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；主色當底色（按鈕、選中的分頁、聊天自己的泡泡）用 `--primary-fill`／`--primary-fill-hover`（比主色深一階，白字對比 5.1:1 以上，使用者決定改底色，2026-12-02）；`--primary` 只當框線、圖示與點綴。 |
+| `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；主色當底色（按鈕、選中的分頁、聊天自己的泡泡）用 `--primary-fill`／`--primary-fill-hover`（比主色深一階，白字對比 5.1:1 以上，使用者決定改底色，2026-12-02）；`--primary` 只當框線、圖示與點綴。開頭的「細捲軸」是視窗（設定、圖鑑、考卷）、聊天、快速前往捲動區共用的 `::-webkit-scrollbar` 樣式，新的捲動區把選擇器加進清單；這些元素不能設 `scrollbar-width`／`scrollbar-color`（Chrome 會因此忽略自訂樣式）。整頁主捲軸與頁面中的橫向捲動維持瀏覽器預設（使用者決定，2026-12-05）。 |
 | `palettes.css` | 預設以外的色調（桜、抹茶、藤、琥珀、海、墨），各一組淺色與深色變數。排在 `styles.css` 之後載入。 |
 | `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
 | `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）。最早載入（排在所有 `js/` 檔案之前）。 |
