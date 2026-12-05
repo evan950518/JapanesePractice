@@ -1868,6 +1868,7 @@ async function deliverChatNode(conversation, character) {
   }
   if (node.end) recordChatEndings([[conversation.scriptId, saved.ending]]);
   if (!wasKnown) revealChatCharacter(character);
+  if (node.end || !wasKnown) checkAchievements();
   updateChatReminders();
   renderChatContacts(loadChatState());
   if (isChatPanelOpen('profile')) renderChatProfile();
@@ -1939,6 +1940,9 @@ async function sendChatChoice(conversation, character, choice, row) {
   row.classList.add('is-picked');
 
   const at = Date.now();
+  // 成就用：角色的訊息是前幾天送達的，今天才回。
+  const lastIncoming = [...(conversation.log || [])].reverse().find((entry) => entry.type === 'in');
+  const repliedLater = Number.isFinite(lastIncoming?.at) && getLocalDateKey(new Date(lastIncoming.at)) < getLocalDateKey(new Date(at));
   const saved = updateChatConversation(conversation.scriptId, (item) => {
     item.log.push({ type: 'out', node: item.cursor, choice: choice.id, at });
     item.cursor = choice.next;
@@ -1949,6 +1953,10 @@ async function sendChatChoice(conversation, character, choice, row) {
     chatView.busy = false;
     renderChat();
     return;
+  }
+  if (repliedLater) {
+    setAchievementFlag('lateReply');
+    checkAchievements();
   }
 
   try {
@@ -2085,4 +2093,14 @@ function setupChat() {
     ensureTodayChat();
     if (loadChatState().lastPickDate !== before) refreshChatAvailability();
   }, 60 * 1000);
+}
+
+// 成就數值：聊完的對話數（同一話重看不重複算）、認識的角色數。清除聊天紀錄後會變少，但已解鎖的成就不會收回。
+function getChatAchievementValues() {
+  const state = loadChatState();
+  const characters = window.chatData?.characters || [];
+  return {
+    chatConversationsDone: Object.values(state.conversations).filter((conversation) => conversation.done).length,
+    chatCharactersKnown: characters.filter((character) => isChatCharacterKnown(character, state)).length
+  };
 }

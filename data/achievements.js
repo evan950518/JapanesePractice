@@ -7,7 +7,7 @@
     name: '成就名稱',
     description: '達成條件的說明',
     category: 'kana',          // 對應下方 categories 的 id
-    icon: 'book',              // 選填，不填就用分類的圖示；可用的圖示名稱見 app.js 的 achievementIcons
+    icon: 'book',              // 選填，不填就用分類的圖示；可用的圖示名稱見 js/achievements.js 的 achievementIcons
     hidden: true,              // 選填，隱藏成就：解鎖前只顯示「？？？」與提示，並使用特別背卡
     hint: '提示文字',          // 選填，隱藏成就未解鎖時顯示的提示
     condition: { value: 'kanaCorrect', target: 50 }   // 數值達到 target 就解鎖（會顯示進度條）
@@ -24,12 +24,15 @@
               achievementsUnlocked 已解鎖的成就數
     例句：    sentenceReveals 點開隨機例句翻譯的次數、sentenceRefreshes 按「換一句」的次數
     主題：    topicSessions 完成主題練習回合數、topicsStarted 練過的主題數、
-              allTopicsStarted 每個主題都練過（1）、masteredTopics 熟悉度達 80% 且至少 20 題的主題數
+              allTopicsStarted 每個主題都練過（1）、masteredTopics 熟悉度達 80% 且至少 20 題的主題數、allTopicsMastered 每個主題都達到前者（1）
+    時間頁：  timeToolsPracticed 時鐘／星期與日子／月曆練過幾個分頁（0～3）、birthdaySet 在月曆設定了我的生日（1）、
+              birthdayToday 今天是設定的生日，而且生日不是今天才設定的（1）
+    聊天：    chatConversationsDone 聊完的對話數（重看同一話不重複算）、chatCharactersKnown 認識的角色數
     抽籤：    fortuneDraws 抽籤次數、maxFortuneDrawsInDay 單日最多抽籤次數、
               collectionUnlocked 圖鑑解鎖則數、collectionPercent 圖鑑解鎖百分比、
               completedCollectionSections 圖鑑全解鎖的分類數、maxDrawsWithoutEgg 最長連續沒觸發彩蛋的抽籤次數、
               louisaDraws 抽中路易莎運的次數、brianEntriesComplete 圖鑑中提到 Brian 的詞條全部解鎖（1）
-    其他：    announcementsInserted 插播次數、audioPlays 播放發音次數
+    其他：    announcementsInserted 插播次數、audioPlays 播放發音次數、allPalettesUsed 每種色調都用過（1）、dailyWordDays 打開今日詞卡的天數
     考卷：    examsTaken 考試次數、examBestScore 最高分、examTopicsTaken 考過的主題數、examAllTopics 每個主題都考過（1）、
               examSpeedrun 2 分鐘內交卷且 90 分以上（1）、examMarathon 作答 30 分鐘以上才交卷（1）、
               examBareRun 有作答但不到 20 分（1）、examJustPass 剛好 60 分（1）、examComeback 同一主題比上次進步 30 分以上（1）、
@@ -54,8 +57,9 @@
     lightSwitch 10 秒內切換深色模式 10 次、brianFan 插播含有「Brian」的訊息、
     echo 同一段發音連續播放 10 次、longSession 單次練習超過 30 分鐘、justLooking 進入練習分頁沒作答就離開、
     krabbyPatty 在凌晨 3 點完成一回練習、indecisive 30 秒內按「換一句」20 次、
-    threeMeals 同一天的早上（5～12 點）、下午（12～18 點）、晚上（18～24 點）都完成過練習，凌晨不算、quickReel 驚嘆號出現 0.3 秒內收竿並釣到魚
-  新的 value 或 flag 需要在 app.js 補上計算方式（搜尋 computeAchievementValues、setAchievementFlag）。
+    threeMeals 同一天的早上（5～12 點）、下午（12～18 點）、晚上（18～24 點）都完成過練習，凌晨不算、quickReel 驚嘆號出現 0.3 秒內收竿並釣到魚、
+    clockPerfect／daysPerfect／calendarPerfect 時間頁該分頁的練習一回全對、lateReply 聊天時角色的訊息隔天以後才回覆
+  新的 value 或 flag 需要在 js/achievements.js 補上計算方式（搜尋 computeAchievementValues、setAchievementFlag）。
 */
 window.achievementData = {
   categories: [
@@ -69,6 +73,7 @@ window.achievementData = {
     { id: 'fortune', name: '運勢', icon: 'dice' },
     { id: 'collection', name: '抽籤圖鑑', icon: 'collection' },
     { id: 'fishing', name: '釣魚', icon: 'fish' },
+    { id: 'chat', name: '聊天', icon: 'message' },
     { id: 'sentence', name: '隨機例句', icon: 'message' },
     { id: 'fun', name: '特別', icon: 'trophy' },
     { id: 'secret', name: '隱藏成就', icon: 'lock' }
@@ -192,6 +197,28 @@ window.achievementData = {
     { id: 'pond-frog', name: '撲通一聲', description: '讓荷葉上的青蛙跳進水裡', category: 'fishing', icon: 'droplet', condition: { value: 'frogsScared', target: 1 } },
     { id: 'pond-duck', name: '驚弓之鴨', description: '把湖面上的鴨子嚇跑', category: 'fishing', icon: 'wave', condition: { value: 'ducksScared', target: 1 } },
     { id: 'pond-critters-20', name: '湖畔小霸王', description: '累積嚇跑青蛙和鴨子共 20 次', category: 'fishing', icon: 'crown', condition: { value: 'pondCrittersScared', target: 20 } },
-    { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } }
+    { id: 'secret-fishing-moyu', name: '同道中人', description: '釣到摸魚', category: 'fishing', icon: 'fish', condition: { value: 'moyuCaught', target: 1 } },
+
+    { id: 'topic-master-3', name: '融會貫通', description: '3 個主題的總熟悉度達 80%（各至少作答 20 題）', category: 'topic', icon: 'target', condition: { value: 'masteredTopics', target: 3 } },
+    { id: 'topic-master-all', name: '全課精通', description: '每個主題的總熟悉度都達 80%（各至少作答 20 題）', category: 'topic', icon: 'crown', condition: { value: 'allTopicsMastered', target: 1 } },
+    { id: 'topic-sessions-50', name: '主題常客', description: '完成 50 回主題練習', category: 'topic', icon: 'repeat', condition: { value: 'topicSessions', target: 50 } },
+    { id: 'time-clock-perfect', name: '分秒不差', description: '時鐘練習一回全對', category: 'topic', icon: 'clock', condition: { flag: 'clockPerfect' } },
+    { id: 'time-days-perfect', name: '日日是好日', description: '星期與日子練習一回全對', category: 'topic', icon: 'sun', condition: { flag: 'daysPerfect' } },
+    { id: 'time-calendar-perfect', name: '翻遍月曆', description: '月曆練習一回全對', category: 'topic', icon: 'calendar', condition: { flag: 'calendarPerfect' } },
+    { id: 'time-all-tabs', name: '時間管理大師', description: '時鐘、星期與日子、月曆三個分頁的練習都完成過', category: 'topic', icon: 'hourglass', condition: { value: 'timeToolsPracticed', target: 3 } },
+    { id: 'time-birthday', name: '記住這一天', description: '在月曆設定「我的生日」', category: 'topic', icon: 'cake', condition: { value: 'birthdaySet', target: 1 } },
+
+    { id: 'chat-first', name: '初次對話', description: '第一次聊完一段對話', category: 'chat', condition: { value: 'chatConversationsDone', target: 1 } },
+    { id: 'chat-known-3', name: '點頭之交', description: '認識 3 位聊天對象', category: 'chat', icon: 'heart', condition: { value: 'chatCharactersKnown', target: 3 } },
+    { id: 'chat-known-6', name: '湖畔社交圈', description: '認識 6 位聊天對象', category: 'chat', icon: 'home', condition: { value: 'chatCharactersKnown', target: 6 } },
+    { id: 'chat-done-10', name: '話匣子', description: '累積聊完 10 段對話', category: 'chat', icon: 'repeat', condition: { value: 'chatConversationsDone', target: 10 } },
+    { id: 'chat-done-30', name: '無話不談', description: '累積聊完 30 段對話', category: 'chat', icon: 'star', condition: { value: 'chatConversationsDone', target: 30 } },
+
+    { id: 'palette-all', name: '調色盤', description: '每一種色調都用過', category: 'fun', icon: 'palette', condition: { value: 'allPalettesUsed', target: 1 } },
+    { id: 'daily-word-7', name: '每日一詞', description: '累積 7 天打開今日詞卡', category: 'persistence', icon: 'book', condition: { value: 'dailyWordDays', target: 7 } },
+    { id: 'daily-word-30', name: '詞卡月曆', description: '累積 30 天打開今日詞卡', category: 'persistence', icon: 'calendar', condition: { value: 'dailyWordDays', target: 30 } },
+
+    { id: 'secret-late-reply', name: '已讀不回', description: '角色傳來的訊息，隔天以後才回覆', category: 'secret', icon: 'message', hidden: true, hint: '已讀了，只是還沒想好要說什麼。', condition: { flag: 'lateReply' } },
+    { id: 'secret-birthday-visit', name: '生日快樂', description: '在設定好的生日當天打開網站', category: 'secret', icon: 'cake', hidden: true, hint: '一年只有一次的日子，你選擇來這裡。', condition: { value: 'birthdayToday', target: 1 } }
   ]
 };

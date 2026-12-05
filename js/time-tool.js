@@ -768,7 +768,7 @@ function goToNextClockQuestion() {
   }
   const { answers, startedAt } = practice;
   endClockPractice({ showIntro: false });
-  recordPracticeSessionComplete('topic', answers, startedAt);
+  recordPracticeSessionComplete('topic', answers, startedAt, { timeTool: 'clock' });
   renderClockPracticeSummary(answers);
 }
 

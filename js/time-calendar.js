@@ -271,6 +271,16 @@ function loadTimeCalendarSettings() {
   }
 }
 
+// 成就用：直接讀存檔（不依賴月曆分頁是否初始化過）。
+function getSavedCalendarBirthday() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(timeCalendarSettingsKey) || '{}');
+    return isPlainObject(saved) && isValidCalendarBirthday(saved.birthday) ? { month: saved.birthday.month, day: saved.birthday.day } : null;
+  } catch {
+    return null;
+  }
+}
+
 function saveTimeCalendarSettings() {
   try {
     localStorage.setItem(timeCalendarSettingsKey, JSON.stringify({ birthday: timeCalendarState.birthday }));
@@ -886,7 +896,7 @@ function goToNextTimeCalendarQuestion() {
   }
   const { answers, startedAt } = practice;
   endTimeCalendarPractice({ showIntro: false });
-  recordPracticeSessionComplete('topic', answers, startedAt);
+  recordPracticeSessionComplete('topic', answers, startedAt, { timeTool: 'calendar' });
 
   const correctCount = answers.filter((answer) => answer.correct).length;
   document.getElementById('timeCalendarPracticeScore').textContent = `答對 ${correctCount} / ${answers.length} 題`;
@@ -928,11 +938,14 @@ function setupTimeCalendar() {
     if (!isValidCalendarBirthday(birthday)) return;
     timeCalendarState.birthday = birthday;
     saveTimeCalendarSettings();
+    syncBirthdayRecord();
+    checkAchievements();
     renderTimeCalendar();
   });
   document.getElementById('timeBirthdayClear').addEventListener('click', () => {
     timeCalendarState.birthday = null;
     saveTimeCalendarSettings();
+    syncBirthdayRecord();
     renderTimeCalendar();
   });
   document.getElementById('timeCalendarPracticeStart').addEventListener('click', startTimeCalendarPractice);

@@ -456,7 +456,7 @@
 
 | 觸發 | 位置 | tone | 樣式 |
 |---|---|---|---|
-| 達成成就 | `app.js` 的 `checkAchievements` | `achievement` | 金黃 |
+| 達成成就 | `js/achievements.js` 的 `checkAchievements` | `achievement` | 金黃 |
 | 解鎖隱藏成就 | 同上 | `secret` | 紫金＋星芒 |
 | 一次解鎖超過 3 個 | 同上，合併成一則 | 有隱藏成就時 `secret`，否則 `achievement` | |
 | 運勢彩蛋（廁所運、？？運） | `app.js` 抽籤 | `fortune-egg` | 粉彩流動漸層 |
@@ -769,12 +769,13 @@
 
 ### 成就系統
 - **定義**集中在 `data/achievements.js`（名稱、說明、分類、圖示、條件）。檔案開頭註解列出所有可用的 `value`（數值，達到 `target` 解鎖，未解鎖時顯示進度條）和 `flag`（特定事件）。
-  - **新增成就時，在 `achievements` 陣列加一筆即可**；需要新的數值或事件時，才要改 `app.js`（`computeAchievementValues`、`setAchievementFlag` 與各 `record…` 函式）。
+  - **新增成就時，在 `achievements` 陣列加一筆即可**；需要新的數值或事件時，才要改 `js/achievements.js`（`computeAchievementValues`、`setAchievementFlag` 與各 `record…` 函式）。
+- **程式位置**：`js/achievements.js`（2026-12-05 從 `app.js` 搬出，改版圖鑑時一併搬移）：圖示、狀態與計數、檢查與補發、通知、圖鑑、紅點、重置。各系統的成就數值函式（`getFishingAchievementValues` 等）仍在各自的檔案。
 - **隱藏成就**（`hidden: true`）用明碼寫在同一檔案，不編碼，方便日後找到（使用者原則）。
   - 每個都要寫 `hint`（謎語式提示，例如「咖啡因是你的第二外語。」），解鎖前顯示「？？？」與提示。
   - 專屬背卡：未解鎖是深色星點，解鎖後是虹彩流光加金框；解鎖通知也是虹彩樣式，標題「解鎖隱藏成就」。
   - 使用者自己提議的成就（我就看看、人類觀察實驗、再一下就好、禁忌的數字、凌晨 3 點美味蟹堡、非酋認證、閃電交卷、裸考戰神）做成公開成就；**助理自行設計的隱藏成就，不在對話中透露內容**。
-- **圖示**：分類有預設線條圖示，個別成就可用 `icon` 指定（例如深夜學者用月亮）。可用名稱見 `app.js` 的 `achievementIcons`，新增圖示就在那裡加一組 SVG path。
+- **圖示**：分類有預設線條圖示，個別成就可用 `icon` 指定（例如深夜學者用月亮）。可用名稱見 `js/achievements.js` 的 `achievementIcons`，新增圖示就在那裡加一組 SVG path。
 - **數據來源**：
   - 開網站的日期記在 `visitDates`（第一次用練習紀錄的日期補齊），用於連續／累積開網站天數。網頁開著跨過午夜時也會記下新的一天（`checkSiteDayChange`，每 5 秒與切回網頁時檢查；放在背景跨日不算，切回來才記。健檢 E-02，2026-12-01）。
   - 隨機例句記錄「點開翻譯」與「換一句」次數。
@@ -783,10 +784,21 @@
 - **考卷成就**：分類「考卷」（圖示 `exam`）。數值由 `getExamAchievementValues()` 從考卷紀錄即時計算，可用的名稱列在 `data/achievements.js` 開頭。不只看高分，也有作答時間（閃電交卷、慢工出細活）、低分（裸考戰神，使用者提議）、進步幅度、改判次數等。交卷與改判後都會檢查。
 - **大考成就**：同在「考卷」分類，數值由 `getMajorExamAchievementValues()` 從大考成績即時計算（次數、最高分、假名兩部分同時滿分、填空與翻譯滿分），另有 1 個隱藏成就。大考不算進主題考卷的成就數值。
 - **釣魚成就**：分類「釣魚」（圖示 `fish`）。數值由 `getFishingAchievementValues()` 從釣魚紀錄即時計算；「眼明手快」（驚嘆號 0.3 秒內收竿）用 flag `quickReel`。收竿後檢查。「早八準時出席」（釣到早八魚，使用者要求）。「同道中人」（釣到摸魚）原本是隱藏成就，改為一般成就（使用者決定：隱藏成就留給之後的傳說魚種）；id 仍是 `secret-fishing-moyu`，沿用以免已解鎖的紀錄消失。
+- **時間頁、聊天、色調、今日詞卡的成就**（2026-12-05 新增，使用者同意清單）：
+  - 主題分類：3 個／全部主題熟悉度達標、主題練習 50 回；時鐘、星期與日子、月曆各一回全對（flag `clockPerfect`／`daysPerfect`／`calendarPerfect`，時間頁練習結束時 `recordPracticeSessionComplete(…, { timeTool })` 設定）；三個分頁都練過（`timeToolsPracticed`：計數裡的 `timeToolsPracticed` 加上練習明細的 `mode` 前綴，開始記錄前練過的也算）；設定我的生日（`birthdaySet`，讀 `getSavedCalendarBirthday()`）。
+  - 聊天分類（新分類）：數值由 `js/chat.js` 的 `getChatAchievementValues()` 即時計算（聊完的對話數、認識的角色數）；對話結束或認識新角色時檢查。清除聊天紀錄後數值變少，已解鎖的不收回。目標用固定數字（3 位、6 位、10 段、30 段），不跟著角色總數變。
+  - 「調色盤」（每種色調都用過，計數 `palettesUsed`，開網頁時目前的色調也記）放特別分類；今日詞卡 7／30 天（計數 `dailyWordDays`，一天只算一次，自動跳出也算）放毅力分類。
+  - 另有 2 個隱藏成就；其中一個用到計數裡的 `birthdayRecord`（記下生日是哪天設定的，`syncBirthdayRecord` 在設定生日與每天第一次開網站時同步）。
+  - 結局收集、收到贈禮這類成就**暫不做**：會讓人為了成就改變聊天選擇（同聊天段落 2026-11-25 的決定），待使用者確認。
 - **使用時間成就**：分類「使用時間」，數值 `usageHours`、`maxDailyUsageMinutes`、`maxDailyIdleMinutes`、`idleDominantDays` 由 `getUsageAchievementValues()` 從使用紀錄即時計算。
 - **檢查時機**：每答一題、練完一回、抽籤、插播、切換深色模式、播放發音後呼叫 `checkAchievements()`；使用時間計時中每分鐘也檢查一次。
 - **補發**：第一次載入時，用現有紀錄推估練習回合數（作答題數 ÷ 10）、抽籤與插播次數，並依圖鑑紀錄補上抽中彩蛋的事件，再解鎖已達成的成就，通知合併成一則「成就補發」。日後新增的成就若已達成，也會自動補發。
-- **通知**：右上方滑出半透明橫條（`popover`，疊在對話框之上；寬度 ≤600px 時改在畫面底部，不蓋住頁首，健檢 A-12），約 3.6 秒後收回；點一下跳到成就圖鑑。多則時排隊，超過 2 則就把剩下的合併成一則。
+- **圖鑑篩選**（2026-12-05，使用者決定；成就越來越多，整頁太長）：進度條下方是分類膠囊（「全部」＋各分類，顯示「已解鎖／總數」，分類裡有新成就時亮紅點；寬螢幕換行，≤600px 橫向捲動、隱藏捲軸）和解鎖狀態切換（全部／已解鎖／未解鎖／快完成了）。
+  - 已解鎖：依解鎖時間新到舊；快完成了：有進度條的成就（數值型、目標大於 1）進度達 70% 以上且未解鎖，依完成度高到低，隱藏成就不列。
+  - 分類選「全部」又選已解鎖或快完成了時，不分段，整串排序，卡片上方標分類名稱；其他組合照分類分段。篩完沒有成就時顯示空白提示。
+  - 選擇存在 `kana-achievement-view-v1`，下次打開沿用。
+  - 隱藏成就維持獨立分類（分回各系統會透露範圍，使用者同意）。釣魚分類包含漂流瓶、青蛙與鴨子，不另拆（使用者決定，之後系統改動再討論）。
+- **通知**：右上方滑出半透明橫條（`popover`，疊在對話框之上；寬度 ≤600px 時改在畫面底部，不蓋住頁首，健檢 A-12），約 3.6 秒後收回；點一下跳到成就圖鑑：單一成就的通知切到它的分類並讓那張卡閃一下外框（狀態原本是「已解鎖」就保留，其他改回「全部」）；合併的通知改看「全部 × 已解鎖」。多則時排隊，超過 2 則就把剩下的合併成一則。
 - **紅點**：有未查看的新成就時，「其他」分頁按鈕、「成就」小分頁與圖鑑內的成就卡顯示紅點；離開成就小分頁後清除。
 - **重置**：統計頁「清除紀錄」不會清除成就（使用者決定）。圖鑑有獨立的「重置成就」按鈕，確認後清除成就與成就計數，但保留開網站的日期 `visitDates`（使用時間的每日紀錄與故障背卡也用到，健檢 D-05，2026-12-02 使用者決定）；依練習紀錄或開網站天數就能達成的成就會立即重新解鎖。
 
@@ -860,7 +872,8 @@
 | `kana-fortune-collection-started-v1` | 運勢圖鑑開始記錄日期 |
 | `kana-fortune-collection-unseen-v1` | 運勢圖鑑未查看清單 |
 | `kana-achievements-v1` | 成就狀態：`{ unlocked: { 成就 id: 解鎖時間（毫秒） }, unseen: [還沒在成就頁看過的成就 id] }`（`unseen` 決定紅點）；已刪除的成就 id 留著也不算進「已解鎖成就數」 |
-| `kana-achievement-counters-v1` | 成就計數（事件數據、flag、`visitDates`） |
+| `kana-achievement-counters-v1` | 成就計數（事件數據、flag、`visitDates`、`palettesUsed`、`timeToolsPracticed`、`dailyWordDays`／`dailyWordLastDate`、`birthdayRecord: { month, day, setOn }`） |
+| `kana-achievement-view-v1` | 成就圖鑑的篩選：`{ category: 分類 id 或 "all", status: "all"、"unlocked"、"locked" 或 "near" }`；不認得的值當成全部 |
 | `kana-usage-v1` | 每天的使用時間（分頁、閒置、時段、首次開啟、皇冠）（鍵名在 `js/usage-time.js`） |
 | `kana-usage-comment-v1` | 目前時段的使用時間趣味說明（`{ slot, signature, text }`，特殊背卡存的是樣板）（鍵名在 `js/usage-time.js`） |
 | `kana-usage-event-seen-v1` | 已看過的觀察筆記特殊背卡（`日期:事件`），用來決定紅點（鍵名在 `js/usage-time.js`） |

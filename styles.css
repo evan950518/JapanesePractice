@@ -6457,6 +6457,136 @@ body,
   color: var(--muted);
 }
 
+/* 圖鑑篩選：分類膠囊（寬螢幕換行、手機橫向捲動）＋解鎖狀態切換。 */
+.achievement-filters {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.achievement-category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.achievement-filter-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 14px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.achievement-filter-count {
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.achievement-filter-chip:hover:not([aria-pressed="true"]) {
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+.achievement-filter-chip[aria-pressed="true"] {
+  color: var(--on-primary);
+  background: var(--primary-fill);
+  border-color: var(--primary);
+}
+
+.achievement-filter-chip[aria-pressed="true"]:hover {
+  background: var(--primary-fill-hover);
+}
+
+.achievement-filter-chip .tab-reminder-dot {
+  top: -2px;
+  right: -2px;
+}
+
+.achievement-status-filter {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card-bg);
+}
+
+.achievement-status-filter button {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.achievement-status-filter button:hover:not([aria-pressed="true"]) {
+  color: var(--primary-text);
+}
+
+.achievement-status-filter button[aria-pressed="true"] {
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+.achievement-filter-chip:focus-visible,
+.achievement-status-filter button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.achievement-empty {
+  margin: 8px 0;
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.achievement-card-category {
+  margin: 0 0 2px;
+  color: var(--primary-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* 點解鎖通知跳過來時，那張卡閃一下外框。 */
+.achievement-card.is-highlighted {
+  animation: achievement-highlight 0.8s ease-in-out 3;
+}
+
+@keyframes achievement-highlight {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 3px var(--primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card.is-highlighted {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--primary);
+  }
+}
+
 .achievement-list {
   display: grid;
   gap: 26px;
@@ -6785,6 +6915,28 @@ body,
 
   .achievement-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 往外延伸到外框邊緣（外框內距 20px），手機上分類膠囊橫向捲動。 */
+  .achievement-category-filter {
+    flex-wrap: nowrap;
+    margin: 0 -20px;
+    padding: 4px 20px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .achievement-category-filter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .achievement-status-filter {
+    width: 100%;
+  }
+
+  .achievement-status-filter button {
+    flex: 1;
+    padding: 4px 6px;
   }
 }
 

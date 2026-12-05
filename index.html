@@ -1270,6 +1270,15 @@
                 </div>
                 <button id="resetAchievements" class="fortune-collection-reset" type="button">重置成就</button>
               </header>
+              <div class="achievement-filters">
+                <div id="achievementCategoryFilter" class="achievement-category-filter" role="group" aria-label="成就分類"></div>
+                <div id="achievementStatusFilter" class="achievement-status-filter" role="group" aria-label="解鎖狀態">
+                  <button type="button" data-status="all" aria-pressed="true">全部</button>
+                  <button type="button" data-status="unlocked" aria-pressed="false">已解鎖</button>
+                  <button type="button" data-status="locked" aria-pressed="false">未解鎖</button>
+                  <button type="button" data-status="near" aria-pressed="false">快完成了</button>
+                </div>
+              </div>
               <div id="achievementList" class="achievement-list"></div>
             </section>
           </div>
@@ -1951,6 +1960,7 @@
     <script src="js/daily-word.js"></script>
     <script src="js/usage-time.js"></script>
     <script src="js/chat.js"></script>
+    <script src="js/achievements.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

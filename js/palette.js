@@ -46,6 +46,7 @@ function createPaletteOption(palette) {
     siteSettings.palette = palette.id;
     applyPalette(palette.id);
     saveSiteSettings('palette');
+    recordPaletteUsed(palette.id);
   });
   label.append(input, preview, name, meaning);
   return label;
@@ -53,5 +54,7 @@ function createPaletteOption(palette) {
 
 function setupPalette() {
   applyPalette(siteSettings.palette);
+  // 成就「每種色調都用過」：目前的色調也算（成就在 setupAchievements 補發時才檢查）。
+  recordPaletteUsed(siteSettings.palette, { check: false });
   document.getElementById('paletteOptions').replaceChildren(...PALETTES.map(createPaletteOption));
 }

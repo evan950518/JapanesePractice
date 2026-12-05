@@ -178,6 +178,7 @@ function setupDailyWord() {
   const openDailyWord = () => {
     renderDailyWord(new Date());
     if (!dialog.open) dialog.showModal();
+    recordDailyWordView();
   };
 
   document.getElementById('dailyWordToggle').addEventListener('click', openDailyWord);

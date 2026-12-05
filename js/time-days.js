@@ -642,7 +642,7 @@ function goToNextTimeDaysQuestion() {
   }
   const { answers, startedAt } = practice;
   endTimeDaysPractice({ showIntro: false });
-  recordPracticeSessionComplete('topic', answers, startedAt);
+  recordPracticeSessionComplete('topic', answers, startedAt, { timeTool: 'days' });
 
   const correctCount = answers.filter((answer) => answer.correct).length;
   document.getElementById('timeDaysPracticeScore').textContent = `答對 ${correctCount} / ${answers.length} 題`;

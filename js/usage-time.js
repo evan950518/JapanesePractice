@@ -1,5 +1,5 @@
 // 使用時間：計時（recordUsageTick）、觀察筆記與特殊背卡、統計頁「使用時間」小分頁的畫面。
-// 排在 app.js 之前載入；用到 app.js 的 state、loadJsonObject 等，都只在執行時呼叫。
+// 排在 app.js 之前載入；用到 app.js 的 state 等，都只在執行時呼叫。
 
 const usageRecordKey = 'kana-usage-v1';
 const usageCommentKey = 'kana-usage-comment-v1';

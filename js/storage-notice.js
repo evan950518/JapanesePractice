@@ -74,3 +74,21 @@ function toSafeCount(value) {
   const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
   return Number.isFinite(number) && number >= 0 ? number : 0;
 }
+
+// 讀寫一個 JSON 物件（各系統的存檔共用；讀到的不是物件時回傳 null）。
+function loadJsonObject(storageKey) {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveJsonObject(storageKey, value) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch (error) {
+    console.error(`無法儲存資料（${storageKey}）。`, error);
+  }
+}

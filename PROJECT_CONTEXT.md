@@ -82,8 +82,8 @@
 | `index.html` | 頁面結構、各功能區塊與對話框；依序載入資料檔與 `app.js`。 |
 | `styles.css` | 網站樣式（含深色模式、動畫）。主色、紅色、警示黃當文字時用 `--primary-text`、`--danger-text`、`--warning-text`（深淺模式各自調到對比 4.5:1 以上，健檢 A-03）；主色當底色（按鈕、選中的分頁、聊天自己的泡泡）用 `--primary-fill`／`--primary-fill-hover`（比主色深一階，白字對比 5.1:1 以上，使用者決定改底色，2026-12-02）；`--primary` 只當框線、圖示與點綴。開頭的「細捲軸」是視窗（設定、圖鑑、考卷）、聊天、快速前往捲動區共用的 `::-webkit-scrollbar` 樣式，新的捲動區把選擇器加進清單；這些元素不能設 `scrollbar-width`／`scrollbar-color`（Chrome 會因此忽略自訂樣式）。整頁主捲軸與頁面中的橫向捲動維持瀏覽器預設（使用者決定，2026-12-05）。 |
 | `palettes.css` | 預設以外的色調（桜、抹茶、藤、琥珀、海、墨），各一組淺色與深色變數。排在 `styles.css` 之後載入。 |
-| `app.js` | 其餘互動邏輯：練習流程、統計、成就、筆順動畫、儲存等。 |
-| `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）。最早載入（排在所有 `js/` 檔案之前）。 |
+| `app.js` | 其餘互動邏輯：練習流程、統計、筆順動畫、「其他」小分頁切換等。 |
+| `js/storage-notice.js` | 儲存空間不足提示：包住 `localStorage.setItem`，任何系統因空間不足存檔失敗時跳出一次提示視窗；另有讀取時共用的型別檢查（`isPlainObject`、`filterObjectEntries`、`isDateKeyString`）與各系統共用的 `loadJsonObject`／`saveJsonObject`。最早載入（排在所有 `js/` 檔案之前）。 |
 | `js/practice-history.js` | 練習紀錄：明細、超過 5,000 筆時把舊紀錄彙整成摘要、記憶體快取；熟悉度、練習天數、使用時間推估等「摘要＋明細」的合計函式。排在 `js/storage-notice.js` 之後、`js/settings.js` 之前載入。 |
 | `js/settings.js` | 設定對話框：日文語音、音量、語速、試播、跑馬燈速度、大喇叭翻頁模式、大喇叭固定在頂端、今日詞卡自動跳出、今日詞卡依課程進度挑選、釣魚天氣；全域 `siteSettings`；所有語音播放都經過它的 `speakJapanese`。排在 `app.js` 之前載入。 |
 | `js/palette.js` | 色調：套用 `data-palette`、設定「外觀」的預覽卡。排在 `js/settings.js` 之後、`app.js` 之前載入（`setupPalette` 在 `init` 呼叫）。 |
@@ -101,6 +101,7 @@
 | `js/time-calendar.js` | 時間頁的「月曆」分頁（第 5 課日期）：日期念法產生器 `getDateReading`、月曆、月份一覽、我的生日、日期練習（紀錄算進第 5 課「日期」）。排在 `js/time-days.js` 之後、`js/router.js` 之前載入（`setupTimeCalendar` 由 `setupTimeTool` 呼叫）。 |
 | `js/router.js` | 網址紀錄：畫面與 `#/…` 網址互相同步、上一頁／重新整理回到同一畫面、分頁標題。排在 `js/time-calendar.js` 之後、`app.js` 之前載入；`setupRouter` 在 `app.js` 的 `init` 最後呼叫。 |
 | `js/site-nav.js` | 快速前往：寬螢幕常駐側欄、較窄時的抽屜、目的地清單、工具（右上角按鈕的捷徑）、目前位置與紅點同步。排在 `js/router.js` 之後、`app.js` 之前載入；`setupSiteNav` 在 `init` 的 `setupRouter` 之後呼叫。 |
+| `js/achievements.js` | 成就系統：圖示、狀態與計數、檢查與補發、解鎖通知、成就圖鑑（分類／狀態篩選）、紅點、重置。排在 `js/chat.js` 之後、`app.js` 之前載入（`setupAchievements` 在 `init` 呼叫）。 |
 | `js/daily-word.js` | 今日詞卡：詞卡池、隨機抽詞（數字詞約一週一次）、詞卡視窗。排在 `app.js` 之前載入（詞卡池等第一次抽詞時才用 `topicModules` 組）。 |
 | `js/usage-time.js` | 使用時間：計時、觀察筆記與特殊背卡（故障／火焰／深夜）與紅點、使用時間頁的圖表與明細。排在 `js/daily-word.js` 之後、`app.js` 之前載入（`setupUsageTracking` 在 `init` 呼叫）。 |
 | `js/chat.js` | 聊天：右上角按鈕打開的手機樣式對話框，每天一位角色傳來的劇本式對話、日文回覆選項、輸入中與送出動畫、外觀（版面、字型、打字速度）、紅點。排在 `js/usage-time.js` 之後、`app.js` 之前載入（`setupChat` 在 `init` 呼叫）。 |
