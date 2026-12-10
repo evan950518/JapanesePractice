@@ -149,11 +149,20 @@ function setupSettings() {
   const bindRange = (key, format, onChange) => {
     const input = document.getElementById(`settings-${key}`);
     const output = document.getElementById(`settings-${key}-value`);
+    // 自訂滑桿樣式：用 --range-fill 記錄目前位置，CSS 據此畫出已填滿的那一段。
+    const updateFill = () => {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const percent = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
+      input.style.setProperty('--range-fill', `${percent}%`);
+    };
     input.value = String(siteSettings[key]);
     output.textContent = format(siteSettings[key]);
+    updateFill();
     input.addEventListener('input', () => {
       siteSettings[key] = Number(input.value);
       output.textContent = format(siteSettings[key]);
+      updateFill();
       saveSiteSettings(key);
       onChange();
     });

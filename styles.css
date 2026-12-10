@@ -1526,10 +1526,52 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+/* 設定的滑桿自己畫，不用原生外觀：原生滑桿只能用 accent-color 指定已填滿的一段，
+   未填滿的一段由 Chrome 依主色亮度決定（墨色會變成亮白），各色調不一致。
+   已填滿的比例由 settings.js 寫進 --range-fill。 */
 .settings-field input[type="range"] {
+  --range-fill: 0%;
   width: 100%;
-  margin: 0;
-  accent-color: var(--primary);
+  height: 6px;
+  margin: 8px 0;
+  background: linear-gradient(90deg,
+    var(--primary) 0%, var(--primary) var(--range-fill),
+    var(--border) var(--range-fill), var(--border) 100%);
+  border-radius: 999px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.settings-field input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--panel);
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  -webkit-appearance: none;
+  transition: transform 0.15s ease;
+}
+
+.settings-field input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--panel);
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.settings-field input[type="range"]:hover::-webkit-slider-thumb,
+.settings-field input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.settings-field input[type="range"]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
 }
 
 .settings-note {
@@ -6462,6 +6504,8 @@ body,
   display: grid;
   gap: 12px;
   margin-top: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
 }
 
 .achievement-category-filter {
