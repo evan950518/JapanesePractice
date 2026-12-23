@@ -15,7 +15,8 @@
         if (localStorage.getItem('kana-nav-collapsed-v1') === 'true') {
           document.documentElement.dataset.navCollapsed = '';
         }
-        if (localStorage.getItem('kana-site-nav-collapsed-v1') === 'true') {
+        // 快速前往側欄預設收合；只有使用者手動展開過（存 'false'）才展開。
+        if (localStorage.getItem('kana-site-nav-collapsed-v1') !== 'false') {
           document.documentElement.dataset.siteNavCollapsed = '';
         }
         // 色調（js/palette.js）：畫面出現前先套用，避免閃一下預設色。

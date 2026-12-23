@@ -811,7 +811,8 @@
   - **≥1400px**：左側常駐側欄（232px，`position: fixed`，自己可以捲動）。內容區照舊 1100px，只是整組（側欄＋間距 24px＋內容）置中，各系統內部排版不受影響；「快速前往」按鈕隱藏。
     - **可收合**（2026-11-13，使用者要求）：側欄頂端的「«」收合成 56px 的圖示列（五個分頁圖示＋紅點，滑過顯示名稱；統計、其他會回到上次看的小分頁），內容回到置中；「»」展開。收合／展開時側欄寬度與內容位置一起滑動（280ms，系統設定減少動態效果時直接切換）。
     - 用按鈕切換，不做「滑鼠靠近就自動出現」。理由：滑鼠往左上角移動（按瀏覽器上一頁、分頁）時容易誤觸，觸控板也不易停在邊緣；自動出現又推動內容的話頁面會一直跳。之後若要加，做成「滑到圖示列時暫時展開並蓋在內容上」，不推動內容。
-    - 狀態記在 `kana-site-nav-collapsed-v1`，`<head>` 的小段程式預先套用 `<html data-site-nav-collapsed>`，重新整理不會先展開再收起。
+    - **預設收合**（2026-12-11，使用者決定）：沒存過狀態時收合成圖示列；按「»」展開後才記成展開。
+    - 狀態記在 `kana-site-nav-collapsed-v1`，`<head>` 的小段程式預先套用 `<html data-site-nav-collapsed>`（值不是 `false` 就收合），重新整理不會先展開再收起。
     - 側欄與內容位置用百分比（fixed 相對視窗、`.app-shell` 相對 body，都不含捲軸），不用 `margin: auto`，`margin-left` 才能過渡。
   - **601～1399px**：頂端分頁膠囊左邊有「☰ 快速前往」按鈕（圖示＋文字，使用者希望明顯），點了從左邊滑出抽屜（`<dialog>`，Esc 或點背景關閉）。
   - **≤600px**：按鈕只剩圖示，放在第一列最左邊（☰ 標題 🌙 💡 💬 ⚙），標題字級縮小；≤420px 時圓形按鈕縮成 38px、間距縮小，360px 寬仍排得下一列。理由：第二列放了按鈕之後，分頁膠囊會放不下「其他」。
@@ -858,7 +859,7 @@
 | `kana-pitch-accent-visible-v1` | 「顯示高低音」開關（鍵名在 `js/topic-page.js`） |
 | `kana-topic-last-visit-v1` | 主題目錄「繼續學習」：最近打開的主題與單元（`topicId`、`lessonId`、`time`），鍵名在 `js/topic-page.js` |
 | `kana-grammar-examples-visible-v1` | 文法一覽的「顯示例句」開關（預設開啟），鍵名在 `js/grammar-list.js` |
-| `kana-site-nav-collapsed-v1` | 快速前往側欄是否收合成圖示列（`true`／`false`），鍵名在 `js/site-nav.js`，`index.html` 的 `<head>` 也會讀 |
+| `kana-site-nav-collapsed-v1` | 快速前往側欄是否收合成圖示列（`true`／`false`；沒有值時收合），鍵名在 `js/site-nav.js`，`index.html` 的 `<head>` 也會讀 |
 | `kana-time-tool-v1` | 時鐘頁的偏好：`{ step, hourMode }`（拖曳間隔 1／5 分；`'12'` 午前午後或 `'24'`），鍵名在 `js/time-tool.js` |
 | `kana-time-calendar-v1` | 月曆分頁：`{ birthday }`（生日 `{ month, day }` 或 `null`；舊版多存的 `showReadings` 讀取時忽略），鍵名在 `js/time-calendar.js` |
 | `kana-grammar-toolbar-pinned-v1` | 文法一覽搜尋區塊的釘選（`true`／`false`；沒有值時依螢幕寬度決定預設），鍵名在 `js/grammar-list.js` |
