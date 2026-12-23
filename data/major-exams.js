@@ -16,6 +16,7 @@
                   translate 另可寫 kinds（各種句子的題數 { dialog, long, short }；長句是 14 字以上）、
                   mainTopicIds 與 mainCount（主要範圍至少出幾題）、perTopic（同一主題最多幾題）、
                   required（必出題 [{ slot, category }]，例如五位數金額）
+                  dialog 另可寫 ruby: false（作答時不標讀音，交卷後的原句照樣標）
                   總分要剛好 100。
 
   對話題（dialogs）寫法：
@@ -251,7 +252,7 @@ const majorExams = [
     maxNumber: 99999,
     parts: [
       { type: 'word', count: 15, points: 2, penalty: 1 },
-      { type: 'dialog', count: 6 },
+      { type: 'dialog', count: 6, ruby: false },
       {
         type: 'translate',
         count: 10,

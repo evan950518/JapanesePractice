@@ -514,7 +514,7 @@ function countMajorExamFields(questions) {
 
 // ---- 畫面 ----
 
-function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set(), markBlanks = false } = {}) {
+function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set(), markBlanks = false, ruby = true } = {}) {
   pieces.forEach((piece, index) => {
     const span = document.createElement('span');
     if (markBlanks && piece.isBlank) span.className = `topic-exam-token major-exam-filled${wrongIndexes.has(index) ? ' is-wrong' : ''}`;
@@ -522,7 +522,7 @@ function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set()
     if (markBlanks && piece.isBlank && piece.nothing) {
       span.classList.add('is-nothing');
       span.textContent = `（${majorExamNothingMark}）`;
-    } else if (piece.reading) renderFurigana(span, piece.text, piece.reading);
+    } else if (piece.reading && ruby) renderFurigana(span, piece.text, piece.reading);
     else span.textContent = piece.text;
     container.appendChild(span);
   });
@@ -636,6 +636,8 @@ function renderMajorExamQuestion(question, content, number) {
     lines.className = 'major-exam-dialog-lines furigana-always';
     lines.lang = 'ja';
     let blankNumber = 0;
+    // 題庫可設 ruby: false（第 3～5 課大考）：作答時不標讀音，免得日期、時間的念法直接附在題目上；交卷後的原句照樣標。
+    const ruby = getMajorExamParts(majorExamState.exam).find((part) => part.type === 'dialog')?.ruby !== false;
     getMajorExamDialogLines(question).forEach(([speaker, pieces]) => {
       const line = document.createElement('div');
       line.className = 'topic-exam-line';
@@ -643,7 +645,7 @@ function renderMajorExamQuestion(question, content, number) {
       text.className = 'major-exam-dialog-text';
       pieces.forEach((piece) => {
         if (!piece.isBlank) {
-          renderMajorExamDialogText(text, [piece]);
+          renderMajorExamDialogText(text, [piece], { ruby });
           return;
         }
         blankNumber += 1;
