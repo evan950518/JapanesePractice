@@ -2,6 +2,8 @@
 // - 主題考卷：每個主題出 100 份，題數 12／3／2（不考聽力時替代 2 題），滿分 100；把正確答案（漢字寫法與全假名寫法）餵回判分要拿滿分。
 // - 判分邊界：全形／半形空白、標點、「」、半形片假名、前後空白、空字串、平片假名錯寫、混寫（ごじゅう円、先せい）。
 // - 大考：出 200 份，五部分題數 10／10／10／4／2、滿分 100，第一～三部分讀音不重複、對話不重複、數字不超過 99、自我判分滿分。
+// - 第 3～5 課大考：出 200 份，題數 15／6／10、滿分 100；單字只出第 3～5 課；句子第 3～5 課至少 7 題、對話句最多 2 題、
+//   每份都有五位數金額；自我判分滿分（X 空格寫 X）；X 空格寫 x／× 算對、寫助詞算錯；題庫每組至少 3 個能同時挖的空格、替換後沒有殘留 <key>。
 // - 「已知問題」區塊對應健檢報告 C 的發現；修好之前這幾項會失敗（失敗即代表問題還在）。
 // 執行：node tests/logic/exam-grading.test.mjs（約 30 秒）
 import { runLogicTest } from './check.mjs';
@@ -69,14 +71,69 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
         if (q.type === 'romaji') q.selected = q.answer;
         if (q.type === 'convert') q.input = q.answer;
         if (q.type === 'word') { q.input = q.japanese; if (!isMajorExamSmallNumber(q.meaning)) major.push('bigNumber'); }
-        if (q.type === 'dialog') { getMajorExamDialogBlanks(q).forEach((p) => { p.input = p.text; }); q.selected = q.zh; if (getMajorExamDialogBlanks(q).length !== 3) major.push('blanks'); }
+        if (q.type === 'dialog') { getMajorExamDialogBlanks(q).forEach((p) => { p.input = p.nothing ? 'X' : p.text; }); q.selected = q.zh; if (getMajorExamDialogBlanks(q).length !== 3) major.push('blanks'); }
         if (q.type === 'translate') q.lines.forEach((l) => { l.input = kanjiAns(l.tokens); });
         gradeMajorExamQuestion(q);
         if (q.score !== q.points) major.push(`self:${q.type}`);
       });
     }
 
+    // 第 3～5 課大考
+    const exam35 = majorExams.find((exam) => exam.id === 'lessons-3-5');
+    const major35 = [];
+    const wordTopics = new Set(exam35.wordTopicIds);
+    const wordReadings = new Set(topicModules.filter((topic) => wordTopics.has(topic.id)).flatMap((topic) => topic.lessons.flatMap((lesson) => lesson.items.map((item) => item.reading))));
+    const mainTopics = topicModules.filter((topic) => exam35.parts[2].mainTopicIds.includes(topic.id));
+    let nothingSeen = 0;
+    for (let i = 0; i < 200; i += 1) {
+      const qs = buildMajorExam(exam35);
+      const count = (type) => qs.filter((q) => q.type === type).length;
+      if ([count('word'), count('dialog'), count('translate')].join() !== '15,6,10' || qs.length !== 31) major35.push('counts');
+      if (qs.reduce((s, q) => s + q.points, 0) !== 100) major35.push('points');
+      qs.filter((q) => q.type === 'word').forEach((q) => { if (!wordReadings.has(q.reading)) major35.push(`wordScope:${q.reading}`); });
+      if (new Set(qs.filter((q) => q.type === 'dialog').map((q) => q.source)).size !== 6) major35.push('dupDialog');
+      const trans = qs.filter((q) => q.type === 'translate');
+      if (trans.filter((q) => mainTopics.some((topic) => topic.sentencePatterns.includes(q.pattern))).length < 7) major35.push('mainCount');
+      if (trans.filter((q) => q.pattern.ja.includes('「')).length > 2) major35.push('tooManyDialogs');
+      if (!trans.some((q) => /\d{2},\d{3}/.test(q.zh))) major35.push('noFiveDigit');
+      qs.forEach((q) => {
+        if (q.type === 'word') q.input = q.japanese;
+        if (q.type === 'dialog') {
+          getMajorExamDialogBlanks(q).forEach((p) => { p.input = p.nothing ? 'X' : p.text; if (p.nothing) nothingSeen += 1; });
+          q.selected = q.zh;
+          if (getMajorExamDialogBlanks(q).length !== 3) major35.push('blanks');
+        }
+        if (q.type === 'translate') q.lines.forEach((l) => { l.input = kanjiAns(l.tokens); });
+        gradeMajorExamQuestion(q);
+        if (q.score !== q.points) major35.push(`self:${q.type}`);
+      });
+    }
+    // X 空格的寫法：x、×、全形Ｘ 算對；寫成助詞或空白算錯。
+    const nothingPiece = (input) => {
+      const q = { type: 'dialog', a: [{ text: '', accepted: ['X'], isBlank: true, nothing: true, input }], b: [], zh: '', selected: null };
+      gradeMajorExamQuestion(q);
+      return q.a[0].correct;
+    };
+    const nothingAnswers = ['X', 'x', '×', 'Ｘ', 'に', '', 'xx'].map(nothingPiece);
+    // 題庫：每組每個替換都要能挖 3 格（同標籤算 1 個）、zh 與干擾選項不重複、沒有殘留 <key>。
+    const bank = [];
+    exam35.dialogs.forEach((dialog, index) => {
+      (dialog.swap || [null]).forEach((values) => {
+        const applied = applyMajorExamSwap(values ? { ...dialog, swap: [values] } : dialog);
+        const pieces = [...parseMajorExamDialogText(applied.a), ...parseMajorExamDialogText(applied.b)];
+        const groups = new Set(pieces.filter((piece) => piece.isBlank).map((piece, i) => piece.group || `#${i}`));
+        if (groups.size < 3) bank.push([index, 'blanks', groups.size]);
+        const texts = [applied.a, applied.b, applied.zh, ...applied.wrong];
+        if (texts.some((text) => /<\w+>/.test(text))) bank.push([index, 'leftover']);
+        if (new Set([applied.zh, ...applied.wrong]).size !== 4) bank.push([index, 'dupChoice']);
+      });
+    });
+
     return {
+      major35: [...new Set(major35)],
+      nothingSeen,
+      nothingAnswers,
+      bank,
       topicProblems: topicProblems.slice(0, 10),
       edges: {
         full: d('佐藤さんは先生です。'), kana: d('さとうさんはせんせいです'), spaces: d('　佐藤さん　は　先生　です　。'), trim: d(' 佐藤さんは先生です '),
@@ -145,6 +202,10 @@ await runLogicTest('考卷與大考判分', async ({ page, check }) => {
   check('同一個詞出現兩次、只錯第二個：扣分標在第二個毎晩', r.repeatedWrong.length === 1 && r.repeatedWrong[0][1] === '毎晩' && r.repeatedWrong[0][0] > 4, r.repeatedWrong);
   check('[C-07] 作答框打完有阿拉伯數字時紅框＋提示，改掉後收起；大考單字題寫 50円 為 0 分', r.c07.warned && r.c07.cleared && r.c07.majorScore === 0, r.c07);
   check('大考：題數、配分、讀音與對話不重複、數字 ≤ 99、自我判分滿分', r.major.length === 0, r.major);
+  check('第 3～5 課大考：題數、配分、單字範圍、句子分配、五位數金額、自我判分滿分', r.major35.length === 0, r.major35);
+  check('第 3～5 課大考：200 份裡有出現 X 空格', r.nothingSeen > 0, r.nothingSeen);
+  check('X 空格：X、x、×、全形Ｘ 算對；助詞、空白、xx 算錯', r.nothingAnswers.join() === 'true,true,true,true,false,false,false', r.nothingAnswers);
+  check('第 3～5 課大考題庫：每組至少 3 個能挖的空格、選項不重複、沒有殘留 <key>', r.bank.length === 0, r.bank);
   console.log('  -- 已知問題（健檢 C 的發現；修好之前會失敗） --');
   check('[C-02] 緊鄰姓氏的多寫文字要扣分（佐藤ではありませんさんは先生です、あいうえお佐藤さんは…）', r.known.nameAdjacentInsert.every((x) => x > 0), r.known.nameAdjacentInsert);
   check('[C-06] 聽力題不適用晩／夜同義詞：聽到ばん寫よる要扣分', r.known.listeningSynonym > 0, r.known.listeningSynonym);

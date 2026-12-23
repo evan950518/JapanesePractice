@@ -39,7 +39,9 @@
               examTranslatePerfect 句子部分滿分（1）、examListeningPerfect 聽力部分滿分（1）、
               examOverrides 按「我覺得這題對」的次數、examBlank 交白卷（1）、maxExamsInDay 單日最多考試次數
     大考：    majorExamsTaken 大考次數、majorExamBestScore 大考最高分、majorExamKanaPerfect 假名兩部分（一、二）同一次都滿分（1）、
-              majorExamDialogPerfect 填空與翻譯滿分（1）、majorExamMultiDay 開始作答和交卷不在同一天（1）
+              majorExamDialogPerfect 填空與翻譯滿分（1）、majorExamMultiDay 開始作答和交卷不在同一天（1）、
+              majorExamKinds 考過幾份不同的大考、majorExamTranslatePerfect 10 題以上的句子中翻日全部滿分（1）、
+              majorExamNothingPerfect 答案是 X 的空格至少 2 格且全對（1）
     使用時間：usageHours 累積使用小時數、maxDailyUsageMinutes 單日最長使用分鐘數、
               maxDailyIdleMinutes 單日最長閒置分鐘數、idleDominantDays 閒置至少 10 分鐘且多於使用時間的天數
     釣魚：    fishCaught 釣到的魚數、fishSpecies 釣到的魚種數、fishDexPercent 魚類圖鑑收集百分比、
@@ -176,7 +178,10 @@ window.achievementData = {
     { id: 'major-exam-100', name: '大考狀元', description: '大考拿到 100 分', category: 'exam', icon: 'crown', condition: { value: 'majorExamBestScore', target: 100 } },
     { id: 'major-exam-kana', name: '假名火眼金睛', description: '同一份大考的假名辨識與假名轉換都滿分', category: 'exam', icon: 'eye', condition: { value: 'majorExamKanaPerfect', target: 1 } },
     { id: 'major-exam-dialog', name: '對話接龍', description: '大考的填空與翻譯拿到滿分', category: 'exam', icon: 'message', condition: { value: 'majorExamDialogPerfect', target: 1 } },
+    { id: 'major-exam-translate', name: '十句通關', description: '大考的 10 題句子中翻日全部滿分', category: 'exam', icon: 'trophy', condition: { value: 'majorExamTranslatePerfect', target: 1 } },
+    { id: 'major-exam-kinds', name: '大考連闖', description: '考過兩份不同的大考', category: 'exam', icon: 'mountain', condition: { value: 'majorExamKinds', target: 2 } },
     { id: 'secret-major-exam-days', name: '分期付款', description: '大考寫到隔天以後才交卷', category: 'secret', icon: 'hourglass', hidden: true, hint: '今天寫不完，明天再說。', condition: { value: 'majorExamMultiDay', target: 1 } },
+    { id: 'secret-major-exam-nothing', name: '無聲勝有聲', description: '同一份大考裡要填 X 的空格（至少 2 格）全部答對', category: 'secret', icon: 'question', hidden: true, hint: '有時候，什麼都不填才是正確答案。', condition: { value: 'majorExamNothingPerfect', target: 1 } },
     { id: 'secret-exam-blank', name: '白卷先生', description: '一題都沒寫就交卷', category: 'secret', icon: 'exam', hidden: true, hint: '留白，也是一種作答方式。', condition: { value: 'examBlank', target: 1 } },
     { id: 'secret-exam-day', name: '考試吃到飽', description: '同一天考了 5 張考卷', category: 'secret', icon: 'repeat', hidden: true, hint: '今天的考運，你打算一次用完？', condition: { value: 'maxExamsInDay', target: 5 } },
 

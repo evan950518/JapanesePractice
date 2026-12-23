@@ -8016,6 +8016,60 @@ body,
   display: none;
 }
 
+/* 以往的大考：最新一份置頂，較早的收在這裡（預設收合）。 */
+.major-exam-archive {
+  display: grid;
+  gap: 10px;
+}
+
+.major-exam-archive summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 4px 12px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.major-exam-archive summary:hover {
+  color: var(--text);
+}
+
+.major-exam-archive summary::-webkit-details-marker {
+  display: none;
+}
+
+.major-exam-archive summary::before {
+  content: "▸";
+  font-size: 0.8em;
+}
+
+.major-exam-archive[open] summary::before {
+  content: "▾";
+}
+
+.major-exam-archive summary .tab-reminder-dot {
+  position: static;
+}
+
+.major-exam-archive-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+/* 原句裡答案是「不用填」的空格。 */
+.major-exam-filled.is-nothing {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
 /* 橫向大區塊：深靛紫漸層＋金色點綴，流光與星點和一般主題卡區隔。 */
 .major-exam-card {
   --major-bg: linear-gradient(120deg, #26206b 0%, #3b2f96 45%, #5a3aa8 75%, #7a4fa6 100%);
