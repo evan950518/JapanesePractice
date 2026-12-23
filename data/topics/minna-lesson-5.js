@@ -158,7 +158,7 @@ const minnaLessonFiveTopic = {
         { japanese: '今月', reading: 'こんげつ', accent: 0, romaji: 'kongetsu', meaning: '這個月', example: { japanese: '今月の二十日は休みです。', romaji: 'Kongetsu no hatsuka wa yasumi desu.', meaning: '這個月 20 號放假。' } },
         { japanese: '来月', category: 'futurePeriod', reading: 'らいげつ', accent: 1, romaji: 'raigetsu', meaning: '下個月', example: { japanese: '来月、ペキンへ行きます。', romaji: 'Raigetsu, Pekin e ikimasu.', meaning: '下個月要去北京。' } },
         { japanese: '去年', category: 'pastPeriod', reading: 'きょねん', accent: 1, romaji: 'kyonen', meaning: '去年', example: { japanese: '去年の八月に日本へ来ました。', romaji: 'Kyonen no hachigatsu ni Nihon e kimashita.', meaning: '去年 8 月來到日本。' } },
-        { japanese: 'ことし', reading: 'ことし', accent: 0, romaji: 'kotoshi', meaning: '今年', example: { japanese: 'ことしの夏休みはどこも行きません。', romaji: 'Kotoshi no natsuyasumi wa doko mo ikimasen.', meaning: '今年暑假哪裡都不去。' } },
+        { japanese: 'ことし', reading: 'ことし', accent: 0, romaji: 'kotoshi', meaning: '今年', example: { japanese: 'ことしの夏休みどこも行きません。', romaji: 'Kotoshi no natsuyasumi doko mo ikimasen.', meaning: '今年暑假哪裡都不去。' } },
         { japanese: '来年', category: 'futurePeriod', reading: 'らいねん', accent: 0, romaji: 'rainen', meaning: '明年', example: { japanese: '来年、アメリカへ帰ります。', romaji: 'Rainen, Amerika e kaerimasu.', meaning: '明年要回美國。' } }
       ]
     },
@@ -263,8 +263,8 @@ const minnaLessonFiveTopic = {
     { ja: '{p}さんは[一人|ひとり]で{dest}へ[行|い]きました。', zh: '{p}一個人去了{dest}。', slots: { p: 'name', dest: ['city', 'country'] } },
     { ja: '{h}に{dest}へ[行|い]きます。', zh: '{h}要去{dest}。', slots: { h: 'holiday', dest: ['city', 'country'] } },
     { ja: '{p}さんは{h}に[国|くに]へ[帰|かえ]ります。', zh: '{p}{h}要回國。', slots: { p: 'name', h: 'holiday' } },
-    { ja: '{h}はどこも[行|い]きませんでした。', zh: '{h}哪裡都沒去。', slots: { h: 'holiday' } },
-    { ja: '{h}は[何|なに]もしませんでした。', zh: '{h}什麼都沒做。', slots: { h: 'holiday' } },
+    { ja: '{h}どこも[行|い]きませんでした。', zh: '{h}哪裡都沒去。', slots: { h: 'holiday' } },
+    { ja: '{h}[何|なに]もしませんでした。', zh: '{h}什麼都沒做。', slots: { h: 'holiday' } },
     { ja: '{d}、{dest}へ[行|い]きました。', zh: '{d}去了{dest}。', slots: { d: ['pastPeriod', 'pastDay'], dest: ['place', 'city', 'country'] } },
     { ja: '{d}、{dest}へ[行|い]きます。', zh: '{d}要去{dest}。', slots: { d: ['futurePeriod', 'futureDay'], dest: ['place', 'city', 'country'] } },
     { ja: '{p}さんは{d}[日本|にほん]へ[来|き]ました。', zh: '{p}{d}來到日本。', slots: { p: 'name', d: 'pastPeriod' } },
