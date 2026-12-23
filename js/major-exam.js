@@ -514,7 +514,7 @@ function countMajorExamFields(questions) {
 
 // ---- 畫面 ----
 
-function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set(), markBlanks = false, ruby = true } = {}) {
+function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set(), markBlanks = false, kana = false } = {}) {
   pieces.forEach((piece, index) => {
     const span = document.createElement('span');
     if (markBlanks && piece.isBlank) span.className = `topic-exam-token major-exam-filled${wrongIndexes.has(index) ? ' is-wrong' : ''}`;
@@ -522,7 +522,8 @@ function renderMajorExamDialogText(container, pieces, { wrongIndexes = new Set()
     if (markBlanks && piece.isBlank && piece.nothing) {
       span.classList.add('is-nothing');
       span.textContent = `（${majorExamNothingMark}）`;
-    } else if (piece.reading && ruby) renderFurigana(span, piece.text, piece.reading);
+    } else if (piece.reading && kana) span.textContent = piece.reading;
+    else if (piece.reading) renderFurigana(span, piece.text, piece.reading);
     else span.textContent = piece.text;
     container.appendChild(span);
   });
@@ -636,8 +637,8 @@ function renderMajorExamQuestion(question, content, number) {
     lines.className = 'major-exam-dialog-lines furigana-always';
     lines.lang = 'ja';
     let blankNumber = 0;
-    // 題庫可設 ruby: false（第 3～5 課大考）：作答時不標讀音，免得日期、時間的念法直接附在題目上；交卷後的原句照樣標。
-    const ruby = getMajorExamParts(majorExamState.exam).find((part) => part.type === 'dialog')?.ruby !== false;
+    // 題庫可設 kana: true（第 3～5 課大考）：作答時日文全部寫假名、不寫漢字，日期、時間要自己念得懂才選得出中文；交卷後的原句照樣是漢字加標音。
+    const kana = getMajorExamParts(majorExamState.exam).find((part) => part.type === 'dialog')?.kana === true;
     getMajorExamDialogLines(question).forEach(([speaker, pieces]) => {
       const line = document.createElement('div');
       line.className = 'topic-exam-line';
@@ -645,13 +646,13 @@ function renderMajorExamQuestion(question, content, number) {
       text.className = 'major-exam-dialog-text';
       pieces.forEach((piece) => {
         if (!piece.isBlank) {
-          renderMajorExamDialogText(text, [piece], { ruby });
+          renderMajorExamDialogText(text, [piece], { kana });
           return;
         }
         blankNumber += 1;
         const input = createExamInput(`第 ${number} 題第 ${blankNumber} 格（${piece.particle ? '助詞' : '詞彙'}）`);
         input.classList.add('major-exam-blank', piece.particle ? 'is-particle' : 'is-word');
-        input.style.width = `${Math.max(piece.particle ? 1.6 : 3, Array.from(piece.text).length * 1.15 + 1.2)}em`;
+        input.style.width = `${Math.max(piece.particle ? 1.6 : 3, Array.from(kana && piece.reading ? piece.reading : piece.text).length * 1.15 + 1.2)}em`;
         piece.inputElement = bindMajorExamInput(input, piece);
         if (piece.particle) text.append('（', input, '）');
         else text.append(input);
