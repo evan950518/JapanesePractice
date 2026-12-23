@@ -8023,15 +8023,14 @@ body,
 }
 
 .major-exam-archive summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  justify-self: start;
-  padding: 4px 12px;
+  gap: 8px;
+  padding: 10px 16px;
   color: var(--muted);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.88rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
